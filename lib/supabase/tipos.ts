@@ -187,7 +187,10 @@ isOneToOne: false
             [_ in never]: never
           }
           Functions: {
-            "unirse_a_viaje":
+            "ping":
+{ Args: Record<PropertyKey, never>; Returns: number
+                           },
+"unirse_a_viaje":
 { Args: { "p_token": string }; Returns: string
                            }
           }
