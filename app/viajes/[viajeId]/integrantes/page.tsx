@@ -1,0 +1,62 @@
+import { headers } from 'next/headers'
+import { Confirmar } from '@/components/Confirmar'
+import { CopiarLink } from '@/components/CopiarLink'
+import { crearClienteServidor, usuarioActual } from '@/lib/supabase/server'
+import { regenerarLink, sacarIntegrante } from './acciones'
+import { FormularioNombre } from './FormularioNombre'
+
+export default async function Integrantes({ params }: { params: Promise<{ viajeId: string }> }) {
+  const { viajeId } = await params
+  const supabase = await crearClienteServidor()
+  const usuario = await usuarioActual()
+  const { data: lista } = await supabase.from('integrantes').select('id, usuario_id, nombre, rol').eq('viaje_id', viajeId).order('nombre')
+  const integrantes = lista ?? []
+  const yo = integrantes.find((i) => i.usuario_id === usuario?.id)
+  const organiza = yo?.rol === 'organizador'
+
+  let link = ''
+  if (organiza) {
+    const { data } = await supabase.from('invitaciones').select('token').eq('viaje_id', viajeId).maybeSingle()
+    const h = await headers()
+    if (data) link = `${h.get('x-forwarded-proto') ?? 'http'}://${h.get('host')}/invitacion/${data.token}`
+  }
+
+  return (
+    <>
+      <div className="sec"><h2>Integrantes</h2></div>
+      <ul style={{ listStyle: 'none', padding: 0, display: 'grid', gap: 12 }}>
+        {integrantes.map((i) => (
+          <li key={i.id} style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 12 }}>
+            <span>
+              {i.nombre}{i.usuario_id === usuario?.id && ' (vos)'}
+              {i.rol === 'organizador' && <span className="mute sm"> organiza</span>}
+            </span>
+            {organiza && i.rol !== 'organizador' && (
+              <Confirmar
+                titulo="Sacá del viaje"
+                texto={`¿Sacamos a ${i.nombre} del viaje?`}
+                confirmar="Sacá del viaje"
+                accion={sacarIntegrante.bind(null, viajeId, i.id)}
+              />
+            )}
+          </li>
+        ))}
+      </ul>
+      {organiza && link && (
+        <div style={{ display: 'grid', gap: 12, margin: '24px 0' }}>
+          <p className="code">{link}</p>
+          <CopiarLink link={link} />
+          <p className="mute sm">Mandáselo a quien viaja con vos. Entra con su cuenta y queda en el viaje.</p>
+          <Confirmar
+            titulo="Generá un link nuevo"
+            texto="¿Generamos un link nuevo? El link anterior deja de funcionar."
+            confirmar="Generá un link nuevo"
+            accion={regenerarLink.bind(null, viajeId)}
+          />
+          <p className="mute sm">El link anterior deja de funcionar.</p>
+        </div>
+      )}
+      {yo && <FormularioNombre viajeId={viajeId} nombre={yo.nombre} />}
+    </>
+  )
+}

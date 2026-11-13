@@ -11,7 +11,11 @@ export function Confirmar({ titulo, texto, confirmar, accion }: {
   accion: () => Promise<Estado | void>
 }) {
   const dialogo = useRef<HTMLDialogElement>(null)
-  const [estado, enviar, pendiente] = useActionState<Estado, FormData>(async () => (await accion()) ?? null, null)
+  const [estado, enviar, pendiente] = useActionState<Estado, FormData>(async () => {
+    const r = (await accion()) ?? null
+    if (!r) dialogo.current?.close()
+    return r
+  }, null)
   return (
     <>
       <button type="button" className="btn" onClick={() => dialogo.current?.showModal()}>{titulo}</button>
