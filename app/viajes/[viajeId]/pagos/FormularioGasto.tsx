@@ -6,10 +6,11 @@ import { CATEGORIAS } from '@/lib/pagos/leer'
 import { formatNumero, MONEDAS, parseMonto } from '@/lib/plata'
 import type { EstadoGastoForm } from './acciones'
 
-export function FormularioGasto({ accion, inicial, boton }: {
+export function FormularioGasto({ accion, inicial, boton, monedaFija }: {
   accion: (prev: EstadoGastoForm, form: FormData) => Promise<EstadoGastoForm>
   inicial: Record<string, string>
   boton: string
+  monedaFija?: boolean
 }) {
   const [estado, enviar, pendiente] = useActionState(accion, null)
   const e = estado?.errores ?? {}
@@ -28,12 +29,22 @@ export function FormularioGasto({ accion, inicial, boton }: {
       <div className="pair">
         <Campo etiqueta="Total" name="total" inputMode="decimal" defaultValue={v('total')} error={e.total}
           onBlur={(ev) => { const n = parseMonto(ev.currentTarget.value); if (n !== null) ev.currentTarget.value = formatNumero(n) }} />
-        <label className="field">
-          <span>Moneda</span>
-          <select name="moneda" defaultValue={v('moneda')}>
-            {MONEDAS.map((m) => <option key={m}>{m}</option>)}
-          </select>
-        </label>
+        {monedaFija ? (
+          <div className="field">
+            <span>Moneda</span>
+            <p>{v('moneda')}</p>
+            <input type="hidden" name="moneda" value={v('moneda')} />
+            <small className="mute">Tiene pagos cargados: no se puede cambiar la moneda.</small>
+          </div>
+        ) : (
+          <label className="field">
+            <span>Moneda</span>
+            <select name="moneda" defaultValue={v('moneda')}>
+              {MONEDAS.map((m) => <option key={m}>{m}</option>)}
+            </select>
+            {e.moneda && <small role="alert">{e.moneda}</small>}
+          </label>
+        )}
       </div>
       <div className="field">
         <Campo etiqueta="Fecha límite de pago (opcional)" name="fecha_limite" type="date" defaultValue={v('fecha_limite')} error={e.fecha_limite} />

@@ -30,13 +30,14 @@ export default async function Pagos({ params }: { params: Promise<{ viajeId: str
       {vencen.map((c) => (
         <TiraVence key={c.id} id={c.id} plazo={c.plazo} concepto={c.concepto} faltaCents={c.faltaCents} moneda={c.moneda} />
       ))}
-      <div className="sec"><h2>Total cargado</h2>{totales.length === 1 && <span className="lbl">{ROTULO[totales[0].moneda] ?? totales[0].moneda}</span>}</div>
+      <div className="sec"><h2>Total cargado</h2></div>
       <div className="top2">
         <div className="side">
           {!totales.length && <p className="mute">Todavía no hay gastos. Cuando reserven algo con precio, aparece acá.</p>}
           {totales.map((t, i) => (
             <section key={t.moneda} className="pass owed" aria-label={`Total en ${t.moneda}`}>
               <div className="main">
+                <span className="lbl">{ROTULO[t.moneda] ?? t.moneda}</span>
                 <p className="say">Falta pagar <span className="hero">{formatMonto(t.faltaCents, t.moneda)}</span> de {formatMonto(t.totalCents, t.moneda)}.</p>
                 <p className="mute sm">
                   Ya pagaron {formatMonto(t.pagadoCents, t.moneda)}.

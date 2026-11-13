@@ -2,7 +2,7 @@
 
 import { revalidatePath } from 'next/cache'
 import { redirect } from 'next/navigation'
-import { leerGasto } from '@/lib/pagos/leer'
+import { errorMoneda, leerGasto } from '@/lib/pagos/leer'
 import { crearClienteServidor } from '@/lib/supabase/server'
 
 export type EstadoGastoForm = { ok: false; errores: Record<string, string>; valores?: Record<string, string> } | null
@@ -35,6 +35,10 @@ export async function editarGasto(
   if (!viaje) return { ok: false, errores: { general: 'No encontramos el viaje.' } }
   const r = leerGasto(form, viaje.moneda)
   if (!r.ok) return { ...r, valores: valoresDe(form) }
+  const { data: actual } = await supabase.from('gastos').select('moneda, pagos(id)').eq('id', gastoId).eq('viaje_id', viajeId).maybeSingle()
+  if (!actual) return { ok: false, errores: { general: 'No encontramos el gasto.' }, valores: valoresDe(form) }
+  const bloqueo = errorMoneda(actual.pagos.length > 0, actual.moneda, r.fila.moneda)
+  if (bloqueo) return { ok: false, errores: { moneda: bloqueo }, valores: valoresDe(form) }
   const { error, count } = await supabase.from('gastos').update(r.fila, { count: 'exact' }).eq('id', gastoId).eq('viaje_id', viajeId)
   if (error || !count) return { ok: false, errores: { general: 'No pudimos guardar los cambios. Probá de nuevo.' }, valores: valoresDe(form) }
   revalidatePath(`/viajes/${viajeId}`, 'layout')

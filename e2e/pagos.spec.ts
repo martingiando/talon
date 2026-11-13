@@ -48,4 +48,14 @@ test('compras, totales y costo agregado a una reserva', async ({ page }) => {
   await expect(page.locator('article', { hasText: 'Vuelo ida' })).toBeVisible()
   await expect(page.getByRole('region', { name: 'Total en USD' })).toContainText('USD 2.120,23')
   await expect(page.getByText('Sin costo cargado')).toHaveCount(0)
+
+  // un gasto en pesos suma un segundo pase, cada uno con su rótulo
+  await page.goto(`${pagos}/gasto/nuevo`)
+  await page.getByLabel('Qué es').fill('Taxi')
+  await page.getByLabel('Total').fill('5.000')
+  await page.getByLabel('Moneda').selectOption('ARS')
+  await page.getByRole('button', { name: 'Guardá el gasto' }).click()
+  await expect(page).toHaveURL(pagos)
+  await expect(page.getByRole('region', { name: 'Total en USD' }).getByText('En dólares')).toBeVisible()
+  await expect(page.getByRole('region', { name: 'Total en ARS' }).getByText('En pesos')).toBeVisible()
 })

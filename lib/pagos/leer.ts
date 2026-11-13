@@ -33,3 +33,7 @@ export function leerGasto(form: FormData, monedaViaje: string): ResultadoFormula
   if (Object.keys(errores).length) return { ok: false, errores }
   return { ok: true, fila: { concepto, categoria, total_cents: n!, moneda, fecha_limite: fecha || null } }
 }
+
+/** Con pagos cargados la moneda no cambia: sus montos y equivalentes están en la moneda vieja. */
+export const errorMoneda = (tienePagos: boolean, actual: string, enviada: string): string | null =>
+  tienePagos && enviada !== actual ? 'Tiene pagos cargados: no se puede cambiar la moneda.' : null
