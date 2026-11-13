@@ -1,0 +1,8 @@
+# Dependencias y builds
+node_modules/
+.next/
+.vercel/
+
+# Secretos y config local
+.env*.local
+.claude/settings.local.json

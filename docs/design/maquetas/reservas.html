@@ -1,0 +1,175 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Reservas · Orlando + Miami · Talón</title>
+<link rel="icon" href="../../../brand/talon-mark.svg">
+<link rel="stylesheet" href="talon.css">
+<style>
+  .actions{padding-top:16px}
+  .res .main{gap:6px}
+  .inc{display:grid;gap:6px;border-top:1px dashed var(--rule);margin-top:6px;padding-top:10px;font-size:15px}
+  .inc li{display:grid;grid-template-columns:1fr auto;gap:2px 10px;align-items:baseline}
+  .cmp{scroll-margin-top:84px;grid-template-columns:1fr}
+  .cmp .main{gap:12px}
+  .cmp table{width:100%;border-collapse:collapse;table-layout:fixed;font-size:14px;line-height:1.35}
+  .cmp thead th{text-align:left;vertical-align:bottom;padding:0 8px 8px;font-weight:600}
+  .cmp thead a{display:block;font-weight:400;font-size:var(--t-s);color:var(--ink2);margin-top:2px}
+  .cmp .cap th{text-align:left;padding:10px 8px 2px;border-top:1px solid var(--rule)}
+  .cmp td{vertical-align:top;padding:0 8px 8px}
+  .cmp td + td,.cmp thead th + th{border-left:1.5px dashed var(--rule)}
+  .cmp td b{font-size:var(--t-b)}
+  .cmp tfoot td{padding-top:12px;border-top:1px solid var(--rule)}
+  .cmp tfoot .btn{width:100%;padding:0 6px;font-size:15px}
+  @media (min-width:768px){ .cmp tfoot .btn{width:auto;min-width:140px;padding:0 20px;font-size:var(--t-b)} }
+  .best{display:block;color:var(--ink2);font-size:var(--t-s)}
+  .two{display:grid;gap:0 24px;align-items:start}
+  @media (min-width:768px){ .two{grid-template-columns:1fr 1fr} }
+  .past{margin-top:12px}
+  .past .pass{margin-top:8px}
+</style>
+</head>
+<body>
+<header class="bar">
+  <a class="brand" href="index.html"><img src="../../../brand/talon-mark.svg" alt="Talón"><span aria-hidden="true">Talón</span></a>
+  <h1 class="trip">Orlando + Miami</h1>
+  <nav class="tabs" aria-label="Secciones del viaje">
+    <a href="index.html">Resumen</a><a href="dias.html">Días</a><a href="reservas.html" aria-current="page">Reservas</a><a href="pagos.html">Pagos</a>
+  </nav>
+</header>
+
+<main class="wrap">
+  <div class="actions"><a class="btn solid" href="#">Agregá una reserva</a><a class="btn" href="#">Importá un mail o PDF</a></div>
+
+  <div class="sec"><h2>Por decidir</h2><span class="lbl">1 grupo</span></div>
+  <section class="pass cmp" id="auto" aria-labelledby="auto-t">
+    <div class="main">
+      <div class="row"><h3 class="title" id="auto-t">Alquiler de auto · Orlando → Miami</h3></div>
+      <span class="mute sm" style="margin-top:-8px">14 al 18 de sep · 3 opciones</span>
+      <table>
+        <thead><tr>
+          <th scope="col">Agencia A<a href="#">Ver en la web</a></th>
+          <th scope="col">Agencia B<a href="#">Ver en la web</a></th>
+          <th scope="col">Agencia C<a href="#">Ver en la web</a></th>
+        </tr></thead>
+        <tbody>
+          <tr class="cap"><th colspan="3" scope="colgroup" class="lbl">Precio total</th></tr>
+          <tr><td><b>USD 312</b></td><td><b>USD 268</b><span class="best">la más barata</span></td><td><b>USD 405</b></td></tr>
+          <tr class="cap"><th colspan="3" scope="colgroup" class="lbl">Auto</th></tr>
+          <tr><td>Compacto</td><td>Económico</td><td>SUV</td></tr>
+          <tr class="cap"><th colspan="3" scope="colgroup" class="lbl">Incluye</th></tr>
+          <tr><td>Seguro total, km libre</td><td>Seguro básico</td><td>Seguro total, km libre, peajes</td></tr>
+          <tr class="cap"><th colspan="3" scope="colgroup" class="lbl">Retiro</th></tr>
+          <tr><td>Hotel Universal, 14 sep 11:00</td><td>Aeropuerto de Orlando, 14 sep 10:00</td><td>Hotel Universal, 14 sep 11:00</td></tr>
+          <tr class="cap"><th colspan="3" scope="colgroup" class="lbl">Devolución</th></tr>
+          <tr><td>Aeropuerto de Miami, 18 sep</td><td>Aeropuerto de Miami, 18 sep</td><td>Hotel RIU, Miami, 18 sep</td></tr>
+        </tbody>
+        <tfoot><tr>
+          <td><button class="btn" type="button" aria-label="Reservá la agencia A">Reservá</button></td>
+          <td><button class="btn" type="button" aria-label="Reservá la agencia B">Reservá</button></td>
+          <td><button class="btn" type="button" aria-label="Reservá la agencia C">Reservá</button></td>
+        </tr></tfoot>
+      </table>
+      <p class="sm mute">Al reservar una, las otras dos pasan a descartadas. Podés volver atrás.</p>
+    </div>
+  </section>
+
+  <div class="two">
+    <div>
+      <div class="sec"><h2>Paquetes</h2><span class="lbl">2</span></div>
+      <article class="pass res" data-compra="disney" aria-labelledby="r-disney">
+        <div class="main">
+          <h3 class="title" id="r-disney">Disney</h3>
+          <span class="mute sm">Paquete · 6 al 10 de sep · Walt Disney World</span>
+          <span class="sm mute">Código <span class="code">4471023</span></span>
+          <ul class="inc">
+            <li><span>Art of Animation, habitación Little Mermaid</span><span class="lbl">alojamiento</span></li>
+            <li><span>3-Day Ticket, un parque por día</span><span class="lbl">entradas</span></li>
+            <li class="mute">También incluye Memory Maker</li>
+          </ul>
+        </div>
+        <div class="stub">
+          <span class="lbl" data-when="debe">Falta</span>
+          <b class="amt" data-when="debe" data-v="falta">USD 1.545,60</b>
+          <span class="lbl" data-when="listo">Pago completo</span>
+          <span class="holes" aria-hidden="true"><i class="p"></i><i class="p"></i><i class="p"></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span>
+          <span class="sm mute" data-when="debe">de USD 2.305,76</span>
+        </div>
+      </article>
+      <article class="pass res" data-compra="universal" aria-labelledby="r-universal">
+        <div class="main">
+          <h3 class="title" id="r-universal">Universal</h3>
+          <span class="mute sm">Paquete · 10 al 14 de sep · Universal Orlando</span>
+          <span class="sm mute">Código <span class="code">UO-88214</span></span>
+          <ul class="inc">
+            <li><span>Endless Summer, Surfside Inn and Suites</span><span class="lbl">alojamiento</span></li>
+            <li><span>2 días park to park</span><span class="lbl">entradas</span></li>
+            <li class="mute">También incluye 2 días de Express Unlimited</li>
+          </ul>
+        </div>
+        <div class="stub">
+          <span class="lbl" data-when="debe">Falta</span>
+          <b class="amt" data-when="debe" data-v="falta">USD 954,20</b>
+          <span class="lbl" data-when="listo">Pago completo</span>
+          <span class="holes" aria-hidden="true"><i class="p"></i><i class="p"></i><i class="p"></i><i class="p"></i><i class="p"></i><i></i><i></i><i></i><i></i><i></i></span>
+          <span class="sm mute" data-when="debe">de USD 1.942,20</span>
+        </div>
+      </article>
+    </div>
+
+    <div>
+      <div class="sec"><h2>Transporte</h2><span class="lbl">2</span></div>
+      <article class="pass res"><div class="main">
+        <div class="row"><h3 class="title">Buenos Aires → Miami</h3><span class="sm mute">Avión</span></div>
+        <span class="mute sm">Sáb 4 de sep · llega 16:15 · código <span class="code">KQ7M2P</span></span>
+        <span class="sm mute">Sin costo cargado · <a href="#">Agregá el costo</a></span>
+      </div></article>
+      <article class="pass res"><div class="main">
+        <div class="row"><h3 class="title">Miami → Buenos Aires</h3><span class="sm mute">Avión</span></div>
+        <span class="mute sm">Sáb 18 de sep · código <span class="code">KQ7M2P</span></span>
+        <span class="sm mute">Sin costo cargado · <a href="#">Agregá el costo</a></span>
+      </div></article>
+
+      <div class="sec"><h2>Alojamiento</h2><span class="lbl">2</span></div>
+      <article class="pass res"><div class="main">
+        <div class="row"><h3 class="title">Airbnb Aventura</h3><span class="sm mute">Miami</span></div>
+        <span class="mute sm">4 al 6 de sep · 2 noches · código <span class="code">HM4XQ2</span></span>
+        <span class="sm mute">Sin costo cargado · <a href="#">Agregá el costo</a></span>
+      </div></article>
+      <article class="pass res" data-compra="riu" aria-labelledby="r-riu">
+        <div class="main">
+          <h3 class="title" id="r-riu">Hotel RIU</h3>
+          <span class="mute sm">14 al 18 de sep · Miami · 4 noches</span>
+          <span class="sm mute">Código <span class="code">RZ51902</span> · se paga 7 días antes</span>
+        </div>
+        <div class="stub">
+          <span class="lbl" data-when="debe">Falta</span>
+          <b class="amt" data-when="debe" data-v="falta">USD 920,23</b>
+          <span class="lbl" data-when="listo">Pago completo</span>
+          <span class="holes" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span>
+          <span class="sm mute" data-when="debe">de USD 920,23</span>
+        </div>
+      </article>
+
+      <details class="past">
+        <summary>Otros hoteles que miraron para Miami (2)</summary>
+        <article class="pass res"><div class="main">
+          <div class="row"><h3 class="title struck">Hotel en Brickell</h3><span class="tag desc">Descartada</span></div>
+          <span class="mute sm">USD 1.180 · 14 al 18 de sep · reviews regulares</span>
+          <a class="sm" href="#">Volver a opción</a>
+        </div></article>
+        <article class="pass res"><div class="main">
+          <div class="row"><h3 class="title struck">Hotel en Mid-Beach</h3><span class="tag desc">Descartada</span></div>
+          <span class="mute sm">USD 1.045 · 14 al 18 de sep · lejos de todo</span>
+          <a class="sm" href="#">Volver a opción</a>
+        </div></article>
+      </details>
+    </div>
+  </div>
+
+  <p class="note">Las opciones de auto, los hoteles descartados y los códigos de reserva son de ejemplo. Lo que tiene plata lleva talón; lo que todavía no tiene costo, no.</p>
+</main>
+<script src="talon.js"></script>
+</body>
+</html>

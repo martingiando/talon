@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Días · Orlando + Miami · Talón</title>
+<link rel="icon" href="../../../brand/talon-mark.svg">
+<link rel="stylesheet" href="talon.css">
+<style>
+  .days{display:grid;gap:10px}
+  .dhead{padding:16px 4px 4px;display:grid;gap:4px;align-content:end}
+  .dhead h2{font:700 14px/1.1 "Barlow Condensed";text-transform:uppercase;letter-spacing:.08em}
+  .day{background:var(--pass);border-radius:var(--r);box-shadow:var(--shadow);overflow:hidden;display:grid;grid-template-columns:64px 1fr;align-content:start;scroll-margin-top:84px}
+  .day::before{content:"";grid-column:1/-1;height:6px;background:var(--c)}
+  .date{padding:10px 0 12px 14px;display:grid;align-content:start;gap:0}
+  .date .hero{font-size:30px}
+  .body{padding:10px 14px 12px 0;display:grid;gap:6px;align-content:start}
+  .day ul{display:grid;gap:4px}
+  .day li{line-height:1.35}
+  .t{font-weight:700;margin-right:6px}
+  .day li a{text-decoration:none}
+  .day li a:hover{text-decoration:underline}
+  .via{color:var(--ink2);font-size:var(--t-s)}
+  .day.empty{background:transparent;box-shadow:none;border:1.5px dashed var(--dash)}
+  .add{justify-self:start;font-weight:600;font-size:var(--t-s);color:var(--ink2)}
+  .day:not(.empty) .add{display:none}
+  @media (min-width:768px) and (max-width:1023px){ .days{grid-template-columns:1fr 1fr} .dhead{grid-column:1/-1} }
+  @media (min-width:1024px){
+    .days{grid-template-columns:repeat(7,1fr);padding-top:16px}
+    .dhead{grid-column:1/6;padding:4px 4px 0;align-content:start}
+    .day{grid-template-columns:1fr;min-height:168px}
+    .date{padding:8px 12px 0;display:flex;align-items:baseline;gap:6px}
+    .date .hero{font-size:26px}
+    .body{padding:6px 12px 12px}
+    .day li{font-size:15px}
+    .day:not(.empty) .add{display:block;opacity:0;transition:opacity .15s}
+    .day:hover .add,.day:focus-within .add{opacity:1}
+  }
+</style>
+</head>
+<body>
+<header class="bar">
+  <a class="brand" href="index.html"><img src="../../../brand/talon-mark.svg" alt="Talón"><span aria-hidden="true">Talón</span></a>
+  <h1 class="trip">Orlando + Miami</h1>
+  <nav class="tabs" aria-label="Secciones del viaje">
+    <a href="index.html">Resumen</a><a href="dias.html" aria-current="page">Días</a><a href="reservas.html">Reservas</a><a href="pagos.html">Pagos</a>
+  </nav>
+</header>
+
+<main class="wrap">
+  <div class="days">
+    <div class="dhead">
+      <h2>4 al 18 de septiembre</h2>
+      <p class="mute sm">15 días: 8 en Orlando y 7 en Miami. La ciudad de cada día sale de dónde duermen esa noche.</p>
+    </div>
+
+    <article class="day mia" id="d4"><div class="date"><span class="lbl">sáb</span><span class="hero">4</span></div><div class="body"><span class="city mia">Miami</span><ul>
+      <li><a href="reservas.html"><span class="t">16:15</span>Llegada a Miami<span class="vh"> (de una reserva)</span></a></li>
+      <li><a href="reservas.html">Check-in Airbnb Aventura<span class="vh"> (de una reserva)</span></a></li>
+    </ul><a class="add" href="#">Agregá un plan</a></div></article>
+    <article class="day mia" id="d5"><div class="date"><span class="lbl">dom</span><span class="hero">5</span></div><div class="body"><span class="city mia">Miami</span><ul>
+      <li>Aventura Mall</li>
+    </ul><a class="add" href="#">Agregá un plan</a></div></article>
+
+    <article class="day orl" id="d6"><div class="date"><span class="lbl">lun</span><span class="hero">6</span></div><div class="body"><span class="city orl">Orlando</span><ul>
+      <li><a href="reservas.html"><span class="t">10:00</span>Checkout Airbnb Aventura<span class="vh"> (de una reserva)</span></a></li>
+      <li>Viaje a Orlando</li>
+      <li><a href="reservas.html"><span class="t">15:00</span>Check-in Disney<span class="vh"> (de una reserva)</span></a></li>
+    </ul><a class="add" href="#">Agregá un plan</a></div></article>
+    <article class="day orl" id="d7"><div class="date"><span class="lbl">mar</span><span class="hero">7</span></div><div class="body"><span class="city orl">Orlando</span><ul>
+      <li>Magic Kingdom <span class="via">· entrada Disney, día 1</span></li>
+    </ul><a class="add" href="#">Agregá un plan</a></div></article>
+    <article class="day orl" id="d8"><div class="date"><span class="lbl">mié</span><span class="hero">8</span></div><div class="body"><span class="city orl">Orlando</span><ul>
+      <li>Animal Kingdom <span class="via">· entrada Disney, día 2</span></li>
+    </ul><a class="add" href="#">Agregá un plan</a></div></article>
+    <article class="day orl" id="d9"><div class="date"><span class="lbl">jue</span><span class="hero">9</span></div><div class="body"><span class="city orl">Orlando</span><ul>
+      <li>Hollywood Studios <span class="via">· entrada Disney, día 3</span></li>
+    </ul><a class="add" href="#">Agregá un plan</a></div></article>
+    <article class="day orl" id="d10"><div class="date"><span class="lbl">vie</span><span class="hero">10</span></div><div class="body"><span class="city orl">Orlando</span><ul>
+      <li><a href="reservas.html"><span class="t">11:00</span>Checkout Disney<span class="vh"> (de una reserva)</span></a></li>
+      <li><a href="reservas.html"><span class="t">16:00</span>Check-in Universal<span class="vh"> (de una reserva)</span></a></li>
+      <li>Shopping</li>
+    </ul><a class="add" href="#">Agregá un plan</a></div></article>
+    <article class="day orl" id="d11"><div class="date"><span class="lbl">sáb</span><span class="hero">11</span></div><div class="body"><span class="city orl">Orlando</span><ul>
+      <li>Shopping</li>
+    </ul><a class="add" href="#">Agregá un plan</a></div></article>
+    <article class="day orl" id="d12"><div class="date"><span class="lbl">dom</span><span class="hero">12</span></div><div class="body"><span class="city orl">Orlando</span><ul>
+      <li>Universal Studios <span class="via">· entrada Universal, día 1</span></li>
+    </ul><a class="add" href="#">Agregá un plan</a></div></article>
+
+    <article class="day orl" id="d13"><div class="date"><span class="lbl">lun</span><span class="hero">13</span></div><div class="body"><span class="city orl">Orlando</span><ul>
+      <li>Islands of Adventure <span class="via">· entrada Universal, día 2</span></li>
+    </ul><a class="add" href="#">Agregá un plan</a></div></article>
+    <article class="day mia" id="d14"><div class="date"><span class="lbl">mar</span><span class="hero">14</span></div><div class="body"><span class="city mia">Miami</span><ul>
+      <li><a href="reservas.html"><span class="t">11:00</span>Checkout Universal<span class="vh"> (de una reserva)</span></a></li>
+      <li>Viaje a Miami</li>
+      <li><a href="reservas.html"><span class="t">15:00</span>Check-in Hotel RIU<span class="vh"> (de una reserva)</span></a></li>
+    </ul><a class="add" href="#">Agregá un plan</a></div></article>
+    <article class="day mia empty" id="d15"><div class="date"><span class="lbl">mié</span><span class="hero">15</span></div><div class="body"><span class="city mia">Miami</span><span class="mute">Día libre</span><a class="add" href="#">Agregá un plan</a></div></article>
+    <article class="day mia empty" id="d16"><div class="date"><span class="lbl">jue</span><span class="hero">16</span></div><div class="body"><span class="city mia">Miami</span><span class="mute">Día libre</span><a class="add" href="#">Agregá un plan</a></div></article>
+    <article class="day mia empty" id="d17"><div class="date"><span class="lbl">vie</span><span class="hero">17</span></div><div class="body"><span class="city mia">Miami</span><span class="mute">Día libre</span><a class="add" href="#">Agregá un plan</a></div></article>
+    <article class="day mia" id="d18"><div class="date"><span class="lbl">sáb</span><span class="hero">18</span></div><div class="body"><span class="city mia">Miami</span><ul>
+      <li><a href="reservas.html"><span class="t">12:00</span>Checkout Hotel RIU<span class="vh"> (de una reserva)</span></a></li>
+      <li><a href="reservas.html">Vuelta a Buenos Aires<span class="vh"> (de una reserva)</span></a></li>
+    </ul><a class="add" href="#">Agregá un plan</a></div></article>
+  </div>
+
+  <p class="note">Lo que sale de una reserva (llegadas, check-in, checkout) se toca para ver la reserva y no se mueve a mano. Los planes propios se pasan de un día a otro arrastrándolos o con "Mover a otro día", que también funciona con teclado. Horarios de check-in y checkout de ejemplo.</p>
+</main>
+</body>
+</html>

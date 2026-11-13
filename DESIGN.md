@@ -1,0 +1,398 @@
+---
+name: Talón
+description: Viajes en pareja como pasajes con talón; el talón dice cuánto falta pagar.
+colors:
+  ink: "#161616"
+  ink-soft: "#4A4F4C"
+  hall: "#E3E6E4"
+  cartulina: "#FBFBF9"
+  field-white: "#FFFFFF"
+  rule: "#C9CDCA"
+  dash: "#747A76"
+  band: "#5BA4D9"
+  due: "#E8A317"
+  city-orlando: "#7C6BB0"
+  city-miami: "#D9668A"
+typography:
+  display:
+    fontFamily: "Barlow Condensed, sans-serif"
+    fontSize: "30px"
+    fontWeight: 700
+    lineHeight: 1.05
+    letterSpacing: "-0.01em"
+  display-wide:
+    fontFamily: "Barlow Condensed, sans-serif"
+    fontSize: "36px"
+    fontWeight: 700
+    lineHeight: 1.05
+    letterSpacing: "-0.01em"
+  wordmark:
+    fontFamily: "Barlow Condensed, sans-serif"
+    fontSize: "22px"
+    fontWeight: 700
+    lineHeight: 1.1
+  title:
+    fontFamily: "Barlow, system-ui, sans-serif"
+    fontSize: "19px"
+    fontWeight: 600
+    lineHeight: 1.2
+    letterSpacing: "-0.005em"
+  title-wide:
+    fontFamily: "Barlow, system-ui, sans-serif"
+    fontSize: "20px"
+    fontWeight: 600
+    lineHeight: 1.2
+    letterSpacing: "-0.005em"
+  body:
+    fontFamily: "Barlow, system-ui, sans-serif"
+    fontSize: "16px"
+    fontWeight: 400
+    lineHeight: 1.45
+    fontFeature: "tnum"
+  body-sm:
+    fontFamily: "Barlow, system-ui, sans-serif"
+    fontSize: "15px"
+    fontWeight: 400
+    lineHeight: 1.4
+    fontFeature: "tnum"
+  tab:
+    fontFamily: "Barlow Condensed, sans-serif"
+    fontSize: "15px"
+    fontWeight: 600
+    lineHeight: 1
+    letterSpacing: "0.06em"
+  section:
+    fontFamily: "Barlow Condensed, sans-serif"
+    fontSize: "14px"
+    fontWeight: 700
+    lineHeight: 1.1
+    letterSpacing: "0.08em"
+  label:
+    fontFamily: "Barlow Condensed, sans-serif"
+    fontSize: "13px"
+    fontWeight: 600
+    lineHeight: 1.25
+    letterSpacing: "0.03em"
+  code:
+    fontFamily: "Red Hat Mono, monospace"
+    fontSize: "13px"
+    fontWeight: 500
+    lineHeight: 1
+    letterSpacing: "0.04em"
+rounded:
+  line: "2px"
+  tag: "3px"
+  highlight: "4px"
+  pass: "6px"
+  sheet: "14px"
+  pill: "999px"
+spacing:
+  hair: "4px"
+  xs: "8px"
+  sm: "12px"
+  md: "16px"
+  lg: "24px"
+  sec: "28px"
+components:
+  button:
+    backgroundColor: "{colors.cartulina}"
+    textColor: "{colors.ink}"
+    typography: "{typography.body}"
+    rounded: "{rounded.pass}"
+    padding: "0 16px"
+    height: "44px"
+  button-hover:
+    backgroundColor: "{colors.ink}"
+    textColor: "{colors.cartulina}"
+  button-solid:
+    backgroundColor: "{colors.ink}"
+    textColor: "{colors.cartulina}"
+    typography: "{typography.body}"
+    rounded: "{rounded.pass}"
+    padding: "0 16px"
+    height: "44px"
+  pass:
+    backgroundColor: "{colors.cartulina}"
+    textColor: "{colors.ink}"
+    rounded: "{rounded.pass}"
+    padding: "14px 16px"
+  stub:
+    backgroundColor: "{colors.cartulina}"
+    textColor: "{colors.ink}"
+    padding: "14px 9px 14px 11px"
+    width: "140px"
+  hole:
+    size: "10px"
+    rounded: "{rounded.pill}"
+  tag-descartada:
+    textColor: "{colors.ink-soft}"
+    typography: "{typography.label}"
+    rounded: "{rounded.tag}"
+    padding: "0 7px"
+    height: "22px"
+  due-strip:
+    backgroundColor: "{colors.ink}"
+    textColor: "{colors.cartulina}"
+    rounded: "{rounded.pass}"
+    padding: "12px 16px"
+  free-strip:
+    textColor: "{colors.ink}"
+    rounded: "{rounded.pass}"
+    padding: "12px 16px"
+  chip:
+    backgroundColor: "{colors.field-white}"
+    textColor: "{colors.ink}"
+    rounded: "{rounded.pill}"
+    padding: "0 16px"
+    height: "44px"
+  chip-selected:
+    backgroundColor: "{colors.ink}"
+    textColor: "{colors.cartulina}"
+  field:
+    backgroundColor: "{colors.field-white}"
+    textColor: "{colors.ink}"
+    typography: "{typography.body}"
+    rounded: "{rounded.pass}"
+    padding: "0 12px"
+    height: "48px"
+  tab:
+    textColor: "{colors.ink-soft}"
+    typography: "{typography.tab}"
+    height: "48px"
+  tab-active:
+    textColor: "{colors.ink}"
+  sheet:
+    backgroundColor: "{colors.cartulina}"
+    textColor: "{colors.ink}"
+    rounded: "{rounded.sheet}"
+    padding: "16px"
+    width: "520px"
+  toast:
+    backgroundColor: "{colors.ink}"
+    textColor: "{colors.cartulina}"
+    rounded: "{rounded.pass}"
+    padding: "6px 6px 6px 16px"
+---
+
+# Design System: Talón
+
+Este documento describe lo que está construido en las maquetas (`docs/design/maquetas/`: `talon.css`, `talon.js` y las cinco pantallas). Es el sistema que tiene que seguir la implementación en Next.js. Los tokens del encabezado son normativos. En la implementación van como propiedades CSS en `:root`, con los mismos nombres que usan las maquetas (`--ground`, `--pass`, `--ink`, `--ink2`, `--rule`, `--dash`, `--band`, `--due`, `--t-s`, `--t-b`, `--t-m`, `--t-l`, `--r`, `--shadow`, `--ease`), y cada ciudad suma su propia variable.
+
+## Overview
+
+**Creative North Star: "El pasaje con talón"**
+
+Cada compra del viaje es un pasaje de cartulina apoyado sobre el gris de un hall de aeropuerto o de una terminal de micros. Si la compra tiene plata, lleva a la derecha un talón separado por una línea punteada. El talón dice cuánto falta pagar, y sus agujeros se perforan a medida que pagan. Fuera de eso, el pasaje no decora nada. Lo que no tiene plata no lleva talón, y la marca de un estado nunca es un círculo.
+
+La densidad es la de un horario de bolsillo. Mucha información por pantalla, con jerarquía de peso, tamaño e inversión (tinta sobre cartulina, cartulina sobre tinta). No usa grillas de planilla ni pilas de etiquetas. Los datos se dicen en frases conversadas ("Les falta pagar USD 3.420,03 de USD 5.168,19 cargados"), con fechas naturales y voseo. El color es escaso y siempre significa algo: celeste para el viaje y lo recién cambiado, ámbar para lo que vence y un color por ciudad.
+
+Hay un solo momento animado, la carga de un pago. Los montos cuentan hasta el valor nuevo, los agujeros se perforan uno por uno, el pase queda con borde celeste y aparece "Deshacer". El resto de la app se queda quieta.
+
+**Key Characteristics:**
+- Pases de cartulina con sombra corta sobre un fondo gris frío. Sin tarjetas dentro de tarjetas.
+- El talón aparece solo donde hay plata. Muestra "Falta X", los agujeros por décimo pagado y "de Y".
+- Los estados se dicen con palabras y forma, nunca solo con color ni con círculos.
+- Barlow para leer, Barlow Condensed para montos, rótulos y pestañas, y Red Hat Mono solo para códigos de reserva.
+- Todos los montos llevan moneda, formato es-AR y cifras tabulares.
+- Funciona igual en celular, tablet y compu. Las pestañas van abajo en celular y arriba desde 768px.
+
+## Colors
+
+La paleta es casi monocroma (tinta, cartulina y gris de hall), con tres acentos de uso exclusivo y una paleta abierta de colores por ciudad.
+
+### Primary
+- **Tinta térmica** (`ink`, #161616): todo el texto principal, el borde de los botones, los agujeros perforados, el foco visible y la superficie invertida (botón sólido, tira "Vence", aviso, error del formulario, chip elegido). La inversión jerarquiza más que el color.
+
+### Secondary
+- **Celeste de banda** (`band`, #5BA4D9): tiene dos usos y ninguno más. (1) Identidad del viaje: la banda de 6px del pase del viaje, el subrayado de la pestaña activa, la barra del logo y `::selection`. (2) La marca de "recién cambiado": el anillo de 2px del pase que acaba de cambiar (`.fresh`), el fondo del pago nuevo en el historial (celeste al 18%), el halo del campo enfocado (celeste al 40%) y el texto "Deshacer" del aviso. Sobre cartulina no alcanza 3:1 (2,61:1), así que nunca es el único portador de un dato. Siempre va acompañado de texto, de un texto oculto o de otra forma.
+
+### Tertiary
+- **Ámbar de vencimiento** (`due`, #E8A317): solo para la palabra "Vence…" dentro de la tira de vencimiento, siempre sobre tinta (8,34:1). Aparece únicamente cuando el vencimiento está a 30 días o menos. Si falta más, el vencimiento se dice en una frase normal ("Lo próximo que vence: Hotel RIU, USD 920,23, el 7 de septiembre de 2027").
+
+### Ciudades
+- **Paleta por ciudad** (`city-orlando` #7C6BB0 y `city-miami` #D9668A en las maquetas): son ejemplos. Cada ciudad del viaje recibe un color de una paleta fija y lo usa en la banda de 6px de cada día, en el rectángulo de 14×6px junto al nombre de la ciudad y en el tramo del recorrido de noches. El color de ciudad siempre va junto al nombre de la ciudad. Los colores nuevos tienen que mantener al menos 3:1 sobre cartulina (Miami queda justo, en 3,26:1) y distinguirse de `band` y de `due`.
+
+### Neutral
+- **Gris de hall** (`hall`, #E3E6E4): fondo de la página, de la barra superior y de los agujeros perforados (el agujero deja ver el fondo). También es el relleno de los campos deshabilitados.
+- **Cartulina** (`cartulina`, #FBFBF9): la superficie de los pases, de la hoja de pago y de la barra de pestañas en celular, y el texto sobre tinta.
+- **Blanco de campo** (`field-white`, #FFFFFF): solo el fondo de campos, chips y QR, para que se lean como algo que se completa o se escanea.
+- **Tinta suave** (`ink-soft`, #4A4F4C): texto secundario, rótulos y pestañas inactivas (8,06:1 sobre cartulina).
+- **Filete** (`rule`, #C9CDCA): divisores finos dentro del pase, la perforación del talón y los bordes de campos y chips en reposo. Es decorativo. Nunca lleva información sola.
+- **Punteado** (`dash`, #747A76): los bordes punteados que se apoyan sobre el fondo (tiras de días libres, días vacíos, aviso de sin conexión, ítems sin costo), el anillo de los agujeros sin perforar y la etiqueta "Descartada". Da 3,49:1 sobre hall y 4,23:1 sobre cartulina.
+
+### Named Rules
+**La regla del uso exclusivo.** El ámbar dice "vence pronto" y nada más. El celeste dice "este viaje" o "esto acaba de cambiar" y nada más. Si un color nuevo no tiene un significado único, no entra.
+
+**La regla del punteado legible.** Todo borde punteado que marca algo (un hueco, un agujero sin perforar, algo descartado) usa `dash`, que llega a 3:1 o más sobre el fondo. `rule` queda para los divisores que no comunican nada.
+
+## Typography
+
+**Display Font:** Barlow Condensed (con sans-serif)
+**Body Font:** Barlow (con system-ui, sans-serif)
+**Label/Mono Font:** Barlow Condensed para rótulos y Red Hat Mono solo para códigos de reserva
+
+**Character:** Barlow es la letra de los carteles de terminal: clara, un poco técnica y cálida a la vez. La versión condensada lleva los montos y los rótulos con la compresión de un pasaje impreso. En Next.js se cargan con `next/font/google` (Barlow 400/500/600/700, Barlow Condensed 600/700, Red Hat Mono 500).
+
+### Hierarchy
+- **Display** (700, 30px y 36px desde 1024px, 1.05): el monto principal de una pantalla ("USD 3.420,03"). En la grilla de Días, el número del día usa este estilo a 30px en celular y a 26px en la grilla semanal.
+- **Wordmark** (700, 22px, 1.1): el nombre del viaje en la barra y el wordmark "TALÓN" (que va en mayúsculas desde 768px).
+- **Title** (600, 19px y 20px desde 1024px, 1.2): el título de cada ítem (pase, día, hoja) y la cuenta regresiva ("Faltan 295 días", en Condensed 700). Las frases principales de plata usan Barlow 500 a este tamaño, con un ancho máximo de 24ch.
+- **Body** (400, 16px, 1.45): todo el texto corrido. Es el piso en celular, que se usa a pleno sol.
+- **Body chico** (400, 15px, 1.4): datos secundarios dentro de un pase (fechas, "qué incluye", historial de pagos, ítems de la grilla semanal).
+- **Tab** (600, 15px, tracking .06em, MAYÚSCULAS): las pestañas.
+- **Section** (700, 14px, tracking .08em, MAYÚSCULAS): títulos de sección ("PLATA", "POR DECIDIR") y el encabezado de Días. También es el tamaño de "Vence…" en la tira y de la tabla de comparación.
+- **Label** (600, 13px, tracking .03em, sin mayúsculas sostenidas): rótulos chicos ("Pagado", "Falta", "sáb", "Precio total"), nombres de ciudad, etiquetas de estado, el monto "de USD Y" dentro del talón y las notas.
+- **Code** (Red Hat Mono 500, 13px, tracking .04em): solo códigos de reserva (`4471023`, `KQ7M2P`).
+
+### Named Rules
+**La regla de las cifras tabulares.** Todo el cuerpo usa `font-variant-numeric: tabular-nums`, así los montos se alinean y los que cuentan en su lugar no saltan.
+
+**La regla de las mayúsculas.** Solo van en MAYÚSCULAS los títulos de sección, las pestañas y el wordmark. Ningún dato, rótulo ni botón.
+
+**La regla de la frase antes que la etiqueta.** Un dato se dice en una frase ("Desde Buenos Aires, en avión · viajan vos y Ana") y no como una pila de rótulos con valor. El rótulo chico existe solo dentro del talón, en la grilla de comparación y en la fecha del día.
+
+## Layout
+
+**Contenedor:** ancho máximo de 1180px, centrado, con 12px de margen lateral en celular y 24px desde 768px. Los pases van apilados con 12px entre sí. Cada sección abre con su título a 28px arriba y 10px abajo (16px si es la primera).
+
+**Ritmo:** 4, 8, 12, 16 y 24px. Los objetos tocables miden al menos 44px de alto (botones, pestañas en compu, chips, "Deshacer", la cruz de cerrar), y los campos y las pestañas de celular miden 48px.
+
+**Breakpoints:**
+- **Menos de 768px (celular):** una columna. La barra superior es sticky, con el logo y el nombre del viaje, y las pestañas quedan fijas abajo, sobre cartulina con filete arriba. Respetan `env(safe-area-inset-bottom)`, y el cuerpo deja 96px libres abajo para no taparse.
+- **Desde 768px (tablet):** las pestañas suben a la barra, alineadas a la derecha, y aparece el wordmark "TALÓN" con un filete vertical antes del nombre del viaje. Las páginas de dos zonas pasan a dos columnas (Resumen 1.2fr/1fr, Pagos 1.4fr/1fr, Reservas y las compras de Pagos 1fr/1fr). Días muestra dos columnas de días.
+- **Desde 1024px (compu):** el título del ítem sube a 20px y el monto a 36px. Días pasa a una grilla semanal de 7 columnas que arranca el lunes. El encabezado ocupa las columnas vacías antes del primer día, y cada día mide al menos 168px de alto.
+
+**Pestañas del viaje:** Resumen, Días, Reservas y Pagos. Durante el viaje, **Hoy reemplaza a Resumen** en la primera posición y siguen siendo cuatro. La pestaña activa se marca con `aria-current="page"`, tinta plena y un subrayado celeste de 3px.
+
+**Hoy:** sin conexión abre con un aviso punteado ("Sin conexión. Ves lo que se guardó hoy a las 08:12…"). Debajo van el pase del día con la banda de la ciudad, la tira "Vence" si corresponde, y después "Todo el día" (voucher con QR), "Esta noche" y "Mañana".
+
+### Named Rules
+**La regla del mismo producto en todas las pantallas.** Ninguna tarea queda atada a un tamaño: lo que se hace en compu se puede hacer en celular. Cambia la disposición, no lo que se puede hacer.
+
+## Elevation & Depth
+
+Casi plano. La profundidad la da la cartulina apoyada sobre el hall, con una sola sombra corta. Lo demás se jerarquiza por inversión (tinta) o por borde punteado (huecos). Los huecos no tienen sombra, porque son espacio vacío sobre el fondo.
+
+### Shadow Vocabulary
+- **Cartulina** (`box-shadow: 0 1px 2px rgba(22,22,22,.12), 0 6px 16px -10px rgba(22,22,22,.28)`): todo pase y todo día con contenido.
+- **Cartulina levantada** (`box-shadow: 0 2px 4px rgba(22,22,22,.14), 0 12px 22px -12px rgba(22,22,22,.32)` con `translateY(-1px)`): hover de un pase que es enlace.
+- **Recién cambiado** (`box-shadow: 0 0 0 2px #5BA4D9` sumado a la sombra de cartulina): el pase que cambió por la última acción.
+- **Aviso** (`box-shadow: 0 10px 30px -10px rgba(22,22,22,.5)`): solo el aviso con "Deshacer".
+- **Velos de diálogo:** tinta al 45% detrás de la hoja y al 80% detrás del QR en grande.
+
+### Named Rules
+**La regla de la sombra única.** Hay una sola sombra de reposo, y nunca va con sombras duras ni desplazadas.
+
+## Shapes
+
+Las esquinas son apenas suaves, como de cartulina cortada (6px), en pases, botones, campos y tiras. La hoja de pago usa 14px (solo arriba en celular, todas las esquinas desde 768px). Los chips y el atajo "Todo lo que falta" son píldoras. Las etiquetas de estado usan 3px y las barras de ciudad 2px.
+
+La silueta propia es el **pasaje con talón**. El talón mide 140px y lo separa del cuerpo una perforación punteada de 2px en `rule`. Tiene dos muescas semicirculares de 16px arriba y abajo, pintadas del color del hall, que muerden el pase. El voucher de Hoy usa la misma perforación en horizontal, con muescas a los costados, para separar el encabezado del QR. Ahí no hay agujeros porque no hay plata.
+
+## Components
+
+### Pase
+La unidad de todo: una cartulina con sombra corta, 6px de radio y un cuerpo con 14px×16px de relleno y 4px entre filas. Puede llevar arriba una **banda** de 6px: celeste para el viaje o el color de la ciudad para un día de Hoy. Un pase que es enlace tiene un chevron de 16px a la derecha y se levanta 1px en hover. Nunca contiene otro pase. La comparación de opciones es un solo pase con columnas.
+
+### Talón
+- **Cuándo va:** solo en lo que tiene plata. En cada compra con costo dice "Falta" (rótulo), "USD 1.545,60" (Barlow 700, 16px), la fila de 10 agujeros y "de USD 2.305,76" (13px). En el total cargado de una moneda (Resumen y Pagos) dice "Pagado", el porcentaje, los agujeros y lo pagado.
+- **Cuándo NO va:** en reservas sin costo cargado (llevan "Sin costo cargado · Agregá el costo"), en el pase del viaje, en el pase de Hoy, en los días, en las opciones por decidir, en el voucher ni en lo descartado.
+- **Pago completo:** con `.done`, el talón cambia "Falta…" por "Pago completo" y quedan los 10 agujeros perforados.
+- **Redondeo:** el porcentaje y los décimos se redondean, pero nunca muestran 100% ni 10 agujeros mientras falte algo (99% y 9 como máximo). Lo pagado de más en una compra no descuenta lo que se debe en otra.
+
+### Agujeros
+Son 10 círculos de 10px con 2px de separación, en una fila, y cada uno es un décimo pagado. Llevan `aria-hidden`, porque el texto del talón dice lo mismo.
+- **Sin perforar:** anillo punteado de 1,5px en `dash`, con el centro de cartulina.
+- **Perforado:** anillo sólido de tinta de 2px, con el centro del color del hall y una sombra interior (`inset 0 1px 2px rgba(22,22,22,.45)`). Es un agujero que deja ver el fondo. El círculo lleno o vacío no significa nada más en toda la app.
+
+### Etiquetas de estado
+Los estados de reserva se dicen con palabras.
+- **Reservada:** no lleva marca. Es el estado normal.
+- **Opción:** vive en la sección "Por decidir", dentro de la tabla de comparación.
+- **Descartada:** etiqueta punteada en `dash` de 22px de alto con la palabra "Descartada" en tinta suave, más el título tachado (1,5px) en tinta suave. Va plegada en un desplegable ("Otros hoteles que miraron para Miami (2)") con "Volver a opción".
+
+### Tiras
+- **Vence:** una tira de tinta con 6px de radio y 12px×16px de relleno. Lleva "Vence hoy" (o el plazo en palabras) en ámbar (Condensed 600, 14px), después una frase en cartulina ("**Hotel RIU** · faltan USD 920,23") y un chevron. Es un enlace a la compra y solo aparece a 30 días o menos.
+- **Días libres / huecos:** borde punteado en `dash`, sin relleno y sin sombra ("**15, 16 y 17 de sep** · Miami" y, a la derecha, "3 días libres"). Un día libre es información, no alerta. Si todas las noches tienen alojamiento, se dice con una tilde y una frase ("Todas las noches tienen alojamiento."). El estado de problema de una noche sin alojamiento todavía no está diseñado.
+- **Sin conexión** y **sin costo cargado:** usan la misma forma punteada.
+
+### Recorrido de noches por ciudad
+Es una fila de tramos separados por 3px. Cada tramo es una barra de 6px con radio de 2px, en el color de la ciudad, con el nombre debajo (Condensed 13px). El ancho es proporcional a las noches (`flex: N`). Lleva `role="img"` y una descripción completa ("Recorrido: 2 noches en Miami, 8 en Orlando y 4 en Miami").
+
+### Botones
+- **Shape:** esquinas suaves (6px), al menos 44px de alto, 16px de relleno lateral, borde de tinta de 1,5px y Barlow 600 a 16px.
+- **Sólido:** tinta con texto en cartulina. Va en la acción principal de cada lugar ("Cargá un pago", "Cargá el pago", "Agregá una reserva", "Mostrá el QR en grande"). En hover pasa a negro puro.
+- **Contorno:** cartulina con texto en tinta. En hover se invierte a tinta. Las transiciones duran 150ms y solo cambian el color.
+- **Atajo punteado:** píldora con borde punteado de tinta, de 44px de alto ("Todo lo que falta: USD 920,23"). En hover el borde pasa a sólido.
+- **Enlace en línea:** subrayado de 1,5px con 3px de separación ("Agregá el costo", "Volver a opción").
+
+### Chips
+Son radios nativos ocultos con una píldora de 44px encima: fondo blanco y borde `rule` en reposo, tinta con texto en cartulina cuando están elegidos. El foco se dibuja sobre la píldora. Sirven para elegir de qué compra es un pago y quién pagó (con nombres de verdad, nunca "Tu pareja").
+
+### Campos
+Tienen el rótulo arriba (Condensed 13px), una caja blanca de 48px, borde `rule` de 1,5px y 6px de radio, con texto a 16px (que evita el zoom de iOS). Al enfocarlos, el borde pasa a tinta con un halo celeste de 3px. Deshabilitados, toman el fondo del hall. El selector usa una flecha propia y no la del navegador. Los montos usan `inputmode="decimal"` y, al salir del campo, se reescriben en formato es-AR.
+
+### Hoja (`dialog`)
+Es un `<dialog>` nativo abierto con `showModal()`. En celular sale desde abajo, ocupa todo el ancho (máximo 520px y 92vh) y tiene 14px de radio arriba. Desde 768px queda centrada con todas las esquinas redondeadas. Va sobre cartulina, con el título a 19/20px y una cruz de cerrar de 44px. Abre el foco en el primer campo útil y, al cerrar, lo devuelve a quien la abrió. La hoja de pago:
+- Elige la moneda de la compra.
+- Muestra "Falta USD X de USD Y".
+- Pide la equivalencia solo si la moneda es distinta, con "Todavía no lo sé".
+- Ofrece "Todo lo que falta".
+- Dice en vivo lo que va a pasar ("Después de este pago faltan USD 1.245,60.", "Con este pago, la compra queda paga.", "Ojo: es USD X más de lo que falta.").
+- Muestra los errores en una caja de tinta con `role="alert"`.
+- En la compu, Cancelar y el botón sólido van a la derecha. En celular ocupan el ancho por partes iguales.
+
+### Aviso con deshacer
+Es una cinta de tinta fija abajo (encima de las pestañas en celular, a 24px del borde desde 768px, con 520px de ancho máximo) y `role="status"`. Dice "Pago cargado en Disney: USD 300,00." y tiene "Deshacer" en celeste subrayado. Se va solo a los 9s, pero no se va mientras el puntero o el foco estén encima, y a los 4s de salir. Deshacer revierte el pago y devuelve el foco a quien abrió la hoja.
+
+### Tabla de comparación de opciones
+Es un solo pase con una tabla de ancho fijo (14px) y una columna por opción, separadas por filetes punteados. Cada atributo se nombra con un rótulo en una fila de ancho completo ("Precio total", "Auto", "Incluye", "Retiro", "Devolución"). La mejor de una fila se dice con palabras ("la más barata"). Al pie hay un botón de contorno "Reservá" por columna, con `aria-label` que nombra la opción, y una frase que avisa que las otras pasan a descartadas y que se puede volver atrás.
+
+### Voucher con QR
+Es un pase sin talón con perforación horizontal y muescas laterales. Debajo va el QR sobre blanco con 10px de margen, de hasta 240px (66vw). Lleva "Mostrá el QR en grande" (un `dialog` blanco con velo de tinta al 80%, "Subí el brillo del teléfono…" y "Listo") y "Abrí el voucher". Debajo dice qué funciona sin conexión.
+
+### Día
+Es un pase con la banda de 6px del color de su ciudad. En celular, la fecha va en una columna de 64px y en la grilla semanal, en línea. Los ítems que salen de una reserva son enlaces con un texto oculto "(de una reserva)" y la hora en negrita cuando la hay. Los planes propios van como texto. Un día sin planes es un hueco punteado sin sombra, con "Día libre" y "Agregá un plan".
+
+### Movimiento: el único momento animado
+Al cargar un pago, y solo entonces:
+1. Los montos y el porcentaje cuentan en su lugar desde el valor anterior hasta el nuevo, en 700ms con curva expo-out.
+2. Cada agujero nuevo se perfora con un `clip-path` circular que crece en 450ms con `cubic-bezier(.16,1,.3,1)`. Van escalonados cada 90ms.
+3. El pase de la compra y el del total quedan con el anillo celeste, y el pago nuevo queda resaltado en celeste al 18% con el texto oculto "Nuevo:".
+4. Aparece el aviso con "Deshacer". Al deshacer, todo vuelve a su valor sin animar.
+
+Con `prefers-reduced-motion: reduce`, los valores cambian de golpe, los agujeros aparecen perforados, y el anillo, el resaltado y el aviso se mantienen. Las demás transiciones son funcionales y cortas: la hoja y el aviso entran subiendo 28px en ~300ms, el pase se levanta en 200ms, el chevron del desplegable gira y los botones cambian de color en 150ms. Con movimiento reducido se apagan todas.
+
+## Do's and Don'ts
+
+### Do:
+- **Do** poné moneda en todo monto ("USD 920,23", "ARS 450.000,00"), en formato es-AR con dos decimales y cifras tabulares.
+- **Do** mostrá un total por moneda. Si hay pesos y dólares, son dos totales.
+- **Do** escribí las acciones en voseo e imperativo: "Cargá un pago", "Agregá una reserva", "Reservá", "Mostrá el QR en grande", "Deshacer".
+- **Do** usá fechas naturales: "sáb 4 de sep", "4 al 18 de septiembre de 2027", "el 7 de septiembre de 2027". En el historial de pagos va la forma corta "7 jul 2026".
+- **Do** preguntá cuando un monto es ambiguo. "450,000" muestra "¿Quisiste decir 450.000? Acá la coma separa los centavos." y no se guarda hasta corregirlo.
+- **Do** dejá marcado lo que cambió (anillo celeste, pago resaltado) y ofrecé "Deshacer" después de cada carga.
+- **Do** dale foco visible a todo lo interactivo: contorno de tinta de 2px con 2px de separación, y halo celeste en los campos.
+- **Do** dale a los estados una palabra o una forma: "Descartada" y el título tachado, agujero perforado o anillo punteado, borde punteado para un hueco.
+- **Do** usá texto oculto (`.vh`) donde la forma no se lee: "(de una reserva)", "Nuevo:", y un `aria-label` en el recorrido, el QR y los botones repetidos.
+- **Do** decí la verdad sobre el total: "Total cargado" y "No incluye las 3 reservas que todavía no tienen costo cargado."
+
+### Don't:
+- **Don't** le pongas talón a algo sin plata, ni le des al talón otro significado (cuenta regresiva, "dormís en", datos del viaje).
+- **Don't** uses círculos llenos o vacíos para estados de reserva ni para nada que no sea un décimo pagado.
+- **Don't** uses el ámbar fuera de la tira de vencimiento, ni la tira para vencimientos a más de 30 días.
+- **Don't** sumes ni conviertas monedas distintas, y no consultes cotizaciones.
+- **Don't** muestres 100% o el talón completo mientras falte un centavo.
+- **Don't** pongas mayúsculas sostenidas en datos, rótulos o botones. Quedan solo para títulos de sección, pestañas y wordmark.
+- **Don't** apiles rótulos sobre cada dato ni uses fechas de aerolínea ("04 SEP 2027").
+- **Don't** pongas un pase dentro de otro pase.
+- **Don't** supongas un vuelo: nada de códigos de aeropuerto ni de "embarque". El medio se nombra ("en avión", "Avión", "micro").
+- **Don't** bajes el cuerpo de 16px: 15px queda para datos secundarios y 13px solo para rótulos. Tampoco hagas objetos tocables de menos de 44px de alto.
+
+## Pendientes conocidos
+
+- **Logo chico:** `brand/talon-mark.svg` se usa a 28px en la barra, y a ese tamaño los tres agujeros y las rayas se empastan. Falta una versión simplificada para 28–32px (y para el favicon).
+- **Cierre "talón completo":** cuando una compra queda paga, hoy solo cambia el texto a "Pago completo" y se ven los 10 agujeros. Falta el momento de cierre.
+- **Agregar plan en días con planes, en celular y tablet:** debajo de 1024px, "Agregá un plan" se oculta en los días que ya tienen planes. Solo se puede agregar en días vacíos.
+- **Columna angosta en celular:** el talón de 140px deja unos 210px para el cuerpo del pase a 390px, y las frases de plata se cortan en muchas líneas.
+- **Noche sin alojamiento:** el contrato la define como problema, pero no hay un componente construido para ese estado.

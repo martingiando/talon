@@ -1,0 +1,185 @@
+/* Talón — maquetas. Mundo: pasaje con talón.
+   Regla: el talón (perforado + agujeros) significa una sola cosa, el estado de pago de una compra. */
+@import url("https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600;700&family=Barlow+Condensed:wght@600;700&family=Red+Hat+Mono:wght@500&display=swap");
+
+:root{
+  --ground:#E3E6E4; --pass:#FBFBF9; --ink:#161616; --ink2:#4A4F4C; --rule:#C9CDCA; --dash:#747A76;
+  --band:#5BA4D9; --due:#E8A317; --orl:#7C6BB0; --mia:#D9668A;
+  /* Escala: chico (etiquetas, datos secundarios), cuerpo, título de ítem, grande */
+  --t-s:13px; --t-b:16px; --t-m:19px; --t-l:30px; --r:6px;
+  --shadow:0 1px 2px rgba(22,22,22,.12),0 6px 16px -10px rgba(22,22,22,.28);
+  --ease:cubic-bezier(.16,1,.3,1);
+}
+@media (min-width:1024px){ :root{ --t-m:20px; --t-l:36px } }
+
+*{box-sizing:border-box;margin:0;padding:0}
+html{background:var(--ground);scrollbar-color:var(--dash) var(--ground);-webkit-text-size-adjust:100%}
+body{color:var(--ink);font:400 var(--t-b)/1.45 Barlow,system-ui,sans-serif;font-variant-numeric:tabular-nums;min-height:100vh;padding-bottom:96px}
+::selection{background:var(--band);color:var(--ink)}
+a{color:inherit;text-underline-offset:3px;text-decoration-thickness:1.5px}
+:focus-visible{outline:2px solid var(--ink);outline-offset:2px;border-radius:2px}
+button,input,select{font:inherit;color:inherit}
+input{caret-color:var(--ink)}
+h1,h2,h3{font-size:inherit;font-weight:inherit}
+ul{list-style:none}
+fieldset{border:0;min-width:0}
+legend{padding:0}
+[hidden]{display:none!important}
+.vh{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+
+/* Texto */
+.lbl{font:600 var(--t-s)/1.25 "Barlow Condensed",sans-serif;letter-spacing:.03em;color:var(--ink2)}
+.title{font:600 var(--t-m)/1.2 Barlow,sans-serif;letter-spacing:-.005em}
+.hero{font:700 var(--t-l)/1.05 "Barlow Condensed",sans-serif;letter-spacing:-.01em}
+.b{font-weight:700}
+.mute{color:var(--ink2)}
+.sm{font-size:15px;line-height:1.4}
+.code{font:500 var(--t-s)/1 "Red Hat Mono",monospace;letter-spacing:.04em}
+.row{display:flex;align-items:baseline;justify-content:space-between;gap:12px}
+.ico{width:16px;height:16px;flex:none;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+
+/* Marco */
+.bar{position:sticky;top:0;z-index:5;background:var(--ground);display:flex;align-items:center;gap:10px;padding:12px 16px}
+.brand{display:flex;align-items:center;gap:8px;text-decoration:none;font:700 22px/1 "Barlow Condensed";text-transform:uppercase;letter-spacing:.02em}
+.brand img{width:28px;height:28px}
+.brand span{display:none}
+.trip{font:700 22px/1.1 "Barlow Condensed";flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.wrap{max-width:1180px;margin:0 auto;padding:0 12px}
+.tabs{position:fixed;left:0;right:0;bottom:0;z-index:5;background:var(--pass);border-top:1px solid var(--rule);display:flex;justify-content:space-around;padding:4px 4px calc(8px + env(safe-area-inset-bottom))}
+.tabs a{flex:1;max-width:120px;display:flex;align-items:center;justify-content:center;min-height:48px;font:600 15px/1 "Barlow Condensed";text-transform:uppercase;letter-spacing:.06em;color:var(--ink2);text-decoration:none;border-bottom:3px solid transparent}
+.tabs a[aria-current]{color:var(--ink);border-bottom-color:var(--band)}
+@media (min-width:768px){
+  body{padding-bottom:48px}
+  .bar{padding:14px 24px;border-bottom:1px solid var(--rule)}
+  .brand span{display:inline}
+  .trip{flex:none;padding-left:14px;border-left:1px solid var(--rule)}
+  .tabs{position:static;background:none;border:0;padding:0;margin-left:auto;gap:4px}
+  .tabs a{flex:none;padding:0 12px;min-height:44px}
+  .wrap{padding:0 24px}
+}
+
+/* Secciones */
+.sec{display:flex;justify-content:space-between;align-items:baseline;gap:12px;padding:28px 4px 10px}
+.sec h2{font:700 14px/1.1 "Barlow Condensed";text-transform:uppercase;letter-spacing:.08em}
+.sec a{font:600 var(--t-s)/1.2 Barlow;color:var(--ink2)}
+.wrap > .sec:first-child{padding-top:16px}
+.wrap > .pass:first-child{margin-top:16px}
+.cols{display:grid;gap:0 24px;align-items:start}
+@media (min-width:768px){ .cols{grid-template-columns:1.2fr 1fr} }
+
+/* Pase */
+.pass{position:relative;background:var(--pass);border-radius:var(--r);box-shadow:var(--shadow);display:grid;grid-template-columns:1fr auto;text-decoration:none}
+.pass + .pass{margin-top:12px}
+.pass .main{padding:14px 16px;min-width:0;display:grid;gap:4px;align-content:start}
+.pass.banded{overflow:hidden}
+.pass.banded::before{content:"";grid-column:1/-1;height:6px;background:var(--c,var(--band))}
+a.pass{transition:transform .2s var(--ease),box-shadow .2s var(--ease)}
+a.pass:hover{transform:translateY(-1px);box-shadow:0 2px 4px rgba(22,22,22,.14),0 12px 22px -12px rgba(22,22,22,.32)}
+.go{width:16px;height:16px;flex:none;align-self:center;fill:none;stroke:var(--ink2);stroke-width:1.8}
+.pass.fresh{box-shadow:0 0 0 2px var(--band),var(--shadow)}
+
+/* Talón: solo el estado de pago de una compra */
+.stub{position:relative;width:140px;border-left:2px dashed var(--rule);padding:14px 9px 14px 11px;display:flex;flex-direction:column;justify-content:center;gap:2px}
+.stub .sm{font-size:var(--t-s)}
+.stub::before,.stub::after{content:"";position:absolute;left:-9px;width:16px;height:16px;border-radius:50%;background:var(--ground)}
+.stub::before{top:-8px}.stub::after{bottom:-8px}
+.stub .amt{font:700 var(--t-b)/1.25 Barlow;white-space:nowrap}
+/* Sin perforar: anillo punteado. Perforado: agujero que deja ver el fondo del hall. */
+.holes{display:flex;gap:2px;margin:6px 0 4px}
+.holes i{position:relative;width:10px;height:10px;border-radius:50%;border:1.5px dashed var(--dash);flex:none}
+.holes i.p{border:2px solid var(--ink)}
+.holes i.p::after{content:"";position:absolute;inset:0;border-radius:50%;background:var(--ground);box-shadow:inset 0 1px 2px rgba(22,22,22,.45)}
+.holes i.punch::after{animation:punch .45s var(--ease) var(--d,0ms) both}
+@keyframes punch{from{clip-path:circle(0 at 50% 50%)}to{clip-path:circle(50% at 50% 50%)}}
+[data-when=listo]{display:none}
+.done [data-when=listo]{display:block}
+.done [data-when=debe]{display:none}
+
+/* Estados de reserva: palabras, no círculos */
+.tag{display:inline-flex;align-items:center;height:22px;padding:0 7px;border:1.5px solid var(--ink);border-radius:3px;font:600 var(--t-s)/1 "Barlow Condensed";letter-spacing:.04em;white-space:nowrap}
+.tag.desc{border-style:dashed;border-color:var(--dash);color:var(--ink2)}
+.struck{text-decoration:line-through;text-decoration-thickness:1.5px;color:var(--ink2)}
+
+/* Tiras */
+.due{background:var(--ink);color:var(--pass);border-radius:var(--r);padding:12px 16px;display:flex;gap:12px;align-items:center;text-decoration:none}
+.due .lbl{color:var(--due);font-size:14px}
+.due span:nth-child(2){flex:1}
+.due .go{stroke:var(--pass)}
+.free{display:flex;justify-content:space-between;align-items:center;gap:12px;border:1.5px dashed var(--dash);border-radius:var(--r);padding:12px 16px;text-decoration:none}
+.ok{display:flex;align-items:center;gap:8px;padding:0 4px 10px}
+
+/* Recorrido del viaje: noches por ciudad */
+.route{display:flex;gap:3px;margin-top:10px}
+.route span{flex:var(--n) 1 0;min-width:0;font:600 var(--t-s)/1.1 "Barlow Condensed";letter-spacing:.03em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.route span::before{content:"";display:block;height:6px;border-radius:2px;background:var(--c);margin-bottom:5px}
+
+/* Botones */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:0 16px;border-radius:var(--r);border:1.5px solid var(--ink);background:var(--pass);font:600 var(--t-b)/1.1 Barlow;text-align:center;text-decoration:none;cursor:pointer;transition:background-color .15s,color .15s}
+.btn.solid{background:var(--ink);color:var(--pass)}
+.btn:hover{background:var(--ink);color:var(--pass)}
+.btn.solid:hover{background:#000}
+.btn.wide{width:100%}
+.actions{display:flex;flex-wrap:wrap;gap:8px}
+
+/* Ciudades */
+.city{display:inline-flex;align-items:center;gap:6px;font:600 var(--t-s)/1 "Barlow Condensed";letter-spacing:.04em}
+.city::before{content:"";width:14px;height:6px;border-radius:2px;background:var(--c)}
+.orl{--c:var(--orl)} .mia{--c:var(--mia)}
+
+/* Desplegables */
+summary{display:flex;align-items:center;gap:10px;min-height:44px;padding:0 4px;cursor:pointer;list-style:none;font-weight:600;color:var(--ink2)}
+summary::-webkit-details-marker{display:none}
+summary::before{content:"";width:7px;height:7px;border-right:2px solid;border-bottom:2px solid;transform:rotate(-45deg);transition:transform .2s var(--ease)}
+details[open] > summary::before{transform:rotate(45deg)}
+
+/* Formularios */
+.field{display:grid;gap:6px;align-content:start}
+.field > span,.field > legend{font:600 var(--t-s)/1.2 "Barlow Condensed";letter-spacing:.03em;color:var(--ink2);margin-bottom:0}
+.field input,.field select{width:100%;height:48px;border:1.5px solid var(--rule);border-radius:var(--r);background:#fff;padding:0 12px;font-size:16px}
+.field select{appearance:none;background:#fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 8'%3E%3Cpath d='M1 1.5l5 5 5-5' fill='none' stroke='%23161616' stroke-width='1.8'/%3E%3C/svg%3E") no-repeat right 12px center/12px 8px;padding-right:34px;cursor:pointer}
+.field input::-webkit-calendar-picker-indicator{opacity:.65;cursor:pointer}
+.field input:focus,.field select:focus{outline:none;border-color:var(--ink);box-shadow:0 0 0 3px rgba(91,164,217,.4)}
+.field input:disabled{background:var(--ground);color:var(--ink2)}
+.check{display:flex;align-items:center;gap:10px;min-height:44px;cursor:pointer}
+.check input{width:20px;height:20px;accent-color:var(--ink)}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{position:relative;display:inline-flex}
+.chip input{position:absolute;inset:0;opacity:0;cursor:pointer}
+.chip span{display:inline-flex;align-items:center;min-height:44px;padding:0 16px;border:1.5px solid var(--rule);border-radius:999px;background:#fff;font-weight:600}
+.chip input:checked + span{border-color:var(--ink);background:var(--ink);color:var(--pass)}
+.chip input:focus-visible + span{outline:2px solid var(--ink);outline-offset:2px}
+
+/* Hoja para cargar un pago (dialog nativo) */
+dialog.sheet{margin:auto auto 0;width:100%;max-width:520px;max-height:92vh;overflow:auto;border:0;background:var(--pass);color:var(--ink);border-radius:14px 14px 0 0;padding:16px 16px calc(20px + env(safe-area-inset-bottom))}
+dialog.sheet::backdrop{background:rgba(22,22,22,.45)}
+dialog.sheet[open]{animation:up .32s var(--ease)}
+@media (min-width:768px){ dialog.sheet{margin:auto;border-radius:14px;padding:22px 24px 24px} }
+@keyframes up{from{transform:translateY(28px);opacity:.4}}
+.panel{display:grid;gap:16px}
+.head{display:flex;justify-content:space-between;align-items:center;gap:12px}
+.x{width:44px;height:44px;margin-right:-10px;border:0;background:none;border-radius:var(--r);display:grid;place-items:center;cursor:pointer}
+.x .ico{width:18px;height:18px;stroke-width:2}
+.pair{display:grid;grid-template-columns:1fr 112px;gap:12px}
+.pair.who{grid-template-columns:1fr auto}
+.todo{justify-self:start;min-height:44px;padding:0 14px;border:1.5px dashed var(--ink);border-radius:999px;background:none;font-weight:600;cursor:pointer}
+.todo:hover{border-style:solid}
+.equiv{display:grid;gap:8px}
+.after{font-weight:600;min-height:1.45em}
+.err{background:var(--ink);color:var(--pass);border-radius:var(--r);padding:10px 12px}
+.foot{display:flex;gap:8px;justify-content:flex-end}
+.foot .btn{flex:1}
+@media (min-width:768px){ .foot .btn{flex:none} }
+
+/* QR en grande */
+dialog.big{margin:auto;border:0;background:#fff;color:var(--ink);border-radius:14px;padding:20px;width:min(92vw,460px);text-align:center}
+dialog.big::backdrop{background:rgba(22,22,22,.8)}
+dialog.big svg{width:100%;height:auto;display:block;margin:8px 0 12px}
+
+/* Aviso que se va solo */
+.toast{position:fixed;left:12px;right:12px;bottom:calc(76px + env(safe-area-inset-bottom));z-index:20;max-width:520px;margin:0 auto;background:var(--ink);color:var(--pass);border-radius:var(--r);padding:6px 6px 6px 16px;display:flex;align-items:center;justify-content:space-between;gap:12px;box-shadow:0 10px 30px -10px rgba(22,22,22,.5);animation:up .3s var(--ease)}
+.toast button{min-height:44px;padding:0 12px;border:0;background:none;color:var(--band);font-weight:700;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
+@media (min-width:768px){ .toast{bottom:24px} }
+
+@media (prefers-reduced-motion:reduce){ *{animation:none!important;transition:none!important} }
+
+.note{margin:32px 4px 0;max-width:70ch;color:var(--ink2);font-size:var(--t-s)}

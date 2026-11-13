@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Resumen · Orlando + Miami · Talón</title>
+<link rel="icon" href="../../../brand/talon-mark.svg">
+<link rel="stylesheet" href="talon.css">
+<style>
+  .trip-line .top{display:flex;justify-content:space-between;align-items:baseline;gap:4px 16px;flex-wrap:wrap}
+  .count{font:700 var(--t-m)/1.1 "Barlow Condensed";white-space:nowrap}
+  .owed .main{gap:12px;padding:16px}
+  .say{font:500 var(--t-m)/1.3 Barlow;max-width:24ch}
+  .say .hero{display:block;margin:4px 0 2px}
+  .next-due{border-top:1px dashed var(--rule);padding-top:12px;max-width:40ch}
+  .next-due b{color:var(--ink)}
+</style>
+</head>
+<body>
+<header class="bar">
+  <a class="brand" href="index.html"><img src="../../../brand/talon-mark.svg" alt="Talón"><span aria-hidden="true">Talón</span></a>
+  <h1 class="trip">Orlando + Miami</h1>
+  <nav class="tabs" aria-label="Secciones del viaje">
+    <a href="index.html" aria-current="page">Resumen</a><a href="dias.html">Días</a><a href="reservas.html">Reservas</a><a href="pagos.html">Pagos</a>
+  </nav>
+</header>
+
+<main class="wrap">
+  <section class="pass banded trip-line" aria-label="El viaje">
+    <div class="main">
+      <div class="top"><span class="title">4 al 18 de septiembre de 2027</span><span class="count">Faltan 295 días</span></div>
+      <span class="mute">Desde Buenos Aires, en avión · viajan vos y Ana</span>
+      <div class="route" role="img" aria-label="Recorrido: 2 noches en Miami, 8 en Orlando y 4 en Miami">
+        <span class="mia" style="--n:2">Miami</span><span class="orl" style="--n:8">Orlando</span><span class="mia" style="--n:4">Miami</span>
+      </div>
+    </div>
+  </section>
+
+  <div class="cols">
+    <div>
+      <div class="sec"><h2>Plata</h2><a href="pagos.html">Ver todos los pagos</a></div>
+      <section class="pass owed" data-viaje aria-label="Lo que falta pagar">
+        <div class="main">
+          <p class="say">Les falta pagar <span class="hero" data-v="falta">USD 3.420,03</span> de USD 5.168,19 cargados.</p>
+          <p class="next-due mute" data-compra="riu"><span data-when="debe">Lo próximo que vence: <b>Hotel RIU</b>, <span data-v="falta">USD 920,23</span>, el 7 de septiembre de 2027.</span><span data-when="listo">El Hotel RIU ya está pago. No hay otros vencimientos cargados.</span></p>
+          <button class="btn solid wide" type="button" data-pagar="">Cargá un pago</button>
+        </div>
+        <div class="stub">
+          <span class="lbl">Pagado</span>
+          <b class="amt" data-v="pct">34%</b>
+          <span class="holes" aria-hidden="true"><i class="p"></i><i class="p"></i><i class="p"></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span>
+          <span class="sm mute" data-v="pagado">USD 1.748,16</span>
+        </div>
+      </section>
+    </div>
+
+    <div>
+      <div class="sec"><h2>Por decidir</h2></div>
+      <a class="pass" href="reservas.html#auto">
+        <div class="main">
+          <span class="row"><span class="title">Alquiler de auto</span><span class="sm mute">3 opciones</span></span>
+          <span class="mute">Orlando → Miami · 14 al 18 de sep</span>
+        </div>
+        <svg class="go" viewBox="0 0 16 16" aria-hidden="true" style="margin-right:14px"><path d="M6 3l5 5-5 5"/></svg>
+      </a>
+
+      <div class="sec"><h2>Huecos</h2></div>
+      <p class="ok"><svg class="ico" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8.5l3 3 7-7"/></svg>Todas las noches tienen alojamiento.</p>
+      <a class="free" href="dias.html#d15"><span><b>15, 16 y 17 de sep</b> · Miami</span><span class="mute">3 días libres</span></a>
+
+      <div class="sec"><h2>Agregar</h2></div>
+      <div class="actions"><a class="btn" href="reservas.html">Agregá una reserva</a><a class="btn" href="reservas.html">Importá un mail o PDF</a></div>
+    </div>
+  </div>
+
+  <p class="note">Maqueta con los datos del viaje real. "Ana" y la fecha de vencimiento del RIU son de ejemplo. Cuando un vencimiento esté a 30 días o menos, aparece como tira negra con "Vence" en ámbar. Probá "Cargá un pago": nada se guarda.</p>
+</main>
+<script src="talon.js"></script>
+</body>
+</html>

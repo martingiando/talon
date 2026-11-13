@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
+  <title>Talón</title>
+  <rect width="512" height="512" rx="112" fill="#161616"/>
+  <defs><mask id="n"><rect width="48" height="48" fill="#fff"/><circle cx="4" cy="24" r="5" fill="#000"/><circle cx="44" cy="24" r="5" fill="#000"/></mask></defs>
+  <g transform="translate(64 64) scale(8)">
+    <rect x="4" y="9" width="40" height="30" rx="4" fill="#FBFBF9" mask="url(#n)"/>
+    <path d="M31 12v24" stroke="#161616" stroke-width="2" stroke-dasharray="2.5 2.5"/>
+    <circle cx="38" cy="17" r="2.6" fill="#161616"/><circle cx="38" cy="24" r="2.6" fill="#161616"/>
+    <circle cx="38" cy="31" r="2.6" fill="none" stroke="#161616" stroke-width="1.4"/>
+    <rect x="11" y="17" width="14" height="3" rx="1" fill="#5BA4D9"/>
+    <rect x="11" y="23" width="10" height="3" rx="1" fill="#161616" opacity=".55"/>
+  </g>
+</svg>

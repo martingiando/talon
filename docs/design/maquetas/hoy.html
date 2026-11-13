@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Hoy · Orlando + Miami · Talón</title>
+<link rel="icon" href="../../../brand/talon-mark.svg">
+<link rel="stylesheet" href="talon.css">
+<style>
+  .offline{display:flex;gap:10px;align-items:flex-start;margin:16px 0 0;padding:10px 14px;border:1.5px dashed var(--dash);border-radius:var(--r)}
+  .offline .ico{margin-top:3px}
+  .today{margin-top:12px}
+  .due{margin-top:12px}
+  .voucher{grid-template-columns:1fr}
+  .voucher .main{gap:8px}
+  .tear{border-top:2px dashed var(--rule);margin:6px -16px;position:relative}
+  .tear::before,.tear::after{content:"";position:absolute;top:-9px;width:16px;height:16px;border-radius:50%;background:var(--ground)}
+  .tear::before{left:-8px}.tear::after{right:-8px}
+  .qr{width:min(240px,66vw);aspect-ratio:1;background:#fff;padding:10px;border-radius:4px;justify-self:center}
+  .qr svg{width:100%;height:100%;display:block}
+  .voucher .actions{justify-content:center}
+</style>
+</head>
+<body>
+<header class="bar">
+  <a class="brand" href="index.html"><img src="../../../brand/talon-mark.svg" alt="Talón"><span aria-hidden="true">Talón</span></a>
+  <h1 class="trip">Orlando + Miami</h1>
+  <nav class="tabs" aria-label="Secciones del viaje">
+    <a href="hoy.html" aria-current="page">Hoy</a><a href="dias.html">Días</a><a href="reservas.html">Reservas</a><a href="pagos.html">Pagos</a>
+  </nav>
+</header>
+
+<main class="wrap">
+  <p class="offline" role="status">
+    <svg class="ico" viewBox="0 0 16 16" aria-hidden="true"><path d="M2 2l12 12M5.5 5.6A4 4 0 0 0 4 13h7.5M9 4.2A4 4 0 0 1 12.9 8 2.6 2.6 0 0 1 14 12.6"/></svg>
+    <span><b>Sin conexión.</b> Ves lo que se guardó hoy a las 08:12. Para cargar o cambiar algo, necesitás conexión.</span>
+  </p>
+
+  <section class="pass banded today orl" aria-label="Hoy">
+    <div class="main"><span class="title">Martes 7 de septiembre</span><span class="mute">Orlando · día 4 de 15</span></div>
+  </section>
+
+  <a class="due" href="pagos.html#riu"><span class="lbl">Vence hoy</span><span><b>Hotel RIU</b> · faltan USD 920,23</span><svg class="go" viewBox="0 0 16 16" aria-hidden="true"><path d="M6 3l5 5-5 5"/></svg></a>
+
+  <div class="cols">
+    <div>
+      <div class="sec"><h2>Todo el día</h2></div>
+      <section class="pass voucher" aria-labelledby="mk">
+        <div class="main">
+          <h3 class="title" id="mk">Magic Kingdom</h3>
+          <span class="mute sm">Entrada 3-Day Ticket del paquete Disney · día 1 de 3</span>
+          <div class="tear" aria-hidden="true"></div>
+          <div class="qr" id="qr" role="img" aria-label="Código QR de la entrada (ejemplo)">
+            <svg viewBox="0 0 25 25" shape-rendering="crispEdges" aria-hidden="true">
+              <path fill="#161616" d="M0 0h7v7H0zM18 0h7v7h-7zM0 18h7v7H0z"/>
+              <path fill="#fff" d="M1 1h5v5H1zM19 1h5v5h-5zM1 19h5v5H1z"/>
+              <path fill="#161616" d="M2 2h3v3H2zM20 2h3v3h-3zM2 20h3v3H2zM9 0h1v2H9zm2 1h2v1h-2zm3 0h1v3h-1zM8 3h2v1H8zm3 1h1v2h-1zm2 2h3v1h-3zM9 6h1v2H9zM0 9h2v1H0zm3 0h3v1H3zm5 0h1v1H8zm2 1h3v1h-3zm4-1h2v2h-2zm3 0h1v1h-1zm2 0h3v1h-3zm4 0h1v2h-1zM1 11h1v2H1zm3 1h2v1H4zm4-1h1v3H8zm3 2h2v1h-2zm4-1h1v2h-1zm3 0h2v1h-2zm4 1h2v1h-2zM0 14h2v1H0zm5 0h2v1H5zm5 1h1v2h-1zm3-1h1v1h-1zm3 1h3v1h-3zm5-1h1v2h-1zM8 16h1v1H8zm4 1h2v2h-2zm4 1h1v1h-1zm2-1h2v1h-2zm3 1h3v1h-3zM9 19h2v1H9zm5 0h1v2h-1zm3 1h2v1h-2zm4-1h1v3h-1zM8 22h3v1H8zm4 0h1v3h-1zm3 1h2v1h-2zm4-1h1v1h-1zm3 1h2v2h-2zM10 24h1v1h-1zm7 0h2v1h-2z"/>
+            </svg>
+          </div>
+          <div class="actions"><button class="btn solid" type="button" data-grande="qr">Mostrá el QR en grande</button><a class="btn" href="#">Abrí el voucher</a></div>
+          <p class="sm mute">El voucher en PDF está guardado en el teléfono y se abre sin conexión.</p>
+          <p class="sm"><b>Cómo llegar:</b> 1180 Seven Seas Dr, Lake Buena Vista. <span class="mute">El mapa necesita conexión.</span></p>
+        </div>
+      </section>
+    </div>
+
+    <div>
+      <div class="sec"><h2>Esta noche</h2></div>
+      <section class="pass"><div class="main">
+        <h3 class="title">Disney's Art of Animation</h3>
+        <span class="mute sm">Habitación Little Mermaid · código <span class="code">4471023</span></span>
+        <span class="sm">1850 Animation Way, Lake Buena Vista</span>
+      </div></section>
+
+      <div class="sec"><h2>Mañana</h2><span class="lbl">miércoles 8</span></div>
+      <a class="pass" href="dias.html#d8">
+        <div class="main"><span class="title">Animal Kingdom</span><span class="mute sm">Misma entrada · día 2 de 3</span></div>
+        <svg class="go" viewBox="0 0 16 16" aria-hidden="true" style="margin-right:14px"><path d="M6 3l5 5-5 5"/></svg>
+      </a>
+    </div>
+  </div>
+
+  <p class="note">Así se ve Talón durante el viaje: Hoy reemplaza al Resumen y funciona sin conexión. El QR es de ejemplo. El RIU vence hoy porque se paga 7 días antes del check-in.</p>
+</main>
+<script src="talon.js"></script>
+</body>
+</html>
