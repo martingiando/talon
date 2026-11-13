@@ -7,12 +7,13 @@ import { CATEGORIAS } from '@/lib/pagos/leer'
 import { formatNumero, MONEDAS, parseMonto } from '@/lib/plata'
 import type { EstadoGastoForm } from './acciones'
 
-export function FormularioGasto({ accion, inicial, boton, cancelar, monedaFija }: {
+export function FormularioGasto({ accion, inicial, boton, cancelar, monedaFija, para }: {
   accion: (prev: EstadoGastoForm, form: FormData) => Promise<EstadoGastoForm>
   inicial: Record<string, string>
   boton: string
   cancelar: string
   monedaFija?: boolean
+  para?: string
 }) {
   const [estado, enviar, pendiente] = useActionState(accion, null)
   const e = estado?.errores ?? {}
@@ -21,6 +22,7 @@ export function FormularioGasto({ accion, inicial, boton, cancelar, monedaFija }
   return (
     <form action={enviar} style={{ display: 'grid', gap: 16 }}>
       {e.general && <p className="err" role="alert">{e.general}</p>}
+      {para && <p className="mute">Para {para}</p>}
       <Campo etiqueta="Qué es" name="concepto" defaultValue={v('concepto')} error={e.concepto} />
       <label className="field">
         <span>Categoría</span>

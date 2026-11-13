@@ -38,7 +38,7 @@ test('adjuntos, portada y borrados limpian Storage', async ({ page, request }) =
   await expect(page.getByRole('link', { name: 'voucher.pdf' })).toHaveCount(0)
 
   await page.goto(`${viaje}/editar`)
-  await page.getByLabel('Portada (opcional)').setInputFiles('e2e/fixtures/portada.png')
+  await page.getByLabel('Subí una portada').setInputFiles('e2e/fixtures/portada.png')
   await expect(page.getByRole('img', { name: 'Portada del viaje' })).toBeVisible()
   const portada = (await page.getByRole('img', { name: 'Portada del viaje' }).getAttribute('src'))!
   expect((await request.get(portada)).status()).toBe(200)

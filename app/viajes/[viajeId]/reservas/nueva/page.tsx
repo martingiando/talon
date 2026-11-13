@@ -8,6 +8,20 @@ import type { TipoReserva } from '@/lib/supabase/filas'
 import { crearReserva } from '../acciones'
 import { FormularioReserva } from '../FormularioReserva'
 
+const PASOS: { titulo: string; tipos: TipoReserva[] }[] = [
+  { titulo: 'Viajar y dormir', tipos: ['transporte', 'alojamiento', 'alquiler_auto'] },
+  { titulo: 'Para hacer', tipos: ['parque', 'excursion'] },
+  { titulo: 'Todo junto', tipos: ['paquete'] },
+]
+const LINEA: Record<TipoReserva, string> = {
+  transporte: 'Vuelos, micros, trenes o barcos, con sus tramos.',
+  alojamiento: 'Hotel, departamento o cabaña.',
+  alquiler_auto: 'Retiro y devolución del auto.',
+  parque: 'Válidas por días o por fechas, para uno o varios parques.',
+  excursion: 'Una salida o actividad con punto de encuentro.',
+  paquete: 'Una compra que incluye varias cosas, como vuelo y hotel.',
+}
+
 export async function generateMetadata({ params }: { params: Promise<{ viajeId: string }> }) {
   return tituloViaje((await params).viajeId, 'Agregá una reserva')
 }
@@ -29,12 +43,20 @@ export default async function Nueva({ params, searchParams }: {
       <div style={{ paddingTop: 16 }}>
         <Volver href={`/viajes/${viajeId}/reservas`} texto="Reservas" />
         <div className="sec"><h1>¿Qué querés agregar?</h1></div>
-        {(Object.keys(TIPOS) as TipoReserva[]).filter((k) => !(incluidaEn && k === 'paquete')).map((k) => {
-          const q = new URLSearchParams(resto); q.set('tipo', k)
-          return (
-            <Link key={k} className="pass" href={`/viajes/${viajeId}/reservas/nueva?${q}`}>
-              <span className="main"><b className="title">{TIPOS[k].etiqueta}</b></span>
-            </Link>
+        {PASOS.map((p) => {
+          const ks = p.tipos.filter((k) => !(incluidaEn && k === 'paquete'))
+          return ks.length > 0 && (
+            <section key={p.titulo} aria-label={p.titulo}>
+              <div className="sec"><h2>{p.titulo}</h2></div>
+              {ks.map((k) => {
+                const q = new URLSearchParams(resto); q.set('tipo', k)
+                return (
+                  <Link key={k} className="pass" href={`/viajes/${viajeId}/reservas/nueva?${q}`}>
+                    <span className="main"><b className="title">{TIPOS[k].etiqueta}</b><span className="mute sm">{LINEA[k]}</span></span>
+                  </Link>
+                )
+              })}
+            </section>
           )
         })}
       </div>
@@ -56,7 +78,7 @@ export default async function Nueva({ params, searchParams }: {
       <FormularioReserva
         cancelar={`/viajes/${viajeId}/reservas`}
         viajeId={viajeId} tipo={elegido} grupos={grupos} monedaViaje={viaje.moneda} incluida={!!incluidaEn}
-        inicial={grupo ? { grupo } : {}} boton="Guardá la reserva"
+        inicial={grupo ? { grupo, estado: 'opcion' } : { estado: 'reservada' }} boton="Guardá la reserva"
         accion={crearReserva.bind(null, viajeId, elegido, incluidaEn)}
       />
     </div>

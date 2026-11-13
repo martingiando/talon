@@ -28,8 +28,10 @@ export function FormularioViaje({ accion, inicial, boton, cancelar, portada }: {
       {e.general && <p className="err" role="alert">{e.general}</p>}
       <Campo etiqueta="Nombre" name="nombre" defaultValue={v('nombre')} error={e.nombre} />
       <Campo etiqueta="Destino" name="destino" defaultValue={v('destino')} error={e.destino} />
-      <Campo etiqueta="Desde" name="inicio" type="date" defaultValue={v('inicio')} error={e.inicio} />
-      <Campo etiqueta="Hasta" name="fin" type="date" defaultValue={v('fin')} error={e.fin} />
+      <div className="pair dos">
+        <Campo etiqueta="Desde" name="inicio" type="date" defaultValue={v('inicio')} error={e.inicio} />
+        <Campo etiqueta="Hasta" name="fin" type="date" defaultValue={v('fin')} error={e.fin} />
+      </div>
       <label className="field">
         <span>Moneda</span>
         <select name="moneda" defaultValue={v('moneda')}>
@@ -38,9 +40,10 @@ export function FormularioViaje({ accion, inicial, boton, cancelar, portada }: {
         {e.moneda && <small role="alert">{e.moneda}</small>}
       </label>
       {portada && (
-        <div style={{ display: 'grid', gap: 8 }}>
+        <div className="field" style={{ gap: 8 }}>
+          <span>Portada (opcional)</span>
           {portada.url && <img className="portada-vista" src={portada.url} alt="Portada del viaje" />}
-          <SubirArchivo tipo="portada" viajeId={portada.viajeId} etiqueta="Portada (opcional)" accept="image/png,image/jpeg,image/webp"
+          <SubirArchivo tipo="portada" viajeId={portada.viajeId} etiqueta="Subí una portada" accept="image/png,image/jpeg,image/webp"
             alSubir={(d) => ponerPortada(portada.viajeId, d.ruta)} />
           {portada.url && (
             <button type="button" className="btn" disabled={quitando}

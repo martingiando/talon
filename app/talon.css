@@ -17,7 +17,7 @@ body{color:var(--ink);font:400 var(--t-b)/1.45 var(--font-body),system-ui,sans-s
 ::selection{background:var(--band);color:var(--ink)}
 a{color:inherit;text-underline-offset:3px;text-decoration-thickness:1.5px}
 :focus-visible{outline:2px solid var(--ink);outline-offset:2px;border-radius:2px}
-button,input,select{font:inherit;color:inherit}
+button,input,select,textarea{font:inherit;color:inherit}
 input{caret-color:var(--ink)}
 h1,h2,h3{font-size:inherit;font-weight:inherit}
 ul{list-style:none}
@@ -136,10 +136,11 @@ details[open] > summary::before{transform:rotate(45deg)}
 .field{display:grid;gap:6px;align-content:start;min-width:0}
 form{min-width:0}
 .field > span,.field > legend{font:600 var(--t-s)/1.2 var(--font-cond);letter-spacing:.03em;color:var(--ink2);margin-bottom:0}
-.field input,.field select{width:100%;height:48px;border:1.5px solid var(--rule);border-radius:var(--r);background:#fff;padding:0 12px;font-size:16px}
+.field input,.field select,.field textarea{width:100%;height:48px;border:1.5px solid var(--rule);border-radius:var(--r);background:#fff;padding:0 12px;font-size:16px}
+.field textarea{height:auto;min-height:96px;padding:10px 12px;line-height:1.45;resize:vertical}
 .field select{appearance:none;background:#fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 8'%3E%3Cpath d='M1 1.5l5 5 5-5' fill='none' stroke='%23161616' stroke-width='1.8'/%3E%3C/svg%3E") no-repeat right 12px center/12px 8px;padding-right:34px;cursor:pointer}
 .field input::-webkit-calendar-picker-indicator{opacity:.65;cursor:pointer}
-.field input:focus,.field select:focus{outline:none;border-color:var(--ink);box-shadow:0 0 0 3px rgba(91,164,217,.4)}
+.field input:focus,.field select:focus,.field textarea:focus{outline:none;border-color:var(--ink);box-shadow:0 0 0 3px rgba(91,164,217,.4)}
 .field input:disabled{background:var(--ground);color:var(--ink2)}
 .check{display:flex;align-items:center;gap:10px;min-height:44px;cursor:pointer}
 .check input{width:20px;height:20px;accent-color:var(--ink)}
@@ -160,10 +161,10 @@ dialog.sheet[open]{animation:up .32s var(--ease)}
 .head{display:flex;justify-content:space-between;align-items:center;gap:12px}
 .x{width:44px;height:44px;margin-right:-10px;border:0;background:none;border-radius:var(--r);display:grid;place-items:center;cursor:pointer}
 .x .ico{width:18px;height:18px;stroke-width:2}
-.pair{display:grid;grid-template-columns:1fr 112px;gap:12px}
-.pair.dos{grid-template-columns:1fr}
-@media (min-width:600px){ .pair.dos{grid-template-columns:1fr 1fr} }
-.pair.who{grid-template-columns:1fr auto}
+.pair{display:grid;grid-template-columns:minmax(0,1fr) 112px;gap:12px}
+.pair.dos{grid-template-columns:minmax(0,1fr)}
+@media (min-width:480px){ .pair.dos{grid-template-columns:repeat(2,minmax(0,1fr))} }
+.pair.who{grid-template-columns:minmax(0,1fr) auto}
 .todo{justify-self:start;min-height:44px;padding:0 14px;border:1.5px dashed var(--ink);border-radius:999px;background:none;font-weight:600;cursor:pointer}
 .todo:hover{border-style:solid}
 .equiv{display:grid;gap:8px}
@@ -294,3 +295,11 @@ label.btn{position:relative}
 .linkbtn:hover{color:var(--ink)}
 .fila{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:56px;padding:0 16px;border:1.5px solid var(--ink);border-radius:var(--r);background:var(--pass);text-decoration:none}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+
+/* Formulario largo: grupos con rótulo */
+.form-grupos{display:grid;gap:28px}
+.grupo{display:grid;gap:16px;min-width:0}
+.grupo > legend{font:700 14px/1.1 var(--font-cond);text-transform:uppercase;letter-spacing:.08em;margin-bottom:12px}
+.grupo details{display:grid}
+.grupo details > .grupo{padding-top:8px}
+.titulo-form{margin:8px 0 24px}
