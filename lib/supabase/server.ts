@@ -1,0 +1,33 @@
+import { createServerClient } from '@supabase/ssr'
+import type { SupabaseClient } from '@supabase/supabase-js'
+import { cookies } from 'next/headers'
+import { cache } from 'react'
+import type { Database } from './tipos'
+
+export const crearClienteServidor = cache(async (): Promise<SupabaseClient<Database>> => {
+  const cookieStore = await cookies()
+  return createServerClient<Database>(
+    process.env.NEXT_PUBLIC_SUPABASE_URL!,
+    process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY!,
+    {
+      cookies: {
+        getAll: () => cookieStore.getAll(),
+        setAll(toSet) {
+          try {
+            for (const { name, value, options } of toSet) cookieStore.set(name, value, options)
+          } catch {
+            // Server Component: cookies de solo lectura; el proxy refresca la sesión.
+          }
+        },
+      },
+    },
+  )
+})
+
+export const usuarioActual = cache(async (): Promise<{ id: string; email: string | null } | null> => {
+  const supabase = await crearClienteServidor()
+  const { data } = await supabase.auth.getClaims()
+  const claims = data?.claims
+  if (!claims?.sub) return null
+  return { id: claims.sub, email: typeof claims.email === 'string' ? claims.email : null }
+})
