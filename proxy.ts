@@ -28,17 +28,27 @@ export async function proxy(req: NextRequest) {
   const { pathname, search } = req.nextUrl
   const publica = PUBLICAS.some((p) => (p.endsWith('/') ? pathname.startsWith(p) : pathname === p || pathname.startsWith(`${p}/`)))
 
+  // La redirección conserva las cookies refrescadas y los headers de no-cache
+  const redirigir = (url: URL) => {
+    const r = NextResponse.redirect(url)
+    for (const c of response.cookies.getAll()) r.cookies.set(c)
+    response.headers.forEach((v, k) => {
+      if (k === 'cache-control' || k === 'expires' || k === 'pragma') r.headers.set(k, v)
+    })
+    return r
+  }
+
   if (!conSesion && !publica) {
     const url = req.nextUrl.clone()
     url.pathname = '/login'
     url.search = `?next=${encodeURIComponent(pathname + search)}`
-    return NextResponse.redirect(url)
+    return redirigir(url)
   }
   if (conSesion && pathname === '/login') {
     const url = req.nextUrl.clone()
     url.pathname = '/'
     url.search = ''
-    return NextResponse.redirect(url)
+    return redirigir(url)
   }
   return response
 }

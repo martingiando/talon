@@ -9,4 +9,12 @@ describe('destinoSeguro', () => {
     for (const malo of [null, undefined, '', 'https://evil.com', '//evil.com', '/\\evil.com', 'viajes'])
       expect(destinoSeguro(malo)).toBe('/')
   })
+  it('no deja escapar con caracteres de control', () => {
+    for (const malo of ['/\t/evil.com', '/\n/evil.com', '/\r\n/evil.com', '/%5C/evil.com']) {
+      const r = destinoSeguro(malo)
+      expect(r.startsWith('/') && !r.startsWith('//')).toBe(true)
+      expect(new URL(r, 'http://talon.invalid').origin).toBe('http://talon.invalid')
+    }
+    expect(destinoSeguro('/\t/evil.com')).toBe('/')
+  })
 })
