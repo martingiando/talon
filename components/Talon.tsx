@@ -55,7 +55,7 @@ export function Talon({ variante, saldo, moneda, gastoId }: { variante: 'falta' 
           <span className="lbl">{variante === 'falta' ? 'Falta' : 'Pagado'}</span>
           {variante === 'falta'
             ? <b className="amt" ref={falta}>{formatMonto(saldo.faltaCents, moneda)}</b>
-            : <b className="amt"><span ref={pct}>{saldo.pct}%</span> · <span ref={pagado}>{formatMonto(saldo.pagadoCents, moneda)}</span></b>}
+            : <b className="amt"><span ref={pct}>{`${saldo.pct}%`}</span> · <span ref={pagado}>{formatMonto(saldo.pagadoCents, moneda)}</span></b>}
         </>
       )}
       <span className="holes" aria-hidden="true" ref={agujeros}>

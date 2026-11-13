@@ -72,11 +72,21 @@ test('compras, totales y costo agregado a una reserva', async ({ page }) => {
   await cargar300()
   await expect(stub).toContainText('USD 620,23')
   await expect(page.getByRole('status')).toContainText('Pago cargado en Hotel RIU: USD 300,00.')
+  const totalUsd = page.getByRole('region', { name: 'Total en USD' })
+  await expect(totalUsd).toContainText('14% · USD 300,00')
   await page.getByRole('status').getByRole('button', { name: 'Deshacer' }).click()
   await expect(stub).toContainText('USD 920,23')
+  await expect(totalUsd).toContainText('0% · USD 0,00') // el % no queda pegado tras deshacer
   await expect(riu.getByText('Todavía no hay pagos.')).toBeVisible()
 
-  await cargar300(true)
+  // dos envíos del mismo formulario (mismo id de pago): el segundo choca con 23505 y se toma como guardado
+  const envios: number[] = []
+  page.on('response', (r) => { if (r.request().headers()['next-action'] && r.request().method() === 'POST') envios.push(r.status()) })
+  await riu.getByRole('button', { name: 'Cargá un pago' }).click()
+  await hoja.getByLabel('Monto').fill('300')
+  await hoja.locator('form').evaluate((f: HTMLFormElement) => { f.requestSubmit(); f.requestSubmit() })
+  await expect(stub).toContainText('USD 620,23')
+  await expect.poll(() => envios.filter((s) => s === 200).length).toBeGreaterThanOrEqual(2)
   await expect(stub).toContainText('USD 620,23')
   await page.reload()
   await expect(riu.locator('button.pay')).toHaveCount(1)

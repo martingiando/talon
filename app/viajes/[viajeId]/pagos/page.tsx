@@ -25,7 +25,7 @@ export default async function Pagos({ params }: { params: Promise<{ viajeId: str
     yo, hoy: hoyISO(), monedaViaje: viaje?.moneda ?? 'USD',
   })
   const nuevo = `/viajes/${viajeId}/pagos/gasto/nuevo`
-  const quienes = (integrantes ?? []).map((i) => ({ id: i.id, nombre: i.nombre, soyYo: i.id === yo }))
+  const quienes = (integrantes ?? []).map((i) => ({ id: i.id, nombre: i.nombre, soyYo: i.id === yo })).sort((a, b) => Number(b.soyYo) - Number(a.soyYo))
 
   return (
     <div style={{ paddingTop: 16 }}>
