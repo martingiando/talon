@@ -3,6 +3,7 @@
 import { useRouter } from 'next/navigation'
 import { useRef, useState, useTransition } from 'react'
 import { rutaAdjunto, rutaPortada, revisarArchivo } from '@/lib/archivos'
+import { nuevoId } from '@/lib/id'
 import { crearClienteNavegador } from '@/lib/supabase/client'
 
 type Datos = { ruta: string; nombre: string; tipo_mime: string }
@@ -26,7 +27,7 @@ export function SubirArchivo({ tipo, viajeId, reservaId, etiqueta, accept, alSub
     if (malo) { setError(malo); return }
     setError(null)
     empezar(async () => {
-      const id = crypto.randomUUID()
+      const id = nuevoId()
       const ruta = reservaId ? rutaAdjunto(viajeId, reservaId, id, file.name) : rutaPortada(viajeId, id, file.name)
       const { error: e } = await crearClienteNavegador().storage.from(tipo === 'adjunto' ? 'adjuntos' : 'portadas').upload(ruta, file)
       if (e) { setError('No pudimos subir el archivo. Probá de nuevo.'); return }

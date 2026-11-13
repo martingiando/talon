@@ -6,6 +6,7 @@ import { borrarPago, cargarPago, editarPago, restaurarPago, type EstadoPago } fr
 import { Aviso } from '@/components/Aviso'
 import { useRecien } from '@/components/Recien'
 import { fechaCorta, hoyISO } from '@/lib/fechas'
+import { nuevoId } from '@/lib/id'
 import type { Compra, PagoVista } from '@/lib/pagos/armar'
 import { avisoDudoso, cubre, fraseDespues } from '@/lib/pagos/hoja'
 import { esDudoso, formatMonto, formatNumero, MONEDAS, parseMonto } from '@/lib/plata'
@@ -42,7 +43,7 @@ function Cuerpo({ compra, integrantes, pago, onCerrar, alAvisar }: {
   const { viajeId } = useParams<{ viajeId: string }>()
   const router = useRouter()
   const { marcar, limpiar } = useRecien()
-  const [id] = useState(() => pago?.id ?? crypto.randomUUID())
+  const [id] = useState(() => pago?.id ?? nuevoId())
   const [fecha, setFecha] = useState(pago?.fecha ?? hoyISO())
   const [monto, setMonto] = useState(pago ? formatNumero(pago.montoCents) : '')
   const [moneda, setMoneda] = useState(pago?.moneda ?? compra.moneda)
@@ -161,9 +162,9 @@ export function PagosCompra({ compra, integrantes }: { compra: Compra; integrant
   const [aviso, setAviso] = useState<{ texto: string; deshacer?: () => Promise<void> } | null>(null)
   const abridor = useRef<HTMLElement | null>(null)
   const nuevo = useRef<HTMLLIElement>(null)
-  const nuevoId = recien?.gastoId === compra.id ? recien.pagoId : null
-  const hayNuevo = compra.pagos.some((p) => p.id === nuevoId)
-  useEffect(() => { if (hayNuevo) nuevo.current?.scrollIntoView({ block: 'nearest' }) }, [hayNuevo, nuevoId])
+  const idNuevo = recien?.gastoId === compra.id ? recien.pagoId : null
+  const hayNuevo = compra.pagos.some((p) => p.id === idNuevo)
+  useEffect(() => { if (hayNuevo) nuevo.current?.scrollIntoView({ block: 'nearest' }) }, [hayNuevo, idNuevo])
 
   const abrir = (ev: React.MouseEvent<HTMLElement>, pago?: PagoVista) => { abridor.current = ev.currentTarget; setHoja({ pago }) }
   const avisar: Avisar = (texto, deshacer) => setAviso({
@@ -176,9 +177,9 @@ export function PagosCompra({ compra, integrantes }: { compra: Compra; integrant
       <ul className="hist" aria-label={`Pagos de ${compra.concepto}`}>
         {!compra.pagos.length && <li className="vacio">Todavía no hay pagos.</li>}
         {compra.pagos.map((p) => (
-          <li key={p.id} className={p.id === nuevoId ? 'nuevo' : undefined} ref={p.id === nuevoId ? nuevo : undefined}>
+          <li key={p.id} className={p.id === idNuevo ? 'nuevo' : undefined} ref={p.id === idNuevo ? nuevo : undefined}>
             <button type="button" className="pay" onClick={(ev) => abrir(ev, p)}>
-              <b>{p.id === nuevoId && <span className="vh">Nuevo: </span>}{formatMonto(p.montoCents, p.moneda)}</b>
+              <b>{p.id === idNuevo && <span className="vh">Nuevo: </span>}{formatMonto(p.montoCents, p.moneda)}</b>
               <span className="mute">{fechaCorta(p.fecha)} · {p.quien}</span>
               {p.moneda !== compra.moneda && (
                 <span className="mute">{p.equivalenteCents === null ? 'sin equivalencia: no resta todavía' : `= ${formatMonto(p.equivalenteCents, compra.moneda)}`}</span>
