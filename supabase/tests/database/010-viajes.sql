@@ -1,5 +1,5 @@
 begin;
-select plan(25);
+select plan(28);
 
 select tests.crear_usuario('a@x.com', 'Martín') as a \gset
 select tests.crear_usuario('b@x.com') as b \gset
@@ -43,6 +43,7 @@ update public.integrantes set nombre = 'Bea' where usuario_id = :'b' and viaje_i
 select is((select nombre from public.integrantes where usuario_id = :'b' and viaje_id = :'v'), 'Bea', 'B cambia su nombre');
 update public.integrantes set nombre = 'Hack' where usuario_id = :'a' and viaje_id = :'v';
 select is((select nombre from public.integrantes where usuario_id = :'a' and viaje_id = :'v'), 'Martín', 'B no cambia el de A');
+select throws_ok(format($q$update public.viajes set creado_por = '%s'$q$, :'a'), '42501');
 select throws_ok(format($q$update public.integrantes set rol = 'organizador' where usuario_id = '%s'$q$, :'b'), '42501');
 reset role;
 
@@ -63,6 +64,10 @@ reset role;
 
 select tests.como_anonimo();
 select throws_ok('select * from public.viajes', '42501');
+select throws_ok(format($q$select public.unirse_a_viaje('%s')$q$, :'tok'), '42501');
+reset role;
+select is(has_function_privilege('anon', 'public.unirse_a_viaje(uuid)', 'execute'), false, 'anon sin execute');
+select tests.como_anonimo();
 reset role;
 
 select * from finish();

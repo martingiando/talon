@@ -91,11 +91,15 @@ $$;
 
 revoke all on public.viajes, public.integrantes, public.invitaciones from anon, authenticated; -- Supabase da todo por defecto
 
+revoke execute on function public.unirse_a_viaje(uuid) from public, anon;
+revoke execute on all functions in schema privado from public;
+
 grant usage on schema privado to authenticated;
 grant execute on function privado.es_integrante(uuid), privado.es_organizador(uuid),
   privado.viaje_creado(), privado.unirse_a_viaje(uuid) to authenticated;
 grant execute on function public.unirse_a_viaje(uuid) to authenticated;
-grant select, insert, update, delete on public.viajes to authenticated;
+grant select, insert, delete on public.viajes to authenticated;
+grant update (nombre, destino, inicio, fin, moneda, portada_ruta) on public.viajes to authenticated;
 grant select, update on public.invitaciones to authenticated;
 grant select, delete on public.integrantes to authenticated;
 grant update (nombre) on public.integrantes to authenticated;
