@@ -1,18 +1,23 @@
 'use client'
 
-import { useActionState } from 'react'
+import { useRouter } from 'next/navigation'
+import { useActionState, useTransition } from 'react'
+import { SubirArchivo } from '@/components/SubirArchivo'
 import { Campo } from '@/components/Campo'
 import { MONEDAS } from '@/lib/plata'
-import type { EstadoViaje } from './acciones'
+import { ponerPortada, quitarPortada, type EstadoViaje } from './acciones'
 
 type Valores = { nombre: string; destino: string; inicio: string; fin: string; moneda: string }
 
-export function FormularioViaje({ accion, inicial, boton }: {
+export function FormularioViaje({ accion, inicial, boton, portada }: {
   accion: (prev: EstadoViaje, form: FormData) => Promise<EstadoViaje>
   inicial?: Valores
   boton: string
+  portada?: { viajeId: string; url: string | null }
 }) {
   const [estado, enviar, pendiente] = useActionState(accion, null)
+  const router = useRouter()
+  const [quitando, quitar] = useTransition()
   const e = estado?.errores ?? {}
   const v = (k: keyof Valores) => estado?.valores?.[k] ?? inicial?.[k] ?? (k === 'moneda' ? 'USD' : '')
   return (
@@ -29,6 +34,17 @@ export function FormularioViaje({ accion, inicial, boton }: {
         </select>
         {e.moneda && <small role="alert">{e.moneda}</small>}
       </label>
+      {portada && (
+        <div style={{ display: 'grid', gap: 8 }}>
+          {portada.url && <img className="portada-vista" src={portada.url} alt="Portada del viaje" />}
+          <SubirArchivo tipo="portada" viajeId={portada.viajeId} etiqueta="Portada (opcional)" accept="image/png,image/jpeg,image/webp"
+            alSubir={(d) => ponerPortada(portada.viajeId, d.ruta)} />
+          {portada.url && (
+            <button type="button" className="btn" disabled={quitando}
+              onClick={() => quitar(async () => { await quitarPortada(portada.viajeId); router.refresh() })}>Quitá la portada</button>
+          )}
+        </div>
+      )}
       <button className="btn solid wide" disabled={pendiente}>{boton}</button>
     </form>
   )

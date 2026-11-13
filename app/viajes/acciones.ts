@@ -2,7 +2,7 @@
 
 import { revalidatePath } from 'next/cache'
 import { redirect } from 'next/navigation'
-import { crearClienteServidor } from '@/lib/supabase/server'
+import { crearClienteServidor, usuarioActual } from '@/lib/supabase/server'
 import { leerViaje } from '@/lib/viajes'
 
 export type EstadoViaje = { ok: false; errores: Record<string, string>; valores?: Record<string, string> } | null
@@ -33,7 +33,37 @@ export async function editarViaje(viajeId: string, _prev: EstadoViaje, form: For
 
 export async function borrarViaje(viajeId: string): Promise<EstadoViaje> {
   const supabase = await crearClienteServidor()
-  const { error, count } = await supabase.from('viajes').delete({ count: 'exact' }).eq('id', viajeId)
-  if (error || !count) return { ok: false, errores: { general: 'Solo quien organiza el viaje puede borrarlo.' } }
+  const usuario = await usuarioActual()
+  const { data: viaje } = await supabase.from('viajes').select('creado_por, portada_ruta').eq('id', viajeId).maybeSingle()
+  const error = { ok: false as const, errores: { general: 'Solo quien organiza el viaje puede borrarlo.' } }
+  if (!viaje || viaje.creado_por !== usuario?.id) return error
+  // Storage antes del delete: al borrar el viaje se van sus integrantes y RLS ya no deja tocar los objetos
+  const { data: adj } = await supabase.from('adjuntos').select('ruta').eq('viaje_id', viajeId)
+  if (adj?.length) await supabase.storage.from('adjuntos').remove(adj.map((a) => a.ruta))
+  if (viaje.portada_ruta) await supabase.storage.from('portadas').remove([viaje.portada_ruta])
+  const { error: e, count } = await supabase.from('viajes').delete({ count: 'exact' }).eq('id', viajeId)
+  if (e || !count) return error
   redirect('/')
+}
+
+export async function ponerPortada(viajeId: string, ruta: string): Promise<{ error?: string }> {
+  const supabase = await crearClienteServidor()
+  const { data: antes } = await supabase.from('viajes').select('portada_ruta').eq('id', viajeId).maybeSingle()
+  const { error, count } = ruta.startsWith(`${viajeId}/`)
+    ? await supabase.from('viajes').update({ portada_ruta: ruta }, { count: 'exact' }).eq('id', viajeId)
+    : { error: true, count: 0 }
+  if (error || !count) return { error: 'No pudimos guardar la portada. Probá de nuevo.' }
+  if (antes?.portada_ruta) await supabase.storage.from('portadas').remove([antes.portada_ruta])
+  revalidatePath('/', 'layout')
+  return {}
+}
+
+export async function quitarPortada(viajeId: string): Promise<{ error?: string }> {
+  const supabase = await crearClienteServidor()
+  const { data: antes } = await supabase.from('viajes').select('portada_ruta').eq('id', viajeId).maybeSingle()
+  const { error, count } = await supabase.from('viajes').update({ portada_ruta: null }, { count: 'exact' }).eq('id', viajeId)
+  if (error || !count) return { error: 'No pudimos quitar la portada. Probá de nuevo.' }
+  if (antes?.portada_ruta) await supabase.storage.from('portadas').remove([antes.portada_ruta])
+  revalidatePath('/', 'layout')
+  return {}
 }

@@ -5,7 +5,8 @@ import { formatMonto } from '@/lib/plata'
 import { CAMPOS_TIPO, MEDIOS, TIPOS } from '@/lib/reservas/tipos'
 import { Confirmar } from '@/components/Confirmar'
 import { crearClienteServidor } from '@/lib/supabase/server'
-import { borrarReserva } from '../acciones'
+import { SubirArchivo } from '@/components/SubirArchivo'
+import { borrarAdjunto, borrarReserva, registrarAdjunto } from '../acciones'
 import { BotonesEstado } from '../BotonesEstado'
 
 export default async function Detalle({ params }: { params: Promise<{ viajeId: string; reservaId: string }> }) {
@@ -13,7 +14,7 @@ export default async function Detalle({ params }: { params: Promise<{ viajeId: s
   const supabase = await crearClienteServidor()
   const { data: r } = await supabase.from('reservas').select('*').eq('id', reservaId).eq('viaje_id', viajeId).maybeSingle()
   if (!r) notFound()
-  const [{ data: paquete }, { data: incluidas }, { data: gasto }] = await Promise.all([
+  const [{ data: paquete }, { data: incluidas }, { data: gasto }, { data: adjuntos }] = await Promise.all([
     r.incluida_en
       ? supabase.from('reservas').select('id, titulo').eq('id', r.incluida_en).maybeSingle()
       : Promise.resolve({ data: null }),
@@ -21,7 +22,10 @@ export default async function Detalle({ params }: { params: Promise<{ viajeId: s
       ? supabase.from('reservas').select('id, titulo, tipo').eq('incluida_en', r.id).order('inicio')
       : Promise.resolve({ data: [] }),
     supabase.from('gastos').select('id, pagos(id)').eq('reserva_id', r.id).maybeSingle(),
+    supabase.from('adjuntos').select('id, ruta, nombre').eq('reserva_id', r.id).order('creado_en'),
   ])
+  const { data: firmadas } = adjuntos?.length ? await supabase.storage.from('adjuntos').createSignedUrls(adjuntos.map((a) => a.ruta), 3600) : { data: [] }
+  const urls = new Map((firmadas ?? []).map((f) => [f.path, f.signedUrl]))
   const botones = r.incluida_en ? [] : r.estado === 'opcion'
     ? [{ estado: 'reservada' as const, texto: 'Reservá', solido: true }, { estado: 'descartada' as const, texto: 'Descartá' }]
     : [{ estado: 'opcion' as const, texto: r.estado === 'reservada' ? 'Pasala a opción' : 'Volver a opción' }]
@@ -53,6 +57,15 @@ export default async function Detalle({ params }: { params: Promise<{ viajeId: s
       {r.incluye.length > 0 && <ul>{r.incluye.map((x) => <li key={x}>{x}</li>)}</ul>}
       {r.link && <a href={r.link} target="_blank" rel="noreferrer">{r.link}</a>}
       {r.notas && <p>{r.notas}</p>}
+      <div className="sec" style={{ padding: 0 }}><h2>Adjuntos</h2></div>
+      {(adjuntos ?? []).map((a) => (
+        <div key={a.id} className="adjunto">
+          <a href={urls.get(a.ruta) ?? undefined} target="_blank" rel="noreferrer">{a.nombre}</a>
+          <form action={borrarAdjunto.bind(null, viajeId, a.id)}><button className="btn" aria-label={`Borrá ${a.nombre}`}>Borrá</button></form>
+        </div>
+      ))}
+      <SubirArchivo tipo="adjunto" viajeId={viajeId} reservaId={r.id} etiqueta="Subí un voucher o QR"
+        accept="application/pdf,image/png,image/jpeg,image/webp,image/heic" alSubir={registrarAdjunto.bind(null, viajeId, r.id)} />
       {botones.length > 0 && <BotonesEstado viajeId={viajeId} reservaId={r.id} botones={botones} />}
       {r.tipo === 'paquete' && (
         <>

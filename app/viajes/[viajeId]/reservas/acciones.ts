@@ -85,8 +85,12 @@ export async function cambiarEstado(
 
 export async function borrarReserva(viajeId: string, reservaId: string): Promise<EstadoReservaForm> {
   const supabase = await crearClienteServidor()
+  // las rutas se juntan antes: el delete borra las filas de adjuntos en cascada
+  const { data: inc } = await supabase.from('reservas').select('id').eq('incluida_en', reservaId)
+  const { data: adj } = await supabase.from('adjuntos').select('ruta').in('reserva_id', [reservaId, ...(inc ?? []).map((i) => i.id)])
   const { error, count } = await supabase.from('reservas').delete({ count: 'exact' }).eq('id', reservaId).eq('viaje_id', viajeId)
   if (error || !count) return { ok: false, errores: { general: 'No pudimos borrar la reserva. Probá de nuevo.' } }
+  if (adj?.length) await supabase.storage.from('adjuntos').remove(adj.map((a) => a.ruta))
   revalidatePath(`/viajes/${viajeId}`, 'layout')
   redirect(`/viajes/${viajeId}/reservas`)
 }
@@ -98,4 +102,24 @@ export async function cambiarEstadoForm(prev: RespuestaEstado, form: FormData): 
   const estado = String(form.get('estado'))
   if (!ESTADOS.includes(estado)) return { error: 'No pudimos cambiar el estado. Probá de nuevo.' }
   return cambiarEstado(String(form.get('viajeId')), String(form.get('reservaId')), estado as EstadoReserva, prev)
+}
+
+export async function registrarAdjunto(
+  viajeId: string, reservaId: string, a: { ruta: string; nombre: string; tipo_mime: string },
+): Promise<{ error?: string }> {
+  const supabase = await crearClienteServidor()
+  const { error } = a.ruta.startsWith(`${viajeId}/${reservaId}/`)
+    ? await supabase.from('adjuntos').insert({ viaje_id: viajeId, reserva_id: reservaId, ...a })
+    : { error: true }
+  if (error) return { error: 'No pudimos guardar el archivo. Probá de nuevo.' }
+  revalidatePath(`/viajes/${viajeId}/reservas/${reservaId}`)
+  return {}
+}
+
+export async function borrarAdjunto(viajeId: string, adjuntoId: string): Promise<void> {
+  const supabase = await crearClienteServidor()
+  const { data } = await supabase.from('adjuntos').delete().eq('id', adjuntoId).eq('viaje_id', viajeId).select('ruta, reserva_id').maybeSingle()
+  if (!data) return
+  await supabase.storage.from('adjuntos').remove([data.ruta])
+  revalidatePath(`/viajes/${viajeId}/reservas/${data.reserva_id}`)
 }

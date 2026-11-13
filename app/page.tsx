@@ -4,7 +4,7 @@ import { cuentaRegresiva, hoyISO, rango } from '@/lib/fechas'
 import { crearClienteServidor } from '@/lib/supabase/server'
 import { clasificarViajes } from '@/lib/viajes'
 
-type Viaje = { id: string; nombre: string; destino: string; inicio: string; fin: string }
+type Viaje = { id: string; nombre: string; destino: string; inicio: string; fin: string; portada?: string }
 
 function Seccion({ titulo, viajes, hoy }: { titulo: string; viajes: Viaje[]; hoy: string }) {
   if (!viajes.length) return null
@@ -14,7 +14,8 @@ function Seccion({ titulo, viajes, hoy }: { titulo: string; viajes: Viaje[]; hoy
       {viajes.map((v) => {
         const cuenta = cuentaRegresiva(hoy, v.inicio, v.fin)
         return (
-          <Link key={v.id} className="pass banded" href={`/viajes/${v.id}`}>
+          <Link key={v.id} className={v.portada ? 'pass cover' : 'pass banded'} href={`/viajes/${v.id}`}>
+            {v.portada && <img className="portada" src={v.portada} alt="" />}
             <div className="main">
               <span className="row">
                 <span className="title">{v.nombre}</span>
@@ -32,8 +33,11 @@ function Seccion({ titulo, viajes, hoy }: { titulo: string; viajes: Viaje[]; hoy
 export default async function MisViajes({ searchParams }: { searchParams: Promise<{ invitacion?: string }> }) {
   const { invitacion } = await searchParams
   const supabase = await crearClienteServidor()
-  const { data } = await supabase.from('viajes').select('id, nombre, destino, inicio, fin')
-  const viajes: Viaje[] = data ?? []
+  const { data } = await supabase.from('viajes').select('id, nombre, destino, inicio, fin, portada_ruta')
+  const rutas = (data ?? []).flatMap((v) => (v.portada_ruta ? [v.portada_ruta] : []))
+  const { data: firmadas } = rutas.length ? await supabase.storage.from('portadas').createSignedUrls(rutas, 3600) : { data: [] }
+  const urls = new Map((firmadas ?? []).map((f) => [f.path, f.signedUrl]))
+  const viajes: Viaje[] = (data ?? []).map(({ portada_ruta, ...v }) => ({ ...v, portada: (portada_ruta && urls.get(portada_ruta)) || undefined }))
   const hoy = hoyISO()
   const { enCurso, proximos, pasados } = clasificarViajes(viajes, hoy)
   return (

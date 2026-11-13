@@ -23,7 +23,27 @@ export type Database = {
           }
         },"public": {
           Tables: {
-            "gastos": {
+            "adjuntos": {
+                  Row: {
+                    "creado_en": string,"id": string,"nombre": string,"reserva_id": string,"ruta": string,"tipo_mime": string,"viaje_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "creado_en"?: string,"id"?: string,"nombre": string,"reserva_id": string,"ruta": string,"tipo_mime": string,"viaje_id": string
+                  }
+                  Update: {
+                    "creado_en"?: string,"id"?: string,"nombre"?: string,"reserva_id"?: string,"ruta"?: string,"tipo_mime"?: string,"viaje_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "adjuntos_reserva_id_viaje_id_fkey"
+      columns: ["reserva_id","viaje_id"]
+isOneToOne: false
+      referencedRelation: "reservas"
+      referencedColumns: ["id","viaje_id"]
+    }
+                  ]
+                },"gastos": {
                   Row: {
                     "categoria": Database["public"]['Enums']["categoria_gasto"],"concepto": string,"creado_en": string,"fecha_limite": string | null,"id": string,"moneda": string,"reserva_id": string | null,"total_cents": number,"viaje_id": string
                   }

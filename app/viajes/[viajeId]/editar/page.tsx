@@ -10,14 +10,16 @@ export default async function EditarViaje({ params }: { params: Promise<{ viajeI
   const supabase = await crearClienteServidor()
   const usuario = await usuarioActual()
   const [{ data: viaje }, { data: yo }] = await Promise.all([
-    supabase.from('viajes').select('nombre, destino, inicio, fin, moneda').eq('id', viajeId).maybeSingle(),
+    supabase.from('viajes').select('nombre, destino, inicio, fin, moneda, portada_ruta').eq('id', viajeId).maybeSingle(),
     supabase.from('integrantes').select('rol').eq('viaje_id', viajeId).eq('usuario_id', usuario?.id ?? '').maybeSingle(),
   ])
   if (!viaje) notFound()
+  const { portada_ruta, ...inicial } = viaje
+  const url = portada_ruta ? (await supabase.storage.from('portadas').createSignedUrl(portada_ruta, 3600)).data?.signedUrl ?? null : null
   return (
     <>
       <div className="sec"><h2>Editar viaje</h2><Link href={`/viajes/${viajeId}/integrantes`}>Integrantes</Link></div>
-      <FormularioViaje accion={editarViaje.bind(null, viajeId)} inicial={viaje} boton="Guardá los cambios" />
+      <FormularioViaje accion={editarViaje.bind(null, viajeId)} inicial={inicial} boton="Guardá los cambios" portada={{ viajeId, url }} />
       {yo?.rol === 'organizador' && (
         <div style={{ marginTop: 32 }}>
           <Confirmar
