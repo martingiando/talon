@@ -7,3 +7,11 @@ node_modules/
 .env*.local
 .claude/settings.local.json
 .impeccable/config.local.json
+
+# Supabase / tests / Next
+supabase/.temp/
+supabase/.branches/
+playwright-report/
+test-results/
+next-env.d.ts
+*.tsbuildinfo
