@@ -8,20 +8,20 @@ export type CampoFila = { nombre: string; etiqueta: string; type?: string; opcio
 export function Filas({ prefijo, campos, inicial, agregar, errores = {} }: {
   prefijo: string
   campos: CampoFila[]
-  inicial: Record<string, string>[]
+  inicial: [number, Record<string, string>][]
   agregar: string
   errores?: Record<string, string>
 }) {
-  const sig = useRef(inicial.length)
-  const [ids, setIds] = useState(() => inicial.map((_, i) => i))
-  const valores = (id: number) => inicial[id] ?? {}
+  const sig = useRef(Math.max(-1, ...inicial.map(([n]) => n)) + 1)
+  const [ids, setIds] = useState(() => inicial.map(([n]) => n))
+  const valores = (id: number) => inicial.find(([n]) => n === id)?.[1] ?? {}
   return (
     <div style={{ display: 'grid', gap: 12 }}>
       {ids.map((id) => (
         <fieldset key={id} className="panel" style={{ border: '1.5px dashed var(--rule)', borderRadius: 'var(--r)', padding: 12 }}>
           {campos.map((c) => {
             const name = `${prefijo}.${id}.${c.nombre}`
-            const error = errores[`${prefijo}.${ids.indexOf(id)}.${c.nombre}`]
+            const error = errores[`${prefijo}.${id}.${c.nombre}`]
             return (
               <label key={c.nombre} className="field">
                 <span>{c.etiqueta}</span>

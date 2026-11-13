@@ -40,4 +40,16 @@ test('alta y edición de reservas', async ({ page }) => {
   await page.getByRole('button', { name: 'Guardá la reserva' }).click()
   await expect(page.getByRole('heading', { name: 'Disney' })).toBeVisible()
   await expect(page.getByRole('link', { name: 'Cena show' })).toBeVisible()
+
+  // error en la segunda fila con una vacía antes: el error cae en la fila correcta y conserva sus valores
+  await page.goto(`${base}/nueva?tipo=paquete`)
+  await page.getByLabel('Nombre').fill('Universal')
+  await page.getByRole('button', { name: 'Agregá algo incluido' }).click()
+  await page.getByRole('button', { name: 'Agregá algo incluido' }).click()
+  const filas = page.locator('fieldset')
+  await filas.nth(1).getByLabel('Tipo').selectOption('alojamiento')
+  await filas.nth(1).getByLabel('Nombre').fill('Surfside Inn')
+  await page.getByRole('button', { name: 'Guardá la reserva' }).click()
+  await expect(filas.nth(1).getByRole('alert')).toHaveText('Poné la ciudad: con ella se arma el itinerario.')
+  await expect(filas.nth(1).getByLabel('Nombre')).toHaveValue('Surfside Inn')
 })

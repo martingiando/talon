@@ -1,4 +1,4 @@
-import { filas, lineas, type ResultadoFormulario } from '@/lib/formulario'
+import { filas, filasN, lineas, type ResultadoFormulario } from '@/lib/formulario'
 import { esDudoso, MONEDAS, parseMonto } from '@/lib/plata'
 import type { ReservaInsert, TipoReserva } from '@/lib/supabase/filas'
 import { CAMPOS_TIPO, MEDIOS, TIPOS } from './tipos'
@@ -20,7 +20,7 @@ function leerLink(texto: string): { link: string | null; error?: string } {
 export function leerReserva(
   tipo: TipoReserva,
   form: FormData,
-  opciones: { monedaViaje: string; incluida?: boolean },
+  opciones: { monedaViaje: string; incluida?: boolean; enLinea?: boolean },
 ): ResultadoFormulario<FilaReserva & { incluidas?: FilaReserva[] }> {
   const t = (k: string) => String(form.get(k) ?? '').trim()
   const errores: Record<string, string> = {}
@@ -34,10 +34,11 @@ export function leerReserva(
 
   if (tipo === 'transporte') {
     const medio = t('medio')
-    if (!(medio in MEDIOS)) errores.medio = 'Elegí el medio.'
-    else detalles.medio = medio
+    // en línea (fila de un paquete) solo valida sus campos; medio y tramos se completan al editar la incluida
+    if (medio in MEDIOS) detalles.medio = medio
+    else if (!opciones.enLinea) errores.medio = 'Elegí el medio.'
     const tramos = filas(form, 'tramos')
-    if (!tramos.length) errores.tramos = 'Agregá al menos un tramo.'
+    if (!tramos.length) { if (!opciones.enLinea) errores.tramos = 'Agregá al menos un tramo.' }
     else {
       detalles.tramos = tramos.map((x) => ({ ...x, salida: dt(x.salida ?? '', false) ?? '', llegada: dt(x.llegada ?? '', false) ?? '' }))
       const a = tramos[0], z = tramos[tramos.length - 1]
@@ -72,13 +73,13 @@ export function leerReserva(
 
   const incluidas: FilaReserva[] = []
   if (tipo === 'paquete') {
-    filas(form, 'incluidas').forEach((x, i) => {
+    filasN(form, 'incluidas').forEach(([i, x]) => {
       const tipoI = x.tipo as TipoReserva
       if (tipoI === 'paquete') { errores[`incluidas.${i}.tipo`] = 'Un paquete no puede ir dentro de otro.'; return }
       if (!(tipoI in TIPOS)) { errores[`incluidas.${i}.tipo`] = 'Elegí el tipo.'; return }
       const sub = new FormData()
       for (const [k, v] of Object.entries(x)) if (k !== 'tipo') sub.set(k, v)
-      const r = leerReserva(tipoI, sub, { ...opciones, incluida: true })
+      const r = leerReserva(tipoI, sub, { ...opciones, incluida: true, enLinea: true })
       if (!r.ok) for (const [k, v] of Object.entries(r.errores)) errores[`incluidas.${i}.${k}`] = v
       else incluidas.push({ ...r.fila, tipo: tipoI })
     })

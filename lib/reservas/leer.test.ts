@@ -45,6 +45,14 @@ describe('leerReserva', () => {
     expect(p.incluidas).toEqual([expect.objectContaining({ tipo: 'alojamiento', titulo: 'Art of Animation', ciudad: 'Orlando', precio_cents: null })])
     expect(errs('paquete', fd({ titulo: 'X', 'incluidas.0.tipo': 'paquete', 'incluidas.0.titulo': 'Y' }), base)['incluidas.0.tipo']).toBe('Un paquete no puede ir dentro de otro.')
   })
+  it('paquete: incluida transporte en línea solo pide titulo', () => {
+    const p = fila('paquete', fd({ titulo: 'Disney', 'incluidas.0.tipo': 'transporte', 'incluidas.0.titulo': 'Vuelo ida' }), base)
+    expect(p.incluidas).toEqual([expect.objectContaining({ tipo: 'transporte', titulo: 'Vuelo ida' })])
+  })
+  it('paquete: el error usa el N de la fila aunque haya filas vacías antes', () => {
+    expect(errs('paquete', fd({ titulo: 'X', 'incluidas.0.titulo': '', 'incluidas.1.tipo': 'alojamiento', 'incluidas.1.titulo': 'Y' }), base))
+      .toMatchObject({ 'incluidas.1.ciudad': 'Poné la ciudad: con ella se arma el itinerario.' })
+  })
   it('incluida ignora la plata', () => {
     expect(fila('alojamiento', fd({ titulo: 'X', ciudad: 'Orlando', precio: '100', estado: 'reservada' }), { ...base, incluida: true }))
       .toMatchObject({ precio_cents: null, moneda: null })

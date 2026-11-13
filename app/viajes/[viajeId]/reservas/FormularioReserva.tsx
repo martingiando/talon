@@ -4,7 +4,7 @@ import Link from 'next/link'
 import { useActionState, useState } from 'react'
 import { Campo } from '@/components/Campo'
 import { Filas } from '@/components/Filas'
-import { filas } from '@/lib/formulario'
+import { filasN } from '@/lib/formulario'
 import { formatNumero, MONEDAS, parseMonto } from '@/lib/plata'
 import { CAMPOS_TIPO, MEDIOS, TIPOS } from '@/lib/reservas/tipos'
 import type { TipoReserva } from '@/lib/supabase/filas'
@@ -17,7 +17,7 @@ const TIPOS_INCLUIBLES = Object.fromEntries(
 const filasDe = (v: Record<string, string>, prefijo: string) => {
   const f = new FormData()
   for (const [k, x] of Object.entries(v)) f.set(k, x)
-  return filas(f, prefijo)
+  return filasN(f, prefijo)
 }
 
 export function FormularioReserva({ accion, tipo, inicial, grupos, monedaViaje, incluida, incluidasExistentes, viajeId, boton }: {
