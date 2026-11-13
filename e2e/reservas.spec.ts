@@ -1,0 +1,43 @@
+import { expect, test } from '@playwright/test'
+import { entrar, mailNuevo } from './ayudantes'
+
+test('alta y edición de reservas', async ({ page }) => {
+  await entrar(page, mailNuevo())
+  await page.getByRole('link', { name: 'Creá un viaje' }).first().click()
+  await page.getByLabel('Nombre').fill('Orlando + Miami')
+  await page.getByLabel('Destino').fill('Orlando')
+  await page.getByLabel('Desde').fill('2027-09-04')
+  await page.getByLabel('Hasta').fill('2027-09-18')
+  await page.getByRole('button', { name: 'Creá el viaje' }).click()
+  await expect(page).toHaveURL(/\/viajes\/[0-9a-f-]{36}\/pagos$/)
+  const base = page.url().replace(/\/pagos$/, '/reservas')
+
+  await page.goto(`${base}/nueva`)
+  await page.getByRole('link', { name: 'Alojamiento' }).click()
+  await page.getByLabel('Nombre').fill('Hotel RIU')
+  await page.getByLabel('Ya está reservada').check()
+  await page.getByLabel('Precio').fill('920,23')
+  await page.getByLabel('Ciudad').fill('Miami')
+  await page.getByLabel('Código de reserva').fill('RZ51902')
+  await page.getByLabel('Desde').fill('2027-09-14T15:00')
+  await page.getByLabel('Hasta', { exact: true }).fill('2027-09-18T11:00')
+  await page.getByRole('button', { name: 'Guardá la reserva' }).click()
+  await expect(page.getByRole('heading', { name: 'Hotel RIU' })).toBeVisible()
+  await expect(page.getByText('14 al 18 de sep')).toBeVisible()
+  await expect(page.locator('.code')).toHaveText('RZ51902')
+
+  await page.getByRole('link', { name: 'Editá la reserva' }).click()
+  await page.getByLabel('Código de reserva').fill('NUEVO77')
+  await page.getByRole('button', { name: 'Guardá los cambios' }).click()
+  await expect(page.locator('.code')).toHaveText('NUEVO77')
+
+  await page.goto(`${base}/nueva`)
+  await page.getByRole('link', { name: 'Paquete' }).click()
+  await page.getByLabel('Nombre').fill('Disney')
+  await page.getByRole('button', { name: 'Agregá algo incluido' }).click()
+  await page.getByLabel('Tipo').selectOption('excursion')
+  await page.getByLabel('Nombre').nth(1).fill('Cena show')
+  await page.getByRole('button', { name: 'Guardá la reserva' }).click()
+  await expect(page.getByRole('heading', { name: 'Disney' })).toBeVisible()
+  await expect(page.getByRole('link', { name: 'Cena show' })).toBeVisible()
+})
