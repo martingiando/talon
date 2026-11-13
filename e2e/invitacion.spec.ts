@@ -42,6 +42,7 @@ test('invitar, unirse, regenerar el link y sacar a alguien', async ({ page, brow
   await expect(b2).toHaveURL(/\/\?invitacion=invalida$/)
 
   await page.getByRole('button', { name: 'Sacá del viaje' }).click()
+  await expect(page.getByRole('dialog', { name: /¿Sacamos a Beto del viaje\?/ })).toBeVisible()
   await page.getByRole('dialog').getByRole('button', { name: 'Sacá del viaje' }).click()
   await expect(page.getByText('Beto', { exact: true })).toHaveCount(0)
   expect((await b.goto(`/viajes/${viajeId}/pagos`))?.status()).toBe(404)

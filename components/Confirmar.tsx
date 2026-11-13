@@ -1,6 +1,6 @@
 'use client'
 
-import { useActionState, useRef } from 'react'
+import { useActionState, useId, useRef } from 'react'
 
 type Estado = { ok: false; errores: Record<string, string> } | null
 
@@ -10,6 +10,7 @@ export function Confirmar({ titulo, texto, confirmar, accion }: {
   confirmar: string
   accion: () => Promise<Estado | void>
 }) {
+  const id = useId()
   const dialogo = useRef<HTMLDialogElement>(null)
   const [estado, enviar, pendiente] = useActionState<Estado, FormData>(async () => {
     const r = (await accion()) ?? null
@@ -19,9 +20,9 @@ export function Confirmar({ titulo, texto, confirmar, accion }: {
   return (
     <>
       <button type="button" className="btn" onClick={() => dialogo.current?.showModal()}>{titulo}</button>
-      <dialog ref={dialogo} className="sheet" aria-labelledby="confirmar-texto">
+      <dialog ref={dialogo} className="sheet" aria-labelledby={id}>
         <form action={enviar} style={{ display: 'grid', gap: 16 }}>
-          <p id="confirmar-texto">{texto}</p>
+          <p id={id}>{texto}</p>
           {estado && <p className="err" role="alert">{Object.values(estado.errores)[0]}</p>}
           <div className="actions">
             <button type="button" className="btn" onClick={() => dialogo.current?.close()}>Cancelar</button>
