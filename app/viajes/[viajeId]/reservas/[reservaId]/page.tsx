@@ -3,21 +3,33 @@ import { notFound } from 'next/navigation'
 import { hora, rangoCorto } from '@/lib/fechas'
 import { formatMonto } from '@/lib/plata'
 import { CAMPOS_TIPO, MEDIOS, TIPOS } from '@/lib/reservas/tipos'
+import { Confirmar } from '@/components/Confirmar'
 import { crearClienteServidor } from '@/lib/supabase/server'
+import { borrarReserva } from '../acciones'
+import { BotonesEstado } from '../BotonesEstado'
 
 export default async function Detalle({ params }: { params: Promise<{ viajeId: string; reservaId: string }> }) {
   const { viajeId, reservaId } = await params
   const supabase = await crearClienteServidor()
   const { data: r } = await supabase.from('reservas').select('*').eq('id', reservaId).eq('viaje_id', viajeId).maybeSingle()
   if (!r) notFound()
-  const [{ data: paquete }, { data: incluidas }] = await Promise.all([
+  const [{ data: paquete }, { data: incluidas }, { data: gasto }] = await Promise.all([
     r.incluida_en
       ? supabase.from('reservas').select('id, titulo').eq('id', r.incluida_en).maybeSingle()
       : Promise.resolve({ data: null }),
     r.tipo === 'paquete'
       ? supabase.from('reservas').select('id, titulo, tipo').eq('incluida_en', r.id).order('inicio')
       : Promise.resolve({ data: [] }),
+    supabase.from('gastos').select('id, pagos(id)').eq('reserva_id', r.id).maybeSingle(),
   ])
+  const botones = r.incluida_en ? [] : r.estado === 'opcion'
+    ? [{ estado: 'reservada' as const, texto: 'Reservá', solido: true }, { estado: 'descartada' as const, texto: 'Descartá' }]
+    : [{ estado: 'opcion' as const, texto: r.estado === 'reservada' ? 'Pasala a opción' : 'Volver a opción' }]
+  const aviso = [
+    incluidas?.length ? `También se borran las ${incluidas.length} reservas incluidas.` : null,
+    gasto?.pagos.length ? 'Su gasto tiene pagos: queda en Pagos como gasto sin reserva.' : null,
+  ].filter(Boolean).join(' ')
+
   const d = r.detalles as Record<string, unknown>
   const tramos = (Array.isArray(d.tramos) ? d.tramos : []) as Record<string, string>[]
   const base = `/viajes/${viajeId}/reservas`
@@ -41,6 +53,7 @@ export default async function Detalle({ params }: { params: Promise<{ viajeId: s
       {r.incluye.length > 0 && <ul>{r.incluye.map((x) => <li key={x}>{x}</li>)}</ul>}
       {r.link && <a href={r.link} target="_blank" rel="noreferrer">{r.link}</a>}
       {r.notas && <p>{r.notas}</p>}
+      {botones.length > 0 && <BotonesEstado viajeId={viajeId} reservaId={r.id} botones={botones} />}
       {r.tipo === 'paquete' && (
         <>
           <div className="sec" style={{ padding: 0 }}><h2>Incluye</h2></div>
@@ -48,6 +61,8 @@ export default async function Detalle({ params }: { params: Promise<{ viajeId: s
           <Link className="todo" href={`${base}/nueva?incluida_en=${r.id}`}>Agregá algo incluido</Link>
         </>
       )}
+      <Confirmar titulo="Borrá la reserva" confirmar="Borrá" accion={borrarReserva.bind(null, viajeId, r.id)}
+        texto={`¿Borrás ${r.titulo}? ${aviso}`.trim()} />
     </div>
   )
 }

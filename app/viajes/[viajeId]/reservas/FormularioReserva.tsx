@@ -20,7 +20,7 @@ const filasDe = (v: Record<string, string>, prefijo: string) => {
   return filasN(f, prefijo)
 }
 
-export function FormularioReserva({ accion, tipo, inicial, grupos, monedaViaje, incluida, incluidasExistentes, viajeId, boton }: {
+export function FormularioReserva({ accion, tipo, inicial, grupos, monedaViaje, incluida, incluidasExistentes, viajeId, boton, editando }: {
   accion: (prev: EstadoReservaForm, form: FormData) => Promise<EstadoReservaForm>
   tipo: TipoReserva
   inicial: Record<string, string>
@@ -30,6 +30,7 @@ export function FormularioReserva({ accion, tipo, inicial, grupos, monedaViaje, 
   incluidasExistentes?: { id: string; titulo: string }[]
   viajeId: string
   boton: string
+  editando?: boolean
 }) {
   const [version, setVersion] = useState(0)
   const [estado, enviar, pendiente] = useActionState(async (p: EstadoReservaForm, f: FormData) => {
@@ -61,13 +62,13 @@ export function FormularioReserva({ accion, tipo, inicial, grupos, monedaViaje, 
       )}
       {!incluida && (
         <>
-          <fieldset className="field">
+          {!editando && <fieldset className="field">
             <legend>Estado</legend>
             <div className="chips">
               <label className="chip"><input type="radio" name="estado" value="opcion" defaultChecked={v('estado') !== 'reservada'} /><span>Es una opción</span></label>
               <label className="chip"><input type="radio" name="estado" value="reservada" defaultChecked={v('estado') === 'reservada'} /><span>Ya está reservada</span></label>
             </div>
-          </fieldset>
+          </fieldset>}
           <div className="field">
             <Campo etiqueta="Grupo de opciones (opcional)" name="grupo" list="grupos" defaultValue={v('grupo')} error={e.grupo} />
             <datalist id="grupos">{grupos.map((g) => <option key={g} value={g} />)}</datalist>

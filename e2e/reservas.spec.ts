@@ -53,3 +53,41 @@ test('alta y edición de reservas', async ({ page }) => {
   await expect(filas.nth(1).getByRole('alert')).toHaveText('Poné la ciudad: con ella se arma el itinerario.')
   await expect(filas.nth(1).getByLabel('Nombre')).toHaveValue('Surfside Inn')
 })
+
+test('comparar opciones, reservar una y volver atrás', async ({ page }) => {
+  await entrar(page, mailNuevo())
+  await page.getByRole('link', { name: 'Creá un viaje' }).first().click()
+  await page.getByLabel('Nombre').fill('Orlando + Miami')
+  await page.getByLabel('Destino').fill('Orlando')
+  await page.getByLabel('Desde').fill('2027-09-04')
+  await page.getByLabel('Hasta').fill('2027-09-18')
+  await page.getByRole('button', { name: 'Creá el viaje' }).click()
+  await expect(page).toHaveURL(/\/viajes\/[0-9a-f-]{36}\/pagos$/)
+  const base = page.url().replace(/\/pagos$/, '/reservas')
+
+  for (const [nombre, precio] of [['Agencia A', '312'], ['Agencia B', '268'], ['Agencia C', '405']]) {
+    await page.goto(`${base}/nueva`)
+    await page.getByRole('link', { name: 'Alquiler de auto' }).click()
+    await page.getByLabel('Nombre').fill(nombre)
+    await page.getByLabel('Grupo de opciones').fill('Auto Orlando → Miami')
+    await page.getByLabel('Precio').fill(precio)
+    await page.getByRole('button', { name: 'Guardá la reserva' }).click()
+    await expect(page.getByRole('heading', { name: nombre })).toBeVisible()
+  }
+
+  await page.goto(base)
+  await expect(page.locator('.cmp thead th')).toHaveCount(3)
+  await expect(page.locator('.cmp td', { hasText: 'la más barata' })).toContainText('USD 268,00')
+  await page.getByRole('button', { name: 'Reservá Agencia B' }).click()
+
+  await expect(page.getByRole('heading', { name: 'Alquiler de auto', level: 2 })).toBeVisible()
+  const pase = page.getByRole('article', { name: 'Agencia B' })
+  await expect(pase).toContainText('Falta')
+  await expect(pase).toContainText('USD 268,00')
+  await expect(page.getByText('Descartadas (2)')).toBeVisible()
+  await page.getByText('Descartadas (2)').click()
+  await page.getByRole('button', { name: 'Volver a opción' }).first().click()
+  await expect(page.getByText('Descartadas (1)')).toBeVisible()
+  await expect(page.locator('.cmp')).toHaveCount(0)
+  await expect(page.getByRole('button', { name: 'Reservá', exact: true })).toBeVisible()
+})

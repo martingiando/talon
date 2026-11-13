@@ -1,11 +1,119 @@
 import Link from 'next/link'
+import { Talon } from '@/components/Talon'
+import { hora, rangoCorto } from '@/lib/fechas'
+import { pagadoDe, saldo } from '@/lib/plata'
+import { agruparReservas, filasComparacion, type ReservaLista } from '@/lib/reservas/agrupar'
+import { TIPOS } from '@/lib/reservas/tipos'
+import { crearClienteServidor } from '@/lib/supabase/server'
+import { BotonesEstado } from './BotonesEstado'
 
 export default async function Reservas({ params }: { params: Promise<{ viajeId: string }> }) {
   const { viajeId } = await params
+  const supabase = await crearClienteServidor()
+  const [{ data: reservas }, { data: gastos }] = await Promise.all([
+    supabase.from('reservas').select('*').eq('viaje_id', viajeId),
+    supabase.from('gastos').select('*, pagos(*)').eq('viaje_id', viajeId),
+  ])
+  const { porDecidir, secciones } = agruparReservas(reservas ?? [], gastos ?? [])
+  const base = `/viajes/${viajeId}/reservas`
+  const fechas = (r: ReservaLista) => r.inicio
+    ? `${rangoCorto(r.inicio, r.fin ?? r.inicio)}${r.inicio.length > 10 && hora(r.inicio) !== '00:00' ? ` · ${hora(r.inicio)}` : ''}` : null
+  const frase = (r: ReservaLista) => [TIPOS[r.tipo].etiqueta, fechas(r), r.ciudad].filter(Boolean).join(' · ')
+
   return (
-    <div style={{ display: 'grid', gap: 16, paddingTop: 16 }}>
-      <p className="mute">Todavía no cargaron reservas.</p>
-      <Link className="btn solid" href={`/viajes/${viajeId}/reservas/nueva`}>Agregá una reserva</Link>
+    <div style={{ paddingTop: 16 }}>
+      <div className="actions"><Link className="btn solid" href={`${base}/nueva`}>Agregá una reserva</Link></div>
+      {!reservas?.length && <p className="mute" style={{ paddingTop: 16 }}>Todavía no cargaron reservas.</p>}
+
+      {porDecidir.length > 0 && (
+        <div className="sec"><h2>Por decidir</h2><span className="lbl">{porDecidir.length === 1 ? '1 grupo' : `${porDecidir.length} grupos`}</span></div>
+      )}
+      {porDecidir.map((g) => {
+        const o = g.opciones
+        const nueva = `${base}/nueva?tipo=${g.tipo}${g.nombre ? `&grupo=${encodeURIComponent(g.nombre)}` : ''}`
+        const id = `g-${o[0].id}`
+        if (o.length === 1)
+          return (
+            <section key={id} className="pass res" aria-labelledby={id}>
+              <div className="main">
+                <h3 className="title" id={id}><Link href={`${base}/${o[0].id}`}>{o[0].titulo}</Link></h3>
+                <span className="mute sm">{frase(o[0])}</span>
+                <BotonesEstado viajeId={viajeId} reservaId={o[0].id} botones={[{ estado: 'reservada', texto: 'Reservá', solido: true }]} />
+                <Link className="sm" href={nueva}>Agregá otra opción</Link>
+              </div>
+            </section>
+          )
+        return (
+          <section key={id} className="pass cmp" aria-labelledby={id}>
+            <div className="main">
+              <h3 className="title" id={id}>{g.nombre ?? TIPOS[g.tipo].etiqueta}</h3>
+              <span className="mute sm" style={{ marginTop: -8 }}>{o.length} opciones</span>
+              <table>
+                <thead><tr>{o.map((x) => (
+                  <th key={x.id} scope="col"><Link href={`${base}/${x.id}`}>{x.titulo}</Link>
+                    {x.link && <a href={x.link} target="_blank" rel="noreferrer">Ver en la web</a>}</th>
+                ))}</tr></thead>
+                <tbody>
+                  {filasComparacion(g.tipo, o).map((f) => (
+                    <FilaComparacion key={f.rotulo} f={f} n={o.length} />
+                  ))}
+                </tbody>
+                <tfoot><tr>{o.map((x) => (
+                  <td key={x.id}><BotonesEstado viajeId={viajeId} reservaId={x.id}
+                    botones={[{ estado: 'reservada', texto: 'Reservá', label: `Reservá ${x.titulo}` }]} /></td>
+                ))}</tr></tfoot>
+              </table>
+              <p className="sm mute">Al reservar una, las otras pasan a descartadas. Podés volver atrás.</p>
+              <Link className="sm" href={nueva}>Agregá otra opción</Link>
+            </div>
+          </section>
+        )
+      })}
+
+      {secciones.map((s) => (
+        <div key={s.tipo}>
+          <div className="sec"><h2>{s.titulo}</h2><span className="lbl">{s.reservas.length}</span></div>
+          {s.reservas.map((r) => (
+            <article key={r.id} className="pass res" aria-labelledby={`r-${r.id}`}>
+              <div className="main">
+                <h3 className="title" id={`r-${r.id}`}><Link href={`${base}/${r.id}`}>{r.titulo}</Link></h3>
+                <span className="mute sm">{frase(r)}</span>
+                {r.codigo && <span className="sm mute">Código <span className="code">{r.codigo}</span></span>}
+                {r.tipo === 'paquete' && (r.incluidas.length > 0 || r.incluye.length > 0) && (
+                  <ul className="inc">
+                    {r.incluidas.map((i) => <li key={i.id}><span>{i.titulo}</span><span className="lbl">{TIPOS[i.tipo].etiqueta.toLowerCase()}</span></li>)}
+                    {r.incluye.map((x) => <li key={x} className="mute">{x}</li>)}
+                  </ul>
+                )}
+                {!r.gasto && <span className="sm mute">Sin costo cargado</span>}
+              </div>
+              {r.gasto && <Talon variante="falta" saldo={saldo(r.gasto.total_cents, pagadoDe(r.gasto))} moneda={r.gasto.moneda} />}
+            </article>
+          ))}
+          {s.descartadas.length > 0 && (
+            <details className="past">
+              <summary>Descartadas ({s.descartadas.length})</summary>
+              {s.descartadas.map((d) => (
+                <article key={d.id} className="pass res"><div className="main">
+                  <div className="row"><h3 className="title struck"><Link href={`${base}/${d.id}`}>{d.titulo}</Link></h3><span className="tag desc">Descartada</span></div>
+                  <BotonesEstado viajeId={viajeId} reservaId={d.id} botones={[{ estado: 'opcion', texto: 'Volver a opción', clase: 'sm' }]} />
+                </div></article>
+              ))}
+            </details>
+          )}
+        </div>
+      ))}
     </div>
+  )
+}
+
+function FilaComparacion({ f, n }: { f: { rotulo: string; valores: string[]; mejor?: number }; n: number }) {
+  return (
+    <>
+      <tr className="cap"><th colSpan={n} scope="colgroup" className="lbl">{f.rotulo}</th></tr>
+      <tr>{f.valores.map((v, i) => (
+        <td key={i}>{f.rotulo === 'Precio total' ? <b>{v}</b> : v}{f.mejor === i && <span className="best">la más barata</span>}</td>
+      ))}</tr>
+    </>
   )
 }

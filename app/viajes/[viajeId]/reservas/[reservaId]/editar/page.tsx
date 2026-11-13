@@ -22,7 +22,7 @@ export default async function Editar({ params }: { params: Promise<{ viajeId: st
       <FormularioReserva
         viajeId={viajeId} tipo={r.tipo} grupos={[...new Set((gs ?? []).map((g) => g.grupo as string))]}
         monedaViaje={viaje.moneda} incluida={!!r.incluida_en} incluidasExistentes={incluidas}
-        inicial={aValores(r, r.tipo)} boton="Guardá los cambios"
+        inicial={aValores(r, r.tipo)} boton="Guardá los cambios" editando
         accion={editarReserva.bind(null, viajeId, reservaId, r.tipo)}
       />
     </div>

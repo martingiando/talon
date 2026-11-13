@@ -4,7 +4,7 @@ import { revalidatePath } from 'next/cache'
 import { redirect } from 'next/navigation'
 import { leerReserva } from '@/lib/reservas/leer'
 import { crearClienteServidor } from '@/lib/supabase/server'
-import type { TipoReserva } from '@/lib/supabase/filas'
+import type { EstadoReserva, TipoReserva } from '@/lib/supabase/filas'
 
 export type EstadoReservaForm = { ok: false; errores: Record<string, string>; valores?: Record<string, string> } | null
 
@@ -50,4 +50,40 @@ export async function editarReserva(
   if (error || !count) return { ok: false, errores: { general: 'No pudimos guardar los cambios. Probá de nuevo.' }, valores: valoresDe(form) }
   revalidatePath(`/viajes/${viajeId}`, 'layout')
   redirect(`/viajes/${viajeId}/reservas/${reservaId}`)
+}
+
+export type RespuestaEstado = { aviso?: string; error?: string } | null
+
+export async function cambiarEstado(
+  viajeId: string, reservaId: string, estado: EstadoReserva, _prev: RespuestaEstado,
+): Promise<RespuestaEstado> {
+  const supabase = await crearClienteServidor()
+  const { data: r } = await supabase.from('reservas').select('estado, grupo').eq('id', reservaId).eq('viaje_id', viajeId).maybeSingle()
+  if (!r) return { error: 'No encontramos la reserva.' }
+  // reservas que van a dejar "reservada": esta, o las reservadas de su grupo si se reserva esta
+  const { data: salen } = estado === 'reservada'
+    ? r.grupo
+      ? await supabase.from('reservas').select('id, titulo').eq('viaje_id', viajeId).eq('grupo', r.grupo).eq('estado', 'reservada').neq('id', reservaId)
+      : { data: [] }
+    : r.estado === 'reservada'
+      ? await supabase.from('reservas').select('id, titulo').eq('id', reservaId)
+      : { data: [] }
+  let aviso: string | undefined
+  if (salen?.length) {
+    const { data: gs } = await supabase.from('gastos').select('reserva_id, pagos(id)').in('reserva_id', salen.map((s) => s.id))
+    const conPagos = new Set((gs ?? []).filter((g) => g.pagos.length).map((g) => g.reserva_id))
+    aviso = salen.filter((s) => conPagos.has(s.id)).map((s) => `${s.titulo} tenía pagos: su gasto sigue en Pagos.`).join(' ') || undefined
+  }
+  const { error, count } = await supabase.from('reservas').update({ estado }, { count: 'exact' }).eq('id', reservaId).eq('viaje_id', viajeId)
+  if (error || !count) return { error: 'No pudimos cambiar el estado. Probá de nuevo.' }
+  revalidatePath(`/viajes/${viajeId}`, 'layout')
+  return aviso ? { aviso } : null
+}
+
+export async function borrarReserva(viajeId: string, reservaId: string): Promise<EstadoReservaForm> {
+  const supabase = await crearClienteServidor()
+  const { error, count } = await supabase.from('reservas').delete({ count: 'exact' }).eq('id', reservaId).eq('viaje_id', viajeId)
+  if (error || !count) return { ok: false, errores: { general: 'No pudimos borrar la reserva. Probá de nuevo.' } }
+  revalidatePath(`/viajes/${viajeId}`, 'layout')
+  redirect(`/viajes/${viajeId}/reservas`)
 }

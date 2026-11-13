@@ -182,3 +182,25 @@ dialog.big svg{width:100%;height:auto;display:block;margin:8px 0 12px}
 @media (prefers-reduced-motion:reduce){ *{animation:none!important;transition:none!important} }
 
 .note{margin:32px 4px 0;max-width:70ch;color:var(--ink2);font-size:var(--t-s)}
+
+/* Reservas */
+.res .main{gap:6px}
+.inc{display:grid;gap:6px;border-top:1px dashed var(--rule);margin-top:6px;padding-top:10px;font-size:15px}
+.inc li{display:grid;grid-template-columns:1fr auto;gap:2px 10px;align-items:baseline}
+.cmp{scroll-margin-top:84px;grid-template-columns:1fr}
+.cmp .main{gap:12px}
+.cmp table{width:100%;border-collapse:collapse;table-layout:fixed;font-size:14px;line-height:1.35}
+.cmp thead th{text-align:left;vertical-align:bottom;padding:0 8px 8px;font-weight:600}
+.cmp thead a{display:block;font-weight:400;font-size:var(--t-s);color:var(--ink2);margin-top:2px}
+.cmp .cap th{text-align:left;padding:10px 8px 2px;border-top:1px solid var(--rule)}
+.cmp td{vertical-align:top;padding:0 8px 8px}
+.cmp td + td,.cmp thead th + th{border-left:1.5px dashed var(--rule)}
+.cmp td b{font-size:var(--t-b)}
+.cmp tfoot td{padding-top:12px;border-top:1px solid var(--rule)}
+.cmp tfoot .btn{width:100%;padding:0 6px;font-size:15px}
+@media (min-width:768px){ .cmp tfoot .btn{width:auto;min-width:140px;padding:0 20px;font-size:var(--t-b)} }
+.best{display:block;color:var(--ink2);font-size:var(--t-s)}
+.two{display:grid;gap:0 24px;align-items:start}
+@media (min-width:768px){ .two{grid-template-columns:1fr 1fr} }
+.past{margin-top:12px}
+.past .pass{margin-top:8px}
