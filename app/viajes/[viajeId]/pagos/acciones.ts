@@ -2,7 +2,10 @@
 
 import { revalidatePath } from 'next/cache'
 import { redirect } from 'next/navigation'
+import { leerPago } from '@/lib/pagos/hoja'
 import { errorMoneda, leerGasto } from '@/lib/pagos/leer'
+import { formatMonto } from '@/lib/plata'
+import type { PagoRow } from '@/lib/supabase/filas'
 import { crearClienteServidor } from '@/lib/supabase/server'
 
 export type EstadoGastoForm = { ok: false; errores: Record<string, string>; valores?: Record<string, string> } | null
@@ -53,4 +56,68 @@ export async function borrarGasto(viajeId: string, gastoId: string): Promise<Est
   if (error || !count) return { ok: false, errores: { general: 'No pudimos borrar el gasto. Probá de nuevo.' } }
   revalidatePath(`/viajes/${viajeId}`, 'layout')
   redirect(`/viajes/${viajeId}/pagos`)
+}
+
+// Los pagos no hacen revalidatePath: el cliente marca "recién cambiado" y después llama a router.refresh(),
+// así el talón ve el valor viejo y el nuevo y puede animar.
+export type EstadoPago = { ok: true; pagoId: string; aviso: string } | { ok: false; error: string } | null
+
+const primero = (errores: Record<string, string>) => Object.values(errores)[0]
+
+/** pagado_por tiene que ser de este viaje: la FK sola aceptaría un integrante de otro. */
+async function quienValido(supabase: Awaited<ReturnType<typeof crearClienteServidor>>, viajeId: string, quien: string | null) {
+  if (!quien) return true
+  const { data } = await supabase.from('integrantes').select('id').eq('id', quien).eq('viaje_id', viajeId).maybeSingle()
+  return !!data
+}
+
+export async function cargarPago(viajeId: string, gastoId: string, _prev: EstadoPago, form: FormData): Promise<EstadoPago> {
+  const supabase = await crearClienteServidor()
+  const { data: gasto } = await supabase.from('gastos').select('moneda, concepto').eq('id', gastoId).eq('viaje_id', viajeId).maybeSingle()
+  if (!gasto) return { ok: false, error: 'No encontramos la compra.' }
+  const r = leerPago(form, gasto.moneda)
+  if (!r.ok) return { ok: false, error: primero(r.errores) }
+  if (!(await quienValido(supabase, viajeId, r.fila.pagado_por))) return { ok: false, error: 'Elegí quién pagó de la lista.' }
+  const { error } = await supabase.from('pagos').insert({ ...r.fila, gasto_id: gastoId, viaje_id: viajeId })
+  // 23505: el mismo id otra vez (doble toque o reintento). Ya está guardado.
+  if (error && error.code !== '23505') return { ok: false, error: 'No pudimos guardar el pago. Probá de nuevo.' }
+  return { ok: true, pagoId: r.fila.id, aviso: `Pago cargado en ${gasto.concepto}: ${formatMonto(r.fila.monto_cents, r.fila.moneda)}.` }
+}
+
+export async function editarPago(viajeId: string, pagoId: string, _prev: EstadoPago, form: FormData): Promise<EstadoPago> {
+  const supabase = await crearClienteServidor()
+  const { data: actual } = await supabase.from('pagos').select('gasto_id').eq('id', pagoId).eq('viaje_id', viajeId).maybeSingle()
+  if (!actual) return { ok: false, error: 'No encontramos el pago.' }
+  const { data: gasto } = await supabase.from('gastos').select('moneda, concepto').eq('id', actual.gasto_id).eq('viaje_id', viajeId).maybeSingle()
+  if (!gasto) return { ok: false, error: 'No encontramos la compra.' }
+  const r = leerPago(form, gasto.moneda)
+  if (!r.ok) return { ok: false, error: primero(r.errores) }
+  if (!(await quienValido(supabase, viajeId, r.fila.pagado_por))) return { ok: false, error: 'Elegí quién pagó de la lista.' }
+  const { id: _id, ...campos } = r.fila
+  const { error, count } = await supabase.from('pagos').update(campos, { count: 'exact' }).eq('id', pagoId).eq('viaje_id', viajeId)
+  if (error || !count) return { ok: false, error: 'No pudimos guardar los cambios. Probá de nuevo.' }
+  return { ok: true, pagoId, aviso: `Pago editado en ${gasto.concepto}: ${formatMonto(r.fila.monto_cents, r.fila.moneda)}.` }
+}
+
+export async function borrarPago(viajeId: string, pagoId: string):
+  Promise<{ ok: true; pago: PagoRow; aviso: string } | { ok: false; error: string }> {
+  const supabase = await crearClienteServidor()
+  const { data: pago } = await supabase.from('pagos').select('*, gastos(concepto)').eq('id', pagoId).eq('viaje_id', viajeId).maybeSingle()
+  if (!pago) return { ok: false, error: 'No encontramos el pago.' }
+  const { gastos, ...fila } = pago
+  const { error, count } = await supabase.from('pagos').delete({ count: 'exact' }).eq('id', pagoId).eq('viaje_id', viajeId)
+  if (error || !count) return { ok: false, error: 'No pudimos borrar el pago. Probá de nuevo.' }
+  return { ok: true, pago: fila, aviso: `Pago borrado de ${gastos?.concepto ?? 'la compra'}: ${formatMonto(fila.monto_cents, fila.moneda)}.` }
+}
+
+/** Recibe una fila entera del cliente: se copian solo los campos conocidos y viaje_id sale de la ruta. */
+export async function restaurarPago(viajeId: string, pago: PagoRow): Promise<{ ok: true } | { ok: false; error: string }> {
+  const supabase = await crearClienteServidor()
+  if (!(await quienValido(supabase, viajeId, pago.pagado_por))) return { ok: false, error: 'No pudimos restaurar el pago.' }
+  const { error } = await supabase.from('pagos').insert({
+    id: pago.id, gasto_id: pago.gasto_id, viaje_id: viajeId, monto_cents: pago.monto_cents, moneda: pago.moneda,
+    equivalente_cents: pago.equivalente_cents, fecha: pago.fecha, pagado_por: pago.pagado_por,
+  })
+  if (error && error.code !== '23505') return { ok: false, error: 'No pudimos restaurar el pago. Probá de nuevo.' }
+  return { ok: true }
 }

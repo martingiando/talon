@@ -1,7 +1,8 @@
 import Link from 'next/link'
+import { PagosCompra } from '@/components/HojaPago'
 import { Talon } from '@/components/Talon'
 import { TiraVence } from '@/components/TiraVence'
-import { fechaCorta, fechaLarga, hoyISO, rangoCorto } from '@/lib/fechas'
+import { fechaLarga, hoyISO, rangoCorto } from '@/lib/fechas'
 import { armarPagos, CATEGORIAS } from '@/lib/pagos/armar'
 import { formatMonto } from '@/lib/plata'
 import { crearClienteServidor, usuarioActual } from '@/lib/supabase/server'
@@ -24,6 +25,7 @@ export default async function Pagos({ params }: { params: Promise<{ viajeId: str
     yo, hoy: hoyISO(), monedaViaje: viaje?.moneda ?? 'USD',
   })
   const nuevo = `/viajes/${viajeId}/pagos/gasto/nuevo`
+  const quienes = (integrantes ?? []).map((i) => ({ id: i.id, nombre: i.nombre, soyYo: i.id === yo }))
 
   return (
     <div style={{ paddingTop: 16 }}>
@@ -79,23 +81,9 @@ export default async function Pagos({ params }: { params: Promise<{ viajeId: str
                 {c.reserva && c.reserva.estado !== 'reservada' && (
                   <span className="sm mute">La reserva pasó a {c.reserva.estado === 'opcion' ? 'opción' : 'descartada'}.</span>
                 )}
-                <ul className="hist" aria-label={`Pagos de ${c.concepto}`}>
-                  {!c.pagos.length && <li className="vacio">Todavía no hay pagos.</li>}
-                  {c.pagos.map((p) => (
-                    <li key={p.id}>
-                      <span className="pay">
-                        <b>{formatMonto(p.montoCents, p.moneda)}</b>
-                        <span className="mute">{fechaCorta(p.fecha)} · {p.quien}</span>
-                        {p.moneda !== c.moneda && (
-                          <span className="mute">{p.equivalenteCents === null ? 'sin equivalencia: no resta todavía' : `= ${formatMonto(p.equivalenteCents, c.moneda)}`}</span>
-                        )}
-                      </span>
-                    </li>
-                  ))}
-                </ul>
-                {c.demasCents > 0 && <span className="sm">Pagado de más: {formatMonto(c.demasCents, c.moneda)}</span>}
+                <PagosCompra compra={c} integrantes={quienes} />
               </div>
-              <Talon variante="falta" saldo={c} moneda={c.moneda} />
+              <Talon variante="falta" saldo={c} moneda={c.moneda} gastoId={c.id} />
             </article>
           )
         })}

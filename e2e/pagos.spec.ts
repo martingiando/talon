@@ -58,4 +58,57 @@ test('compras, totales y costo agregado a una reserva', async ({ page }) => {
   await expect(page).toHaveURL(pagos)
   await expect(page.getByRole('region', { name: 'Total en USD' }).getByText('En dólares')).toBeVisible()
   await expect(page.getByRole('region', { name: 'Total en ARS' }).getByText('En pesos')).toBeVisible()
+
+  // cargar un pago, deshacerlo, y que un doble toque no lo duplique
+  const stub = riu.locator('.stub')
+  const hoja = page.getByRole('dialog')
+  const cargar300 = async (doble = false) => {
+    await riu.getByRole('button', { name: 'Cargá un pago' }).click()
+    await hoja.getByLabel('Monto').fill('300')
+    await expect(hoja.getByText('Cargás USD 300,00. Después de este pago faltan USD 620,23.')).toBeVisible()
+    const cargar = hoja.getByRole('button', { name: 'Cargá el pago' })
+    await (doble ? cargar.dblclick() : cargar.click())
+  }
+  await cargar300()
+  await expect(stub).toContainText('USD 620,23')
+  await expect(page.getByRole('status')).toContainText('Pago cargado en Hotel RIU: USD 300,00.')
+  await page.getByRole('status').getByRole('button', { name: 'Deshacer' }).click()
+  await expect(stub).toContainText('USD 920,23')
+  await expect(riu.getByText('Todavía no hay pagos.')).toBeVisible()
+
+  await cargar300(true)
+  await expect(stub).toContainText('USD 620,23')
+  await page.reload()
+  await expect(riu.locator('button.pay')).toHaveCount(1)
+  await expect(stub).toContainText('USD 620,23')
+
+  // un pago en pesos sin equivalencia no cambia el talón
+  await riu.getByRole('button', { name: 'Cargá un pago' }).click()
+  await hoja.getByLabel('Monto').fill('1.400.000')
+  await hoja.getByLabel('Moneda').selectOption('ARS')
+  await hoja.getByLabel('Todavía no lo sé').check()
+  await hoja.getByRole('button', { name: 'Cargá el pago' }).click()
+  await expect(riu.getByText('sin equivalencia: no resta todavía')).toBeVisible()
+  await expect(stub).toContainText('USD 620,23')
+
+  // editar el de 300 a 400
+  await riu.getByRole('button', { name: /USD 300,00/ }).click()
+  await expect(hoja.getByRole('heading', { name: /Editá el pago/ })).toBeVisible()
+  await hoja.getByLabel('Monto').fill('400')
+  await hoja.getByRole('button', { name: 'Guardá los cambios' }).click()
+  await expect(stub).toContainText('USD 520,23')
+
+  // borrar el de pesos y restaurarlo
+  await riu.getByRole('button', { name: /ARS 1\.400\.000,00/ }).click()
+  await hoja.getByRole('button', { name: 'Borrá el pago' }).click()
+  await expect(riu.locator('button.pay')).toHaveCount(1)
+  await expect(page.getByRole('status')).toContainText('Pago borrado de Hotel RIU: ARS 1.400.000,00.')
+  await page.getByRole('status').getByRole('button', { name: 'Deshacer' }).click()
+  await expect(riu.locator('button.pay')).toHaveCount(2)
+
+  // con pagos, la moneda del gasto es de solo lectura (Ruling 17)
+  await riu.getByRole('link', { name: 'Hotel RIU' }).click()
+  await expect(page.getByLabel('Qué es')).toHaveValue('Hotel RIU')
+  await expect(page.getByText('Tiene pagos cargados: no se puede cambiar la moneda.')).toBeVisible()
+  await expect(page.locator('select[name=moneda]')).toHaveCount(0)
 })
