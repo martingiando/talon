@@ -1,0 +1,16 @@
+import { notFound } from 'next/navigation'
+import { Barra } from '@/components/Barra'
+import { crearClienteServidor } from '@/lib/supabase/server'
+
+export default async function LayoutViaje({ children, params }: { children: React.ReactNode; params: Promise<{ viajeId: string }> }) {
+  const { viajeId } = await params
+  const supabase = await crearClienteServidor()
+  const { data: viaje } = await supabase.from('viajes').select('id, nombre').eq('id', viajeId).maybeSingle()
+  if (!viaje) notFound()
+  return (
+    <>
+      <Barra viaje={viaje} />
+      <main className="wrap">{children}</main>
+    </>
+  )
+}
