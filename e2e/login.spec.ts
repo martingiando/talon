@@ -2,8 +2,11 @@ import { expect, test } from '@playwright/test'
 import { entrar, linkDelMail, mailNuevo } from './ayudantes'
 
 test('un mail nuevo entra y termina en /', async ({ page }) => {
+  await page.goto('/login')
+  await expect(page).toHaveTitle('Entrá · Talón')
   await entrar(page, mailNuevo())
   await expect(page).toHaveURL(/\/$/)
+  await expect(page).toHaveTitle('Mis viajes · Talón')
   await expect(page.getByRole('button', { name: 'Salí' })).toBeVisible()
 })
 
