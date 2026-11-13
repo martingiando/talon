@@ -43,6 +43,7 @@ legend{padding:0}
 .brand img{width:28px;height:28px}
 .brand span{display:none}
 .trip{font:700 22px/1.1 var(--font-cond);flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ajustes{display:inline-flex;align-items:center;min-height:44px;padding:0 8px;font:600 15px/1 var(--font-body);color:var(--ink2)}
 .wrap{max-width:1180px;margin:0 auto;padding:0 12px}
 .tabs{position:fixed;left:0;right:0;bottom:0;z-index:5;background:var(--pass);border-top:1px solid var(--rule);display:flex;justify-content:space-around;padding:4px 4px calc(8px + env(safe-area-inset-bottom))}
 .tabs a{flex:1;max-width:120px;display:flex;align-items:center;justify-content:center;min-height:48px;font:600 15px/1 var(--font-cond);text-transform:uppercase;letter-spacing:.06em;color:var(--ink2);text-decoration:none;border-bottom:3px solid transparent}
@@ -59,7 +60,7 @@ legend{padding:0}
 
 /* Secciones */
 .sec{display:flex;justify-content:space-between;align-items:baseline;gap:12px;padding:28px 4px 10px}
-.sec h2{font:700 14px/1.1 var(--font-cond);text-transform:uppercase;letter-spacing:.08em}
+.sec h1,.sec h2{font:700 14px/1.1 var(--font-cond);text-transform:uppercase;letter-spacing:.08em}
 .sec a{font:600 var(--t-s)/1.2 var(--font-body);color:var(--ink2)}
 .wrap > .sec:first-child{padding-top:16px}
 .wrap > .pass:first-child{margin-top:16px}
@@ -132,7 +133,8 @@ summary::before{content:"";width:7px;height:7px;border-right:2px solid;border-bo
 details[open] > summary::before{transform:rotate(45deg)}
 
 /* Formularios */
-.field{display:grid;gap:6px;align-content:start}
+.field{display:grid;gap:6px;align-content:start;min-width:0}
+form{min-width:0}
 .field > span,.field > legend{font:600 var(--t-s)/1.2 var(--font-cond);letter-spacing:.03em;color:var(--ink2);margin-bottom:0}
 .field input,.field select{width:100%;height:48px;border:1.5px solid var(--rule);border-radius:var(--r);background:#fff;padding:0 12px;font-size:16px}
 .field select{appearance:none;background:#fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 8'%3E%3Cpath d='M1 1.5l5 5 5-5' fill='none' stroke='%23161616' stroke-width='1.8'/%3E%3C/svg%3E") no-repeat right 12px center/12px 8px;padding-right:34px;cursor:pointer}
@@ -159,6 +161,8 @@ dialog.sheet[open]{animation:up .32s var(--ease)}
 .x{width:44px;height:44px;margin-right:-10px;border:0;background:none;border-radius:var(--r);display:grid;place-items:center;cursor:pointer}
 .x .ico{width:18px;height:18px;stroke-width:2}
 .pair{display:grid;grid-template-columns:1fr 112px;gap:12px}
+.pair.dos{grid-template-columns:1fr}
+@media (min-width:600px){ .pair.dos{grid-template-columns:1fr 1fr} }
 .pair.who{grid-template-columns:1fr auto}
 .todo{justify-self:start;min-height:44px;padding:0 14px;border:1.5px dashed var(--ink);border-radius:999px;background:none;font-weight:600;cursor:pointer}
 .todo:hover{border-style:solid}
@@ -240,5 +244,16 @@ dialog.big svg{width:100%;height:auto;display:block;margin:8px 0 12px}
 .pass:has(.stub.fresh){box-shadow:0 0 0 2px var(--band),var(--shadow)}
 
 /* Links de navegación: zona táctil de 44px (el ::after agranda solo el área de toque, el texto corrido no cambia) */
-.trip a,.title a,.sec a,.cmp thead a,.det > a{position:relative}
-.trip a::after,.title a::after,.sec a::after,.cmp thead a::after,.det > a::after{content:"";position:absolute;left:0;right:0;top:50%;height:44px;transform:translateY(-50%)}
+.title a,.sec a,.cmp thead a,.det > a,.tap{position:relative}
+.title a::after,.sec a::after,.cmp thead a::after,.det > a::after,.tap::after{content:"";position:absolute;left:0;right:0;top:50%;height:44px;transform:translateY(-50%)}
+
+/* Volver, formularios y utilidades */
+.volver{display:inline-flex;align-items:center;gap:6px;min-height:44px;margin-top:4px;padding-right:12px;font:600 15px/1 var(--font-body);color:var(--ink2);text-decoration:none}
+.volver span{font-size:22px;line-height:1}
+.volver:hover{color:var(--ink)}
+.form-actions{display:flex;gap:8px}
+.form-actions .solid{flex:1}
+.linkbtn{min-height:44px;padding:0 12px;background:none;border:0;font:500 15px/1 var(--font-body);color:var(--ink2);text-decoration:underline;text-underline-offset:3px;cursor:pointer}
+.linkbtn:hover{color:var(--ink)}
+.fila{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:56px;padding:0 16px;border:1.5px solid var(--ink);border-radius:var(--r);background:var(--pass);text-decoration:none}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}

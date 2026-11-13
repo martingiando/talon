@@ -31,14 +31,11 @@ export function Barra({ viaje }: { viaje?: { id: string; nombre: string } }) {
       </Link>
       {viaje ? (
         <>
-          <h1 className="trip"><Link href={`/viajes/${viaje.id}/editar`}>{viaje.nombre}</Link></h1>
+          <span className="trip">{viaje.nombre}</span>
+          <Link className="ajustes" href={`/viajes/${viaje.id}/editar`}>Ajustes</Link>
           <Pestanas id={viaje.id} />
         </>
-      ) : (
-        <form action="/salir" method="post" style={{ marginLeft: 'auto' }}>
-          <button className="btn">Salí</button>
-        </form>
-      )}
+      ) : null}
     </header>
   )
 }

@@ -1,10 +1,16 @@
 import { headers } from 'next/headers'
+import { Volver } from '@/components/Volver'
+import { tituloViaje } from '@/lib/titulo'
 import { Confirmar } from '@/components/Confirmar'
 import { CopiarLink } from '@/components/CopiarLink'
 import { urlBase } from '@/lib/sitio'
 import { crearClienteServidor, usuarioActual } from '@/lib/supabase/server'
 import { regenerarLink, sacarIntegrante } from './acciones'
 import { FormularioNombre } from './FormularioNombre'
+
+export async function generateMetadata({ params }: { params: Promise<{ viajeId: string }> }) {
+  return tituloViaje((await params).viajeId, 'Integrantes')
+}
 
 export default async function Integrantes({ params }: { params: Promise<{ viajeId: string }> }) {
   const { viajeId } = await params
@@ -25,7 +31,8 @@ export default async function Integrantes({ params }: { params: Promise<{ viajeI
 
   return (
     <>
-      <div className="sec"><h2>Integrantes</h2></div>
+      <Volver href={`/viajes/${viajeId}/editar`} texto="Ajustes del viaje" />
+      <div className="sec"><h1>Integrantes</h1></div>
       <ul style={{ listStyle: 'none', padding: 0, display: 'grid', gap: 12 }}>
         {integrantes.map((i) => (
           <li key={i.id} style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 12 }}>

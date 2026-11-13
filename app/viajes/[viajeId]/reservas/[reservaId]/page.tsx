@@ -3,12 +3,21 @@ import { notFound } from 'next/navigation'
 import { hora, rangoCorto } from '@/lib/fechas'
 import { formatMonto } from '@/lib/plata'
 import { CAMPOS_TIPO, MEDIOS, TIPOS } from '@/lib/reservas/tipos'
+import { Volver } from '@/components/Volver'
+import { tituloViaje } from '@/lib/titulo'
 import { Confirmar } from '@/components/Confirmar'
 import { crearClienteServidor } from '@/lib/supabase/server'
 import { BorrarAdjunto } from '@/components/BorrarAdjunto'
 import { SubirArchivo } from '@/components/SubirArchivo'
 import { borrarAdjunto, borrarReserva, registrarAdjunto } from '../acciones'
 import { BotonesEstado } from '../BotonesEstado'
+
+export async function generateMetadata({ params }: { params: Promise<{ viajeId: string; reservaId: string }> }) {
+  const { viajeId, reservaId } = await params
+  const supabase = await crearClienteServidor()
+  const { data: r } = await supabase.from('reservas').select('titulo').eq('id', reservaId).eq('viaje_id', viajeId).maybeSingle()
+  return tituloViaje(viajeId, r?.titulo ?? 'Reserva')
+}
 
 export default async function Detalle({ params }: { params: Promise<{ viajeId: string; reservaId: string }> }) {
   const { viajeId, reservaId } = await params
@@ -46,13 +55,14 @@ export default async function Detalle({ params }: { params: Promise<{ viajeId: s
   const frase = [TIPOS[r.tipo].etiqueta, typeof d.medio === 'string' ? MEDIOS[d.medio as keyof typeof MEDIOS] : null, fechas, r.ciudad].filter(Boolean).join(' · ')
   return (
     <div className="det" style={{ display: 'grid', gap: 12, paddingTop: 16 }}>
+      <Volver href={base} texto="Reservas" />
       <Link className="btn" href={`${base}/${r.id}/editar`}>Editá la reserva</Link>
-      <h2 className="title">{r.titulo}</h2>
+      <h1 className="title">{r.titulo}</h1>
       <p className="mute">{frase}</p>
       {r.codigo && <p>Código <span className="code">{r.codigo}</span></p>}
-      {paquete && <p>Incluida en <Link href={`${base}/${paquete.id}`}>{paquete.titulo}</Link>. Sigue el estado del paquete.</p>}
+      {paquete && <p>Incluida en <Link className="tap" href={`${base}/${paquete.id}`}>{paquete.titulo}</Link>. Sigue el estado del paquete.</p>}
       {gasto
-        ? <p><b>{formatMonto(gasto.total_cents, gasto.moneda)}</b> · <Link href={`/viajes/${viajeId}/pagos/gasto/${gasto.id}`}>Ver el gasto en Pagos</Link></p>
+        ? <p><b>{formatMonto(gasto.total_cents, gasto.moneda)}</b> · <Link className="tap" href={`/viajes/${viajeId}/pagos/gasto/${gasto.id}`}>Ver el gasto en Pagos</Link></p>
         : r.precio_cents != null && r.moneda && <p><b>{formatMonto(r.precio_cents, r.moneda)}</b></p>}
       {r.proveedor && <p>Proveedor: {r.proveedor}</p>}
       {tramos.map((t, i) => (

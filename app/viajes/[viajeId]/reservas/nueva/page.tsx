@@ -1,10 +1,16 @@
 import Link from 'next/link'
 import { notFound } from 'next/navigation'
+import { Volver } from '@/components/Volver'
+import { tituloViaje } from '@/lib/titulo'
 import { TIPOS } from '@/lib/reservas/tipos'
 import { crearClienteServidor } from '@/lib/supabase/server'
 import type { TipoReserva } from '@/lib/supabase/filas'
 import { crearReserva } from '../acciones'
 import { FormularioReserva } from '../FormularioReserva'
+
+export async function generateMetadata({ params }: { params: Promise<{ viajeId: string }> }) {
+  return tituloViaje((await params).viajeId, 'Agregá una reserva')
+}
 
 export default async function Nueva({ params, searchParams }: {
   params: Promise<{ viajeId: string }>
@@ -21,7 +27,8 @@ export default async function Nueva({ params, searchParams }: {
     if (incluidaEn) resto.set('incluida_en', incluidaEn)
     return (
       <div style={{ paddingTop: 16 }}>
-        <div className="sec"><h2>¿Qué querés agregar?</h2></div>
+        <Volver href={`/viajes/${viajeId}/reservas`} texto="Reservas" />
+        <div className="sec"><h1>¿Qué querés agregar?</h1></div>
         {(Object.keys(TIPOS) as TipoReserva[]).filter((k) => !(incluidaEn && k === 'paquete')).map((k) => {
           const q = new URLSearchParams(resto); q.set('tipo', k)
           return (
@@ -44,8 +51,10 @@ export default async function Nueva({ params, searchParams }: {
   const grupos = [...new Set((gs ?? []).map((g) => g.grupo as string))]
   return (
     <div style={{ display: 'grid', gap: 16, paddingTop: 16 }}>
-      <div className="sec" style={{ padding: 0 }}><h2>{TIPOS[elegido].etiqueta}</h2></div>
+      <Volver href={`/viajes/${viajeId}/reservas`} texto="Reservas" />
+      <div className="sec" style={{ padding: 0 }}><h1>{TIPOS[elegido].etiqueta}</h1></div>
       <FormularioReserva
+        cancelar={`/viajes/${viajeId}/reservas`}
         viajeId={viajeId} tipo={elegido} grupos={grupos} monedaViaje={viaje.moneda} incluida={!!incluidaEn}
         inicial={grupo ? { grupo } : {}} boton="Guardá la reserva"
         accion={crearReserva.bind(null, viajeId, elegido, incluidaEn)}

@@ -1,9 +1,15 @@
 import { notFound, redirect } from 'next/navigation'
 import { categoriaDe, puedeTenerGasto } from '@/lib/pagos/leer'
 import { formatNumero } from '@/lib/plata'
+import { Volver } from '@/components/Volver'
+import { tituloViaje } from '@/lib/titulo'
 import { crearClienteServidor } from '@/lib/supabase/server'
 import { crearGasto } from '../../acciones'
 import { FormularioGasto } from '../../FormularioGasto'
+
+export async function generateMetadata({ params }: { params: Promise<{ viajeId: string }> }) {
+  return tituloViaje((await params).viajeId, 'Cargá un gasto')
+}
 
 export default async function Nuevo({ params, searchParams }: {
   params: Promise<{ viajeId: string }>
@@ -29,8 +35,9 @@ export default async function Nuevo({ params, searchParams }: {
   }
   return (
     <div style={{ display: 'grid', gap: 16, paddingTop: 16 }}>
-      <div className="sec" style={{ padding: 0 }}><h2>{r ? 'Agregá el costo' : 'Cargá un gasto'}</h2></div>
-      <FormularioGasto inicial={inicial} boton="Guardá el gasto" accion={crearGasto.bind(null, viajeId, r?.id ?? null)} />
+      <Volver href={`/viajes/${viajeId}/pagos`} texto="Pagos" />
+      <div className="sec" style={{ padding: 0 }}><h1>{r ? 'Agregá el costo' : 'Cargá un gasto'}</h1></div>
+      <FormularioGasto cancelar={`/viajes/${viajeId}/pagos`} inicial={inicial} boton="Guardá el gasto" accion={crearGasto.bind(null, viajeId, r?.id ?? null)} />
     </div>
   )
 }

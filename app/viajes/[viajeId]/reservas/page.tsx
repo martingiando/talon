@@ -1,4 +1,5 @@
 import Link from 'next/link'
+import { tituloViaje } from '@/lib/titulo'
 import { Talon } from '@/components/Talon'
 import { hora, rangoCorto } from '@/lib/fechas'
 import { pagadoDe, saldo } from '@/lib/plata'
@@ -6,6 +7,10 @@ import { agruparReservas, filasComparacion, type ReservaLista } from '@/lib/rese
 import { TIPOS } from '@/lib/reservas/tipos'
 import { crearClienteServidor } from '@/lib/supabase/server'
 import { BotonesEstado } from './BotonesEstado'
+
+export async function generateMetadata({ params }: { params: Promise<{ viajeId: string }> }) {
+  return tituloViaje((await params).viajeId, 'Reservas')
+}
 
 export default async function Reservas({ params }: { params: Promise<{ viajeId: string }> }) {
   const { viajeId } = await params
@@ -23,6 +28,7 @@ export default async function Reservas({ params }: { params: Promise<{ viajeId: 
 
   return (
     <div style={{ paddingTop: 16 }}>
+      <h1 className="sr">Reservas</h1>
       <div className="actions"><Link className="btn solid" href={`${base}/nueva`}>Agregá una reserva</Link></div>
       {!reservas?.length && <p className="mute" style={{ paddingTop: 16 }}>Todavía no cargaron reservas.</p>}
 

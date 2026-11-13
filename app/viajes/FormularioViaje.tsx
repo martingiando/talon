@@ -1,5 +1,6 @@
 'use client'
 
+import Link from 'next/link'
 import { useRouter } from 'next/navigation'
 import { useActionState, useState, useTransition } from 'react'
 import { SubirArchivo } from '@/components/SubirArchivo'
@@ -9,10 +10,11 @@ import { ponerPortada, quitarPortada, type EstadoViaje } from './acciones'
 
 type Valores = { nombre: string; destino: string; inicio: string; fin: string; moneda: string }
 
-export function FormularioViaje({ accion, inicial, boton, portada }: {
+export function FormularioViaje({ accion, inicial, boton, cancelar, portada }: {
   accion: (prev: EstadoViaje, form: FormData) => Promise<EstadoViaje>
   inicial?: Valores
   boton: string
+  cancelar: string
   portada?: { viajeId: string; url: string | null }
 }) {
   const [estado, enviar, pendiente] = useActionState(accion, null)
@@ -47,7 +49,10 @@ export function FormularioViaje({ accion, inicial, boton, portada }: {
           {errorPortada && <small className="err" role="alert">{errorPortada}</small>}
         </div>
       )}
-      <button className="btn solid wide" disabled={pendiente}>{boton}</button>
+      <div className="form-actions">
+        <button className="btn solid" disabled={pendiente}>{boton}</button>
+        <Link className="btn" href={cancelar}>Cancelar</Link>
+      </div>
     </form>
   )
 }

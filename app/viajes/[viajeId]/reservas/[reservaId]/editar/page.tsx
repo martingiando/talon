@@ -1,8 +1,14 @@
 import { notFound } from 'next/navigation'
+import { Volver } from '@/components/Volver'
+import { tituloViaje } from '@/lib/titulo'
 import { aValores } from '@/lib/reservas/tipos'
 import { crearClienteServidor } from '@/lib/supabase/server'
 import { editarReserva } from '../../acciones'
 import { FormularioReserva } from '../../FormularioReserva'
+
+export async function generateMetadata({ params }: { params: Promise<{ viajeId: string }> }) {
+  return tituloViaje((await params).viajeId, 'Editá la reserva')
+}
 
 export default async function Editar({ params }: { params: Promise<{ viajeId: string; reservaId: string }> }) {
   const { viajeId, reservaId } = await params
@@ -20,8 +26,10 @@ export default async function Editar({ params }: { params: Promise<{ viajeId: st
     : undefined
   return (
     <div style={{ display: 'grid', gap: 16, paddingTop: 16 }}>
-      <div className="sec" style={{ padding: 0 }}><h2>Editá la reserva</h2></div>
+      <Volver href={`/viajes/${viajeId}/reservas/${reservaId}`} texto={r.titulo} />
+      <div className="sec" style={{ padding: 0 }}><h1>Editá la reserva</h1></div>
       <FormularioReserva
+        cancelar={`/viajes/${viajeId}/reservas/${reservaId}`}
         viajeId={viajeId} tipo={r.tipo} grupos={[...new Set((gs ?? []).map((g) => g.grupo as string))]}
         monedaViaje={viaje.moneda} incluida={!!r.incluida_en} incluidasExistentes={incluidas}
         inicial={aValores(r, r.tipo)} boton="Guardá los cambios" editando gastoId={gasto?.id}

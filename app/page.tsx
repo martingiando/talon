@@ -1,8 +1,11 @@
+import type { Metadata } from 'next'
 import Link from 'next/link'
 import { Barra } from '@/components/Barra'
 import { cuentaRegresiva, hoyISO, rango } from '@/lib/fechas'
 import { crearClienteServidor } from '@/lib/supabase/server'
 import { clasificarViajes } from '@/lib/viajes'
+
+export const metadata: Metadata = { title: 'Mis viajes · Talón' }
 
 type Viaje = { id: string; nombre: string; destino: string; inicio: string; fin: string; portada?: string }
 
@@ -45,6 +48,7 @@ export default async function MisViajes({ searchParams }: { searchParams: Promis
     <>
       <Barra />
       <main className="wrap">
+        <h1 className="sr">Mis viajes</h1>
         {invitacion === 'invalida' && (
           <p className="free">Ese link de invitación ya no sirve. Pedile uno nuevo a quien organiza el viaje.</p>
         )}
@@ -61,6 +65,9 @@ export default async function MisViajes({ searchParams }: { searchParams: Promis
             <div className="actions" style={{ marginTop: 24 }}><Link className="btn" href="/viajes/nuevo">Creá un viaje</Link></div>
           </>
         )}
+        <form action="/salir" method="post" style={{ marginTop: 32, textAlign: 'center' }}>
+          <button className="linkbtn">Salí de tu cuenta</button>
+        </form>
       </main>
     </>
   )

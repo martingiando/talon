@@ -19,12 +19,12 @@ test('crear, editar y borrar un viaje', async ({ page }) => {
   await expect(pase).toContainText(`Faltan ${diasEntre(hoyISO(), '2027-09-04')} días`)
 
   await pase.click()
-  await page.getByRole('link', { name: 'Orlando + Miami' }).click()
+  await page.getByRole('link', { name: 'Ajustes' }).click()
   await page.getByLabel('Nombre').fill('Orlando y Miami')
   await page.getByRole('button', { name: 'Guardá los cambios' }).click()
-  await expect(page.getByRole('link', { name: 'Orlando y Miami' })).toBeVisible()
+  await expect(page.locator('.trip')).toHaveText('Orlando y Miami')
 
-  await page.getByRole('link', { name: 'Orlando y Miami' }).click()
+  await page.getByRole('link', { name: 'Ajustes' }).click()
   await page.getByRole('button', { name: 'Borrá el viaje' }).click()
   await page.getByRole('dialog').getByRole('button', { name: 'Borrá el viaje' }).click()
   await expect(page).toHaveURL(/\/$/)

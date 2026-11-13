@@ -20,7 +20,7 @@ const filasDe = (v: Record<string, string>, prefijo: string) => {
   return filasN(f, prefijo)
 }
 
-export function FormularioReserva({ accion, tipo, inicial, grupos, monedaViaje, incluida, incluidasExistentes, viajeId, boton, editando, gastoId }: {
+export function FormularioReserva({ accion, tipo, inicial, grupos, monedaViaje, incluida, incluidasExistentes, viajeId, boton, cancelar, editando, gastoId }: {
   accion: (prev: EstadoReservaForm, form: FormData) => Promise<EstadoReservaForm>
   tipo: TipoReserva
   inicial: Record<string, string>
@@ -30,6 +30,7 @@ export function FormularioReserva({ accion, tipo, inicial, grupos, monedaViaje, 
   incluidasExistentes?: { id: string; titulo: string }[]
   viajeId: string
   boton: string
+  cancelar: string
   editando?: boolean
   gastoId?: string
 }) {
@@ -81,7 +82,7 @@ export function FormularioReserva({ accion, tipo, inicial, grupos, monedaViaje, 
               <input type="hidden" name="moneda" value={v('moneda') || monedaViaje} />
               <span>Precio</span>
               <p>{v('precio') ? `${v('precio')} ${v('moneda') || monedaViaje}` : 'Sin precio'}</p>
-              <Link href={`/viajes/${viajeId}/pagos/gasto/${gastoId}`}>El monto vive en Pagos</Link>
+              <Link className="tap" href={`/viajes/${viajeId}/pagos/gasto/${gastoId}`}>El monto vive en Pagos</Link>
             </div>
           ) : (
           <div className="pair">
@@ -101,7 +102,7 @@ export function FormularioReserva({ accion, tipo, inicial, grupos, monedaViaje, 
       {c('proveedor', 'Proveedor')}
       {c('codigo', 'Código de reserva')}
       {tipo !== 'transporte' && (
-        <div className="pair" style={{ gridTemplateColumns: '1fr 1fr' }}>
+        <div className="pair dos">
           {c('inicio', tipo === 'parque' ? 'Válida desde' : tipo === 'alquiler_auto' ? 'Retiro' : tipo === 'excursion' ? 'Encuentro' : 'Desde', { type: fechas })}
           {c('fin', tipo === 'parque' ? 'Válida hasta' : tipo === 'alquiler_auto' ? 'Devolución' : 'Hasta', { type: fechas })}
         </div>
@@ -142,7 +143,10 @@ export function FormularioReserva({ accion, tipo, inicial, grupos, monedaViaje, 
             { nombre: 'inicio', etiqueta: 'Desde', type: 'datetime-local' }, { nombre: 'fin', etiqueta: 'Hasta', type: 'datetime-local' },
           ]} />
       ))}
-      <button className="btn solid wide" disabled={pendiente}>{boton}</button>
+      <div className="form-actions">
+        <button className="btn solid" disabled={pendiente}>{boton}</button>
+        <Link className="btn" href={cancelar}>Cancelar</Link>
+      </div>
     </form>
   )
 }

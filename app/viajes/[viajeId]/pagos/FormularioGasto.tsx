@@ -1,15 +1,17 @@
 'use client'
 
+import Link from 'next/link'
 import { useActionState } from 'react'
 import { Campo } from '@/components/Campo'
 import { CATEGORIAS } from '@/lib/pagos/leer'
 import { formatNumero, MONEDAS, parseMonto } from '@/lib/plata'
 import type { EstadoGastoForm } from './acciones'
 
-export function FormularioGasto({ accion, inicial, boton, monedaFija }: {
+export function FormularioGasto({ accion, inicial, boton, cancelar, monedaFija }: {
   accion: (prev: EstadoGastoForm, form: FormData) => Promise<EstadoGastoForm>
   inicial: Record<string, string>
   boton: string
+  cancelar: string
   monedaFija?: boolean
 }) {
   const [estado, enviar, pendiente] = useActionState(accion, null)
@@ -50,7 +52,10 @@ export function FormularioGasto({ accion, inicial, boton, monedaFija }: {
         <Campo etiqueta="Fecha límite de pago (opcional)" name="fecha_limite" type="date" defaultValue={v('fecha_limite')} error={e.fecha_limite} />
         <small className="mute">Si se paga unos días antes, poné la fecha que da.</small>
       </div>
-      <button className="btn solid wide" disabled={pendiente}>{boton}</button>
+      <div className="form-actions">
+        <button className="btn solid" disabled={pendiente}>{boton}</button>
+        <Link className="btn" href={cancelar}>Cancelar</Link>
+      </div>
     </form>
   )
 }

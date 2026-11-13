@@ -1,5 +1,6 @@
 import Link from 'next/link'
 import { PagosCompra } from '@/components/HojaPago'
+import { tituloViaje } from '@/lib/titulo'
 import { Talon } from '@/components/Talon'
 import { TiraVence } from '@/components/TiraVence'
 import { fechaLarga, hoyISO, rangoCorto } from '@/lib/fechas'
@@ -8,6 +9,10 @@ import { formatMonto } from '@/lib/plata'
 import { crearClienteServidor, usuarioActual } from '@/lib/supabase/server'
 
 const ROTULO: Record<string, string> = { USD: 'En dólares', ARS: 'En pesos', EUR: 'En euros' }
+
+export async function generateMetadata({ params }: { params: Promise<{ viajeId: string }> }) {
+  return tituloViaje((await params).viajeId, 'Pagos')
+}
 
 export default async function Pagos({ params }: { params: Promise<{ viajeId: string }> }) {
   const { viajeId } = await params
@@ -31,6 +36,7 @@ export default async function Pagos({ params }: { params: Promise<{ viajeId: str
 
   return (
     <div style={{ paddingTop: 16 }}>
+      <h1 className="sr">Pagos</h1>
       {vencen.map((c) => (
         <TiraVence key={c.id} id={c.id} plazo={c.plazo} concepto={c.concepto} faltaCents={c.faltaCents} moneda={c.moneda} />
       ))}

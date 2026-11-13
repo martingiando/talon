@@ -25,6 +25,17 @@ test('alta y edición de reservas', async ({ page }) => {
   await expect(page.getByRole('heading', { name: 'Hotel RIU' })).toBeVisible()
   await expect(page.getByText('14 al 18 de sep')).toBeVisible()
   await expect(page.locator('.code')).toHaveText('RZ51902')
+  await expect(page).toHaveTitle('Hotel RIU · Orlando + Miami · Talón')
+
+  const detalle = page.url()
+  await page.locator('a.volver', { hasText: 'Reservas' }).click()
+  await expect(page).toHaveURL(base)
+  await page.goBack()
+  await page.getByRole('link', { name: 'Editá la reserva' }).click()
+  await page.getByLabel('Código de reserva').fill('NOSEGUARDA')
+  await page.getByRole('link', { name: 'Cancelar' }).click()
+  await expect(page).toHaveURL(detalle)
+  await expect(page.locator('.code')).toHaveText('RZ51902')
 
   await page.getByRole('link', { name: 'Editá la reserva' }).click()
   await page.getByLabel('Código de reserva').fill('NUEVO77')
