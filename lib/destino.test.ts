@@ -17,4 +17,16 @@ describe('destinoSeguro', () => {
     }
     expect(destinoSeguro('/\t/evil.com')).toBe('/')
   })
+  it('no deja escapar con dot segments', () => {
+    for (const malo of ['/a/..//evil.com', '/.//evil.com', '/x/../\\evil.com'])
+      expect(destinoSeguro(malo)).toBe('/')
+  })
+  it('todo destino resuelve al host de la app', () => {
+    const malos = [
+      null, undefined, '', 'https://evil.com', '//evil.com', '/\\evil.com', 'viajes',
+      '/\t/evil.com', '/\n/evil.com', '/\r\n/evil.com', '/%5C/evil.com',
+      '/a/..//evil.com', '/.//evil.com', '/x/../\\evil.com',
+    ]
+    for (const x of malos) expect(new URL(destinoSeguro(x), 'https://app.example').host).toBe('app.example')
+  })
 })

@@ -4,5 +4,8 @@ export function destinoSeguro(next: string | null | undefined): string {
   const base = 'http://talon.invalid'
   // new URL descarta tabs/saltos de línea: normalizamos para que los destinos nunca vean esos caracteres
   const u = new URL(next, base)
-  return u.origin === base ? u.pathname + u.search + u.hash : '/'
+  if (u.origin !== base) return '/'
+  // los dot segments pueden colapsar a '//host': revisar de nuevo tras normalizar
+  const r = u.pathname + u.search + u.hash
+  return r.startsWith('//') || r.startsWith('/\\') ? '/' : r
 }
