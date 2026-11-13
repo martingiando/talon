@@ -6,3 +6,4 @@ node_modules/
 # Secretos y config local
 .env*.local
 .claude/settings.local.json
+.impeccable/config.local.json
