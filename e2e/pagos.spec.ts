@@ -9,8 +9,8 @@ test('compras, totales y costo agregado a una reserva', async ({ page }) => {
   await page.getByLabel('Desde').fill('2027-09-04')
   await page.getByLabel('Hasta').fill('2027-09-18')
   await page.getByRole('button', { name: 'Creá el viaje' }).click()
-  await expect(page).toHaveURL(/\/viajes\/[0-9a-f-]{36}\/pagos$/)
-  const pagos = page.url()
+  await expect(page).toHaveURL(/\/viajes\/[0-9a-f-]{36}$/) // crear un viaje abre su Resumen
+  const pagos = `${page.url()}/pagos`
   const base = pagos.replace(/\/pagos$/, '/reservas')
 
   await page.goto(`${base}/nueva?tipo=alojamiento`)

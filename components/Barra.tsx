@@ -4,8 +4,9 @@ import Link from 'next/link'
 import { usePathname } from 'next/navigation'
 
 const PESTANAS = [
-  { ruta: 'reservas', texto: 'Reservas' },
-  { ruta: 'pagos', texto: 'Pagos' },
+  { ruta: '', texto: 'Resumen' },
+  { ruta: '/reservas', texto: 'Reservas' },
+  { ruta: '/pagos', texto: 'Pagos' },
 ]
 
 function Pestanas({ id }: { id: string }) {
@@ -13,9 +14,10 @@ function Pestanas({ id }: { id: string }) {
   return (
     <nav className="tabs" aria-label="Secciones del viaje">
       {PESTANAS.map(({ ruta, texto }) => {
-        const href = `/viajes/${id}/${ruta}`
-        const activa = pathname === href || pathname.startsWith(`${href}/`)
-        return <Link key={ruta} href={href} aria-current={activa ? 'page' : undefined}>{texto}</Link>
+        const href = `/viajes/${id}${ruta}`
+        // Resumen solo en /viajes/<id> exacto: sus hijos (editar, integrantes) no son el Resumen
+        const activa = pathname === href || (!!ruta && pathname.startsWith(`${href}/`))
+        return <Link key={texto} href={href} aria-current={activa ? 'page' : undefined}>{texto}</Link>
       })}
     </nav>
   )

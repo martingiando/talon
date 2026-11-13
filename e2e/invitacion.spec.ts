@@ -9,7 +9,7 @@ test('invitar, unirse, regenerar el link y sacar a alguien', async ({ page, brow
   await page.getByLabel('Desde').fill('2027-07-10')
   await page.getByLabel('Hasta').fill('2027-07-20')
   await page.getByRole('button', { name: 'Creá el viaje' }).click()
-  await expect(page).toHaveURL(/\/viajes\/([0-9a-f-]{36})\/pagos$/)
+  await expect(page).toHaveURL(/\/viajes\/([0-9a-f-]{36})$/)
   const viajeId = /viajes\/([0-9a-f-]{36})/.exec(page.url())![1]
 
   await page.goto(`/viajes/${viajeId}/integrantes`)
@@ -21,7 +21,7 @@ test('invitar, unirse, regenerar el link y sacar a alguien', async ({ page, brow
   await b.goto(link)
   await expect(b).toHaveURL(/\/login\?next=/)
   await entrar(b, mailNuevo(), new URL(link).pathname)
-  await expect(b).toHaveURL(new RegExp(`/viajes/${viajeId}/pagos$`))
+  await expect(b).toHaveURL(new RegExp(`/viajes/${viajeId}$`))
   await b.goto(link) // unirse dos veces no duplica
   await b.goto(`/viajes/${viajeId}/integrantes`)
   await expect(b.getByText('(vos)')).toHaveCount(1)

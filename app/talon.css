@@ -4,6 +4,8 @@
 :root{
   --ground:#E3E6E4; --pass:#FBFBF9; --ink:#161616; --ink2:#4A4F4C; --rule:#C9CDCA; --dash:#747A76;
   --band:#5BA4D9; --due:#E8A317; --orl:#7C6BB0; --mia:#D9668A;
+  /* ciudades: paleta fija en orden de aparición (orl y mia primero), todas ≥3:1 sobre cartulina */
+  --ciudad-3:#2F8C74; --ciudad-4:#B5562E; --ciudad-5:#6E7F2A;
   /* Escala: chico (etiquetas, datos secundarios), cuerpo, título de ítem, grande */
   --t-s:13px; --t-b:16px; --t-m:19px; --t-l:30px; --r:6px;
   --shadow:0 1px 2px rgba(22,22,22,.12),0 6px 16px -10px rgba(22,22,22,.28);
@@ -223,7 +225,7 @@ dialog.big svg{width:100%;height:auto;display:block;margin:8px 0 12px}
 
 /* Pagos */
   .owed .main{gap:8px;padding:16px}
-  .say{font:500 var(--t-m)/1.3 Barlow}
+  .say{font:500 var(--t-m)/1.3 var(--font-body)}
   .say .hero{display:block;margin:4px 0 2px}
   .grid2{display:grid;gap:12px;align-items:start}
   .grid2 .pass + .pass{margin-top:0}
@@ -307,3 +309,20 @@ label.btn{position:relative}
 .grupo details{display:grid}
 .grupo details > .grupo{padding-top:8px}
 .titulo-form{margin:8px 0 24px}
+
+/* Resumen */
+.resumen{padding-top:16px}
+.vacio{padding:0 4px}
+.trip-line .top{display:flex;justify-content:space-between;align-items:baseline;gap:4px 16px;flex-wrap:wrap}
+.count{font:700 var(--t-m)/1.1 var(--font-cond);white-space:nowrap}
+.resumen .owed .main{gap:12px}
+.resumen .say{max-width:24ch}
+.next-due{border-top:1px dashed var(--rule);padding-top:12px;max-width:40ch}
+.next-due b{color:var(--ink)}
+.pass > .go{margin-right:14px}
+.route .sin{color:var(--ink2)}
+.route .sin::before{box-sizing:border-box;background:none;border:1.5px dashed var(--dash)}
+/* noche sin alojamiento: un hueco que hay que llenar, con borde de tinta (el día libre usa dash) */
+.free.falta{border-color:var(--ink)}
+.title[id]{scroll-margin-top:84px} /* los links de Por decidir caen en el título del grupo */
+.resumen .side .pass + .pass{margin-top:0} /* el gap de .side ya separa 12px */

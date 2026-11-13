@@ -11,8 +11,8 @@ async function viajeConReserva(page: Page) {
   await page.getByLabel('Desde').fill('2027-09-04')
   await page.getByLabel('Hasta').fill('2027-09-18')
   await page.getByRole('button', { name: 'Creá el viaje' }).click()
-  await expect(page).toHaveURL(/\/viajes\/[0-9a-f-]{36}\/pagos$/)
-  const viaje = page.url().replace(/\/pagos$/, '')
+  await expect(page).toHaveURL(/\/viajes\/[0-9a-f-]{36}$/) // crear un viaje abre su Resumen
+  const viaje = page.url()
   await page.goto(`${viaje}/reservas/nueva`)
   await page.getByRole('link', { name: 'Alojamiento' }).click()
   await page.getByLabel('Nombre').fill('Hotel RIU')

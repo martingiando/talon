@@ -38,7 +38,7 @@ export default async function Pagos({ params }: { params: Promise<{ viajeId: str
     <div style={{ paddingTop: 16 }}>
       <h1 className="sr">Pagos</h1>
       {vencen.map((c) => (
-        <TiraVence key={c.id} id={c.id} plazo={c.plazo} concepto={c.concepto} faltaCents={c.faltaCents} moneda={c.moneda} />
+        <TiraVence key={c.id} href={`#${c.id}`} plazo={c.plazo} concepto={c.concepto} faltaCents={c.faltaCents} moneda={c.moneda} />
       ))}
       <div className="sec"><h2>Total cargado</h2></div>
       <div className="top2">

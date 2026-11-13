@@ -15,6 +15,7 @@ export const hoyISO = (ahora = new Date()) =>
   new Intl.DateTimeFormat('en-CA', { timeZone: ZONA }).format(ahora)
 
 export const diasEntre = (desde: string, hasta: string) => Math.round((utc(hasta) - utc(desde)) / 86400000)
+export const sumarDias = (iso: string, n: number) => new Date(utc(iso) + n * 86400000).toISOString().slice(0, 10)
 
 export const fechaLarga = (iso: string) => { const p = partes(iso); return `${p.d} de ${MESES_LARGO[p.m]} de ${p.a}` }
 export const fechaCorta = (iso: string) => { const p = partes(iso); return `${p.d} ${MESES[p.m]} ${p.a}` }

@@ -9,8 +9,8 @@ test('alta y edición de reservas', async ({ page }) => {
   await page.getByLabel('Desde').fill('2027-09-04')
   await page.getByLabel('Hasta').fill('2027-09-18')
   await page.getByRole('button', { name: 'Creá el viaje' }).click()
-  await expect(page).toHaveURL(/\/viajes\/[0-9a-f-]{36}\/pagos$/)
-  const base = page.url().replace(/\/pagos$/, '/reservas')
+  await expect(page).toHaveURL(/\/viajes\/[0-9a-f-]{36}$/) // crear un viaje abre su Resumen
+  const base = `${page.url()}/reservas`
 
   await page.goto(`${base}/nueva`)
   await page.getByRole('link', { name: 'Alojamiento' }).click()
@@ -77,8 +77,8 @@ test('comparar opciones, reservar una y volver atrás', async ({ page }) => {
   await page.getByLabel('Desde').fill('2027-09-04')
   await page.getByLabel('Hasta').fill('2027-09-18')
   await page.getByRole('button', { name: 'Creá el viaje' }).click()
-  await expect(page).toHaveURL(/\/viajes\/[0-9a-f-]{36}\/pagos$/)
-  const base = page.url().replace(/\/pagos$/, '/reservas')
+  await expect(page).toHaveURL(/\/viajes\/[0-9a-f-]{36}$/) // crear un viaje abre su Resumen
+  const base = `${page.url()}/reservas`
 
   const detalles: Record<string, string> = {}
   for (const [nombre, precio] of [['Agencia A', '312'], ['Agencia B', '268'], ['Agencia C', '405']]) {
@@ -128,8 +128,8 @@ test('en el celular el formulario no scrollea de costado y una reserva nueva arr
   await page.getByLabel('Desde').fill('2027-09-04')
   await page.getByLabel('Hasta').fill('2027-09-18')
   await page.getByRole('button', { name: 'Creá el viaje' }).click()
-  await expect(page).toHaveURL(/\/viajes\/[0-9a-f-]{36}\/pagos$/)
-  const base = page.url().replace(/\/pagos$/, '/reservas')
+  await expect(page).toHaveURL(/\/viajes\/[0-9a-f-]{36}$/) // crear un viaje abre su Resumen
+  const base = `${page.url()}/reservas`
 
   for (const tipo of ['alojamiento', 'transporte']) {
     await page.goto(`${base}/nueva?tipo=${tipo}`)

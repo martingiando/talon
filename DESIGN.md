@@ -210,7 +210,7 @@ La paleta es casi monocroma (tinta, cartulina y gris de hall), con tres acentos 
 - **Ámbar de vencimiento** (`due`, #E8A317): solo para la palabra "Vence…" dentro de la tira de vencimiento, siempre sobre tinta (8,34:1). Aparece únicamente cuando el vencimiento está a 30 días o menos. Si falta más, el vencimiento se dice en una frase normal ("Lo próximo que vence: Hotel RIU, USD 920,23, el 7 de septiembre de 2027").
 
 ### Ciudades
-- **Paleta por ciudad** (`city-orlando` #7C6BB0 y `city-miami` #D9668A en las maquetas): son ejemplos. Cada ciudad del viaje recibe un color de una paleta fija y lo usa en la banda de 6px de cada día, en el rectángulo de 14×6px junto al nombre de la ciudad y en el tramo del recorrido de noches. El color de ciudad siempre va junto al nombre de la ciudad. Los colores nuevos tienen que mantener al menos 3:1 sobre cartulina (Miami queda justo, en 3,26:1) y distinguirse de `band` y de `due`.
+- **Paleta por ciudad** (`city-orlando` #7C6BB0 y `city-miami` #D9668A en las maquetas): son ejemplos. Cada ciudad del viaje recibe un color de una paleta fija y lo usa en la banda de 6px de cada día, en el rectángulo de 14×6px junto al nombre de la ciudad y en el tramo del recorrido de noches. El color de ciudad siempre va junto al nombre de la ciudad. Los colores nuevos tienen que mantener al menos 3:1 sobre cartulina (Miami queda justo, en 3,26:1) y distinguirse de `band` y de `due`. En la app la paleta es `--orl`, `--mia`, `--ciudad-3` (#2F8C74), `--ciudad-4` (#B5562E) y `--ciudad-5` (#6E7F2A), asignada en orden de aparición en el recorrido.
 
 ### Neutral
 - **Gris de hall** (`hall`, #E3E6E4): fondo de la página, de la barra superior y de los agujeros perforados (el agujero deja ver el fondo). También es el relleno de los campos deshabilitados.
@@ -313,7 +313,7 @@ Los estados de reserva se dicen con palabras.
 
 ### Tiras
 - **Vence:** una tira de tinta con 6px de radio y 12px×16px de relleno. Lleva "Vence hoy" (o el plazo en palabras) en ámbar (Condensed 600, 14px), después una frase en cartulina ("**Hotel RIU** · faltan USD 920,23") y un chevron. Es un enlace a la compra y solo aparece a 30 días o menos.
-- **Días libres / huecos:** borde punteado en `dash`, sin relleno y sin sombra ("**15, 16 y 17 de sep** · Miami" y, a la derecha, "3 días libres"). Un día libre es información, no alerta. Si todas las noches tienen alojamiento, se dice con una tilde y una frase ("Todas las noches tienen alojamiento."). El estado de problema de una noche sin alojamiento todavía no está diseñado.
+- **Días libres / huecos:** borde punteado en `dash`, sin relleno y sin sombra ("**15, 16 y 17 de sep** · Miami" y, a la derecha, "3 días libres"). Un día libre es información, no alerta. Si todas las noches tienen alojamiento, se dice con una tilde y una frase ("Todas las noches tienen alojamiento."). Una noche sin alojamiento es un problema: la misma tira punteada pero con borde de tinta, "Noches sin alojamiento: **vie 17 de sep**" y "Agregá un alojamiento" (enlace al alta). En el recorrido, esas noches son un tramo punteado en `dash` con "Sin alojamiento".
 - **Sin conexión** y **sin costo cargado:** usan la misma forma punteada.
 
 ### Recorrido de noches por ciudad
@@ -395,4 +395,3 @@ Con `prefers-reduced-motion: reduce`, los valores cambian de golpe, los agujeros
 - **Cierre "talón completo":** cuando una compra queda paga, hoy solo cambia el texto a "Pago completo" y se ven los 10 agujeros. Falta el momento de cierre.
 - **Agregar plan en días con planes, en celular y tablet:** debajo de 1024px, "Agregá un plan" se oculta en los días que ya tienen planes. Solo se puede agregar en días vacíos.
 - **Columna angosta en celular:** el talón de 140px deja unos 210px para el cuerpo del pase a 390px, y las frases de plata se cortan en muchas líneas.
-- **Noche sin alojamiento:** el contrato la define como problema, pero no hay un componente construido para ese estado.

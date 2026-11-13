@@ -11,7 +11,7 @@ test('crear, editar y borrar un viaje', async ({ page }) => {
   await page.getByLabel('Hasta').fill('2027-09-18')
   await page.getByLabel('Moneda').selectOption('USD')
   await page.getByRole('button', { name: 'Creá el viaje' }).click()
-  await expect(page).toHaveURL(/\/viajes\/[0-9a-f-]{36}\/pagos$/)
+  await expect(page).toHaveURL(/\/viajes\/[0-9a-f-]{36}$/) // crear un viaje abre su Resumen
 
   await page.goto('/')
   const pase = page.getByRole('link', { name: /Orlando \+ Miami/ })
