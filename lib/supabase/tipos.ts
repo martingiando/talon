@@ -23,7 +23,33 @@ export type Database = {
           }
         },"public": {
           Tables: {
-            "integrantes": {
+            "gastos": {
+                  Row: {
+                    "categoria": Database["public"]['Enums']["categoria_gasto"],"concepto": string,"creado_en": string,"fecha_limite": string | null,"id": string,"moneda": string,"reserva_id": string | null,"total_cents": number,"viaje_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "categoria"?: Database["public"]['Enums']["categoria_gasto"],"concepto": string,"creado_en"?: string,"fecha_limite"?: string | null,"id"?: string,"moneda": string,"reserva_id"?: string | null,"total_cents": number,"viaje_id": string
+                  }
+                  Update: {
+                    "categoria"?: Database["public"]['Enums']["categoria_gasto"],"concepto"?: string,"creado_en"?: string,"fecha_limite"?: string | null,"id"?: string,"moneda"?: string,"reserva_id"?: string | null,"total_cents"?: number,"viaje_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "gastos_reserva_id_viaje_id_fkey"
+      columns: ["reserva_id","viaje_id"]
+isOneToOne: false
+      referencedRelation: "reservas"
+      referencedColumns: ["id","viaje_id"]
+    },{
+      foreignKeyName: "gastos_viaje_id_fkey"
+      columns: ["viaje_id"]
+isOneToOne: false
+      referencedRelation: "viajes"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"integrantes": {
                   Row: {
                     "creado_en": string,"id": string,"nombre": string,"rol": Database["public"]['Enums']["rol_integrante"],"usuario_id": string,"viaje_id": string
                   }
@@ -63,6 +89,64 @@ isOneToOne: true
       referencedColumns: ["id"]
     }
                   ]
+                },"pagos": {
+                  Row: {
+                    "creado_en": string,"equivalente_cents": number | null,"fecha": string,"gasto_id": string,"id": string,"moneda": string,"monto_cents": number,"pagado_por": string | null,"viaje_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "creado_en"?: string,"equivalente_cents"?: number | null,"fecha": string,"gasto_id": string,"id"?: string,"moneda": string,"monto_cents": number,"pagado_por"?: string | null,"viaje_id": string
+                  }
+                  Update: {
+                    "creado_en"?: string,"equivalente_cents"?: number | null,"fecha"?: string,"gasto_id"?: string,"id"?: string,"moneda"?: string,"monto_cents"?: number,"pagado_por"?: string | null,"viaje_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "pagos_gasto_id_viaje_id_fkey"
+      columns: ["gasto_id","viaje_id"]
+isOneToOne: false
+      referencedRelation: "gastos"
+      referencedColumns: ["id","viaje_id"]
+    },{
+      foreignKeyName: "pagos_pagado_por_viaje_id_fkey"
+      columns: ["pagado_por","viaje_id"]
+isOneToOne: false
+      referencedRelation: "integrantes"
+      referencedColumns: ["id","viaje_id"]
+    },{
+      foreignKeyName: "pagos_viaje_id_fkey"
+      columns: ["viaje_id"]
+isOneToOne: false
+      referencedRelation: "viajes"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"reservas": {
+                  Row: {
+                    "ciudad": string | null,"codigo": string | null,"creado_en": string,"detalles": NonNullable<Json>,"estado": Database["public"]['Enums']["estado_reserva"],"fin": string | null,"grupo": string | null,"id": string,"incluida_en": string | null,"incluye": (string)[],"inicio": string | null,"link": string | null,"moneda": string | null,"notas": string | null,"precio_cents": number | null,"proveedor": string | null,"tipo": Database["public"]['Enums']["tipo_reserva"],"titulo": string,"viaje_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "ciudad"?: string | null,"codigo"?: string | null,"creado_en"?: string,"detalles"?: NonNullable<Json>,"estado"?: Database["public"]['Enums']["estado_reserva"],"fin"?: string | null,"grupo"?: string | null,"id"?: string,"incluida_en"?: string | null,"incluye"?: (string)[],"inicio"?: string | null,"link"?: string | null,"moneda"?: string | null,"notas"?: string | null,"precio_cents"?: number | null,"proveedor"?: string | null,"tipo": Database["public"]['Enums']["tipo_reserva"],"titulo": string,"viaje_id": string
+                  }
+                  Update: {
+                    "ciudad"?: string | null,"codigo"?: string | null,"creado_en"?: string,"detalles"?: NonNullable<Json>,"estado"?: Database["public"]['Enums']["estado_reserva"],"fin"?: string | null,"grupo"?: string | null,"id"?: string,"incluida_en"?: string | null,"incluye"?: (string)[],"inicio"?: string | null,"link"?: string | null,"moneda"?: string | null,"notas"?: string | null,"precio_cents"?: number | null,"proveedor"?: string | null,"tipo"?: Database["public"]['Enums']["tipo_reserva"],"titulo"?: string,"viaje_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "reservas_incluida_en_viaje_id_fkey"
+      columns: ["incluida_en","viaje_id"]
+isOneToOne: false
+      referencedRelation: "reservas"
+      referencedColumns: ["id","viaje_id"]
+    },{
+      foreignKeyName: "reservas_viaje_id_fkey"
+      columns: ["viaje_id"]
+isOneToOne: false
+      referencedRelation: "viajes"
+      referencedColumns: ["id"]
+    }
+                  ]
                 },"viajes": {
                   Row: {
                     "creado_en": string,"creado_por": string,"destino": string,"fin": string,"id": string,"inicio": string,"moneda": string,"nombre": string,"portada_ruta": string | null
@@ -88,7 +172,7 @@ isOneToOne: true
                            }
           }
           Enums: {
-            "rol_integrante": "organizador"|"integrante"
+            "categoria_gasto": "alojamiento"|"transporte"|"paquete"|"alquiler_auto"|"parques"|"actividades"|"otros","estado_reserva": "opcion"|"reservada"|"descartada","rol_integrante": "organizador"|"integrante","tipo_reserva": "transporte"|"alojamiento"|"paquete"|"alquiler_auto"|"parque"|"excursion"
           }
           CompositeTypes: {
             [_ in never]: never
@@ -208,7 +292,7 @@ export const Constants = {
           }
         },"public": {
           Enums: {
-            "rol_integrante": ["organizador", "integrante"]
+            "categoria_gasto": ["alojamiento", "transporte", "paquete", "alquiler_auto", "parques", "actividades", "otros"],"estado_reserva": ["opcion", "reservada", "descartada"],"rol_integrante": ["organizador", "integrante"],"tipo_reserva": ["transporte", "alojamiento", "paquete", "alquiler_auto", "parque", "excursion"]
           }
         }
 } as const
