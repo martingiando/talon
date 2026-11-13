@@ -6,8 +6,10 @@ create table public.adjuntos (
   nombre text not null,
   tipo_mime text not null,
   creado_en timestamptz not null default now(),
-  foreign key (reserva_id, viaje_id) references public.reservas (id, viaje_id) on delete cascade
+  foreign key (reserva_id, viaje_id) references public.reservas (id, viaje_id) on delete cascade,
+  check (ruta like viaje_id::text || '/' || reserva_id::text || '/%')
 );
+alter table public.viajes add constraint viajes_portada_del_viaje check (portada_ruta is null or portada_ruta like id::text || '/%');
 create index on public.adjuntos (viaje_id);
 create index on public.adjuntos (reserva_id);
 

@@ -1,5 +1,5 @@
 begin;
-select plan(5);
+select plan(9);
 
 select tests.crear_usuario('a@x.com', 'Ana') as a \gset
 select tests.crear_usuario('b@x.com', 'Beto') as b \gset
@@ -12,6 +12,10 @@ insert into public.reservas (id, viaje_id, tipo, titulo) values (:'r', :'v', 'pa
 select lives_ok(format($q$insert into storage.objects (bucket_id, name) values ('adjuntos', '%s/%s/x.pdf')$q$, :'v', :'r'), 'A sube a su viaje');
 insert into public.adjuntos (viaje_id, reserva_id, ruta, nombre, tipo_mime)
   values (:'v', :'r', :'v' || '/' || :'r' || '/x.pdf', 'x.pdf', 'application/pdf');
+select is((select count(*) from storage.objects), 1::bigint, 'A ve su objeto');
+select is((select count(*) from public.adjuntos where viaje_id = :'v'), 1::bigint, 'A ve su adjunto');
+select throws_ok(format($q$insert into public.adjuntos (viaje_id, reserva_id, ruta, nombre, tipo_mime) values ('%s','%s','%s/%s/y.pdf','y.pdf','application/pdf')$q$, :'v', :'r', gen_random_uuid(), :'r'), '23514');
+select throws_ok(format($q$update public.viajes set portada_ruta = '%s/p.png' where id = '%s'$q$, gen_random_uuid(), :'v'), '23514');
 reset role;
 
 select tests.como(:'b');

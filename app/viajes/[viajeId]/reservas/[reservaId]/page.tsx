@@ -5,6 +5,7 @@ import { formatMonto } from '@/lib/plata'
 import { CAMPOS_TIPO, MEDIOS, TIPOS } from '@/lib/reservas/tipos'
 import { Confirmar } from '@/components/Confirmar'
 import { crearClienteServidor } from '@/lib/supabase/server'
+import { BorrarAdjunto } from '@/components/BorrarAdjunto'
 import { SubirArchivo } from '@/components/SubirArchivo'
 import { borrarAdjunto, borrarReserva, registrarAdjunto } from '../acciones'
 import { BotonesEstado } from '../BotonesEstado'
@@ -61,7 +62,7 @@ export default async function Detalle({ params }: { params: Promise<{ viajeId: s
       {(adjuntos ?? []).map((a) => (
         <div key={a.id} className="adjunto">
           <a href={urls.get(a.ruta) ?? undefined} target="_blank" rel="noreferrer">{a.nombre}</a>
-          <form action={borrarAdjunto.bind(null, viajeId, a.id)}><button className="btn" aria-label={`Borrá ${a.nombre}`}>Borrá</button></form>
+          <BorrarAdjunto nombre={a.nombre} accion={borrarAdjunto.bind(null, viajeId, a.id)} />
         </div>
       ))}
       <SubirArchivo tipo="adjunto" viajeId={viajeId} reservaId={r.id} etiqueta="Subí un voucher o QR"

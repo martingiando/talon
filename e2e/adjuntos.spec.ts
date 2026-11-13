@@ -47,6 +47,7 @@ test('adjuntos, portada y borrados limpian Storage', async ({ page, request }) =
 
   await page.goto(reserva)
   const href2 = await subir(page)
+  expect((await request.get(href2)).status()).toBe(200)
   await page.getByRole('button', { name: 'Borrá la reserva', exact: true }).click()
   await page.getByRole('button', { name: 'Borrá', exact: true }).last().click()
   await expect(page).toHaveURL(/\/reservas$/)
@@ -60,6 +61,7 @@ test('adjuntos, portada y borrados limpian Storage', async ({ page, request }) =
   await page.getByRole('button', { name: 'Guardá la reserva' }).click()
   await expect(page.getByRole('heading', { name: 'Otro' })).toBeVisible()
   const href3 = await subir(page)
+  expect((await request.get(href3)).status()).toBe(200)
   await page.goto(`${viaje}/editar`)
   await page.getByRole('button', { name: 'Borrá el viaje', exact: true }).click()
   await page.getByRole('button', { name: 'Borrá el viaje', exact: true }).last().click()

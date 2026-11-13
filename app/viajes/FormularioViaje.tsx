@@ -1,7 +1,7 @@
 'use client'
 
 import { useRouter } from 'next/navigation'
-import { useActionState, useTransition } from 'react'
+import { useActionState, useState, useTransition } from 'react'
 import { SubirArchivo } from '@/components/SubirArchivo'
 import { Campo } from '@/components/Campo'
 import { MONEDAS } from '@/lib/plata'
@@ -18,6 +18,7 @@ export function FormularioViaje({ accion, inicial, boton, portada }: {
   const [estado, enviar, pendiente] = useActionState(accion, null)
   const router = useRouter()
   const [quitando, quitar] = useTransition()
+  const [errorPortada, setErrorPortada] = useState<string | null>(null)
   const e = estado?.errores ?? {}
   const v = (k: keyof Valores) => estado?.valores?.[k] ?? inicial?.[k] ?? (k === 'moneda' ? 'USD' : '')
   return (
@@ -41,8 +42,9 @@ export function FormularioViaje({ accion, inicial, boton, portada }: {
             alSubir={(d) => ponerPortada(portada.viajeId, d.ruta)} />
           {portada.url && (
             <button type="button" className="btn" disabled={quitando}
-              onClick={() => quitar(async () => { await quitarPortada(portada.viajeId); router.refresh() })}>Quitá la portada</button>
+              onClick={() => quitar(async () => { const r = await quitarPortada(portada.viajeId); setErrorPortada(r.error ?? null); router.refresh() })}>Quitá la portada</button>
           )}
+          {errorPortada && <small className="err" role="alert">{errorPortada}</small>}
         </div>
       )}
       <button className="btn solid wide" disabled={pendiente}>{boton}</button>

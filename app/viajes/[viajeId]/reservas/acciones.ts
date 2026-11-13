@@ -90,7 +90,10 @@ export async function borrarReserva(viajeId: string, reservaId: string): Promise
   const { data: adj } = await supabase.from('adjuntos').select('ruta').in('reserva_id', [reservaId, ...(inc ?? []).map((i) => i.id)])
   const { error, count } = await supabase.from('reservas').delete({ count: 'exact' }).eq('id', reservaId).eq('viaje_id', viajeId)
   if (error || !count) return { ok: false, errores: { general: 'No pudimos borrar la reserva. Probá de nuevo.' } }
-  if (adj?.length) await supabase.storage.from('adjuntos').remove(adj.map((a) => a.ruta))
+  if (adj?.length) {
+    const rm = await supabase.storage.from('adjuntos').remove(adj.map((a) => a.ruta))
+    if (rm.error || rm.data.length !== adj.length) console.error('adjuntos sin borrar de Storage', rm.error)
+  }
   revalidatePath(`/viajes/${viajeId}`, 'layout')
   redirect(`/viajes/${viajeId}/reservas`)
 }
@@ -109,17 +112,19 @@ export async function registrarAdjunto(
 ): Promise<{ error?: string }> {
   const supabase = await crearClienteServidor()
   const { error } = a.ruta.startsWith(`${viajeId}/${reservaId}/`)
-    ? await supabase.from('adjuntos').insert({ viaje_id: viajeId, reserva_id: reservaId, ...a })
+    ? await supabase.from('adjuntos').insert({ viaje_id: viajeId, reserva_id: reservaId, ruta: a.ruta, nombre: a.nombre, tipo_mime: a.tipo_mime })
     : { error: true }
   if (error) return { error: 'No pudimos guardar el archivo. Probá de nuevo.' }
   revalidatePath(`/viajes/${viajeId}/reservas/${reservaId}`)
   return {}
 }
 
-export async function borrarAdjunto(viajeId: string, adjuntoId: string): Promise<void> {
+export async function borrarAdjunto(viajeId: string, adjuntoId: string): Promise<{ error?: string }> {
   const supabase = await crearClienteServidor()
   const { data } = await supabase.from('adjuntos').delete().eq('id', adjuntoId).eq('viaje_id', viajeId).select('ruta, reserva_id').maybeSingle()
-  if (!data) return
-  await supabase.storage.from('adjuntos').remove([data.ruta])
+  if (!data) return { error: 'No pudimos borrar el archivo. Probá de nuevo.' }
+  const rm = await supabase.storage.from('adjuntos').remove([data.ruta])
+  if (rm.error || !rm.data.length) console.error('adjunto sin borrar de Storage', rm.error)
   revalidatePath(`/viajes/${viajeId}/reservas/${data.reserva_id}`)
+  return {}
 }
