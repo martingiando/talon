@@ -238,3 +238,7 @@ dialog.big svg{width:100%;height:auto;display:block;margin:8px 0 12px}
   .nocost ul{display:grid;gap:8px;padding:4px 0 0}
   .nocost li{display:flex;justify-content:space-between;align-items:baseline;gap:12px;flex-wrap:wrap;padding:12px 16px;border:1.5px dashed var(--dash);border-radius:var(--r)}
 .pass:has(.stub.fresh){box-shadow:0 0 0 2px var(--band),var(--shadow)}
+
+/* Links de navegación: zona táctil de 44px (el ::after agranda solo el área de toque, el texto corrido no cambia) */
+.trip a,.title a,.sec a,.cmp thead a,.det > a{position:relative}
+.trip a::after,.title a::after,.sec a::after,.cmp thead a::after,.det > a::after{content:"";position:absolute;left:0;right:0;top:50%;height:44px;transform:translateY(-50%)}

@@ -33,7 +33,8 @@ function Seccion({ titulo, viajes, hoy }: { titulo: string; viajes: Viaje[]; hoy
 export default async function MisViajes({ searchParams }: { searchParams: Promise<{ invitacion?: string }> }) {
   const { invitacion } = await searchParams
   const supabase = await crearClienteServidor()
-  const { data } = await supabase.from('viajes').select('id, nombre, destino, inicio, fin, portada_ruta')
+  const { data, error } = await supabase.from('viajes').select('id, nombre, destino, inicio, fin, portada_ruta')
+  if (error) throw error
   const rutas = (data ?? []).flatMap((v) => (v.portada_ruta ? [v.portada_ruta] : []))
   const { data: firmadas } = rutas.length ? await supabase.storage.from('portadas').createSignedUrls(rutas, 3600) : { data: [] }
   const urls = new Map((firmadas ?? []).map((f) => [f.path, f.signedUrl]))

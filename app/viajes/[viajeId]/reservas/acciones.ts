@@ -34,18 +34,18 @@ export async function crearReserva(
 }
 
 export async function editarReserva(
-  viajeId: string, reservaId: string, tipo: TipoReserva, _prev: EstadoReservaForm, form: FormData,
+  viajeId: string, reservaId: string, _tipo: TipoReserva, _prev: EstadoReservaForm, form: FormData,
 ): Promise<EstadoReservaForm> {
   const supabase = await crearClienteServidor()
   const [{ data: viaje }, { data: actual }] = await Promise.all([
     supabase.from('viajes').select('moneda').eq('id', viajeId).maybeSingle(),
-    supabase.from('reservas').select('incluida_en').eq('id', reservaId).eq('viaje_id', viajeId).maybeSingle(),
+    supabase.from('reservas').select('incluida_en, tipo').eq('id', reservaId).eq('viaje_id', viajeId).maybeSingle(),
   ])
   if (!viaje || !actual) return { ok: false, errores: { general: 'No encontramos la reserva.' } }
-  const r = leerReserva(tipo, form, { monedaViaje: viaje.moneda, incluida: !!actual.incluida_en })
+  const r = leerReserva(actual.tipo, form, { monedaViaje: viaje.moneda, incluida: !!actual.incluida_en })
   if (!r.ok) return { ...r, valores: valoresDe(form) }
-  // el estado y las incluidas no se tocan desde acá
-  const { incluidas: _i, estado: _e, ...fila } = r.fila
+  // el tipo viene de la base, no del cliente; el estado y las incluidas no se tocan desde acá
+  const { incluidas: _i, estado: _e, tipo: _t, ...fila } = r.fila
   const { error, count } = await supabase.from('reservas').update(fila, { count: 'exact' }).eq('id', reservaId).eq('viaje_id', viajeId)
   if (error || !count) return { ok: false, errores: { general: 'No pudimos guardar los cambios. Probá de nuevo.' }, valores: valoresDe(form) }
   revalidatePath(`/viajes/${viajeId}`, 'layout')

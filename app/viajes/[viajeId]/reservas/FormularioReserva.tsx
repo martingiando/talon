@@ -20,7 +20,7 @@ const filasDe = (v: Record<string, string>, prefijo: string) => {
   return filasN(f, prefijo)
 }
 
-export function FormularioReserva({ accion, tipo, inicial, grupos, monedaViaje, incluida, incluidasExistentes, viajeId, boton, editando }: {
+export function FormularioReserva({ accion, tipo, inicial, grupos, monedaViaje, incluida, incluidasExistentes, viajeId, boton, editando, gastoId }: {
   accion: (prev: EstadoReservaForm, form: FormData) => Promise<EstadoReservaForm>
   tipo: TipoReserva
   inicial: Record<string, string>
@@ -31,6 +31,7 @@ export function FormularioReserva({ accion, tipo, inicial, grupos, monedaViaje, 
   viajeId: string
   boton: string
   editando?: boolean
+  gastoId?: string
 }) {
   const [version, setVersion] = useState(0)
   const [estado, enviar, pendiente] = useActionState(async (p: EstadoReservaForm, f: FormData) => {
@@ -74,6 +75,15 @@ export function FormularioReserva({ accion, tipo, inicial, grupos, monedaViaje, 
             <datalist id="grupos">{grupos.map((g) => <option key={g} value={g} />)}</datalist>
             <small className="mute">Las opciones del mismo grupo compiten entre sí: al reservar una, las otras se descartan.</small>
           </div>
+          {gastoId ? (
+            <div className="field">
+              <input type="hidden" name="precio" value={v('precio')} />
+              <input type="hidden" name="moneda" value={v('moneda') || monedaViaje} />
+              <span>Precio</span>
+              <p>{v('precio') ? `${v('precio')} ${v('moneda') || monedaViaje}` : 'Sin precio'}</p>
+              <Link href={`/viajes/${viajeId}/pagos/gasto/${gastoId}`}>El monto vive en Pagos</Link>
+            </div>
+          ) : (
           <div className="pair">
             <Campo etiqueta="Precio" name="precio" inputMode="decimal" defaultValue={v('precio')} error={e.precio}
               onBlur={(ev) => { const n = parseMonto(ev.currentTarget.value); if (n !== null) ev.currentTarget.value = formatNumero(n) }} />
@@ -84,6 +94,7 @@ export function FormularioReserva({ accion, tipo, inicial, grupos, monedaViaje, 
               </select>
             </label>
           </div>
+          )}
         </>
       )}
       {c('ciudad', 'Ciudad')}

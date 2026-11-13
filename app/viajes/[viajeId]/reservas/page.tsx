@@ -10,10 +10,11 @@ import { BotonesEstado } from './BotonesEstado'
 export default async function Reservas({ params }: { params: Promise<{ viajeId: string }> }) {
   const { viajeId } = await params
   const supabase = await crearClienteServidor()
-  const [{ data: reservas }, { data: gastos }] = await Promise.all([
+  const [{ data: reservas, error: e1 }, { data: gastos, error: e2 }] = await Promise.all([
     supabase.from('reservas').select('*').eq('viaje_id', viajeId),
     supabase.from('gastos').select('*, pagos(*)').eq('viaje_id', viajeId),
   ])
+  if (e1 ?? e2) throw e1 ?? e2
   const { porDecidir, secciones } = agruparReservas(reservas ?? [], gastos ?? [])
   const base = `/viajes/${viajeId}/reservas`
   const fechas = (r: ReservaLista) => r.inicio

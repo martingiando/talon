@@ -3,7 +3,7 @@
 import { revalidatePath } from 'next/cache'
 import { redirect } from 'next/navigation'
 import { leerPago } from '@/lib/pagos/hoja'
-import { errorMoneda, leerGasto } from '@/lib/pagos/leer'
+import { errorMoneda, leerGasto, puedeTenerGasto } from '@/lib/pagos/leer'
 import { formatMonto } from '@/lib/plata'
 import type { PagoRow } from '@/lib/supabase/filas'
 import { crearClienteServidor } from '@/lib/supabase/server'
@@ -19,6 +19,10 @@ export async function crearGasto(
   const supabase = await crearClienteServidor()
   const { data: viaje } = await supabase.from('viajes').select('moneda').eq('id', viajeId).maybeSingle()
   if (!viaje) return { ok: false, errores: { general: 'No encontramos el viaje.' } }
+  if (reservaId) {
+    const { data: res } = await supabase.from('reservas').select('estado, incluida_en').eq('id', reservaId).eq('viaje_id', viajeId).maybeSingle()
+    if (!res || !puedeTenerGasto(res)) return { ok: false, errores: { general: 'Solo una reserva ya reservada y que no está incluida en un paquete puede tener gasto.' }, valores: valoresDe(form) }
+  }
   const r = leerGasto(form, viaje.moneda)
   if (!r.ok) return { ...r, valores: valoresDe(form) }
   const { error } = await supabase.from('gastos').insert({ ...r.fila, viaje_id: viajeId, reserva_id: reservaId })

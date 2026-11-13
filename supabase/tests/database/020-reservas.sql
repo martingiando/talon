@@ -1,5 +1,5 @@
 begin;
-select plan(33);
+select plan(35);
 
 select tests.crear_usuario('a@x.com', 'Ana') as a \gset
 select tests.crear_usuario('b@x.com', 'Beto') as b \gset
@@ -38,6 +38,14 @@ select is((select count(*) from public.gastos where concepto = 'Airboat'), 0::bi
 update public.reservas set precio_cents = 120000, moneda = 'USD' where titulo = 'Airboat';
 select results_eq($q$select count(*), max(categoria::text) from public.gastos where concepto = 'Airboat'$q$,
   $q$values (1::bigint, 'actividades')$q$, 'al ponerle precio tiene gasto (excursion -> actividades)');
+
+-- gasto borrado a mano: una edición que no cambia estado/precio/paquete (aunque mande precio_cents) no lo resucita
+delete from public.gastos where concepto = 'Airboat';
+update public.reservas set notas = 'llevar protector', precio_cents = 120000, moneda = 'USD' where titulo = 'Airboat';
+select is((select count(*) from public.gastos where concepto = 'Airboat'), 0::bigint, 'editar notas no recrea el gasto borrado');
+-- cambiar el precio con gasto existente no toca el gasto (el monto vive en Pagos)
+update public.reservas set precio_cents = 6000 where titulo = 'Entrada Epcot';
+select is((select total_cents from public.gastos where concepto = 'Entrada Epcot'), 5000::bigint, 'cambiar el precio no pisa el gasto');
 
 -- grupo de opciones
 insert into public.reservas (viaje_id, tipo, titulo, grupo, precio_cents, moneda) values

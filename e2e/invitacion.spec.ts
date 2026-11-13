@@ -27,7 +27,7 @@ test('invitar, unirse, regenerar el link y sacar a alguien', async ({ page, brow
   await expect(b.getByText('(vos)')).toHaveCount(1)
   await b.getByLabel('Tu nombre en este viaje').fill('Beto')
   await b.getByRole('button', { name: 'Guardá' }).click()
-  await expect(b.getByLabel('Tu nombre en este viaje')).toHaveValue('Beto')
+  await expect(b.getByText('Beto (vos)')).toBeVisible()
 
   await page.reload()
   await expect(page.getByText('Beto', { exact: true })).toBeVisible()

@@ -35,10 +35,11 @@ export default async function Nueva({ params, searchParams }: {
   }
 
   const supabase = await crearClienteServidor()
-  const [{ data: viaje }, { data: gs }] = await Promise.all([
+  const [{ data: viaje, error: e1 }, { data: gs, error: e2 }] = await Promise.all([
     supabase.from('viajes').select('moneda').eq('id', viajeId).maybeSingle(),
     supabase.from('reservas').select('grupo').eq('viaje_id', viajeId).not('grupo', 'is', null),
   ])
+  if (e1 ?? e2) throw e1 ?? e2
   if (!viaje) notFound()
   const grupos = [...new Set((gs ?? []).map((g) => g.grupo as string))]
   return (

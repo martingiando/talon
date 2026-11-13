@@ -12,13 +12,15 @@ const ROTULO: Record<string, string> = { USD: 'En dólares', ARS: 'En pesos', EU
 export default async function Pagos({ params }: { params: Promise<{ viajeId: string }> }) {
   const { viajeId } = await params
   const supabase = await crearClienteServidor()
-  const [user, { data: viaje }, { data: gastos }, { data: reservas }, { data: integrantes }] = await Promise.all([
+  const [user, { data: viaje, error: e1 }, { data: gastos, error: e2 }, { data: reservas, error: e3 }, { data: integrantes, error: e4 }] = await Promise.all([
     usuarioActual(),
     supabase.from('viajes').select('moneda').eq('id', viajeId).maybeSingle(),
     supabase.from('gastos').select('*, pagos(*)').eq('viaje_id', viajeId),
     supabase.from('reservas').select('*').eq('viaje_id', viajeId),
     supabase.from('integrantes').select('*').eq('viaje_id', viajeId),
   ])
+  const fallo = e1 ?? e2 ?? e3 ?? e4
+  if (fallo) throw fallo
   const yo = (integrantes ?? []).find((i) => i.usuario_id === user?.id)?.id ?? ''
   const { totales, compras, vencen, sinCosto } = armarPagos({
     gastos: gastos ?? [], reservas: reservas ?? [], integrantes: integrantes ?? [],

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { fd } from '@/lib/pruebas'
-import { categoriaDe, errorMoneda, leerGasto } from './leer'
+import { categoriaDe, errorMoneda, leerGasto, puedeTenerGasto } from './leer'
 
 const errs = (campos: Record<string, string>) => { const r = leerGasto(fd(campos), 'USD'); return r.ok ? {} as Record<string, string> : r.errores }
 
@@ -28,5 +28,14 @@ describe('errorMoneda', () => {
     expect(errorMoneda(true, 'USD', 'ARS')).toBe('Tiene pagos cargados: no se puede cambiar la moneda.')
     expect(errorMoneda(true, 'USD', 'USD')).toBeNull()
     expect(errorMoneda(false, 'USD', 'ARS')).toBeNull()
+  })
+})
+
+describe('puedeTenerGasto', () => {
+  it('solo reservada y no incluida', () => {
+    expect(puedeTenerGasto({ estado: 'reservada', incluida_en: null })).toBe(true)
+    expect(puedeTenerGasto({ estado: 'opcion', incluida_en: null })).toBe(false)
+    expect(puedeTenerGasto({ estado: 'descartada', incluida_en: null })).toBe(false)
+    expect(puedeTenerGasto({ estado: 'reservada', incluida_en: 'p1' })).toBe(false)
   })
 })

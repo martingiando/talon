@@ -1,6 +1,7 @@
 import { headers } from 'next/headers'
 import { Confirmar } from '@/components/Confirmar'
 import { CopiarLink } from '@/components/CopiarLink'
+import { urlBase } from '@/lib/sitio'
 import { crearClienteServidor, usuarioActual } from '@/lib/supabase/server'
 import { regenerarLink, sacarIntegrante } from './acciones'
 import { FormularioNombre } from './FormularioNombre'
@@ -9,7 +10,8 @@ export default async function Integrantes({ params }: { params: Promise<{ viajeI
   const { viajeId } = await params
   const supabase = await crearClienteServidor()
   const usuario = await usuarioActual()
-  const { data: lista } = await supabase.from('integrantes').select('id, usuario_id, nombre, rol').eq('viaje_id', viajeId).order('nombre')
+  const { data: lista, error } = await supabase.from('integrantes').select('id, usuario_id, nombre, rol').eq('viaje_id', viajeId).order('nombre')
+  if (error) throw error
   const integrantes = lista ?? []
   const yo = integrantes.find((i) => i.usuario_id === usuario?.id)
   const organiza = yo?.rol === 'organizador'
@@ -18,7 +20,7 @@ export default async function Integrantes({ params }: { params: Promise<{ viajeI
   if (organiza) {
     const { data } = await supabase.from('invitaciones').select('token').eq('viaje_id', viajeId).maybeSingle()
     const h = await headers()
-    if (data) link = `${h.get('x-forwarded-proto') ?? 'http'}://${h.get('host')}/invitacion/${data.token}`
+    if (data) link = `${urlBase(h)}/invitacion/${data.token}`
   }
 
   return (

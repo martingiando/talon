@@ -13,18 +13,20 @@ import { BotonesEstado } from '../BotonesEstado'
 export default async function Detalle({ params }: { params: Promise<{ viajeId: string; reservaId: string }> }) {
   const { viajeId, reservaId } = await params
   const supabase = await crearClienteServidor()
-  const { data: r } = await supabase.from('reservas').select('*').eq('id', reservaId).eq('viaje_id', viajeId).maybeSingle()
+  const { data: r, error } = await supabase.from('reservas').select('*').eq('id', reservaId).eq('viaje_id', viajeId).maybeSingle()
+  if (error) throw error
   if (!r) notFound()
-  const [{ data: paquete }, { data: incluidas }, { data: gasto }, { data: adjuntos }] = await Promise.all([
+  const [{ data: paquete, error: e1 }, { data: incluidas, error: e2 }, { data: gasto, error: e3 }, { data: adjuntos, error: e4 }] = await Promise.all([
     r.incluida_en
       ? supabase.from('reservas').select('id, titulo').eq('id', r.incluida_en).maybeSingle()
-      : Promise.resolve({ data: null }),
+      : Promise.resolve({ data: null, error: null }),
     r.tipo === 'paquete'
       ? supabase.from('reservas').select('id, titulo, tipo').eq('incluida_en', r.id).order('inicio')
-      : Promise.resolve({ data: [] }),
-    supabase.from('gastos').select('id, pagos(id)').eq('reserva_id', r.id).maybeSingle(),
+      : Promise.resolve({ data: [], error: null }),
+    supabase.from('gastos').select('id, total_cents, moneda, pagos(id)').eq('reserva_id', r.id).maybeSingle(),
     supabase.from('adjuntos').select('id, ruta, nombre').eq('reserva_id', r.id).order('creado_en'),
   ])
+  if (e1 ?? e2 ?? e3 ?? e4) throw e1 ?? e2 ?? e3 ?? e4
   const { data: firmadas } = adjuntos?.length ? await supabase.storage.from('adjuntos').createSignedUrls(adjuntos.map((a) => a.ruta), 3600) : { data: [] }
   const urls = new Map((firmadas ?? []).map((f) => [f.path, f.signedUrl]))
   const botones = r.incluida_en ? [] : r.estado === 'opcion'
@@ -43,13 +45,15 @@ export default async function Detalle({ params }: { params: Promise<{ viajeId: s
     : r.inicio ? rangoCorto(r.inicio, r.inicio) : null
   const frase = [TIPOS[r.tipo].etiqueta, typeof d.medio === 'string' ? MEDIOS[d.medio as keyof typeof MEDIOS] : null, fechas, r.ciudad].filter(Boolean).join(' · ')
   return (
-    <div style={{ display: 'grid', gap: 12, paddingTop: 16 }}>
+    <div className="det" style={{ display: 'grid', gap: 12, paddingTop: 16 }}>
       <Link className="btn" href={`${base}/${r.id}/editar`}>Editá la reserva</Link>
       <h2 className="title">{r.titulo}</h2>
       <p className="mute">{frase}</p>
       {r.codigo && <p>Código <span className="code">{r.codigo}</span></p>}
       {paquete && <p>Incluida en <Link href={`${base}/${paquete.id}`}>{paquete.titulo}</Link>. Sigue el estado del paquete.</p>}
-      {r.precio_cents != null && r.moneda && <p><b>{formatMonto(r.precio_cents, r.moneda)}</b></p>}
+      {gasto
+        ? <p><b>{formatMonto(gasto.total_cents, gasto.moneda)}</b> · <Link href={`/viajes/${viajeId}/pagos/gasto/${gasto.id}`}>Ver el gasto en Pagos</Link></p>
+        : r.precio_cents != null && r.moneda && <p><b>{formatMonto(r.precio_cents, r.moneda)}</b></p>}
       {r.proveedor && <p>Proveedor: {r.proveedor}</p>}
       {tramos.map((t, i) => (
         <p key={i} className="sm">{t.origen} → {t.destino}{t.salida && ` · sale ${t.salida.slice(11, 16)}`}{t.llegada && ` · llega ${t.llegada.slice(11, 16)}`}{t.numero && ` · ${t.numero}`}</p>

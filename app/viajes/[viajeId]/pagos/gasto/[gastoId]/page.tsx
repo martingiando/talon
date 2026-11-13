@@ -8,7 +8,8 @@ import { FormularioGasto } from '../../FormularioGasto'
 export default async function Editar({ params }: { params: Promise<{ viajeId: string; gastoId: string }> }) {
   const { viajeId, gastoId } = await params
   const supabase = await crearClienteServidor()
-  const { data: g } = await supabase.from('gastos').select('*, pagos(id)').eq('id', gastoId).eq('viaje_id', viajeId).maybeSingle()
+  const { data: g, error } = await supabase.from('gastos').select('*, pagos(id)').eq('id', gastoId).eq('viaje_id', viajeId).maybeSingle()
+  if (error) throw error
   if (!g) notFound()
   return (
     <div style={{ display: 'grid', gap: 16, paddingTop: 16 }}>

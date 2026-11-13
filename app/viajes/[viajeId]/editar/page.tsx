@@ -9,10 +9,11 @@ export default async function EditarViaje({ params }: { params: Promise<{ viajeI
   const { viajeId } = await params
   const supabase = await crearClienteServidor()
   const usuario = await usuarioActual()
-  const [{ data: viaje }, { data: yo }] = await Promise.all([
+  const [{ data: viaje, error: e1 }, { data: yo, error: e2 }] = await Promise.all([
     supabase.from('viajes').select('nombre, destino, inicio, fin, moneda, portada_ruta').eq('id', viajeId).maybeSingle(),
     supabase.from('integrantes').select('rol').eq('viaje_id', viajeId).eq('usuario_id', usuario?.id ?? '').maybeSingle(),
   ])
+  if (e1 ?? e2) throw e1 ?? e2
   if (!viaje) notFound()
   const { portada_ruta, ...inicial } = viaje
   const url = portada_ruta ? (await supabase.storage.from('portadas').createSignedUrl(portada_ruta, 3600)).data?.signedUrl ?? null : null
