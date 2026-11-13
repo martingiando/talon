@@ -61,16 +61,19 @@ export async function cambiarEstado(
   const { data: r } = await supabase.from('reservas').select('estado, grupo').eq('id', reservaId).eq('viaje_id', viajeId).maybeSingle()
   if (!r) return { error: 'No encontramos la reserva.' }
   // reservas que van a dejar "reservada": esta, o las reservadas de su grupo si se reserva esta
-  const { data: salen } = estado === 'reservada'
+  const { data: salen, error: e1 } = estado === 'reservada'
     ? r.grupo
       ? await supabase.from('reservas').select('id, titulo').eq('viaje_id', viajeId).eq('grupo', r.grupo).eq('estado', 'reservada').neq('id', reservaId)
-      : { data: [] }
+      : { data: [], error: null }
     : r.estado === 'reservada'
       ? await supabase.from('reservas').select('id, titulo').eq('id', reservaId)
-      : { data: [] }
+      : { data: [], error: null }
+  const falla = { error: 'No pudimos cambiar el estado. Probá de nuevo.' }
+  if (e1) return falla
   let aviso: string | undefined
   if (salen?.length) {
-    const { data: gs } = await supabase.from('gastos').select('reserva_id, pagos(id)').in('reserva_id', salen.map((s) => s.id))
+    const { data: gs, error: e2 } = await supabase.from('gastos').select('reserva_id, pagos(id)').in('reserva_id', salen.map((s) => s.id))
+    if (e2) return falla
     const conPagos = new Set((gs ?? []).filter((g) => g.pagos.length).map((g) => g.reserva_id))
     aviso = salen.filter((s) => conPagos.has(s.id)).map((s) => `${s.titulo} tenía pagos: su gasto sigue en Pagos.`).join(' ') || undefined
   }
@@ -86,4 +89,13 @@ export async function borrarReserva(viajeId: string, reservaId: string): Promise
   if (error || !count) return { ok: false, errores: { general: 'No pudimos borrar la reserva. Probá de nuevo.' } }
   revalidatePath(`/viajes/${viajeId}`, 'layout')
   redirect(`/viajes/${viajeId}/reservas`)
+}
+
+const ESTADOS = ['opcion', 'reservada', 'descartada']
+
+/** Versión para <form action>: funciona sin JS. */
+export async function cambiarEstadoForm(prev: RespuestaEstado, form: FormData): Promise<RespuestaEstado> {
+  const estado = String(form.get('estado'))
+  if (!ESTADOS.includes(estado)) return { error: 'No pudimos cambiar el estado. Probá de nuevo.' }
+  return cambiarEstado(String(form.get('viajeId')), String(form.get('reservaId')), estado as EstadoReserva, prev)
 }

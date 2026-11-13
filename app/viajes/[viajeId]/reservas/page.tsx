@@ -39,7 +39,7 @@ export default async function Reservas({ params }: { params: Promise<{ viajeId: 
                 <h3 className="title" id={id}><Link href={`${base}/${o[0].id}`}>{o[0].titulo}</Link></h3>
                 <span className="mute sm">{frase(o[0])}</span>
                 <BotonesEstado viajeId={viajeId} reservaId={o[0].id} botones={[{ estado: 'reservada', texto: 'Reservá', solido: true }]} />
-                <Link className="sm" href={nueva}>Agregá otra opción</Link>
+                <Link className="btn" href={nueva}>Agregá otra opción</Link>
               </div>
             </section>
           )
@@ -64,7 +64,7 @@ export default async function Reservas({ params }: { params: Promise<{ viajeId: 
                 ))}</tr></tfoot>
               </table>
               <p className="sm mute">Al reservar una, las otras pasan a descartadas. Podés volver atrás.</p>
-              <Link className="sm" href={nueva}>Agregá otra opción</Link>
+              <Link className="btn" href={nueva}>Agregá otra opción</Link>
             </div>
           </section>
         )
@@ -96,7 +96,7 @@ export default async function Reservas({ params }: { params: Promise<{ viajeId: 
               {s.descartadas.map((d) => (
                 <article key={d.id} className="pass res"><div className="main">
                   <div className="row"><h3 className="title struck"><Link href={`${base}/${d.id}`}>{d.titulo}</Link></h3><span className="tag desc">Descartada</span></div>
-                  <BotonesEstado viajeId={viajeId} reservaId={d.id} botones={[{ estado: 'opcion', texto: 'Volver a opción', clase: 'sm' }]} />
+                  <BotonesEstado viajeId={viajeId} reservaId={d.id} botones={[{ estado: 'opcion', texto: 'Volver a opción', }]} />
                 </div></article>
               ))}
             </details>
