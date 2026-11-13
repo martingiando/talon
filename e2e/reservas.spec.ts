@@ -76,6 +76,7 @@ test('comparar opciones, reservar una y volver atrás', async ({ page }) => {
   await expect(page).toHaveURL(/\/viajes\/[0-9a-f-]{36}\/pagos$/)
   const base = page.url().replace(/\/pagos$/, '/reservas')
 
+  const detalles: Record<string, string> = {}
   for (const [nombre, precio] of [['Agencia A', '312'], ['Agencia B', '268'], ['Agencia C', '405']]) {
     await page.goto(`${base}/nueva`)
     await page.getByRole('link', { name: 'Alquiler de auto' }).click()
@@ -84,6 +85,8 @@ test('comparar opciones, reservar una y volver atrás', async ({ page }) => {
     await page.getByLabel('Precio').fill(precio)
     await page.getByRole('button', { name: 'Guardá la reserva' }).click()
     await expect(page.getByRole('heading', { name: nombre })).toBeVisible()
+    await expect(page.locator('.tag')).toHaveText('Opción')
+    detalles[nombre] = page.url()
   }
 
   await page.goto(base)
@@ -96,6 +99,13 @@ test('comparar opciones, reservar una y volver atrás', async ({ page }) => {
   await expect(pase).toContainText('Falta')
   await expect(pase).toContainText('USD 268,00')
   await expect(page.getByText('Descartadas (2)')).toBeVisible()
+
+  // abierta directo, una descartada dice su estado con palabras
+  await page.goto(detalles['Agencia A'])
+  await expect(page.locator('.tag')).toHaveText('Descartada')
+  await expect(page.getByRole('heading', { name: 'Agencia A' })).toHaveClass(/struck/)
+  await page.goto(base)
+
   await page.getByText('Descartadas (2)').click()
   await page.getByRole('button', { name: 'Volver a opción' }).first().click()
   await expect(page.getByText('Descartadas (1)')).toBeVisible()

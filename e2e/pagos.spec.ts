@@ -21,6 +21,19 @@ test('compras, totales y costo agregado a una reserva', async ({ page }) => {
   await page.getByRole('button', { name: 'Guardá la reserva' }).click()
   await expect(page.getByRole('heading', { name: 'Hotel RIU' })).toBeVisible()
 
+  // el detalle es el pase en grande: talón, hoja de pago en el lugar y confirmación al pasarla a opción
+  const talon = page.locator('.stub')
+  await expect(talon).toContainText('Falta')
+  await expect(talon).toContainText('USD 920,23')
+  await page.getByRole('button', { name: 'Cargá un pago' }).click()
+  await expect(page.getByRole('dialog')).toBeVisible()
+  await page.getByRole('dialog').getByRole('button', { name: 'Cancelar' }).click()
+  await expect(page.getByRole('dialog')).toHaveCount(0)
+  await page.getByRole('button', { name: 'Pasala a opción' }).click()
+  await expect(page.getByRole('dialog')).toContainText('Su gasto de USD 920,23 se borra de Pagos.')
+  await page.getByRole('dialog').getByRole('button', { name: 'Cancelar' }).click()
+  await expect(page.getByRole('dialog')).toHaveCount(0)
+
   await page.goto(`${base}/nueva?tipo=transporte`)
   await page.getByLabel('Medio').selectOption({ index: 1 })
   await page.getByLabel('Nombre (opcional: sale de los tramos)').fill('Vuelo ida')

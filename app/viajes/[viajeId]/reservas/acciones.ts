@@ -98,6 +98,12 @@ export async function borrarReserva(viajeId: string, reservaId: string): Promise
   redirect(`/viajes/${viajeId}/reservas`)
 }
 
+/** "Pasala a opción" desde <Confirmar>: el mismo cambio, con el error como lo muestra el diálogo. */
+export async function pasarAOpcion(viajeId: string, reservaId: string): Promise<EstadoReservaForm> {
+  const r = await cambiarEstado(viajeId, reservaId, 'opcion', null)
+  return r?.error ? { ok: false, errores: { general: r.error } } : null
+}
+
 const ESTADOS = ['opcion', 'reservada', 'descartada']
 
 /** Versión para <form action>: funciona sin JS. */

@@ -1,15 +1,19 @@
 import Link from 'next/link'
 import { notFound } from 'next/navigation'
-import { hora, rangoCorto } from '@/lib/fechas'
+import { BorrarAdjunto } from '@/components/BorrarAdjunto'
+import { Confirmar } from '@/components/Confirmar'
+import { PagosCompra } from '@/components/HojaPago'
+import { SubirArchivo } from '@/components/SubirArchivo'
+import { Talon } from '@/components/Talon'
+import { Volver } from '@/components/Volver'
+import { diaCorto, fechaLarga, hora, hoyISO, rangoCorto } from '@/lib/fechas'
+import { armarPagos } from '@/lib/pagos/armar'
 import { formatMonto } from '@/lib/plata'
 import { CAMPOS_TIPO, MEDIOS, TIPOS } from '@/lib/reservas/tipos'
-import { Volver } from '@/components/Volver'
+import type { TipoReserva } from '@/lib/supabase/filas'
+import { crearClienteServidor, usuarioActual } from '@/lib/supabase/server'
 import { tituloViaje } from '@/lib/titulo'
-import { Confirmar } from '@/components/Confirmar'
-import { crearClienteServidor } from '@/lib/supabase/server'
-import { BorrarAdjunto } from '@/components/BorrarAdjunto'
-import { SubirArchivo } from '@/components/SubirArchivo'
-import { borrarAdjunto, borrarReserva, registrarAdjunto } from '../acciones'
+import { borrarAdjunto, borrarReserva, pasarAOpcion, registrarAdjunto } from '../acciones'
 import { BotonesEstado } from '../BotonesEstado'
 
 export async function generateMetadata({ params }: { params: Promise<{ viajeId: string; reservaId: string }> }) {
@@ -19,78 +23,254 @@ export async function generateMetadata({ params }: { params: Promise<{ viajeId: 
   return tituloViaje(viajeId, r?.titulo ?? 'Reserva')
 }
 
+const mismoDia = (a: string, b: string) => a.slice(0, 10) === b.slice(0, 10)
+/** "jue 16 de sep" si es un solo día (nunca "16 al 16"); si no, "15 al 18 de sep". */
+const dias = (i: string, f: string) => (mismoDia(i, f) ? diaCorto(i) : rangoCorto(i, f))
+const mayus = (s: string) => s.charAt(0).toUpperCase() + s.slice(1)
+const minus = (s: string) => s.charAt(0).toLowerCase() + s.slice(1)
+/** Un dato no se corta por la mitad ("18 de / sep") y ninguna línea empieza con "·". */
+const juntas = (partes: string[]) => partes.map((s) => s.replaceAll(' ', '\u00a0')).join('\u00a0· ')
+
+/** Cómo se dicen la primera y la última fecha de cada tipo. */
+const EXTREMOS: Record<TipoReserva, [string, string]> = {
+  transporte: ['Sale', 'Llega'],
+  alojamiento: ['Check-in', 'Checkout'],
+  paquete: ['Empieza', 'Termina'],
+  alquiler_auto: ['Retiro', 'Devolución'],
+  parque: ['Válida desde', 'Válida hasta'],
+  excursion: ['Empieza', 'Termina'],
+}
+
+/** Los campos propios del tipo, dichos como frase. La dirección va en "Dónde". */
+const FRASES: Record<string, (v: string) => string> = {
+  escalas: (v) => {
+    const n = /^(\d+)(.*)$/.exec(v) // "1 (Miami)" → "1 escala (Miami)"
+    return /^directo/i.test(v) ? 'Directo, sin escalas' : n ? `${n[1]} ${n[1] === '1' ? 'escala' : 'escalas'}${n[2]}` : `Escalas: ${v}`
+  },
+  terminal: (v) => `Terminal ${v}`,
+  pasajeros: (v) => (/^\d+$/.test(v) ? `${v} ${v === '1' ? 'pasajero' : 'pasajeros'}` : `Viajan ${v}`),
+  contacto: (v) => `Contacto: ${v}`,
+  cancelacion_politica: (v) => `Cancelación ${minus(v)}`,
+  cancelacion_limite: (v) => `Cancelación gratis hasta el ${/^\d{4}-\d{2}-\d{2}$/.test(v) ? diaCorto(v) : v}`,
+  retiro_lugar: (v) => `Se retira en ${v}`,
+  devolucion_lugar: (v) => `Se devuelve en ${v}`,
+  seguro: (v) => `Seguro ${minus(v)}`,
+  deposito: (v) => `Depósito de ${v}`,
+  tipo_entrada: (v) => `Entrada ${v}`,
+  titulares: (v) => `A nombre de ${v}`,
+  punto_encuentro: (v) => `Encuentro en ${v}`,
+  duracion: (v) => `Dura ${v}`,
+}
+
 export default async function Detalle({ params }: { params: Promise<{ viajeId: string; reservaId: string }> }) {
   const { viajeId, reservaId } = await params
   const supabase = await crearClienteServidor()
   const { data: r, error } = await supabase.from('reservas').select('*').eq('id', reservaId).eq('viaje_id', viajeId).maybeSingle()
   if (error) throw error
   if (!r) notFound()
-  const [{ data: paquete, error: e1 }, { data: incluidas, error: e2 }, { data: gasto, error: e3 }, { data: adjuntos, error: e4 }] = await Promise.all([
+  const [user, { data: paquete, error: e1 }, { data: incluidas, error: e2 }, { data: gastos, error: e3 }, { data: adjuntos, error: e4 }, { data: integrantes, error: e5 }] = await Promise.all([
+    usuarioActual(),
     r.incluida_en
       ? supabase.from('reservas').select('id, titulo').eq('id', r.incluida_en).maybeSingle()
       : Promise.resolve({ data: null, error: null }),
     r.tipo === 'paquete'
-      ? supabase.from('reservas').select('id, titulo, tipo').eq('incluida_en', r.id).order('inicio')
+      ? supabase.from('reservas').select('id, titulo, inicio, fin').eq('incluida_en', r.id).order('inicio')
       : Promise.resolve({ data: [], error: null }),
-    supabase.from('gastos').select('id, total_cents, moneda, pagos(id)').eq('reserva_id', r.id).maybeSingle(),
+    supabase.from('gastos').select('*, pagos(*)').eq('reserva_id', r.id),
     supabase.from('adjuntos').select('id, ruta, nombre').eq('reserva_id', r.id).order('creado_en'),
+    supabase.from('integrantes').select('*').eq('viaje_id', viajeId),
   ])
-  if (e1 ?? e2 ?? e3 ?? e4) throw e1 ?? e2 ?? e3 ?? e4
+  const fallo = e1 ?? e2 ?? e3 ?? e4 ?? e5
+  if (fallo) throw fallo
   const { data: firmadas } = adjuntos?.length ? await supabase.storage.from('adjuntos').createSignedUrls(adjuntos.map((a) => a.ruta), 3600) : { data: [] }
   const urls = new Map((firmadas ?? []).map((f) => [f.path, f.signedUrl]))
-  const botones = r.incluida_en ? [] : r.estado === 'opcion'
-    ? [{ estado: 'reservada' as const, texto: 'Reservá', solido: true }, { estado: 'descartada' as const, texto: 'Descartá' }]
-    : [{ estado: 'opcion' as const, texto: r.estado === 'reservada' ? 'Pasala a opción' : 'Volver a opción' }]
-  const aviso = [
+
+  // la compra se arma igual que en Pagos (monedaViaje solo ordena totales, que acá no se usan)
+  const yo = (integrantes ?? []).find((i) => i.usuario_id === user?.id)?.id ?? ''
+  const [compra] = armarPagos({ gastos: gastos ?? [], reservas: [r], integrantes: integrantes ?? [], yo, hoy: hoyISO(), monedaViaje: '' }).compras
+  const quienes = (integrantes ?? []).map((i) => ({ id: i.id, nombre: i.nombre, soyYo: i.id === yo })).sort((a, b) => Number(b.soyYo) - Number(a.soyYo))
+
+  const base = `/viajes/${viajeId}/reservas`
+  const d = r.detalles as Record<string, unknown>
+  const texto = (k: string) => (typeof d[k] === 'string' && d[k] ? (d[k] as string) : null)
+  const tramos = (Array.isArray(d.tramos) ? d.tramos : []) as Record<string, string | undefined>[]
+  const medio = MEDIOS[texto('medio') as keyof typeof MEDIOS]
+  const frase = juntas([
+    `${TIPOS[r.tipo].etiqueta}${r.tipo === 'transporte' && medio ? ` en ${minus(medio)}` : ''}`,
+    r.inicio && dias(r.inicio, r.fin ?? r.inicio),
+    r.ciudad,
+  ].filter((x): x is string => !!x))
+
+  // Cuándo: fechas y horas dichas como frases
+  const horaDe = (ts: string) => { const h = hora(ts); return TIPOS[r.tipo].fechas === 'fecha' || h === '00:00' ? null : h }
+  const cuando = (verbo: string, ts: string) => { const h = horaDe(ts); return `${verbo} el ${diaCorto(ts)}${h ? ` a las ${h}` : ''}` }
+  const [desde, hasta] = EXTREMOS[r.tipo]
+  let lineas: string[] = []
+  if (r.inicio && r.fin && !mismoDia(r.inicio, r.fin)) lineas = [cuando(desde, r.inicio), cuando(hasta, r.fin)]
+  else if (r.inicio) {
+    const [hi, hf] = [horaDe(r.inicio), r.fin && horaDe(r.fin)]
+    lineas = [`${mayus(diaCorto(r.inicio))}${hi && hf && hf !== hi ? `, de ${hi} a ${hf}` : hi ? `, a las ${hi}` : ''}`]
+  }
+  const llegada = (t: Record<string, string | undefined>) =>
+    t.llegada && (t.salida && mismoDia(t.salida, t.llegada) && horaDe(t.llegada) ? `llega a las ${horaDe(t.llegada)}` : minus(cuando('Llega', t.llegada)))
+  const salida = (t: Record<string, string | undefined>) => t.salida && cuando('Sale', t.salida)
+
+  const direccion = texto('direccion')
+  const datos = Object.entries(CAMPOS_TIPO[r.tipo]).filter(([k]) => k !== 'direccion' && texto(k))
+    .map(([k, et]) => (FRASES[k] ?? ((v: string) => `${et}: ${v}`))(texto(k)!))
+  const hayDatos = !!(r.codigo || r.proveedor || datos.length || r.link)
+
+  const avisoBorrar = [
     incluidas?.length ? `También se borran las ${incluidas.length} reservas incluidas.` : null,
-    gasto?.pagos.length ? 'Su gasto tiene pagos: queda en Pagos como gasto sin reserva.' : null,
+    compra?.pagos.length ? 'Su gasto tiene pagos: queda en Pagos como gasto sin reserva.' : null,
+  ].filter(Boolean).join(' ')
+  // reserva_cambio: al dejar de estar reservada, el gasto sin pagos se borra y el que tiene pagos se queda
+  const avisoOpcion = compra && [
+    `¿Pasás ${r.titulo} a opción?`,
+    compra.pagos.length
+      ? `Su gasto tiene ${compra.pagos.length === 1 ? 'un pago' : `${compra.pagos.length} pagos`}: queda en Pagos tal cual, con lo que ya pagaron.`
+      : `Su gasto de ${formatMonto(compra.totalCents, compra.moneda)} se borra de Pagos.${r.precio_cents != null && r.moneda
+        ? ` Si la volvés a reservar, el gasto vuelve con el precio de la reserva: ${formatMonto(r.precio_cents, r.moneda)}.`
+        : ' Si la volvés a reservar, vas a tener que agregar el costo de nuevo.'}`,
+    incluidas?.length ? 'Lo que incluye también pasa a opción.' : null,
   ].filter(Boolean).join(' ')
 
-  const d = r.detalles as Record<string, unknown>
-  const tramos = (Array.isArray(d.tramos) ? d.tramos : []) as Record<string, string>[]
-  const base = `/viajes/${viajeId}/reservas`
-  const fechas = r.inicio && r.fin
-    ? `${rangoCorto(r.inicio, r.fin)}${hora(r.inicio) && hora(r.inicio) !== '00:00' ? ` · ${hora(r.inicio)}` : ''}`
-    : r.inicio ? rangoCorto(r.inicio, r.inicio) : null
-  const frase = [TIPOS[r.tipo].etiqueta, typeof d.medio === 'string' ? MEDIOS[d.medio as keyof typeof MEDIOS] : null, fechas, r.ciudad].filter(Boolean).join(' · ')
   return (
-    <div className="det" style={{ display: 'grid', gap: 12, paddingTop: 16 }}>
+    <div className="det">
       <Volver href={base} texto="Reservas" />
-      <Link className="btn" href={`${base}/${r.id}/editar`}>Editá la reserva</Link>
-      <h1 className="title">{r.titulo}</h1>
-      <p className="mute">{frase}</p>
-      {r.codigo && <p>Código <span className="code">{r.codigo}</span></p>}
-      {paquete && <p>Incluida en <Link className="tap" href={`${base}/${paquete.id}`}>{paquete.titulo}</Link>. Sigue el estado del paquete.</p>}
-      {gasto
-        ? <p><b>{formatMonto(gasto.total_cents, gasto.moneda)}</b> · <Link className="tap" href={`/viajes/${viajeId}/pagos/gasto/${gasto.id}`}>Ver el gasto en Pagos</Link></p>
-        : r.precio_cents != null && r.moneda && <p><b>{formatMonto(r.precio_cents, r.moneda)}</b></p>}
-      {r.proveedor && <p>Proveedor: {r.proveedor}</p>}
-      {tramos.map((t, i) => (
-        <p key={i} className="sm">{t.origen} → {t.destino}{t.salida && ` · sale ${t.salida.slice(11, 16)}`}{t.llegada && ` · llega ${t.llegada.slice(11, 16)}`}{t.numero && ` · ${t.numero}`}</p>
-      ))}
-      {Object.entries(CAMPOS_TIPO[r.tipo]).filter(([k]) => d[k]).map(([k, et]) => <p key={k}>{et}: {String(d[k])}</p>)}
-      {r.incluye.length > 0 && <ul>{r.incluye.map((x) => <li key={x}>{x}</li>)}</ul>}
-      {r.link && <a href={r.link} target="_blank" rel="noreferrer">{r.link}</a>}
-      {r.notas && <p>{r.notas}</p>}
-      <div className="sec" style={{ padding: 0 }}><h2>Adjuntos</h2></div>
-      {(adjuntos ?? []).map((a) => (
-        <div key={a.id} className="adjunto">
-          <a href={urls.get(a.ruta) ?? undefined} target="_blank" rel="noreferrer">{a.nombre}</a>
-          <BorrarAdjunto nombre={a.nombre} accion={borrarAdjunto.bind(null, viajeId, a.id)} />
+      <div className="det-cols">
+        <div className="det-col">
+          <article className="pass det-pase" aria-labelledby="det-t">
+            <div className="main">
+              <div className="row">
+                <h1 className={`det-t${r.estado === 'descartada' ? ' struck' : ''}`} id="det-t">{r.titulo}</h1>
+                {r.estado !== 'reservada' && <span className={`tag${r.estado === 'descartada' ? ' desc' : ''}`}>{r.estado === 'opcion' ? 'Opción' : 'Descartada'}</span>}
+              </div>
+              <p className="mute det-frase">{frase}</p>
+              {compra ? (
+                <>
+                  <p className="sm">
+                    <span className={compra.fechaLimite ? undefined : 'mute'}>{compra.fechaLimite ? `Vence el ${fechaLarga(compra.fechaLimite)}` : 'Sin fecha límite cargada'}</span>
+                    {'\u00a0· '}<Link className="tap" href={`/viajes/${viajeId}/pagos/gasto/${compra.id}`}>Editá el gasto</Link>
+                  </p>
+                  {r.estado !== 'reservada' && <p className="sm mute">La reserva pasó a {r.estado === 'opcion' ? 'opción' : 'descartada'}, pero el gasto sigue en Pagos porque tiene pagos.</p>}
+                  <PagosCompra compra={compra} integrantes={quienes} />
+                </>
+              ) : paquete ? (
+                <p>Incluida en <Link className="tap" href={`${base}/${paquete.id}`}>{paquete.titulo}</Link>. Sigue el estado del paquete.</p>
+              ) : r.estado === 'reservada' ? (
+                <p className="mute">Sin costo cargado · <Link className="tap" href={`/viajes/${viajeId}/pagos/gasto/nuevo?reserva=${r.id}`}>Agregá el costo</Link></p>
+              ) : r.precio_cents != null && r.moneda ? (
+                <p>Cuesta <b>{formatMonto(r.precio_cents, r.moneda)}</b>.{r.estado === 'opcion' && <span className="mute"> Al reservarla, pasa a Pagos.</span>}</p>
+              ) : null}
+            </div>
+            {compra && <Talon variante="falta" saldo={compra} moneda={compra.moneda} gastoId={compra.id} />}
+          </article>
+
+          {(tramos.length > 0 || lineas.length > 0) && (
+            <Bloque titulo="Cuándo">
+              {tramos.length > 0 ? (
+                <ul className="det-lista sep">
+                  {tramos.map((t, i) => (
+                    <li key={i} className="tramo">
+                      <b>{t.origen} → {t.destino}</b>
+                      {t.numero && <span className="sm mute">{t.numero}</span>}
+                      {(t.salida || t.llegada) && <span className="sm">{mayus([salida(t), llegada(t)].filter(Boolean).join(' y '))}</span>}
+                    </li>
+                  ))}
+                </ul>
+              ) : (
+                <ul className="det-lista">{lineas.map((l) => <li key={l}>{l}</li>)}</ul>
+              )}
+            </Bloque>
+          )}
+
+          {/* la ciudad sola ya está en la frase de arriba: el bloque aparece cuando hay una dirección */}
+          {direccion && (
+            <Bloque titulo="Dónde">
+              {r.ciudad && <p className="b">{r.ciudad}</p>}
+              {direccion && <p>{direccion}</p>}
+            </Bloque>
+          )}
+
+          {(r.tipo === 'paquete' || r.incluye.length > 0) && (
+            <Bloque titulo="Qué incluye">
+              {(incluidas ?? []).length > 0 && (
+                <ul className="det-lista sep">
+                  {(incluidas ?? []).map((i) => (
+                    <li key={i.id} className="parte">
+                      <Link href={`${base}/${i.id}`}>{i.titulo}</Link>
+                      {i.inicio && <span className="sm mute">{dias(i.inicio, i.fin ?? i.inicio)}</span>}
+                    </li>
+                  ))}
+                </ul>
+              )}
+              {r.incluye.length > 0 && <ul className="det-lista libre">{r.incluye.map((x) => <li key={x}>{x}</li>)}</ul>}
+              {r.tipo === 'paquete' && <p className="sm"><Link className="tap" href={`${base}/nueva?incluida_en=${r.id}`}>Agregá algo incluido</Link></p>}
+            </Bloque>
+          )}
         </div>
-      ))}
-      <SubirArchivo tipo="adjunto" viajeId={viajeId} reservaId={r.id} etiqueta="Subí un voucher o QR"
-        accept="application/pdf,image/png,image/jpeg,image/webp,image/heic" alSubir={registrarAdjunto.bind(null, viajeId, r.id)} />
-      {botones.length > 0 && <BotonesEstado viajeId={viajeId} reservaId={r.id} botones={botones} />}
-      {r.tipo === 'paquete' && (
-        <>
-          <div className="sec" style={{ padding: 0 }}><h2>Incluye</h2></div>
-          {(incluidas ?? []).map((i) => <Link key={i.id} href={`${base}/${i.id}`}>{i.titulo}</Link>)}
-          <Link className="todo" href={`${base}/nueva?incluida_en=${r.id}`}>Agregá algo incluido</Link>
-        </>
-      )}
-      <Confirmar titulo="Borrá la reserva" confirmar="Borrá" accion={borrarReserva.bind(null, viajeId, r.id)}
-        texto={`¿Borrás ${r.titulo}? ${aviso}`.trim()} />
+
+        <div className="det-col">
+          {hayDatos && (
+            <Bloque titulo="Datos">
+              <ul className="det-lista">
+                {r.codigo && <li>Código <span className="code">{r.codigo}</span></li>}
+                {r.proveedor && <li>Con {r.proveedor}</li>}
+                {datos.map((x) => <li key={x}>{x}</li>)}
+                {r.link && (
+                  <li><a className="tap" href={r.link} target="_blank" rel="noreferrer">
+                    Ver en la web <span aria-hidden="true">↗</span><span className="vh"> (se abre en otra pestaña)</span>
+                  </a></li>
+                )}
+              </ul>
+            </Bloque>
+          )}
+
+          <Bloque titulo="Vouchers">
+            {!adjuntos?.length && <p className="sm mute">Todavía no hay vouchers.</p>}
+            {(adjuntos ?? []).length > 0 && (
+              <ul className="det-lista sep">
+                {(adjuntos ?? []).map((a) => (
+                  <li key={a.id} className="adjunto">
+                    <a href={urls.get(a.ruta) ?? undefined} target="_blank" rel="noreferrer">{a.nombre}</a>
+                    <BorrarAdjunto nombre={a.nombre} accion={borrarAdjunto.bind(null, viajeId, a.id)} />
+                  </li>
+                ))}
+              </ul>
+            )}
+            <SubirArchivo tipo="adjunto" viajeId={viajeId} reservaId={r.id} etiqueta="Subí un voucher o QR"
+              accept="application/pdf,image/png,image/jpeg,image/webp,image/heic" alSubir={registrarAdjunto.bind(null, viajeId, r.id)} />
+          </Bloque>
+
+          {r.notas && <Bloque titulo="Notas"><p className="det-notas">{r.notas}</p></Bloque>}
+
+          <div className="det-acciones">
+            <div className="actions">
+              <Link className="btn solid" href={`${base}/${r.id}/editar`}>Editá la reserva</Link>
+              {r.incluida_en ? null : avisoOpcion && r.estado === 'reservada' ? (
+                <Confirmar titulo="Pasala a opción" confirmar="Pasala a opción" texto={avisoOpcion} accion={pasarAOpcion.bind(null, viajeId, r.id)} />
+              ) : (
+                <BotonesEstado viajeId={viajeId} reservaId={r.id} botones={r.estado === 'opcion'
+                  ? [{ estado: 'reservada', texto: 'Reservá' }, { estado: 'descartada', texto: 'Descartá' }]
+                  : [{ estado: 'opcion', texto: r.estado === 'reservada' ? 'Pasala a opción' : 'Volver a opción' }]} />
+              )}
+            </div>
+            <Confirmar clase="linkbtn" titulo="Borrá la reserva" confirmar="Borrá" accion={borrarReserva.bind(null, viajeId, r.id)}
+              texto={`¿Borrás ${r.titulo}? ${avisoBorrar}`.trim()} />
+          </div>
+        </div>
+      </div>
     </div>
+  )
+}
+
+/** Un bloque del detalle: su título de sección y una sola cartulina. */
+function Bloque({ titulo, children }: { titulo: string; children: React.ReactNode }) {
+  return (
+    <section>
+      <div className="sec"><h2>{titulo}</h2></div>
+      <div className="pass det-b"><div className="main">{children}</div></div>
+    </section>
   )
 }

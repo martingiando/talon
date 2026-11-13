@@ -215,7 +215,6 @@ dialog.big svg{width:100%;height:auto;display:block;margin:8px 0 12px}
 .portada-vista{width:100%;max-height:160px;object-fit:cover;border-radius:var(--r)}
 .adjunto{display:flex;align-items:center;justify-content:space-between;gap:12px}
 .adjunto a{min-height:44px;display:inline-flex;align-items:center;min-width:0;overflow-wrap:anywhere}
-.field input[type=file]{height:auto;min-height:48px;padding:10px 12px}
 
 /* Pagos */
   .owed .main{gap:8px;padding:16px}
@@ -243,9 +242,47 @@ dialog.big svg{width:100%;height:auto;display:block;margin:8px 0 12px}
   .nocost li{display:flex;justify-content:space-between;align-items:baseline;gap:12px;flex-wrap:wrap;padding:12px 16px;border:1.5px dashed var(--dash);border-radius:var(--r)}
 .pass:has(.stub.fresh){box-shadow:0 0 0 2px var(--band),var(--shadow)}
 
+/* Detalle: el pase de la lista, en grande. Un bloque, una cartulina. */
+.det{padding-top:4px}
+.det-cols{display:grid;gap:0 24px;align-items:start}
+.det-pase{margin-top:8px}
+.det-pase .main{gap:8px;padding:18px 18px 20px}
+.det-t{font:600 22px/1.2 var(--font-body);letter-spacing:-.005em;text-wrap:balance;min-width:0;overflow-wrap:anywhere}
+.det-frase{overflow-wrap:anywhere}
+.det-pase .btn{justify-self:start;margin-top:4px}
+.det-pase .amt{white-space:normal}
+.det-b .main{gap:10px}
+.det-b .code{font-size:15px}
+.det-lista{display:grid;gap:6px}
+.det-lista.sep{gap:0}
+.det-lista.sep > li + li{border-top:1px dashed var(--rule)}
+.tramo{display:grid;grid-template-columns:1fr auto;gap:2px 12px;align-items:baseline;padding:10px 0}
+.tramo:first-child{padding-top:0}.tramo:last-child{padding-bottom:0}
+.tramo > span.sm:not(.mute){grid-column:1/-1}
+.parte{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;column-gap:12px}
+.parte a{display:flex;align-items:center;min-height:44px}
+.det-lista + .libre{border-top:1px dashed var(--rule);padding-top:10px}
+.libre{font-size:15px}
+.det-notas{white-space:pre-line;max-width:65ch}
+.det-acciones{display:grid;gap:4px;justify-items:start;padding-top:28px}
+.det-acciones > .linkbtn{padding:0}
+.adjunto .linkbtn{margin-right:-12px}
+@media (min-width:768px){
+  .det-cols{grid-template-columns:1.4fr 1fr}
+  .det-col:last-child > section:first-child > .sec{padding-top:8px}
+  .det-pase .main{padding:22px 24px 24px}
+  .det-pase .stub{width:172px;padding:22px 14px 22px 16px}
+  .det-pase .stub .amt{font-size:var(--t-m)}
+}
+/* Botón para elegir un archivo: el input va oculto adentro del label, que lleva el foco y el estado */
+.subir{display:grid;gap:8px;justify-items:start}
+label.btn{position:relative}
+.btn:has(> input:focus-visible){outline:2px solid var(--ink);outline-offset:2px}
+.btn:has(> input:disabled){opacity:.6;cursor:progress}
+
 /* Links de navegación: zona táctil de 44px (el ::after agranda solo el área de toque, el texto corrido no cambia) */
-.title a,.sec a,.cmp thead a,.det > a,.tap{position:relative}
-.title a::after,.sec a::after,.cmp thead a::after,.det > a::after,.tap::after{content:"";position:absolute;left:0;right:0;top:50%;height:44px;transform:translateY(-50%)}
+.title a,.sec a,.cmp thead a,.tap{position:relative}
+.title a::after,.sec a::after,.cmp thead a::after,.tap::after{content:"";position:absolute;left:0;right:0;top:50%;height:44px;transform:translateY(-50%)}
 
 /* Volver, formularios y utilidades */
 .volver{display:inline-flex;align-items:center;gap:6px;min-height:44px;margin-top:4px;padding-right:12px;font:600 15px/1 var(--font-body);color:var(--ink2);text-decoration:none}

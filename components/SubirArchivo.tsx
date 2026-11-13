@@ -40,11 +40,14 @@ export function SubirArchivo({ tipo, viajeId, reservaId, etiqueta, accept, alSub
   }
 
   return (
-    <label className="field">
-      <span>{etiqueta}</span>
-      <input ref={entrada} type="file" accept={accept} disabled={pendiente} onChange={(e) => elegir(e.target.files?.[0])} />
-      {pendiente && <small role="status">Subiendo…</small>}
-      {error && <small role="alert">{error}</small>}
-    </label>
+    <div className="subir">
+      {/* el input nativo queda oculto pero enfocable: el label es el botón y su nombre */}
+      <label className="btn">
+        <input ref={entrada} className="vh" type="file" accept={accept} disabled={pendiente} onChange={(e) => elegir(e.target.files?.[0])} />
+        {etiqueta}
+      </label>
+      {pendiente && <small className="sm mute" role="status">Subiendo…</small>}
+      {error && <small className="err" role="alert">{error}</small>}
+    </div>
   )
 }
