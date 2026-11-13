@@ -64,13 +64,27 @@ describe('filasComparacion', () => {
     expect(f.mejor).toBeUndefined()
     expect(f.valores[2]).toBe('Sin precio')
   })
-  it('rótulos por tipo', () => {
-    const r = (t: Parameters<typeof filasComparacion>[0]) => filasComparacion(t, [res({})]).map((f) => f.rotulo)
+  it('rótulos por tipo (con datos en cada uno)', () => {
+    const lleno = res({
+      ciudad: 'Miami', inicio: '2027-09-14T10:00:00', fin: '2027-09-18T11:00:00', incluye: ['x'],
+      detalles: { tramos: [{ origen: 'A', destino: 'B' }], escalas: '1', cancelacion_politica: 'x', seguro: 'x', tipo_entrada: 'x', duracion: 'x', retiro_lugar: 'x', devolucion_lugar: 'x', punto_encuentro: 'x' },
+    })
+    const r = (t: Parameters<typeof filasComparacion>[0]) => filasComparacion(t, [lleno]).map((f) => f.rotulo)
     expect(r('transporte')).toEqual(['Precio total', 'Salida', 'Llegada', 'Escalas', 'Incluye'])
     expect(r('alojamiento')).toEqual(['Precio total', 'Ciudad', 'Fechas', 'Cancelación', 'Incluye'])
     expect(r('alquiler_auto')).toEqual(['Precio total', 'Retiro', 'Devolución', 'Seguro', 'Incluye'])
     expect(r('parque')).toEqual(['Precio total', 'Entrada', 'Validez', 'Incluye'])
     expect(r('excursion')).toEqual(['Precio total', 'Encuentro', 'Duración', 'Incluye'])
     expect(r('paquete')).toEqual(['Precio total', 'Fechas', 'Incluye'])
+  })
+  it('oculta las filas donde todas las opciones dan —', () => {
+    expect(filasComparacion('alquiler_auto', [res({}), res({})]).map((f) => f.rotulo)).toEqual(['Precio total'])
+    const f = filasComparacion('alquiler_auto', [res({}), res({ detalles: { seguro: 'Total' } })])
+    expect(f.map((x) => x.rotulo)).toEqual(['Precio total', 'Seguro'])
+    expect(f[1].valores).toEqual(['—', 'Total'])
+  })
+  it('las horas llevan su fecha', () => {
+    const f = filasComparacion('alquiler_auto', [res({ inicio: '2027-09-15T10:00:00', detalles: { retiro_lugar: 'Aeropuerto' } })])
+    expect(f.find((x) => x.rotulo === 'Retiro')!.valores[0]).toBe('Aeropuerto, mié 15 de sep, 10:00')
   })
 })

@@ -28,8 +28,8 @@ legend{padding:0}
 
 /* Texto */
 .lbl{font:600 var(--t-s)/1.25 var(--font-cond),sans-serif;letter-spacing:.03em;color:var(--ink2)}
-.title{font:600 var(--t-m)/1.2 var(--font-body),sans-serif;letter-spacing:-.005em}
-.hero{font:700 var(--t-l)/1.05 var(--font-cond),sans-serif;letter-spacing:-.01em}
+.title{font:600 var(--t-m)/1.2 var(--font-body),sans-serif;letter-spacing:-.005em;text-wrap:balance}
+.hero{font:700 var(--t-l)/1.05 var(--font-cond),sans-serif;letter-spacing:-.01em;overflow-wrap:anywhere}
 .b{font-weight:700}
 .mute{color:var(--ink2)}
 .sm{font-size:15px;line-height:1.4}
@@ -83,7 +83,8 @@ a.pass:hover{transform:translateY(-1px);box-shadow:0 2px 4px rgba(22,22,22,.14),
 .stub .sm{font-size:var(--t-s)}
 .stub::before,.stub::after{content:"";position:absolute;left:-9px;width:16px;height:16px;border-radius:50%;background:var(--ground)}
 .stub::before{top:-8px}.stub::after{bottom:-8px}
-.stub .amt{font:700 var(--t-b)/1.25 var(--font-body);white-space:nowrap}
+.stub .amt{font:700 var(--t-b)/1.25 var(--font-body);overflow-wrap:anywhere}
+.stub .amt > span{display:block}
 /* Sin perforar: anillo punteado. Perforado: agujero que deja ver el fondo del hall. */
 .holes{display:flex;gap:2px;margin:6px 0 4px}
 .holes i{position:relative;width:10px;height:10px;border-radius:50%;border:1.5px dashed var(--dash);flex:none}
@@ -117,7 +118,7 @@ a.pass:hover{transform:translateY(-1px);box-shadow:0 2px 4px rgba(22,22,22,.14),
 .btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:0 16px;border-radius:var(--r);border:1.5px solid var(--ink);background:var(--pass);font:600 var(--t-b)/1.1 var(--font-body);text-align:center;text-decoration:none;cursor:pointer;transition:background-color .15s,color .15s}
 .btn.solid{background:var(--ink);color:var(--pass)}
 .btn:hover{background:var(--ink);color:var(--pass)}
-.btn.solid:hover{background:#000}
+.btn.solid:hover{background:var(--ink2)}
 .btn.wide{width:100%}
 .actions{display:flex;flex-wrap:wrap;gap:8px}
 
@@ -192,6 +193,9 @@ dialog.big svg{width:100%;height:auto;display:block;margin:8px 0 12px}
 .res .main{gap:6px}
 .inc{display:grid;gap:6px;border-top:1px dashed var(--rule);margin-top:6px;padding-top:10px;font-size:15px}
 .inc li{display:grid;grid-template-columns:1fr auto;gap:2px 10px;align-items:baseline}
+.inc a{display:inline-flex;align-items:center;min-height:44px}
+.inc li:has(a){align-items:center}
+.link-code{margin:0;overflow-wrap:anywhere;font:400 15px/1.4 var(--font-body)}
 .cmp{scroll-margin-top:84px;grid-template-columns:1fr}
 .cmp .main{gap:12px}
 .cmp table{width:100%;border-collapse:collapse;table-layout:fixed;font-size:14px;line-height:1.35}

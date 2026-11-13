@@ -32,9 +32,21 @@ export function rango(inicio: string, fin: string) {
 
 export function rangoCorto(inicio: string, fin: string) {
   const i = partes(inicio), f = partes(fin)
+  if (inicio.slice(0, 10) === fin.slice(0, 10)) return `${i.d} de ${MESES[i.m]}`
   if (i.m !== f.m || i.a !== f.a) return `${i.d} de ${MESES[i.m]} al ${f.d} de ${MESES[f.m]}`
   return `${i.d} al ${f.d} de ${MESES[f.m]}`
 }
+
+/** Un solo día lleva su día de la semana ("jue 16 de sep"); si no, el rango corto. */
+export const diaORango = (inicio: string, fin: string) =>
+  inicio.slice(0, 10) === fin.slice(0, 10) ? diaCorto(inicio) : rangoCorto(inicio, fin)
+
+/** "mié 8 de sep"; con el año ("... de 2028") solo si no es el del viaje. */
+export const fechaNatural = (iso: string, anioViaje: number) =>
+  `${diaCorto(iso)}${partes(iso).a === anioViaje ? '' : ` de ${partes(iso).a}`}`
+
+/** Un dato no se corta por la mitad ("18 de / sep") y cada "·" queda pegado al dato que sigue. */
+export const juntas = (items: string[]) => items.map((s) => s.replaceAll(' ', ' ')).join(' · ')
 
 export function cuentaRegresiva(hoy: string, inicio: string, fin: string): string | null {
   const falta = diasEntre(hoy, inicio)

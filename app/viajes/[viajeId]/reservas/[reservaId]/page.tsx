@@ -6,7 +6,7 @@ import { PagosCompra } from '@/components/HojaPago'
 import { SubirArchivo } from '@/components/SubirArchivo'
 import { Talon } from '@/components/Talon'
 import { Volver } from '@/components/Volver'
-import { diaCorto, fechaLarga, hora, hoyISO, rangoCorto } from '@/lib/fechas'
+import { diaCorto, diaORango as dias, fechaNatural, hora, hoyISO, juntas } from '@/lib/fechas'
 import { armarPagos } from '@/lib/pagos/armar'
 import { formatMonto } from '@/lib/plata'
 import { CAMPOS_TIPO, MEDIOS, TIPOS } from '@/lib/reservas/tipos'
@@ -24,13 +24,8 @@ export async function generateMetadata({ params }: { params: Promise<{ viajeId: 
 }
 
 const mismoDia = (a: string, b: string) => a.slice(0, 10) === b.slice(0, 10)
-/** "jue 16 de sep" si es un solo día (nunca "16 al 16"); si no, "15 al 18 de sep". */
-const dias = (i: string, f: string) => (mismoDia(i, f) ? diaCorto(i) : rangoCorto(i, f))
 const mayus = (s: string) => s.charAt(0).toUpperCase() + s.slice(1)
 const minus = (s: string) => s.charAt(0).toLowerCase() + s.slice(1)
-/** Un dato no se corta por la mitad ("18 de / sep") y ninguna línea empieza con "·". */
-const juntas = (partes: string[]) => partes.map((s) => s.replaceAll(' ', '\u00a0')).join('\u00a0· ')
-
 /** Cómo se dicen la primera y la última fecha de cada tipo. */
 const EXTREMOS: Record<TipoReserva, [string, string]> = {
   transporte: ['Sale', 'Llega'],
@@ -68,7 +63,7 @@ export default async function Detalle({ params }: { params: Promise<{ viajeId: s
   const { data: r, error } = await supabase.from('reservas').select('*').eq('id', reservaId).eq('viaje_id', viajeId).maybeSingle()
   if (error) throw error
   if (!r) notFound()
-  const [user, { data: paquete, error: e1 }, { data: incluidas, error: e2 }, { data: gastos, error: e3 }, { data: adjuntos, error: e4 }, { data: integrantes, error: e5 }] = await Promise.all([
+  const [user, { data: paquete, error: e1 }, { data: incluidas, error: e2 }, { data: gastos, error: e3 }, { data: adjuntos, error: e4 }, { data: integrantes, error: e5 }, { data: viaje, error: e6 }] = await Promise.all([
     usuarioActual(),
     r.incluida_en
       ? supabase.from('reservas').select('id, titulo').eq('id', r.incluida_en).maybeSingle()
@@ -79,8 +74,9 @@ export default async function Detalle({ params }: { params: Promise<{ viajeId: s
     supabase.from('gastos').select('*, pagos(*)').eq('reserva_id', r.id),
     supabase.from('adjuntos').select('id, ruta, nombre').eq('reserva_id', r.id).order('creado_en'),
     supabase.from('integrantes').select('*').eq('viaje_id', viajeId),
+    supabase.from('viajes').select('inicio').eq('id', viajeId).maybeSingle(),
   ])
-  const fallo = e1 ?? e2 ?? e3 ?? e4 ?? e5
+  const fallo = e1 ?? e2 ?? e3 ?? e4 ?? e5 ?? e6
   if (fallo) throw fallo
   const { data: firmadas } = adjuntos?.length ? await supabase.storage.from('adjuntos').createSignedUrls(adjuntos.map((a) => a.ruta), 3600) : { data: [] }
   const urls = new Map((firmadas ?? []).map((f) => [f.path, f.signedUrl]))
@@ -150,8 +146,8 @@ export default async function Detalle({ params }: { params: Promise<{ viajeId: s
               {compra ? (
                 <>
                   <p className="sm">
-                    <span className={compra.fechaLimite ? undefined : 'mute'}>{compra.fechaLimite ? `Vence el ${fechaLarga(compra.fechaLimite)}` : 'Sin fecha límite cargada'}</span>
-                    {'\u00a0· '}<Link className="tap" href={`/viajes/${viajeId}/pagos/gasto/${compra.id}`}>Editá el gasto</Link>
+                    <span className={compra.fechaLimite ? undefined : 'mute'}>{compra.fechaLimite ? `Vence el ${fechaNatural(compra.fechaLimite, Number(viaje?.inicio.slice(0, 4)))}` : 'Sin fecha límite cargada'}</span>
+                    {' · '}<Link className="tap" href={`/viajes/${viajeId}/pagos/gasto/${compra.id}`}>Editá el gasto</Link>
                   </p>
                   {r.estado !== 'reservada' && <p className="sm mute">La reserva pasó a {r.estado === 'opcion' ? 'opción' : 'descartada'}, pero el gasto sigue en Pagos porque tiene pagos.</p>}
                   <PagosCompra compra={compra} integrantes={quienes} />
@@ -159,7 +155,7 @@ export default async function Detalle({ params }: { params: Promise<{ viajeId: s
               ) : paquete ? (
                 <p>Incluida en <Link className="tap" href={`${base}/${paquete.id}`}>{paquete.titulo}</Link>. Sigue el estado del paquete.</p>
               ) : r.estado === 'reservada' ? (
-                <p className="mute">Sin costo cargado · <Link className="tap" href={`/viajes/${viajeId}/pagos/gasto/nuevo?reserva=${r.id}`}>Agregá el costo</Link></p>
+                <p className="mute">Sin costo cargado{' · '}<Link className="tap" href={`/viajes/${viajeId}/pagos/gasto/nuevo?reserva=${r.id}`}>Agregá el costo</Link></p>
               ) : r.precio_cents != null && r.moneda ? (
                 <p>Cuesta <b>{formatMonto(r.precio_cents, r.moneda)}</b>.{r.estado === 'opcion' && <span className="mute"> Al reservarla, pasa a Pagos.</span>}</p>
               ) : null}

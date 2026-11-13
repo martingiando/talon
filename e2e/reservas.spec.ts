@@ -51,6 +51,9 @@ test('alta y edición de reservas', async ({ page }) => {
   await page.getByRole('button', { name: 'Guardá la reserva' }).click()
   await expect(page.getByRole('heading', { name: 'Disney' })).toBeVisible()
   await expect(page.getByRole('link', { name: 'Cena show' })).toBeVisible()
+  await page.getByRole('link', { name: 'Cena show' }).click()
+  await expect(page.getByRole('heading', { name: 'Cena show' })).toBeVisible()
+  await expect(page.locator('.stub')).toHaveCount(0) // una incluida no tiene talón
 
   // error en la segunda fila con una vacía antes: el error cae en la fila correcta y conserva sus valores
   await page.goto(`${base}/nueva?tipo=paquete`)
@@ -100,7 +103,7 @@ test('comparar opciones, reservar una y volver atrás', async ({ page }) => {
   const pase = page.getByRole('article', { name: 'Agencia B' })
   await expect(pase).toContainText('Falta')
   await expect(pase).toContainText('USD 268,00')
-  await expect(page.getByText('Descartadas (2)')).toBeVisible()
+  await expect(page.getByText('Otras opciones de Auto Orlando → Miami')).toBeVisible()
 
   // abierta directo, una descartada dice su estado con palabras
   await page.goto(detalles['Agencia A'])
@@ -108,9 +111,10 @@ test('comparar opciones, reservar una y volver atrás', async ({ page }) => {
   await expect(page.getByRole('heading', { name: 'Agencia A' })).toHaveClass(/struck/)
   await page.goto(base)
 
-  await page.getByText('Descartadas (2)').click()
+  await page.getByText('Otras opciones de Auto Orlando → Miami').click()
+  await expect(page.getByRole('button', { name: 'Volver a opción' })).toHaveCount(2)
   await page.getByRole('button', { name: 'Volver a opción' }).first().click()
-  await expect(page.getByText('Descartadas (1)')).toBeVisible()
+  await expect(page.getByRole('button', { name: 'Volver a opción' })).toHaveCount(1)
   await expect(page.locator('.cmp')).toHaveCount(0)
   await expect(page.getByRole('button', { name: 'Reservá', exact: true })).toBeVisible()
 })

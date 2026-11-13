@@ -11,6 +11,8 @@ test('fechas', () => {
   expect(rango('2027-08-30', '2027-09-02')).toBe('30 de agosto al 2 de septiembre de 2027')
   expect(rango('2026-12-28', '2027-01-03')).toBe('28 de diciembre de 2026 al 3 de enero de 2027')
   expect(rangoCorto('2027-09-14T15:00:00', '2027-09-18T11:00:00')).toBe('14 al 18 de sep')
+  expect(rangoCorto('2027-09-16', '2027-09-16')).toBe('16 de sep')
+  expect(rangoCorto('2027-09-16T10:00:00', '2027-09-16T18:00:00')).toBe('16 de sep')
   expect(rangoCorto('2027-08-30', '2027-09-02')).toBe('30 de ago al 2 de sep')
   expect(cuentaRegresiva('2026-11-13', '2027-09-04', '2027-09-18')).toBe('Faltan 295 días')
   expect(cuentaRegresiva('2027-09-03', '2027-09-04', '2027-09-18')).toBe('Falta 1 día')

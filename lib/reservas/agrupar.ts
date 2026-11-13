@@ -1,4 +1,4 @@
-import { hora, rangoCorto } from '@/lib/fechas'
+import { diaCorto, hora, rangoCorto } from '@/lib/fechas'
 import { formatMonto } from '@/lib/plata'
 import type { GastoRow, PagoRow, ReservaRow, TipoReserva } from '@/lib/supabase/filas'
 import { TIPOS } from './tipos'
@@ -52,8 +52,11 @@ const ROTULOS: Record<TipoReserva, string[]> = {
 
 const VACIO = '—'
 const fechas = (r: ReservaRow) => (r.inicio ? rangoCorto(r.inicio, r.fin ?? r.inicio) : VACIO)
-const conHora = (lugar: unknown, ts: string | null) =>
-  [lugar, ts && hora(ts) && hora(ts) !== '00:00' ? hora(ts) : null].filter(Boolean).join(', ') || VACIO
+// "Aeropuerto, sáb 15 de sep, 10:00": la hora siempre con su fecha
+const conHora = (lugar: unknown, ts: string | null) => {
+  const h = ts && hora(ts) !== '00:00' ? hora(ts) : null
+  return [lugar, ts && /^\d{4}-\d{2}-\d{2}/.test(ts) ? diaCorto(ts) : null, h].filter(Boolean).join(', ') || VACIO
+}
 
 function valor(rotulo: string, r: ReservaRow): string {
   const d = r.detalles as Record<string, unknown>
@@ -89,5 +92,5 @@ export function filasComparacion(tipo: TipoReserva, opciones: ReservaRow[]): { r
     },
     ...ROTULOS[tipo].map((rotulo) => ({ rotulo, valores: opciones.map((o) => valor(rotulo, o)) })),
     { rotulo: 'Incluye', valores: opciones.map((o) => o.incluye.join(', ') || VACIO) },
-  ]
+  ].filter((f) => f.rotulo === 'Precio total' || f.valores.some((v) => v !== VACIO))
 }

@@ -13,7 +13,7 @@ test('invitar, unirse, regenerar el link y sacar a alguien', async ({ page, brow
   const viajeId = /viajes\/([0-9a-f-]{36})/.exec(page.url())![1]
 
   await page.goto(`/viajes/${viajeId}/integrantes`)
-  const link = (await page.locator('.code').innerText()).trim()
+  const link = (await page.locator('.link-code').innerText()).trim()
   expect(link).toMatch(/\/invitacion\/[0-9a-f-]{36}$/)
 
   const ctxB = await browser.newContext()
@@ -34,7 +34,7 @@ test('invitar, unirse, regenerar el link y sacar a alguien', async ({ page, brow
 
   await page.getByRole('button', { name: 'Generá un link nuevo' }).click()
   await page.getByRole('dialog').getByRole('button', { name: 'Generá un link nuevo' }).click()
-  await expect(page.locator('.code')).not.toHaveText(link)
+  await expect(page.locator('.link-code')).not.toHaveText(link)
 
   const ctxB2 = await browser.newContext()
   const b2 = await ctxB2.newPage()

@@ -43,6 +43,7 @@ test('compras, totales y costo agregado a una reserva', async ({ page }) => {
   await page.getByLabel('Destino').fill('Miami')
   await page.getByRole('button', { name: 'Guardá la reserva' }).click()
   await expect(page.getByRole('heading', { name: 'Vuelo ida' })).toBeVisible()
+  await expect(page.locator('.stub')).toHaveCount(0) // reservada sin gasto: sin talón
 
   await page.goto(pagos)
   const riu = page.locator('article', { hasText: 'Hotel RIU' })
@@ -72,6 +73,26 @@ test('compras, totales y costo agregado a una reserva', async ({ page }) => {
   await expect(page.getByRole('region', { name: 'Total en USD' }).getByText('En dólares')).toBeVisible()
   await expect(page.getByRole('region', { name: 'Total en ARS' }).getByText('En pesos')).toBeVisible()
 
+  // a 390px los talones no se salen con montos largos en pesos
+  await page.setViewportSize({ width: 390, height: 844 })
+  await page.goto(`${pagos}/gasto/nuevo`)
+  await page.getByLabel('Qué es').fill('Seguro de viaje')
+  await page.getByLabel('Total').fill('185.000')
+  await page.getByLabel('Moneda').selectOption('ARS')
+  await page.getByRole('button', { name: 'Guardá el gasto' }).click()
+  await expect(page).toHaveURL(pagos)
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(390)
+  for (const t of await page.locator('.pass:has(.stub)').all()) {
+    const [c, s] = await Promise.all([t.boundingBox(), t.locator('.stub').boundingBox()])
+    expect(s!.x + s!.width).toBeLessThanOrEqual(c!.x + c!.width + 0.5)
+  }
+  const desborda = await page.locator('.stub').evaluateAll((els) => els.filter((e) => e.scrollWidth > e.clientWidth + 1 || [...e.querySelectorAll('.amt')].some((a) => a.getBoundingClientRect().right > e.getBoundingClientRect().right)).length)
+  expect(desborda).toBe(0)
+  // el porcentaje y el monto del total van en líneas separadas
+  const pct = page.getByRole('region', { name: 'Total en ARS' }).locator('.stub .amt > span')
+  expect((await pct.nth(0).boundingBox())!.y).toBeLessThan((await pct.nth(1).boundingBox())!.y)
+  await page.setViewportSize({ width: 1280, height: 800 })
+
   // cargar un pago, deshacerlo, y que un doble toque no lo duplique
   const stub = riu.locator('.stub')
   const hoja = page.getByRole('dialog')
@@ -86,10 +107,10 @@ test('compras, totales y costo agregado a una reserva', async ({ page }) => {
   await expect(stub).toContainText('USD 620,23')
   await expect(page.getByRole('status')).toContainText('Pago cargado en Hotel RIU: USD 300,00.')
   const totalUsd = page.getByRole('region', { name: 'Total en USD' })
-  await expect(totalUsd).toContainText('14% · USD 300,00')
+  await expect(totalUsd).toContainText('14% USD 300,00')
   await page.getByRole('status').getByRole('button', { name: 'Deshacer' }).click()
   await expect(stub).toContainText('USD 920,23')
-  await expect(totalUsd).toContainText('0% · USD 0,00') // el % no queda pegado tras deshacer
+  await expect(totalUsd).toContainText('0% USD 0,00') // el % no queda pegado tras deshacer
   await expect(riu.getByText('Todavía no hay pagos.')).toBeVisible()
 
   // dos envíos del mismo formulario (mismo id de pago): el segundo choca con 23505 y se toma como guardado

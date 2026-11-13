@@ -53,7 +53,7 @@ export default async function Integrantes({ params }: { params: Promise<{ viajeI
       </ul>
       {organiza && link && (
         <div style={{ display: 'grid', gap: 12, margin: '24px 0' }}>
-          <p className="code">{link}</p>
+          <p className="link-code">{link}</p>
           <CopiarLink link={link} />
           <p className="mute sm">Mandáselo a quien viaja con vos. Entra con su cuenta y queda en el viaje.</p>
           <Confirmar

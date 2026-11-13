@@ -3,7 +3,7 @@ import { PagosCompra } from '@/components/HojaPago'
 import { tituloViaje } from '@/lib/titulo'
 import { Talon } from '@/components/Talon'
 import { TiraVence } from '@/components/TiraVence'
-import { fechaLarga, hoyISO, rangoCorto } from '@/lib/fechas'
+import { fechaNatural, hoyISO, rangoCorto } from '@/lib/fechas'
 import { armarPagos, CATEGORIAS } from '@/lib/pagos/armar'
 import { formatMonto } from '@/lib/plata'
 import { crearClienteServidor, usuarioActual } from '@/lib/supabase/server'
@@ -19,7 +19,7 @@ export default async function Pagos({ params }: { params: Promise<{ viajeId: str
   const supabase = await crearClienteServidor()
   const [user, { data: viaje, error: e1 }, { data: gastos, error: e2 }, { data: reservas, error: e3 }, { data: integrantes, error: e4 }] = await Promise.all([
     usuarioActual(),
-    supabase.from('viajes').select('moneda').eq('id', viajeId).maybeSingle(),
+    supabase.from('viajes').select('moneda, inicio').eq('id', viajeId).maybeSingle(),
     supabase.from('gastos').select('*, pagos(*)').eq('viaje_id', viajeId),
     supabase.from('reservas').select('*').eq('viaje_id', viajeId),
     supabase.from('integrantes').select('*').eq('viaje_id', viajeId),
@@ -85,7 +85,7 @@ export default async function Pagos({ params }: { params: Promise<{ viajeId: str
               <div className="main">
                 <h3 className="title" id={`${c.id}-t`}><Link href={`/viajes/${viajeId}/pagos/gasto/${c.id}`}>{c.concepto}</Link></h3>
                 <span className="mute sm">{detalle}</span>
-                <span className={`sm${c.fechaLimite ? '' : ' mute'}`}>{c.fechaLimite ? `Vence el ${fechaLarga(c.fechaLimite)}` : 'Sin fecha límite cargada'}</span>
+                <span className={`sm${c.fechaLimite ? '' : ' mute'}`}>{c.fechaLimite ? `Vence el ${fechaNatural(c.fechaLimite, Number(viaje?.inicio.slice(0, 4)))}` : 'Sin fecha límite cargada'}</span>
                 {c.reserva && c.reserva.estado !== 'reservada' && (
                   <span className="sm mute">La reserva pasó a {c.reserva.estado === 'opcion' ? 'opción' : 'descartada'}.</span>
                 )}
