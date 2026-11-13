@@ -1,5 +1,5 @@
 begin;
-select plan(32);
+select plan(33);
 
 select tests.crear_usuario('a@x.com', 'Ana') as a \gset
 select tests.crear_usuario('b@x.com', 'Beto') as b \gset
@@ -84,6 +84,12 @@ select is((select count(*) from public.reservas where incluida_en = :'pq' and es
 insert into public.reservas (viaje_id, tipo, titulo, incluida_en, precio_cents, moneda)
   values (:'v', 'excursion', 'Show', :'pq', 100, 'USD');
 select is((select precio_cents from public.reservas where titulo = 'Show'), null::bigint, 'incluida queda sin precio');
+
+-- reservada con gasto que pasa a ser incluida: pierde el gasto
+insert into public.reservas (viaje_id, tipo, estado, titulo, precio_cents, moneda)
+  values (:'v', 'excursion', 'reservada', 'Suelta', 700, 'USD');
+update public.reservas set incluida_en = :'pq' where titulo = 'Suelta';
+select is((select count(*) from public.gastos where concepto = 'Suelta'), 0::bigint, 'incluida sin gasto al adjuntarla');
 
 -- inválidas
 select id as hotel from public.reservas where titulo = 'Hotel RIU' \gset

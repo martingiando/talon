@@ -116,7 +116,8 @@ begin
     where viaje_id = new.viaje_id and grupo = new.grupo and id <> new.id and estado <> 'descartada';
   end if;
 
-  if tg_op = 'UPDATE' and old.estado = 'reservada' and new.estado <> 'reservada' then
+  if tg_op = 'UPDATE' and ((old.estado = 'reservada' and new.estado <> 'reservada')
+     or (new.incluida_en is not null and old.incluida_en is null)) then
     perform privado.soltar_gasto(new.id);
   end if;
   return null;
@@ -131,7 +132,7 @@ end $$;
 
 create trigger reservas_validar_incluida before insert or update of incluida_en, estado on public.reservas
   for each row execute function privado.validar_incluida();
-create trigger reservas_cambio after insert or update of estado, precio_cents on public.reservas
+create trigger reservas_cambio after insert or update of estado, precio_cents, incluida_en on public.reservas
   for each row execute function privado.reserva_cambio();
 create trigger reservas_borrada before delete on public.reservas
   for each row execute function privado.reserva_borrada();
