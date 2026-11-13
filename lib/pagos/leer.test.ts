@@ -1,0 +1,24 @@
+import { describe, expect, it } from 'vitest'
+import { fd } from '@/lib/pruebas'
+import { categoriaDe, leerGasto } from './leer'
+
+const errs = (campos: Record<string, string>) => { const r = leerGasto(fd(campos), 'USD'); return r.ok ? {} as Record<string, string> : r.errores }
+
+describe('leerGasto', () => {
+  it('valida total y concepto', () => {
+    expect(errs({ concepto: 'X' }).total).toBe('Poné el total.')
+    expect(errs({ concepto: 'X', total: '450,000' }).total).toMatch(/Quisiste decir 450.000/)
+    expect(errs({ concepto: 'X', total: '0' }).total).toBe('El total tiene que ser mayor que cero.')
+    expect(errs({ total: '10' }).concepto).toBe('Poné qué es.')
+  })
+  it('fecha vacía es null y categoría vacía es otros', () => {
+    expect(leerGasto(fd({ concepto: ' Taxi ', total: '1.200', fecha_limite: '', categoria: '' }), 'USD'))
+      .toEqual({ ok: true, fila: { concepto: 'Taxi', categoria: 'otros', total_cents: 120000, moneda: 'USD', fecha_limite: null } })
+  })
+})
+
+describe('categoriaDe', () => {
+  it('espeja privado.categoria_de', () => {
+    expect([categoriaDe('parque'), categoriaDe('excursion'), categoriaDe('paquete')]).toEqual(['parques', 'actividades', 'paquete'])
+  })
+})

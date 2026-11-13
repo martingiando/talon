@@ -1,0 +1,74 @@
+import { describe, expect, it } from 'vitest'
+import type { GastoRow, IntegranteRow, PagoRow, ReservaRow } from '@/lib/supabase/filas'
+import { armarPagos } from './armar'
+
+const gasto = (id: string, concepto: string, total: number, extra: Partial<GastoRow> = {}): GastoRow => ({
+  id, concepto, total_cents: total, moneda: 'USD', categoria: 'otros', fecha_limite: null, reserva_id: null,
+  viaje_id: 'v', creado_en: '2026-01-01', ...extra,
+})
+const pago = (id: string, gasto_id: string, monto: number, fecha: string, extra: Partial<PagoRow> = {}): PagoRow => ({
+  id, gasto_id, monto_cents: monto, fecha, moneda: 'USD', equivalente_cents: null, pagado_por: 'yo',
+  viaje_id: 'v', creado_en: fecha, ...extra,
+})
+const reserva = (id: string, titulo: string, extra: Partial<ReservaRow> = {}): ReservaRow => ({
+  id, titulo, tipo: 'alojamiento', estado: 'reservada', viaje_id: 'v', incluida_en: null, inicio: null, fin: null,
+  ciudad: null, codigo: null, detalles: {}, grupo: null, incluye: [], link: null, moneda: null, notas: null,
+  precio_cents: null, proveedor: null, creado_en: '2026-01-01', ...extra,
+})
+const integrantes = [
+  { id: 'yo', nombre: 'Martín' }, { id: 'ana', nombre: 'Ana' },
+] as IntegranteRow[]
+
+const base = {
+  gastos: [
+    { ...gasto('g-u', 'Universal', 194220), pagos: [
+      pago('u3', 'g-u', 36000, '2026-10-13'), pago('u1', 'g-u', 26800, '2026-07-07'), pago('u2', 'g-u', 36000, '2026-07-31')] },
+    { ...gasto('g-d', 'Disney', 230576), pagos: [pago('d1', 'g-d', 40000, '2026-07-07'), pago('d2', 'g-d', 36016, '2026-09-22')] },
+    { ...gasto('g-r', 'Hotel RIU', 92023, { fecha_limite: '2027-09-07', reserva_id: 'r-riu' }), pagos: [] },
+  ],
+  reservas: [reserva('r-riu', 'Hotel RIU', { inicio: '2027-09-14T15:00:00', fin: '2027-09-18T11:00:00' })],
+  integrantes, yo: 'yo', hoy: '2026-11-13', monedaViaje: 'USD',
+}
+
+describe('armarPagos', () => {
+  it('totales en la moneda del viaje', () => {
+    expect(armarPagos(base).totales[0]).toMatchObject({ moneda: 'USD', totalCents: 516819, pagadoCents: 174816, faltaCents: 342003, pct: 34 })
+  })
+  it('compras por fecha límite y concepto; pagos por fecha con "Vos"', () => {
+    const { compras } = armarPagos(base)
+    expect(compras.map((c) => c.concepto)).toEqual(['Hotel RIU', 'Disney', 'Universal'])
+    expect(compras[2].pagos.map((p) => p.fecha)).toEqual(['2026-07-07', '2026-07-31', '2026-10-13'])
+    expect(compras[2].pagos[0].quien).toBe('Vos')
+    expect(compras[0].reserva).toMatchObject({ id: 'r-riu', estado: 'reservada' })
+  })
+  it('vencen: a 30 días o menos, nunca las completas', () => {
+    expect(armarPagos(base).vencen).toEqual([])
+    const v = armarPagos({ ...base, hoy: '2027-08-10' }).vencen
+    expect(v.map((c) => [c.concepto, c.plazo])).toEqual([['Hotel RIU', 'Vence en 28 días']])
+    const pagado = { ...base, hoy: '2027-08-10', gastos: base.gastos.map((g) => g.id === 'g-r' ? { ...g, pagos: [pago('x', 'g-r', 92023, '2027-08-01')] } : g) }
+    expect(armarPagos(pagado).vencen).toEqual([])
+  })
+  it('pago en otra moneda: suma el equivalente o nada', () => {
+    const con = { ...base, gastos: [{ ...gasto('g', 'X', 200000), pagos: [pago('p', 'g', 140000000, '2026-01-01', { moneda: 'ARS', equivalente_cents: 100000 })] }] }
+    const c = armarPagos(con).compras[0]
+    expect(c.pagadoCents).toBe(100000)
+    expect(c.pagos[0]).toMatchObject({ equivalenteCents: 100000, cubreCents: 100000 })
+    const sin = { ...base, gastos: [{ ...gasto('g', 'X', 200000), pagos: [pago('p', 'g', 140000000, '2026-01-01', { moneda: 'ARS' })] }] }
+    expect(armarPagos(sin).compras[0]).toMatchObject({ pagadoCents: 0, sinEquivalencia: 1 })
+  })
+  it('quién pagó', () => {
+    const g = { ...gasto('g', 'X', 1000), pagos: [pago('a', 'g', 1, '2026-01-01', { pagado_por: 'ana' }), pago('b', 'g', 1, '2026-01-02', { pagado_por: null })] }
+    expect(armarPagos({ ...base, gastos: [g] }).compras[0].pagos.map((p) => p.quien)).toEqual(['Ana', 'Alguien que ya no está en el viaje'])
+  })
+  it('sinCosto: solo reservadas sin gasto, no incluidas', () => {
+    const { sinCosto } = armarPagos({ ...base, reservas: [
+      reserva('v1', 'Vuelo ida', { tipo: 'transporte' }), reserva('v2', 'Vuelo vuelta', { tipo: 'transporte' }), reserva('a', 'Airbnb'),
+      reserva('o', 'Opción', { estado: 'opcion' }), reserva('i', 'Incluida', { incluida_en: 'a' }), reserva('r-riu', 'Hotel RIU'),
+    ] })
+    expect(sinCosto.map((r) => r.id).sort()).toEqual(['a', 'v1', 'v2'])
+  })
+  it('un gasto en ARS da un segundo total, USD primero', () => {
+    const t = armarPagos({ ...base, gastos: [...base.gastos, { ...gasto('g', 'Taxi', 5000, { moneda: 'ARS' }), pagos: [] }] }).totales
+    expect(t.map((x) => x.moneda)).toEqual(['USD', 'ARS'])
+  })
+})
