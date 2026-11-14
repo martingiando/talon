@@ -1,6 +1,6 @@
 # Pendientes chicos de Talón
 
-Lo que las revisiones encontraron y se dejó para después en el Plan 1 (base, reservas y pagos), la pasada de UX y los calendarios. Nada de esto rompe el uso normal. Se juntó el 2026-11-13, desde las notas de cada plan. Algunos pueden haber cambiado en planes siguientes, así que fijate en el código antes de arreglarlos. Los que ya están resueltos no aparecen en esta lista.
+Lo que las revisiones encontraron y se dejó para después en el Plan 1 (base, reservas y pagos), la pasada de UX, los calendarios y el Plan 2 (Días). Nada de esto rompe el uso normal. Se juntó el 2026-11-13 (lo de Días, el 2026-11-14), desde las notas de cada plan. Algunos pueden haber cambiado en planes siguientes, así que fijate en el código antes de arreglarlos. Los que ya están resueltos no aparecen en esta lista.
 
 ## Base de datos y seguridad
 
@@ -111,6 +111,25 @@ Lo que las revisiones encontraron y se dejó para después en el Plan 1 (base, r
 ## Documentación
 
 - El spec y el plan de calendarios todavía nombran `mesInicial` para `CampoRango`.
+
+## Días (Plan 2)
+
+- Los renglones de la carga rápida que no se guardaron viven solo en el estado del cliente: si se cambia de pestaña o se recarga, se pierden. Lo resuelve el modo sin conexión del Plan 3.
+- React Aria avisa en la consola, también en producción, que cada fila arrastrable necesita un `<Button slot="drag">`: salta por cada evento y cada pendiente, porque la lista entera arrastra y solo los planes tienen agarre. Se decidió aceptarlo: no se ve en la pantalla.
+- pgTAP: los `throws_ok` de `050-planes.sql` no tienen descripción.
+- `fechasDe` (`lib/dias/armar.ts`) arma un `Set` nuevo por cada plan vinculado.
+- `Dias.tsx` castea `(e.target as HTMLElement)` en Reintentá y Sacalo.
+- Una fila pendiente no abre la hoja. Es así por construcción (no tiene `onAction`), pero no hay test.
+- No hay test del foco cuando un arrastre falla tarde y el usuario ya pasó a un tercer día.
+- Después de un Deshacer que sale bien y cuyo llamador no devuelve el foco a ningún lado, el foco pasa al mensaje y, al cerrarse la cinta, cae en `<body>`.
+- e2e: un click justo después de `goto` puede ganarle a la hidratación. Si alguno falla a veces, usar el patrón de `toPass` (`abrirHoja` en `dias.spec`).
+- El Resumen tiene un ternario anidado en Huecos (`app/viajes/[viajeId]/page.tsx`: sin reservas, noches sin alojamiento o "Todas las noches tienen alojamiento").
+- El e2e del Resumen espera `[aria-busy]` en toda la página, no en el día.
+- "Lo próximo" usa la hora de Buenos Aires también durante el viaje. Lo resuelve el Plan 3.
+- `Hora` en `Dias.tsx` se llama igual que `components/Hora.tsx`. (El `frase` de la cabecera ya se renombró a `cabecera`.)
+- En la compu, los días de "Fuera de las fechas del viaje" no se alinean por día de la semana.
+- Dos avisos seguidos con el mismo texto y sin Deshacer (dos "No pudimos mover el plan." dentro de 9 segundos) comparten la cuenta: el segundo se va cuando se iba el primero.
+- La región en vivo de la carga rápida no vuelve a anunciar el mismo texto si falla dos veces seguidas el mismo renglón.
 
 ## Antes del deploy (además de la Task 12 del Plan 1)
 

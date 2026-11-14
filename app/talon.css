@@ -406,7 +406,7 @@ label.btn{position:relative}
 .day .agarre .ico{stroke-width:2.6} /* los seis puntos del agarre */
 .day [role=row]:not([data-focus-visible]) .agarre:not(:focus){position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
 .day [data-dragging]{opacity:.5}
-/* dónde cae: una línea de 2px entre filas (1px de contorno sobre una fila de alto 0), o el día entero si cae en la lista */
+/* dónde cae: una línea de 2px entre filas (1px de contorno sobre una fila de alto 0), o la lista del día si cae en ella */
 .day .react-aria-DropIndicator{min-height:0}
 .day .react-aria-DropIndicator[data-drop-target]{outline:1px solid var(--band)}
 .day .react-aria-GridList[data-drop-target]{outline:2px solid var(--band);outline-offset:2px}
