@@ -133,7 +133,6 @@ Lo que las revisiones encontraron y se dejó para después en el Plan 1 (base, r
 ## Correcciones (2026-11-14)
 
 Pantallas (quedaron así en la revisión visual):
-- Una hora de rango escrita sin su fecha se descarta en silencio (`juntar('', '15:00')` devuelve `''`).
 
 - Un cobro programado futuro lleva el concepto en un segundo renglón; un pago común lo lleva al lado del monto ("USD 100,00 · Equipaje"). Se dejó la frase del spec ("Se cobra solo el dom 22 de ago: USD 594,75").
 - Después de "Reservá" en la lista, la tarjeta se desmonta y el foco cae en `<body>`.
@@ -146,7 +145,10 @@ Datos y validación:
 - Los tramos nuevos se guardan como `YYYY-MM-DDTHH:MM` y los viejos con `:00`: conviven los dos formatos.
 - Días y la lista (`armar`, `agrupar`) miran solo la marca `ida_y_vuelta`: un ida y vuelta viejo sin marca se ve como conexión hasta que se guarda de nuevo.
 - Una hora de llegada sin día de llegada se pierde. Es raro, porque el día se completa solo.
-- `reservar` con "Lo pago yo" y sin fecha límite pisa `gastos.fecha_limite` con null (un `coalesce` lo evitaría). Hoy no pasa: la hoja y la edición solo lo ofrecen sin gasto.
+- Una hora de rango escrita sin su fecha se descarta en silencio (`juntar('', '15:00')` devuelve `''`).
+- `g.pagos.length` cuenta un cobro programado futuro como "tiene pagos" (bloqueo de moneda y mensaje al borrar) en `reservas/acciones.ts` y `pagos/acciones.ts`. Se decidió dejarlo así: un cobro programado cuenta como pago.
+- `reservar`: un reintento con el mismo `pago_id` ahora recibe "Esta reserva ya tiene pagos" en vez de contar como guardado (el chequeo `ya_tiene_pagos` corre antes del insert).
+- Formulario de gasto: la fecha límite sigue a la vista aunque se marque "Se paga en el alojamiento" (se ignora al guardar). Esconderla con estado controlado desincroniza la casilla después de un error y puede borrar la fecha: hacerlo con la casilla no controlada.
 - `crearReserva`: si falla `reservar`, el borrado de la reserva que queda suelta no se revisa ni se loguea, y no es atómico si el proceso muere entre el insert y la RPC.
 - `crearReserva`: un `23505` en `pago_id` (respuesta perdida y reintento) se muestra como error aunque se guardó.
 - `totalDe` (`lib/plata.ts`) suma los extras sin mirar la moneda. Lo frena el trigger de la base, y la hoja ya no ofrece un extra en otra moneda.
