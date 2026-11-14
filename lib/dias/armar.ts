@@ -3,7 +3,8 @@ import { diasEntre, sumarDias } from '@/lib/fechas'
 import { enLista } from '@/lib/resumen'
 import type { PlanRow, ReservaRow } from '@/lib/supabase/filas'
 
-export type Evento = { clave: string; reservaId: string; dia: string; hora: string | null; texto: string; detalle: string | null }
+export type Momento = 'checkout' | 'devolucion' | 'salida' | 'llegada' | 'retiro' | 'excursion' | 'checkin'
+export type Evento = { clave: string; momento: Momento; reservaId: string; dia: string; hora: string | null; texto: string; detalle: string | null }
 export type PlanVista = { id: string; dia: string; hora: string | null; titulo: string; lugar: string | null; notas: string | null; orden: number; reservaId: string | null; vinculo: string | null }
 export type Item = { tipo: 'evento'; evento: Evento; clave: number } | { tipo: 'plan'; plan: PlanVista; clave: number }
 export type Dia = { fecha: string; ciudad: string | null; dentro: boolean; items: Item[] }
@@ -13,6 +14,9 @@ type Tramo = { origen?: string; destino?: string; salida?: string | null; llegad
 /** "Miami (MIA)" -> "Miami" */
 const lugar = (x: string | undefined) => (x ?? '').replace(/\s*\([^()]*\)\s*$/, '')
 export const minutos = (h: string) => Number(h.slice(0, 2)) * 60 + Number(h.slice(3, 5))
+// sin hora, el momento fija el lugar en el día: checkout y devolución al principio, el resto después de lo que tiene hora
+const BASE_SIN_HORA: Record<Momento, number> = { checkout: -20, devolucion: -10, salida: 1500, llegada: 1510, excursion: 1520, retiro: 2900, checkin: 2910 }
+const MOMENTO: Record<string, Momento> = { in: 'checkin', out: 'checkout', inicio: 'excursion' }
 const horaDe = (ts: string) => { const h = ts.slice(11, 16); return h && h !== '00:00' ? h : null }
 
 export function eventosDe(reservas: ReservaRow[]): Evento[] {
@@ -21,7 +25,7 @@ export function eventosDe(reservas: ReservaRow[]): Evento[] {
   for (const r of [...reservas].sort((a, b) => (a.inicio ?? '').localeCompare(b.inicio ?? '') || a.id.localeCompare(b.id))) {
     if (r.estado !== 'reservada') continue
     const nuevo = (ts: string | null | undefined, sufijo: string, texto: string, detalle: string | null = null) => {
-      if (ts && ts.length >= 10) out.push({ clave: `${r.id}:${sufijo}`, reservaId: r.id, dia: ts.slice(0, 10), hora: horaDe(ts), texto, detalle })
+      if (ts && ts.length >= 10) out.push({ clave: `${r.id}:${sufijo}`, momento: MOMENTO[sufijo.split(':').at(-1)!] ?? (sufijo.split(':').at(-1) as Momento), reservaId: r.id, dia: ts.slice(0, 10), hora: horaDe(ts), texto, detalle })
     }
     const d = (r.detalles ?? {}) as Record<string, unknown>
     if (r.tipo === 'transporte') {
@@ -80,9 +84,9 @@ export function armarDias({ viaje, reservas, planes }: {
 
   const eventos = eventosDe(reservas)
   const itemsDe = (fecha: string): Item[] => {
-    let sinHora = 0
+    const k: Partial<Record<Momento, number>> = {}
     const items: Item[] = [
-      ...eventos.filter((e) => e.dia === fecha).map((evento): Item => ({ tipo: 'evento', evento, clave: evento.hora ? minutos(evento.hora) : 1440 + sinHora++ })),
+      ...eventos.filter((e) => e.dia === fecha).map((evento): Item => ({ tipo: 'evento', evento, clave: evento.hora ? minutos(evento.hora) : BASE_SIN_HORA[evento.momento] + 0.001 * (k[evento.momento] = (k[evento.momento] ?? -1) + 1) })),
       ...planes.filter((p) => p.dia === fecha).map(vista).map((plan): Item => ({ tipo: 'plan', plan, clave: plan.hora ? minutos(plan.hora) : plan.orden })),
     ]
     // sort estable: en un empate el evento queda antes, y entre planes decide el id

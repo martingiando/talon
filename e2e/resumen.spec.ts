@@ -63,7 +63,7 @@ test('el Resumen dice lo próximo y los días libres, y los dos llevan a Días',
 
   await page.goto(viaje)
   // shortcut: "lo próximo" depende de la fecha real de hoy, así que el test vale mientras hoy sea anterior al 14 de sep de 2027
-  const proximo = page.getByRole('link', { name: 'Lo próximo: mar 14 de sep, 15:00 · Check-in Hotel RIU' })
+  const proximo = page.getByRole('link', { name: 'Lo próximo: mar 14 de sep · Check-in Hotel RIU' })
   await expect(proximo).toBeVisible()
   const libres = page.getByRole('link', { name: '15 y 16 de sep · Miami 2 días libres' })
   await expect(libres).toBeVisible()
