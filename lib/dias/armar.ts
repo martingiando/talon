@@ -12,6 +12,7 @@ type Tramo = { origen?: string; destino?: string; salida?: string | null; llegad
 
 /** "Miami (MIA)" -> "Miami" */
 const lugar = (x: string | undefined) => (x ?? '').replace(/\s*\([^()]*\)\s*$/, '')
+export const minutos = (h: string) => Number(h.slice(0, 2)) * 60 + Number(h.slice(3, 5))
 const horaDe = (ts: string) => { const h = ts.slice(11, 16); return h && h !== '00:00' ? h : null }
 
 export function eventosDe(reservas: ReservaRow[]): Evento[] {
@@ -77,7 +78,6 @@ export function armarDias({ viaje, reservas, planes }: {
   }
 
   const eventos = eventosDe(reservas)
-  const minutos = (h: string) => Number(h.slice(0, 2)) * 60 + Number(h.slice(3, 5))
   const itemsDe = (fecha: string): Item[] => {
     let sinHora = 0
     const items: Item[] = [

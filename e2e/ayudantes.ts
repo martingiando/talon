@@ -45,3 +45,16 @@ export async function entrar(page: Page, email: string, next?: string): Promise<
   await page.getByText('Listo. Revisá tu mail').waitFor()
   await page.goto(await linkDelMail(email))
 }
+
+/** Alta de un viaje desde la home (ya con sesión). Devuelve la URL del viaje. */
+export async function nuevoViaje(page: Page, o: { nombre?: string; desde?: string; hasta?: string } = {}): Promise<string> {
+  await page.goto('/')
+  await page.getByRole('link', { name: 'Creá un viaje' }).first().click()
+  await page.getByLabel('Nombre').fill(o.nombre ?? 'Orlando + Miami')
+  await page.getByLabel('Destino').fill('Orlando')
+  await ponerFecha(page, 'Desde', o.desde ?? '2027-09-04')
+  await ponerFecha(page, 'Hasta', o.hasta ?? '2027-09-18')
+  await page.getByRole('button', { name: 'Creá el viaje' }).click()
+  await page.waitForURL(/\/viajes\/[0-9a-f-]{36}$/)
+  return page.url()
+}

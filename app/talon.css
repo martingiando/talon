@@ -371,3 +371,49 @@ label.btn{position:relative}
 .free.falta{border-color:var(--ink)}
 .title[id]{scroll-margin-top:84px} /* los links de Por decidir caen en el título del grupo */
 .resumen .side .pass + .pass{margin-top:0} /* el gap de .side ya separa 12px */
+
+/* Días: un pase por día con la banda de su ciudad (maqueta dias.html) */
+.days{display:grid;gap:10px}
+.dhead{padding:16px 4px 4px;display:grid;gap:4px;align-content:end}
+.dhead h2{font:700 14px/1.1 var(--font-cond);text-transform:uppercase;letter-spacing:.08em}
+.day{--c:var(--dash);background:var(--pass);border-radius:var(--r);box-shadow:var(--shadow);overflow:hidden;display:grid;grid-template-columns:64px minmax(0,1fr);align-content:start;scroll-margin-top:84px}
+.day::before{content:"";grid-column:1/-1;height:6px;background:var(--c)}
+.date{padding:10px 0 12px 14px;display:grid;align-content:start;gap:0}
+.date .hero{font-size:30px}
+.body{padding:10px 14px 12px 0;display:grid;gap:6px;align-content:start;min-width:0;overflow-wrap:anywhere}
+/* cada ítem es una fila de GridList de 44px tocables, con el texto centrado: uno de dos renglones no crece.
+   La celda es display:contents, así que el contenido va envuelto en un span. */
+.day .react-aria-GridList{display:grid}
+.day .react-aria-GridList:not([data-empty]){margin-top:-6px} /* el aire de la fila ya separa de la ciudad */
+.day [role=row]{display:flex;align-items:center;min-height:44px;line-height:1.35;cursor:default}
+.day [role=row] > span{min-width:0}
+.day [data-href]{cursor:pointer}
+.day [data-href][data-hovered]{text-decoration:underline;text-underline-offset:3px;text-decoration-thickness:1.5px}
+.day .t{font-weight:700;margin-right:2px} /* + el espacio: 6px como en la maqueta */
+.day .via{color:var(--ink2);font-size:var(--t-s)}
+/* no se guardó: hueco que hay que resolver, borde punteado de tinta como .free.falta */
+.day [role=row].falta{display:flex;flex-wrap:wrap;align-items:center;gap:0 12px;margin:4px 0;padding:4px 10px;border:1.5px dashed var(--ink);border-radius:var(--r)}
+.day .falta .linkbtn{padding:0}
+.day.empty{background:transparent;box-shadow:none;border:1.5px dashed var(--dash)}
+.day.fuera::before{content:none}
+.add{justify-self:start;display:inline-flex;align-items:center;min-height:44px;margin:-6px 0 -10px;padding:0;border:0;background:none;font-weight:600;font-size:var(--t-s);color:var(--ink2);text-decoration:underline;text-underline-offset:3px;text-decoration-thickness:1.5px;cursor:pointer}
+.add:hover{color:var(--ink)}
+.carga{margin-top:4px}
+.sec + .days{padding-top:0}
+@media (min-width:768px) and (max-width:1023px){ .days{grid-template-columns:repeat(2,minmax(0,1fr))} .dhead{grid-column:1/-1} }
+@media (min-width:1024px){
+  .days{grid-template-columns:repeat(7,minmax(0,1fr));padding-top:16px}
+  /* --col: columna del primer día (lunes = 1); --cab: hasta dónde llega el encabezado (-1 si el viaje arranca un lunes) */
+  .dhead{grid-column:1/var(--cab);padding:4px 4px 0;align-content:start}
+  .dhead + .day{grid-column-start:var(--col)}
+  .day{grid-template-columns:minmax(0,1fr);min-height:168px}
+  .date{padding:8px 12px 0;display:flex;align-items:baseline;gap:6px}
+  .date .hero{font-size:26px}
+  .body{padding:6px 12px 12px}
+  .day [role=row]{font-size:15px}
+}
+/* en la compu, "Agregá un plan" aparece al pasar el mouse o con el foco; sin mouse se ve siempre */
+@media (min-width:1024px) and (hover:hover){
+  .day:not(.empty) .add{opacity:0;transition:opacity .15s}
+  .day:hover .add,.day:focus-within .add{opacity:1}
+}

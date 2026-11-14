@@ -5,6 +5,7 @@ import { usePathname } from 'next/navigation'
 
 const PESTANAS = [
   { ruta: '', texto: 'Resumen' },
+  { ruta: '/dias', texto: 'Días' },
   { ruta: '/reservas', texto: 'Reservas' },
   { ruta: '/pagos', texto: 'Pagos' },
 ]
