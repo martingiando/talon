@@ -1,4 +1,4 @@
-import type { Metadata } from 'next'
+import type { Metadata, Viewport } from 'next'
 import { Barlow, Barlow_Condensed, Red_Hat_Mono } from 'next/font/google'
 import { SerwistProvider } from '@serwist/turbopack/react'
 import { Guardado } from '@/components/Guardado'
@@ -12,6 +12,9 @@ export const metadata: Metadata = {
   title: { template: '%s · Talón', default: 'Talón' },
   appleWebApp: { capable: true, title: 'Talón', statusBarStyle: 'default' },
 }
+
+// sin "cover", iOS da 0 en env(safe-area-inset-*) y las pestañas quedan bajo la barrita de inicio
+export const viewport: Viewport = { viewportFit: 'cover' }
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (

@@ -53,7 +53,9 @@ export function armarHoy({ viaje, reservas, planes, adjuntos, gastos }: {
   return dias.map((dia, k) => {
     const conBloque = new Set<string>()
     const items = dia.items.map((it): ItemHoy => {
-      const reservaId = it.tipo === 'evento' ? it.evento.reservaId : it.plan.vinculo ? it.plan.reservaId : null
+      // el código se muestra al llegar, no al irse: el checkout y la devolución del auto van sin bloque
+      const alIrse = it.tipo === 'evento' && (it.evento.momento === 'checkout' || it.evento.momento === 'devolucion')
+      const reservaId = alIrse ? null : it.tipo === 'evento' ? it.evento.reservaId : it.plan.vinculo ? it.plan.reservaId : null
       let aMano: AMano | null = null
       // solo los datos de esa reserva, nunca los de su paquete
       if (reservaId && !conBloque.has(reservaId)) {

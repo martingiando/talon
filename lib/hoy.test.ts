@@ -49,6 +49,10 @@ describe('armarHoy', () => {
       ['Salida a Miami', 'PRUEBA1'], ['Llegada a Miami', null], ['Retiro del auto', 'PRUEBA2']])
     expect(d('2027-09-04').items.map((i) => i.clave)).toEqual(armarDias({ viaje, reservas, planes }).dias[0].items.map((i) => (i.tipo === 'evento' ? i.evento.clave : i.plan.id)))
   })
+  it('el checkout y la devolución del auto van sin código: se muestra al llegar, no al irse', () => {
+    expect(d('2027-09-18').items.map((i) => [i.titulo, i.aMano?.codigo ?? null])).toEqual([
+      ['Devolución del auto', null], ['Checkout Riu Miami Beach', null], ['Salida a Buenos Aires', 'PRUEBA1']])
+  })
   it('la entrada incluida no muestra nada del paquete', () => {
     const mk = d('2027-09-07').items.find((i) => i.titulo === 'Magic Kingdom')!
     expect([mk.aMano, mk.vinculo, mk.donde, mk.href]).toEqual([null, 'entrada Disneyworld', 'Magic Kingdom, Orlando', '/dias#d-2027-09-07'])
