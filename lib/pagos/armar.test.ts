@@ -4,16 +4,16 @@ import { armarPagos } from './armar'
 
 const gasto = (id: string, concepto: string, total: number, extra: Partial<GastoRow> = {}): GastoRow => ({
   id, concepto, total_cents: total, moneda: 'USD', categoria: 'otros', fecha_limite: null, reserva_id: null,
-  viaje_id: 'v', creado_en: '2026-01-01', ...extra,
+  viaje_id: 'v', en_alojamiento: false, creado_en: '2026-01-01', ...extra,
 })
 const pago = (id: string, gasto_id: string, monto: number, fecha: string, extra: Partial<PagoRow> = {}): PagoRow => ({
-  id, gasto_id, monto_cents: monto, fecha, moneda: 'USD', equivalente_cents: null, pagado_por: 'yo',
+  id, gasto_id, monto_cents: monto, fecha, moneda: 'USD', equivalente_cents: null, pagado_por: 'yo', concepto: null, extra: false, programado: false,
   viaje_id: 'v', creado_en: fecha, ...extra,
 })
 const reserva = (id: string, titulo: string, extra: Partial<ReservaRow> = {}): ReservaRow => ({
   id, titulo, tipo: 'alojamiento', estado: 'reservada', viaje_id: 'v', incluida_en: null, inicio: null, fin: null,
   ciudad: null, codigo: null, detalles: {}, grupo: null, incluye: [], link: null, moneda: null, notas: null,
-  precio_cents: null, proveedor: null, creado_en: '2026-01-01', ...extra,
+  precio_cents: null, proveedor: null, sin_precio: false, creado_en: '2026-01-01', ...extra,
 })
 const integrantes = [
   { id: 'yo', nombre: 'Martín' }, { id: 'ana', nombre: 'Ana' },

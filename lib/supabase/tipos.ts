@@ -45,14 +45,14 @@ isOneToOne: false
                   ]
                 },"gastos": {
                   Row: {
-                    "categoria": Database["public"]['Enums']["categoria_gasto"],"concepto": string,"creado_en": string,"fecha_limite": string | null,"id": string,"moneda": string,"reserva_id": string | null,"total_cents": number,"viaje_id": string
+                    "categoria": Database["public"]['Enums']["categoria_gasto"],"concepto": string,"creado_en": string,"en_alojamiento": boolean,"fecha_limite": string | null,"id": string,"moneda": string,"reserva_id": string | null,"total_cents": number,"viaje_id": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "categoria"?: Database["public"]['Enums']["categoria_gasto"],"concepto": string,"creado_en"?: string,"fecha_limite"?: string | null,"id"?: string,"moneda": string,"reserva_id"?: string | null,"total_cents": number,"viaje_id": string
+                    "categoria"?: Database["public"]['Enums']["categoria_gasto"],"concepto": string,"creado_en"?: string,"en_alojamiento"?: boolean,"fecha_limite"?: string | null,"id"?: string,"moneda": string,"reserva_id"?: string | null,"total_cents": number,"viaje_id": string
                   }
                   Update: {
-                    "categoria"?: Database["public"]['Enums']["categoria_gasto"],"concepto"?: string,"creado_en"?: string,"fecha_limite"?: string | null,"id"?: string,"moneda"?: string,"reserva_id"?: string | null,"total_cents"?: number,"viaje_id"?: string
+                    "categoria"?: Database["public"]['Enums']["categoria_gasto"],"concepto"?: string,"creado_en"?: string,"en_alojamiento"?: boolean,"fecha_limite"?: string | null,"id"?: string,"moneda"?: string,"reserva_id"?: string | null,"total_cents"?: number,"viaje_id"?: string
                   }
                   Relationships: [
                     {
@@ -111,14 +111,14 @@ isOneToOne: true
                   ]
                 },"pagos": {
                   Row: {
-                    "creado_en": string,"equivalente_cents": number | null,"fecha": string,"gasto_id": string,"id": string,"moneda": string,"monto_cents": number,"pagado_por": string | null,"viaje_id": string
+                    "concepto": string | null,"creado_en": string,"equivalente_cents": number | null,"extra": boolean,"fecha": string,"gasto_id": string,"id": string,"moneda": string,"monto_cents": number,"pagado_por": string | null,"programado": boolean,"viaje_id": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "creado_en"?: string,"equivalente_cents"?: number | null,"fecha": string,"gasto_id": string,"id"?: string,"moneda": string,"monto_cents": number,"pagado_por"?: string | null,"viaje_id": string
+                    "concepto"?: string | null,"creado_en"?: string,"equivalente_cents"?: number | null,"extra"?: boolean,"fecha": string,"gasto_id": string,"id"?: string,"moneda": string,"monto_cents": number,"pagado_por"?: string | null,"programado"?: boolean,"viaje_id": string
                   }
                   Update: {
-                    "creado_en"?: string,"equivalente_cents"?: number | null,"fecha"?: string,"gasto_id"?: string,"id"?: string,"moneda"?: string,"monto_cents"?: number,"pagado_por"?: string | null,"viaje_id"?: string
+                    "concepto"?: string | null,"creado_en"?: string,"equivalente_cents"?: number | null,"extra"?: boolean,"fecha"?: string,"gasto_id"?: string,"id"?: string,"moneda"?: string,"monto_cents"?: number,"pagado_por"?: string | null,"programado"?: boolean,"viaje_id"?: string
                   }
                   Relationships: [
                     {
@@ -169,14 +169,14 @@ isOneToOne: false
                   ]
                 },"reservas": {
                   Row: {
-                    "ciudad": string | null,"codigo": string | null,"creado_en": string,"detalles": NonNullable<Json>,"estado": Database["public"]['Enums']["estado_reserva"],"fin": string | null,"grupo": string | null,"id": string,"incluida_en": string | null,"incluye": (string)[],"inicio": string | null,"link": string | null,"moneda": string | null,"notas": string | null,"precio_cents": number | null,"proveedor": string | null,"tipo": Database["public"]['Enums']["tipo_reserva"],"titulo": string,"viaje_id": string
+                    "ciudad": string | null,"codigo": string | null,"creado_en": string,"detalles": NonNullable<Json>,"estado": Database["public"]['Enums']["estado_reserva"],"fin": string | null,"grupo": string | null,"id": string,"incluida_en": string | null,"incluye": (string)[],"inicio": string | null,"link": string | null,"moneda": string | null,"notas": string | null,"precio_cents": number | null,"proveedor": string | null,"sin_precio": boolean,"tipo": Database["public"]['Enums']["tipo_reserva"],"titulo": string,"viaje_id": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "ciudad"?: string | null,"codigo"?: string | null,"creado_en"?: string,"detalles"?: NonNullable<Json>,"estado"?: Database["public"]['Enums']["estado_reserva"],"fin"?: string | null,"grupo"?: string | null,"id"?: string,"incluida_en"?: string | null,"incluye"?: (string)[],"inicio"?: string | null,"link"?: string | null,"moneda"?: string | null,"notas"?: string | null,"precio_cents"?: number | null,"proveedor"?: string | null,"tipo": Database["public"]['Enums']["tipo_reserva"],"titulo": string,"viaje_id": string
+                    "ciudad"?: string | null,"codigo"?: string | null,"creado_en"?: string,"detalles"?: NonNullable<Json>,"estado"?: Database["public"]['Enums']["estado_reserva"],"fin"?: string | null,"grupo"?: string | null,"id"?: string,"incluida_en"?: string | null,"incluye"?: (string)[],"inicio"?: string | null,"link"?: string | null,"moneda"?: string | null,"notas"?: string | null,"precio_cents"?: number | null,"proveedor"?: string | null,"sin_precio"?: boolean,"tipo": Database["public"]['Enums']["tipo_reserva"],"titulo": string,"viaje_id": string
                   }
                   Update: {
-                    "ciudad"?: string | null,"codigo"?: string | null,"creado_en"?: string,"detalles"?: NonNullable<Json>,"estado"?: Database["public"]['Enums']["estado_reserva"],"fin"?: string | null,"grupo"?: string | null,"id"?: string,"incluida_en"?: string | null,"incluye"?: (string)[],"inicio"?: string | null,"link"?: string | null,"moneda"?: string | null,"notas"?: string | null,"precio_cents"?: number | null,"proveedor"?: string | null,"tipo"?: Database["public"]['Enums']["tipo_reserva"],"titulo"?: string,"viaje_id"?: string
+                    "ciudad"?: string | null,"codigo"?: string | null,"creado_en"?: string,"detalles"?: NonNullable<Json>,"estado"?: Database["public"]['Enums']["estado_reserva"],"fin"?: string | null,"grupo"?: string | null,"id"?: string,"incluida_en"?: string | null,"incluye"?: (string)[],"inicio"?: string | null,"link"?: string | null,"moneda"?: string | null,"notas"?: string | null,"precio_cents"?: number | null,"proveedor"?: string | null,"sin_precio"?: boolean,"tipo"?: Database["public"]['Enums']["tipo_reserva"],"titulo"?: string,"viaje_id"?: string
                   }
                   Relationships: [
                     {
@@ -215,6 +215,9 @@ isOneToOne: false
           Functions: {
             "ping":
 { Args: Record<PropertyKey, never>; Returns: number
+                           },
+"reservar":
+{ Args: { "p_cobro": Json,"p_moneda"?: string,"p_precio_cents"?: number,"p_reserva": string }; Returns: undefined
                            },
 "unirse_a_viaje":
 { Args: { "p_token": string }; Returns: string

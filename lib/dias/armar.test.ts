@@ -6,7 +6,7 @@ const viaje = { inicio: '2027-09-04', fin: '2027-09-18' }
 const res = (id: string, o: Partial<ReservaRow>): ReservaRow => ({
   id, titulo: id, tipo: 'alojamiento', estado: 'reservada', viaje_id: 'v', incluida_en: null, inicio: null, fin: null,
   ciudad: null, codigo: null, detalles: {}, grupo: null, incluye: [], link: null, moneda: null, notas: null,
-  precio_cents: null, proveedor: null, creado_en: '2026-01-01', ...o,
+  precio_cents: null, proveedor: null, sin_precio: false, creado_en: '2026-01-01', ...o,
 })
 const plan = (id: string, o: Partial<PlanRow>): PlanRow => ({
   id, viaje_id: 'v', dia: '2027-09-06', hora: null, titulo: id, lugar: null, notas: null, orden: 0, reserva_id: null,

@@ -8,7 +8,7 @@ const viaje = {
 const res = (id: string, o: Partial<ReservaRow>): ReservaRow => ({
   id, titulo: id, tipo: 'alojamiento', estado: 'reservada', viaje_id: 'v', incluida_en: null, inicio: null, fin: null,
   ciudad: null, codigo: null, detalles: {}, grupo: null, incluye: [], link: null, moneda: null, notas: null,
-  precio_cents: null, proveedor: null, creado_en: '2026-01-01', ...o,
+  precio_cents: null, proveedor: null, sin_precio: false, creado_en: '2026-01-01', ...o,
 })
 const gasto = (id: string, concepto: string, total: number, o: Partial<GastoRow>, pagos: number[] = []) => ({
   id, concepto, total_cents: total, moneda: 'USD', categoria: 'otros', fecha_limite: null, reserva_id: null,
