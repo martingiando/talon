@@ -5,14 +5,12 @@ import type { Dia } from './armar'
 /** Días del viaje sin nada, seguidos y de la misma ciudad, juntos. */
 export function diasLibres(dias: Dia[]) {
   const grupos: { fechas: string[]; ciudad: string | null }[] = []
-  let anterior: Dia | undefined
   for (const d of dias) {
-    if (d.dentro && d.items.length === 0) {
-      const g = grupos.at(-1)
-      if (g && anterior && !anterior.items.length && anterior.ciudad === d.ciudad && diasEntre(anterior.fecha, d.fecha) === 1) g.fechas.push(d.fecha)
-      else grupos.push({ fechas: [d.fecha], ciudad: d.ciudad })
-    }
-    anterior = d
+    if (!d.dentro || d.items.length) continue
+    const g = grupos.at(-1)
+    // el grupo sigue si su último día es ayer: ayer también fue libre
+    if (g && g.ciudad === d.ciudad && diasEntre(g.fechas.at(-1)!, d.fecha) === 1) g.fechas.push(d.fecha)
+    else grupos.push({ fechas: [d.fecha], ciudad: d.ciudad })
   }
   return grupos
 }

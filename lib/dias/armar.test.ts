@@ -64,6 +64,13 @@ describe('eventosDe', () => {
       ['Retiro del auto', 'MIA'], ['Devolución del auto', 'Hotel'], ['Everglades', 'encuentro en el lobby'], ['Sola', null],
     ])
   })
+  it('el orden no depende de cómo vuelven las reservas: por inicio y después por id', () => {
+    const tarde = res('tarde', { tipo: 'excursion', inicio: '2027-09-07T00:00:00' })
+    const b = res('b', { tipo: 'excursion', inicio: '2027-09-06T00:00:00' })
+    const a = res('a', { tipo: 'excursion', inicio: '2027-09-06T00:00:00' })
+    expect(eventosDe([tarde, b, a]).map((e) => e.texto)).toEqual(['a', 'b', 'tarde'])
+    expect(eventosDe([a, tarde, b])).toEqual(eventosDe([tarde, b, a]))
+  })
   it('alojamiento a las 00:00 no tiene hora', () => {
     const [e] = eventosDe([res('Hotel', { inicio: '2027-09-14T00:00:00' })])
     expect([e.texto, e.hora]).toEqual(['Check-in Hotel', null])

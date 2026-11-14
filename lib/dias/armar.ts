@@ -17,7 +17,8 @@ const horaDe = (ts: string) => { const h = ts.slice(11, 16); return h && h !== '
 
 export function eventosDe(reservas: ReservaRow[]): Evento[] {
   const out: Evento[] = []
-  for (const r of reservas) {
+  // la base no garantiza el orden: los empates del día (y los sin hora) salen siempre igual
+  for (const r of [...reservas].sort((a, b) => (a.inicio ?? '').localeCompare(b.inicio ?? '') || a.id.localeCompare(b.id))) {
     if (r.estado !== 'reservada') continue
     const nuevo = (ts: string | null | undefined, sufijo: string, texto: string, detalle: string | null = null) => {
       if (ts && ts.length >= 10) out.push({ clave: `${r.id}:${sufijo}`, reservaId: r.id, dia: ts.slice(0, 10), hora: horaDe(ts), texto, detalle })

@@ -21,6 +21,14 @@ describe('diasLibres', () => {
     expect(diasLibres([d('2027-09-01', 'A', 0), d('2027-09-02', 'B', 0), d('2027-09-03', 'B', 1), d('2027-09-04', 'B', 0)]).map((g) => [g.fechas, g.ciudad]))
       .toEqual([[['2027-09-01'], 'A'], [['2027-09-02'], 'B'], [['2027-09-04'], 'B']])
   })
+  const d = (fecha: string, ciudad: string | null, dentro = true): never => ({ fecha, ciudad, dentro, items: [] }) as never
+  it('sin ciudad también se juntan', () => {
+    expect(diasLibres([d('2027-09-01', null), d('2027-09-02', null)])).toEqual([{ fechas: ['2027-09-01', '2027-09-02'], ciudad: null }])
+  })
+  it('un día fuera del viaje en el medio no es libre y corta el grupo', () => {
+    expect(diasLibres([d('2027-09-01', 'A'), d('2027-09-02', 'A', false), d('2027-09-03', 'A')]).map((g) => g.fechas))
+      .toEqual([['2027-09-01'], ['2027-09-03']])
+  })
 })
 
 describe('proximo', () => {
@@ -37,6 +45,14 @@ describe('proximo', () => {
   })
   it('hoy: el primero que no pasó', () => {
     expect(proximo(dias, fuera, { fecha: '2027-09-04', hora: '09:00' })).toMatchObject({ hora: '19:45', texto: 'Llegada a Orlando' })
+  })
+  it('lo que es justo ahora todavía cuenta', () => {
+    expect(proximo(dias, fuera, { fecha: '2027-09-04', hora: '08:10' })).toMatchObject({ hora: '08:10', texto: 'Salida a Orlando' })
+  })
+  it('puede ser algo de fuera de las fechas: el vuelo de la víspera', () => {
+    const vispera = res('vispera', { tipo: 'transporte', detalles: { tramos: [{ origen: 'A', destino: 'Miami (MIA)', salida: '2027-09-03T23:00:00', llegada: '2027-09-04T07:00:00' }] } })
+    const r = armarDias({ viaje: { inicio: '2027-09-04', fin: '2027-09-18' }, reservas: [vispera], planes: [] })
+    expect(proximo(r.dias, r.fuera, { fecha: '2026-11-14', hora: '03:00' })).toEqual({ fecha: '2027-09-03', hora: '23:00', texto: 'Salida a Miami' })
   })
   it('terminado el viaje: null', () => {
     expect(proximo(dias, fuera, { fecha: '2027-09-19', hora: '09:00' })).toBeNull()
