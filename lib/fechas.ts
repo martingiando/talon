@@ -65,3 +65,9 @@ export function plazo(hoy: string, fechaLimite: string) {
 }
 
 export const hora = (ts: string) => (ts.length > 10 ? ts.slice(11, 16) : null)
+
+/** Fecha y hora de ahora en la ZONA, como 'YYYY-MM-DD' y 'HH:MM'. */
+export function ahoraLocal(ahora = new Date()) {
+  const hora = new Intl.DateTimeFormat('en-GB', { timeZone: ZONA, hour: '2-digit', minute: '2-digit', hourCycle: 'h23' }).format(ahora)
+  return { fecha: hoyISO(ahora), hora }
+}

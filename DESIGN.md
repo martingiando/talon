@@ -292,7 +292,7 @@ La silueta propia es el **pasaje con talón**. El talón mide 140px y lo separa 
 ## Components
 
 ### Pase
-La unidad de todo: una cartulina con sombra corta, 6px de radio y un cuerpo con 14px×16px de relleno y 4px entre filas. Puede llevar arriba una **banda** de 6px: celeste para el viaje o el color de la ciudad para un día de Hoy. Un pase que es enlace tiene un chevron de 16px a la derecha y se levanta 1px en hover. Nunca contiene otro pase. La comparación de opciones es un solo pase con columnas.
+La unidad de todo: una cartulina con sombra corta, 6px de radio y un cuerpo con 14px×16px de relleno y 4px entre filas. Puede llevar arriba una **banda** de 6px: celeste para el viaje o el color de la ciudad para un día de Hoy. Un pase que es enlace tiene un chevron de 16px a la derecha y se levanta 1px en hover. Nunca contiene otro pase. La comparación de opciones es un solo pase con columnas. El pase del viaje, debajo de quiénes viajan, dice "Lo próximo: mar 14 de sep, 15:00 · Check-in Hotel RIU" (un enlace de 44px al día en Días; no aparece cuando el viaje terminó).
 
 ### Talón
 - **Cuándo va:** solo en lo que tiene plata. En cada compra con costo dice "Falta" (rótulo), "USD 1.545,60" (Barlow 700, 16px), la fila de 10 agujeros y "de USD 2.305,76" (13px). En el total cargado de una moneda (Resumen y Pagos) dice "Pagado", el porcentaje, los agujeros y lo pagado.
@@ -314,7 +314,7 @@ Los estados de reserva se dicen con palabras.
 
 ### Tiras
 - **Vence:** una tira de tinta con 6px de radio y 12px×16px de relleno. Lleva "Vence hoy" (o el plazo en palabras) en ámbar (Condensed 600, 14px), después una frase en cartulina ("**Hotel RIU** · faltan USD 920,23") y un chevron. Es un enlace a la compra y solo aparece a 30 días o menos.
-- **Días libres / huecos:** borde punteado en `dash`, sin relleno y sin sombra ("**15, 16 y 17 de sep** · Miami" y, a la derecha, "3 días libres"). Un día libre es información, no alerta. Si todas las noches tienen alojamiento, se dice con una tilde y una frase ("Todas las noches tienen alojamiento."). Una noche sin alojamiento es un problema: la misma tira punteada pero con borde de tinta, "Noches sin alojamiento: **vie 17 de sep**" y "Agregá un alojamiento" (enlace al alta). En el recorrido, esas noches son un tramo punteado en `dash` con "Sin alojamiento".
+- **Días libres / huecos:** borde punteado en `dash`, sin relleno y sin sombra ("**15, 16 y 17 de sep** · Miami" y, a la derecha, "3 días libres"). Un día libre es información, no alerta, y cada tira es un enlace: lleva al día en Días ("Días libres" y "Noches sin alojamiento" siguen en la sección Huecos, una tira por grupo de días seguidos de la misma ciudad). Si todas las noches tienen alojamiento, se dice con una tilde y una frase ("Todas las noches tienen alojamiento."). Una noche sin alojamiento es un problema: la misma tira punteada pero con borde de tinta, "Noches sin alojamiento: **vie 17 de sep**" y "Agregá un alojamiento" (enlace al alta). En el recorrido, esas noches son un tramo punteado en `dash` con "Sin alojamiento".
 - **Sin conexión** y **sin costo cargado:** usan la misma forma punteada.
 
 ### Recorrido de noches por ciudad
@@ -359,8 +359,11 @@ Es un `<dialog>` nativo abierto con `showModal()`. En celular sale desde abajo, 
 - Muestra los errores en una caja de tinta con `role="alert"`.
 - En la compu, Cancelar y el botón sólido van a la derecha. En celular ocupan el ancho por partes iguales.
 
+### Hoja del plan
+Es la hoja de pago con los campos de un plan (`app/viajes/[viajeId]/dias/HojaPlan.tsx`). Se abre al tocar un plan, con el foco en el título, y al cerrar devuelve el foco al plan. Su cuerpo se monta al abrir, así que cada apertura arranca con estado nuevo. Campos, en este orden: "Título", "Hora (opcional)" y "Día" (lado a lado desde 768px), "Lugar (opcional)", "Notas (opcional)" y "De qué reserva es (opcional)" (solo reservas reservadas, o la que el plan ya tenía vinculada). La hora es un campo de 24 h con la caja de las fechas (`components/Hora.tsx`) y el día es el campo de fecha de siempre. Al pie: Cancelar, "Borrá el plan" y el botón sólido "Guardá los cambios". Guardar y borrar avisan con la cinta ("Plan guardado: {título}.", "Plan borrado: {título}.") y las dos tienen Deshacer.
+
 ### Aviso con deshacer
-Es una cinta de tinta fija abajo (encima de las pestañas en celular, a 24px del borde desde 768px, con 520px de ancho máximo) y `role="status"`. Dice "Pago cargado en Disney: USD 300,00." y tiene "Deshacer" en celeste subrayado. Se va solo a los 9s, pero no se va mientras el puntero o el foco estén encima, y a los 4s de salir. Deshacer revierte el pago y devuelve el foco a quien abrió la hoja.
+Es una cinta de tinta fija abajo (encima de las pestañas en celular, a 24px del borde desde 768px, con 520px de ancho máximo) y `role="status"`. Dice "Pago cargado en Disney: USD 300,00." y tiene "Deshacer" en celeste subrayado. Se va solo a los 9s, pero no se va mientras el puntero o el foco estén encima, y a los 4s de salir. Deshacer revierte el pago y devuelve el foco a quien abrió la hoja. Si el Deshacer falla, la cinta dice "No pudimos deshacerlo. Probá de nuevo.", pasa el foco al mensaje (para que no caiga en el cuerpo de la página) y no arranca su cuenta de 9s mientras el foco esté adentro.
 
 ### Tabla de comparación de opciones
 Es un solo pase con una tabla de ancho fijo (14px) y una columna por opción, separadas por filetes punteados. Cada atributo se nombra con un rótulo en una fila de ancho completo ("Precio total", "Auto", "Incluye", "Retiro", "Devolución"). La mejor de una fila se dice con palabras ("la más barata"). Al pie hay un botón de contorno "Reservá" por columna, con `aria-label` que nombra la opción, y una frase que avisa que las otras pasan a descartadas y que se puede volver atrás.
@@ -369,7 +372,14 @@ Es un solo pase con una tabla de ancho fijo (14px) y una columna por opción, se
 Es un pase sin talón con perforación horizontal y muescas laterales. Debajo va el QR sobre blanco con 10px de margen, de hasta 240px (66vw). Lleva "Mostrá el QR en grande" (un `dialog` blanco con velo de tinta al 80%, "Subí el brillo del teléfono…" y "Listo") y "Abrí el voucher". Debajo dice qué funciona sin conexión.
 
 ### Día
-Es un pase con la banda de 6px del color de su ciudad. En celular, la fecha va en una columna de 64px y en la grilla semanal, en línea. Los ítems que salen de una reserva son enlaces con un texto oculto "(de una reserva)" y la hora en negrita cuando la hay. Los planes propios van como texto. Un día sin planes es un hueco punteado sin sombra, con "Día libre" y "Agregá un plan".
+Es un pase con la banda de 6px del color de su ciudad. En celular, la fecha va en una columna de 64px y en la grilla semanal, en línea. Cada ítem es una fila de 44px tocables (una lista de React Aria). Los que salen de una reserva son enlaces con un texto oculto "(de una reserva)" y la hora en negrita cuando la hay; los planes propios abren la hoja del plan. Un día sin planes es un hueco punteado sin sombra, con "Día libre" y "Agregá un plan".
+- **Carga rápida:** "Agregá un plan", al pie de cada día del viaje, se vuelve un campo con el placeholder "10:00 Magic Kingdom" y el foco adentro. Cada Enter carga un renglón (hora opcional al principio, y el resto es el título) y deja el campo vacío para el siguiente. El renglón aparece al instante con el estado ocupado. Escape cierra el campo y devuelve el foco al botón; con texto sin enviar, el campo no se cierra solo. Un renglón que no se entiende se dice debajo del campo, con `role="alert"`. En la compu, el botón aparece al pasar el mouse o con el foco en los días que ya tienen planes; sin mouse se ve siempre.
+- **No se guardó:** si el servidor no recibe el renglón, la fila queda con borde punteado de tinta (como la noche sin alojamiento), dice "No se guardó: {título}" y suma dos botones de texto, "Reintentá" y "Sacalo". Ninguno de los dos deja el foco en el aire: Reintentá lo pasa a la fila y Sacalo, al campo o al botón del día.
+- **Mové …:** cada plan guardado tiene un agarre de 44px a la derecha, con seis puntos y el nombre accesible "Mové {título}". Se ve solo con el foco en la fila o en él, para no ensuciar la lista; con teclado es la manera de arrastrar. Con mouse se arrastra la fila entera y en el celular, con pulsación larga (la fila sigue scrolleando). Los eventos de reserva no se arrastran.
+- **Arrastre:** el plan que se mueve baja a opacidad .5. El lugar donde cae se marca con una línea `--band` de 2px entre filas y, si cae en la lista, con un contorno `--band` de 2px alrededor del día destino. Un plan con hora no se reordena dentro de su día: la hora manda. Al soltarlo en otro día aparece el aviso "Plan movido al {día}." con Deshacer. Si falla, el plan vuelve a su lugar y el aviso dice "No pudimos mover el plan. Probá de nuevo."
+- **Día sin ciudad:** si esa noche no tiene alojamiento, la banda es de `dash` y el rótulo de ciudad dice "Sin alojamiento".
+- **Fuera de las fechas del viaje:** lo que viene de una reserva o un plan fuera del rango (el vuelo que sale la víspera) va en un grupo aparte, debajo, con el título de sección "Fuera de las fechas del viaje". Cada día lleva el mes junto a la fecha, no tiene banda ni ciudad, ni "Agregá un plan", y no recibe planes arrastrados. Sin ítems, no se muestra.
+- **Foco:** al cerrar la hoja o al deshacer, el foco vuelve al plan, en el día donde quedó. Si el plan se borró, va al "Agregá un plan" de su día; en "Fuera de las fechas", a otra fila del grupo y, si no queda ninguna, al título del viaje. Si el usuario ya siguió con otra cosa, no se le quita.
 
 ### Movimiento: el único momento animado
 Al cargar un pago, y solo entonces:
@@ -410,5 +420,4 @@ Con `prefers-reduced-motion: reduce`, los valores cambian de golpe, los agujeros
 
 - **Logo chico:** `brand/talon-mark.svg` se usa a 28px en la barra, y a ese tamaño los tres agujeros y las rayas se empastan. Falta una versión simplificada para 28–32px (y para el favicon).
 - **Cierre "talón completo":** cuando una compra queda paga, hoy solo cambia el texto a "Pago completo" y se ven los 10 agujeros. Falta el momento de cierre.
-- **Agregar plan en días con planes, en celular y tablet:** debajo de 1024px, "Agregá un plan" se oculta en los días que ya tienen planes. Solo se puede agregar en días vacíos.
 - **Columna angosta en celular:** el talón de 140px deja unos 210px para el cuerpo del pase a 390px, y las frases de plata se cortan en muchas líneas.

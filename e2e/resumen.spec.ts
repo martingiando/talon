@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test'
-import { entrar, mailNuevo, ponerFecha } from './ayudantes'
+import { entrar, mailNuevo, nuevoViaje, ponerFecha } from './ayudantes'
 
 test('el viaje abre en el Resumen: vacío con frases, después lo que falta pagar por moneda', async ({ page }) => {
   await entrar(page, mailNuevo())
@@ -41,4 +41,35 @@ test('el viaje abre en el Resumen: vacío con frases, después lo que falta paga
   await page.getByRole('link', { name: 'Cargá un pago' }).click()
   await expect(page).toHaveURL(`${viaje}/pagos`)
   await expect(pestanas.getByRole('link', { name: 'Resumen' })).not.toHaveAttribute('aria-current', 'page')
+})
+
+test('el Resumen dice lo próximo y los días libres, y los dos llevan a Días', async ({ page }) => {
+  await entrar(page, mailNuevo())
+  const viaje = await nuevoViaje(page, { desde: '2027-09-14', hasta: '2027-09-18' })
+  await page.goto(`${viaje}/reservas/nueva`)
+  await page.getByRole('link', { name: 'Alojamiento' }).click()
+  await page.getByLabel('Nombre').fill('Hotel RIU')
+  await page.getByLabel('Ya está reservada').check()
+  await page.getByLabel('Ciudad').fill('Miami')
+  await ponerFecha(page, 'Desde', '2027-09-14T15:00')
+  await ponerFecha(page, 'Hasta', '2027-09-18T11:00')
+  await page.getByRole('button', { name: 'Guardá la reserva' }).click()
+  await expect(page.getByRole('heading', { name: 'Hotel RIU' })).toBeVisible()
+  await page.goto(`${viaje}/dias`)
+  await page.getByRole('button', { name: 'Agregá un plan el vie 17 de sep' }).click()
+  await page.keyboard.type('Playa')
+  await page.keyboard.press('Enter')
+  await expect(page.locator('[aria-busy]')).toHaveCount(0)
+
+  await page.goto(viaje)
+  // shortcut: "lo próximo" depende de la fecha real de hoy, así que el test vale mientras hoy sea anterior al 14 de sep de 2027
+  const proximo = page.getByRole('link', { name: 'Lo próximo: mar 14 de sep, 15:00 · Check-in Hotel RIU' })
+  await expect(proximo).toBeVisible()
+  const libres = page.getByRole('link', { name: '15 y 16 de sep · Miami 2 días libres' })
+  await expect(libres).toBeVisible()
+  await libres.click()
+  await expect(page).toHaveURL(`${viaje}/dias#d-2027-09-15`)
+  await page.goBack()
+  await proximo.click()
+  await expect(page).toHaveURL(`${viaje}/dias#d-2027-09-14`)
 })

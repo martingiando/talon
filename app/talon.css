@@ -371,6 +371,7 @@ label.btn{position:relative}
 .route .sin::before{box-sizing:border-box;background:none;border:1.5px dashed var(--dash)}
 /* noche sin alojamiento: un hueco que hay que llenar, con borde de tinta (el día libre usa dash) */
 .free.falta{border-color:var(--ink)}
+.resumen .free + .free{margin-top:8px} /* varios días libres seguidos: una tira por grupo */
 .title[id]{scroll-margin-top:84px} /* los links de Por decidir caen en el título del grupo */
 .resumen .side .pass + .pass{margin-top:0} /* el gap de .side ya separa 12px */
 

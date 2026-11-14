@@ -1,5 +1,5 @@
 import { test, expect } from 'vitest'
-import { hoyISO, diasEntre, diaCorto, fechaLarga, fechaCorta, rango, rangoCorto, cuentaRegresiva, plazo, hora } from './fechas'
+import { hoyISO, diasEntre, diaCorto, fechaLarga, fechaCorta, rango, rangoCorto, cuentaRegresiva, plazo, hora, ahoraLocal } from './fechas'
 
 test('fechas', () => {
   expect(hoyISO(new Date('2026-11-13T02:00:00Z'))).toBe('2026-11-12')   // Buenos Aires es UTC−3
@@ -26,4 +26,9 @@ test('fechas', () => {
   expect(plazo('2027-09-10', '2027-09-07')).toBe('Venció hace 3 días')
   expect(hora('2027-09-04T16:15:00')).toBe('16:15')
   expect(hora('2027-09-04')).toBeNull()
+})
+
+test('ahoraLocal: fecha y hora en Buenos Aires', () => {
+  expect(ahoraLocal(new Date('2027-09-04T12:30:00Z'))).toEqual({ fecha: '2027-09-04', hora: '09:30' })
+  expect(ahoraLocal(new Date('2027-09-04T02:00:00Z'))).toEqual({ fecha: '2027-09-03', hora: '23:00' })
 })
