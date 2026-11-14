@@ -3,15 +3,13 @@ import { notFound } from 'next/navigation'
 import Link from 'next/link'
 import { Talon } from '@/components/Talon'
 import { TiraVence } from '@/components/TiraVence'
+import { coloresDeCiudad } from '@/lib/ciudades'
 import { diaORango, diasEntre, fechaNatural, hoyISO, juntas, rango } from '@/lib/fechas'
 import { formatMonto } from '@/lib/plata'
 import { nombreCorto } from '@/lib/reservas/tipos'
 import { armarResumen, enLista, type Tramo } from '@/lib/resumen'
 import { crearClienteServidor, usuarioActual, viajeDe } from '@/lib/supabase/server'
 import { tituloViaje } from '@/lib/titulo'
-
-// paleta fija de ciudades, en orden de aparición en el recorrido
-const CIUDADES = ['--orl', '--mia', '--ciudad-3', '--ciudad-4', '--ciudad-5']
 
 export async function generateMetadata({ params }: { params: Promise<{ viajeId: string }> }) {
   return tituloViaje((await params).viajeId, 'Resumen')
@@ -35,8 +33,7 @@ export default async function Resumen({ params }: { params: Promise<{ viajeId: s
   const r = armarResumen({ viaje, reservas: reservas ?? [], gastos: gastos ?? [], integrantes: integrantes ?? [], yo, hoy })
   const base = `/viajes/${viajeId}`
 
-  const colores = new Map<string, string>()
-  for (const t of r.recorrido) if (t.ciudad && !colores.has(t.ciudad)) colores.set(t.ciudad, `var(${CIUDADES[colores.size % CIUDADES.length]})`)
+  const colores = coloresDeCiudad(r.recorrido.map((t) => t.ciudad))
   const noches = (t: Tramo, k: number) =>
     `${t.noches}${k === 0 ? (t.noches === 1 ? ' noche' : ' noches') : ''} ${t.ciudad ? `en ${t.ciudad}` : 'sin alojamiento'}`
 

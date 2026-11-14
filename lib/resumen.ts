@@ -1,4 +1,5 @@
-import { cuentaRegresiva, diasEntre, sumarDias } from '@/lib/fechas'
+import { nochesDelViaje } from '@/lib/ciudades'
+import { cuentaRegresiva } from '@/lib/fechas'
 import { armarPagos } from '@/lib/pagos/armar'
 import { agruparReservas } from '@/lib/reservas/agrupar'
 import type { GastoRow, IntegranteRow, PagoRow, ReservaRow, ViajeRow } from '@/lib/supabase/filas'
@@ -13,16 +14,7 @@ export function armarResumen({ viaje, reservas, gastos, integrantes, yo, hoy }: 
   viaje: ViajeRow; reservas: ReservaRow[]; gastos: (GastoRow & { pagos: PagoRow[] })[]
   integrantes: IntegranteRow[]; yo: string; hoy: string
 }) {
-  // las incluidas heredan el estado de su paquete (trigger en la base), así que "reservada" cubre las dos
-  const alojamientos = reservas
-    .filter((r) => r.tipo === 'alojamiento' && r.estado === 'reservada' && r.inicio && r.fin)
-    .sort((a, b) => a.inicio!.localeCompare(b.inicio!))
-  // la noche del día n la cubre el alojamiento que entra ese día o antes y sale después
-  const noches = Array.from({ length: Math.max(0, diasEntre(viaje.inicio, viaje.fin)) }, (_, k) => {
-    const n = sumarDias(viaje.inicio, k)
-    const a = alojamientos.find((x) => x.inicio!.slice(0, 10) <= n && n < x.fin!.slice(0, 10))
-    return { n, ciudad: a ? (a.ciudad ?? a.titulo) : null }
-  })
+  const noches = nochesDelViaje(viaje, reservas)
   const recorrido: Tramo[] = []
   for (const { ciudad } of noches) {
     const ultimo = recorrido.at(-1)
