@@ -361,6 +361,7 @@ label.btn{position:relative}
 .resumen{padding-top:16px}
 .vacio{padding:0 4px}
 .trip-line .top{display:flex;justify-content:space-between;align-items:baseline;gap:4px 16px;flex-wrap:wrap}
+.trip-line .tap{overflow-wrap:anywhere} /* "Lo próximo" con un título largo sin espacios: el pase con banda lo cortaría */
 .count{font:700 var(--t-m)/1.1 var(--font-cond);white-space:nowrap}
 .resumen .owed .main{gap:12px}
 .resumen .say{max-width:24ch}
