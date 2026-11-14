@@ -353,6 +353,10 @@ label.btn{position:relative}
 .form-actions{display:flex;gap:8px}
 .form-actions .solid{flex:1}
 .linkbtn{min-height:44px;padding:0 12px;background:none;border:0;font:500 15px/1 var(--font-body);color:var(--ink2);text-decoration:underline;text-underline-offset:3px;cursor:pointer}
+/* el pie de Mis viajes: con qué nombre entrás y "Salí de tu cuenta", juntos */
+.cuenta{margin-top:32px;text-align:center;overflow-wrap:anywhere}
+.salir{margin-top:32px;text-align:center}
+.cuenta + .salir{margin-top:4px}
 .linkbtn:hover{color:var(--ink)}
 .fila{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:56px;padding:0 16px;border:1.5px solid var(--ink);border-radius:var(--r);background:var(--pass);text-decoration:none}
 
@@ -521,6 +525,8 @@ body:has(.entrada){padding-bottom:0}
 /* el error, del ancho de su texto: no se confunde con un botón del paso */
 .pasos .err{justify-self:start;padding:8px 12px}
 .con-google{margin-top:14px;text-align:center}
+.pie-pase{margin-top:14px;text-align:center}
+.pie-pase .linkbtn{display:inline-flex;align-items:center}
 /* en la app instalada, Google abre Safari y la sesión queda allá */
 @media (display-mode:standalone){ .con-google{display:none} }
 @media (min-width:768px) and (min-height:760px){ .entrada{align-content:center} .pase-entrada{margin-top:0} }

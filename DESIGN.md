@@ -457,6 +457,8 @@ Es un solo pase de 440px como máximo, centrado en la compu y a 14px de los bord
 - **Google:** un link chico debajo del pase, "o entrá con Google". Se esconde con `@media (display-mode: standalone)`, porque en la app instalada abre Safari y la sesión queda allá.
 - **El mail** ("Tu código para entrar a Talón") empieza por el código en grande; el link queda como alternativa para la compu o el navegador del teléfono.
 - **El nombre** (`/nombre`): el mismo pase, con la misma cabecera (`CabezaPase`). El titular es "¿Cómo te llamás?" y la bajada, "Así te ven quienes viajan con vos.". Pasando la perforación hay un solo campo, "Tu nombre" (52px, hasta 60 letras, con el foco adentro), y el botón sólido "Seguí" ("Guardando…" mientras guarda). Aparece una sola vez, al entrar con una cuenta sin nombre, antes de ir a donde iba (también a una invitación). Sin nombre dice "Poné tu nombre.". Al guardarlo, pasa a los viajes donde quedó el pedazo del mail o el nombre anterior; donde pusiste otro, no lo toca.
+- **Cambiar el nombre:** al pie de Mis viajes, arriba de "Salí de tu cuenta" (a 4px, como un solo bloque), va "Entrás como **{nombre}** · Cambiá tu nombre" en tinta suave de 15px, centrado, y el nombre corta donde haga falta (`overflow-wrap:anywhere`). El link abre `/nombre?next=/` con el nombre escrito y, como ya hay uno, debajo del pase aparece "Dejalo como está" (link chico, como "o entrá con Google"). Sin nombre no aparece: ahí no hay salida.
+- **El nombre en cada viaje:** en Integrantes, debajo de "Tu nombre en este viaje", la ayuda "Solo cambia en este viaje." en tinta suave. Es el apodo con los amigos o el nombre de siempre con la familia: el nombre general no lo pisa.
 
 ### Movimiento: el único momento animado
 Al cargar un pago, y solo entonces:

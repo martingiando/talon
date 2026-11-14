@@ -1,4 +1,5 @@
 import type { Metadata } from 'next'
+import Link from 'next/link'
 import { CabezaPase } from '@/components/CabezaPase'
 import { destinoTrasNombre } from '@/lib/nombre'
 import { usuarioActual } from '@/lib/supabase/server'
@@ -17,6 +18,8 @@ export default async function Nombre({ searchParams }: { searchParams: Promise<{
           <FormularioNombreGeneral next={next} nombre={usuario?.nombre ?? ''} />
         </div>
       </div>
+      {/* sin nombre no hay salida: es obligatorio */}
+      {usuario?.nombre && <p className="pie-pase"><Link className="linkbtn" href={next}>Dejalo como está</Link></p>}
     </main>
   )
 }

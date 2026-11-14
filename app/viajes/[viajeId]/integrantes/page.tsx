@@ -36,7 +36,7 @@ export default async function Integrantes({ params }: { params: Promise<{ viajeI
       <ul style={{ listStyle: 'none', padding: 0, display: 'grid', gap: 12 }}>
         {integrantes.map((i) => (
           <li key={i.id} style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 12 }}>
-            <span>
+            <span style={{ overflowWrap: 'anywhere' }}>
               {i.nombre}{i.usuario_id === usuario?.id && ' (vos)'}
               {i.rol === 'organizador' && <span className="mute sm"> organiza</span>}
             </span>

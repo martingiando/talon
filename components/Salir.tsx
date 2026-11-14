@@ -8,8 +8,7 @@ export function Salir() {
     <form
       action="/salir"
       method="post"
-      className="solo-red"
-      style={{ marginTop: 32, textAlign: 'center' }}
+      className="solo-red salir"
       onSubmit={async (e) => {
         e.preventDefault()
         const form = e.currentTarget

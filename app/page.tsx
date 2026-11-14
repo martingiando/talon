@@ -4,7 +4,7 @@ import { Barra } from '@/components/Barra'
 import { Salir } from '@/components/Salir'
 import { AvisoSinRed } from '@/components/SinRed'
 import { cuentaRegresiva, hoyISO, rango } from '@/lib/fechas'
-import { crearClienteServidor } from '@/lib/supabase/server'
+import { crearClienteServidor, usuarioActual } from '@/lib/supabase/server'
 import { clasificarViajes } from '@/lib/viajes'
 
 export const metadata: Metadata = { title: 'Mis viajes · Talón' }
@@ -47,6 +47,7 @@ export default async function MisViajes({ searchParams }: { searchParams: Promis
   const hoy = hoyISO()
   const { enCurso, proximos, pasados } = clasificarViajes(viajes, hoy)
   const armadoEn = Date.now()
+  const nombre = (await usuarioActual())?.nombre
   return (
     <>
       <Barra />
@@ -68,6 +69,9 @@ export default async function MisViajes({ searchParams }: { searchParams: Promis
             <Seccion titulo="Pasados" viajes={pasados} hoy={hoy} />
             <div className="actions solo-red" style={{ marginTop: 24 }}><Link className="btn" href="/viajes/nuevo">Creá un viaje</Link></div>
           </>
+        )}
+        {nombre && (
+          <p className="mute sm solo-red cuenta">Entrás como <strong>{nombre}</strong> · <Link href="/nombre?next=%2F">Cambiá tu nombre</Link></p>
         )}
         <Salir />
       </main>
