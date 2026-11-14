@@ -15,7 +15,7 @@
 
 *{box-sizing:border-box;margin:0;padding:0}
 html{background:var(--ground);scrollbar-color:var(--dash) var(--ground);-webkit-text-size-adjust:100%}
-body{color:var(--ink);font:400 var(--t-b)/1.45 var(--font-body),system-ui,sans-serif;font-variant-numeric:tabular-nums;min-height:100vh;padding-bottom:96px}
+body{color:var(--ink);font:400 var(--t-b)/1.45 var(--font-body),system-ui,sans-serif;font-variant-numeric:tabular-nums;padding-bottom:24px}
 ::selection{background:var(--band);color:var(--ink)}
 a{color:inherit;text-underline-offset:3px;text-decoration-thickness:1.5px}
 :focus-visible{outline:2px solid var(--ink);outline-offset:2px;border-radius:2px}
@@ -50,8 +50,10 @@ legend{padding:0}
 .tabs{position:fixed;left:0;right:0;bottom:0;z-index:5;background:var(--pass);border-top:1px solid var(--rule);display:flex;justify-content:space-around;padding:4px 4px calc(8px + env(safe-area-inset-bottom))}
 .tabs a{flex:1;max-width:120px;display:flex;align-items:center;justify-content:center;min-height:48px;font:600 15px/1 var(--font-cond);text-transform:uppercase;letter-spacing:.06em;color:var(--ink2);text-decoration:none;border-bottom:3px solid transparent}
 .tabs a[aria-current]{color:var(--ink);border-bottom-color:var(--band)}
+/* la reserva para las pestañas fijas va solo donde hay pestañas */
+body:has(.tabs){padding-bottom:96px}
 @media (min-width:768px){
-  body{padding-bottom:48px}
+  body,body:has(.tabs){padding-bottom:48px}
   .bar{padding:14px 24px;border-bottom:1px solid var(--rule)}
   .brand span{display:inline}
   .trip{flex:none;padding-left:14px;border-left:1px solid var(--rule)}

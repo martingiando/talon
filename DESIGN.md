@@ -258,7 +258,7 @@ La paleta es casi monocroma (tinta, cartulina y gris de hall), con tres acentos 
 **Ritmo:** 4, 8, 12, 16 y 24px. Los objetos tocables miden al menos 44px de alto (botones, pestañas en compu, chips, "Deshacer", la cruz de cerrar), y los campos y las pestañas de celular miden 48px.
 
 **Breakpoints:**
-- **Menos de 768px (celular):** una columna. La barra superior es sticky, con el logo y el nombre del viaje, y las pestañas quedan fijas abajo, sobre cartulina con filete arriba. Respetan `env(safe-area-inset-bottom)`, y el cuerpo deja 96px libres abajo para no taparse.
+- **Menos de 768px (celular):** una columna. La barra superior es sticky, con el logo y el nombre del viaje, y las pestañas quedan fijas abajo, sobre cartulina con filete arriba. Respetan `env(safe-area-inset-bottom)`, y en esas pantallas el cuerpo deja 96px libres abajo para no taparse (las que no tienen pestañas dejan 24px). El cuerpo no fuerza el alto de la pantalla: `100vh` en celular mide más que lo visible con la barra del navegador y hace scrollear páginas cortas.
 - **Desde 768px (tablet):** las pestañas suben a la barra, alineadas a la derecha, y aparece el wordmark "TALÓN" con un filete vertical antes del nombre del viaje. Las páginas de dos zonas pasan a dos columnas (Resumen 1.2fr/1fr, Pagos 1.4fr/1fr, Reservas y las compras de Pagos 1fr/1fr). Días muestra dos columnas de días.
 - **Desde 1024px (compu):** el título del ítem sube a 20px y el monto a 36px. Días pasa a una grilla semanal de 7 columnas que arranca el lunes. El encabezado ocupa las columnas vacías antes del primer día, y cada día mide al menos 168px de alto.
 
