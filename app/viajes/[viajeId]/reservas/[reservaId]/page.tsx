@@ -62,7 +62,7 @@ export default async function Detalle({ params }: { params: Promise<{ viajeId: s
   const { data: r, error } = await reservaDe(viajeId, reservaId)
   if (error) throw error
   if (!r) notFound()
-  const [user, { data: paquete, error: e1 }, { data: incluidas, error: e2 }, { data: gastos, error: e3 }, { data: adjuntos, error: e4 }, { data: integrantes, error: e5 }, { data: viaje, error: e6 }] = await Promise.all([
+  const [user, { data: paquete, error: e1 }, { data: incluidas, error: e2 }, { data: gastos, error: e3 }, { data: adjuntos, error: e4 }, { data: integrantes, error: e5 }, { data: viaje, error: e6 }, { data: conPlanes, error: e7 }] = await Promise.all([
     usuarioActual(),
     r.incluida_en
       ? supabase.from('reservas').select('id, titulo').eq('id', r.incluida_en).maybeSingle()
@@ -74,9 +74,12 @@ export default async function Detalle({ params }: { params: Promise<{ viajeId: s
     supabase.from('adjuntos').select('id, ruta, nombre').eq('reserva_id', r.id).order('creado_en'),
     supabase.from('integrantes').select('*').eq('viaje_id', viajeId),
     viajeDe(viajeId),
+    // los planes de Días vinculados a ella o a sus incluidas, que se borran con ella
+    supabase.from('reservas').select('planes(count)').or(`id.eq.${r.id},incluida_en.eq.${r.id}`),
   ])
-  const fallo = e1 ?? e2 ?? e3 ?? e4 ?? e5 ?? e6
+  const fallo = e1 ?? e2 ?? e3 ?? e4 ?? e5 ?? e6 ?? e7
   if (fallo) throw fallo
+  const vinculados = (conPlanes ?? []).reduce((n, x) => n + (x.planes[0]?.count ?? 0), 0)
   const { data: firmadas } = adjuntos?.length ? await supabase.storage.from('adjuntos').createSignedUrls(adjuntos.map((a) => a.ruta), 3600) : { data: [] }
   const urls = new Map((firmadas ?? []).map((f) => [f.path, f.signedUrl]))
 
@@ -118,6 +121,7 @@ export default async function Detalle({ params }: { params: Promise<{ viajeId: s
   const avisoBorrar = [
     incluidas?.length ? `También se borran las ${incluidas.length} reservas incluidas.` : null,
     compra?.pagos.length ? 'Su gasto tiene pagos: queda en Pagos como gasto sin reserva.' : null,
+    vinculados === 1 ? 'Su plan en Días no se borra: queda sin vínculo.' : vinculados ? `Sus ${vinculados} planes en Días no se borran: quedan sin vínculo.` : null,
   ].filter(Boolean).join(' ')
   // reserva_cambio: al dejar de estar reservada, el gasto sin pagos se borra y el que tiene pagos se queda
   const avisoOpcion = compra && [

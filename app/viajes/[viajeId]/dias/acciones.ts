@@ -6,9 +6,11 @@ import type { PlanRow } from '@/lib/supabase/filas'
 import { crearClienteServidor } from '@/lib/supabase/server'
 
 export type EstadoPlan = { ok: true; aviso: string } | { ok: false; error: string; errores?: Record<string, string> } | null
-type Resultado = { ok: true } | { ok: false; error: string }
+/** `noEsta`: el plan ya no existe (lo borró la otra persona); reintentar no sirve. */
+type Resultado = { ok: true } | { ok: false; error: string; noEsta?: true }
 
 const GUARDAR = 'No pudimos guardar el plan. Probá de nuevo.'
+const NO_ESTA = 'Ese plan ya no está.'
 // 23503: la FK compuesta (reserva_id, viaje_id) no acepta una reserva de otro viaje
 const errorDe = (code: string | undefined) => (code === '23503' ? 'Elegí una reserva de este viaje.' : GUARDAR)
 const titulo = (s: unknown) => (typeof s === 'string' ? s.trim() : '')
@@ -32,7 +34,9 @@ export async function editarPlan(viajeId: string, planId: string, _prev: EstadoP
   if (!r.ok) return { ok: false, error: Object.values(r.errores)[0], errores: r.errores }
   const supabase = await crearClienteServidor()
   const { error, count } = await supabase.from('planes').update(r.fila, { count: 'exact' }).eq('id', planId).eq('viaje_id', viajeId)
-  if (error || !count) return { ok: false, error: errorDe(error?.code) }
+  if (error) return { ok: false, error: errorDe(error.code) }
+  // sin filas: lo borraron mientras tanto. Se revalida para que la fila se vaya de la pantalla.
+  if (!count) { listo(viajeId); return { ok: false, error: NO_ESTA } }
   listo(viajeId)
   return { ok: true, aviso: `Plan guardado: ${r.fila.titulo}.` }
 }
@@ -41,7 +45,8 @@ export async function moverPlan(viajeId: string, planId: string, dia: string, or
   if (!UUID.test(planId) || !esDia(dia) || !Number.isFinite(orden)) return { ok: false, error: GUARDAR }
   const supabase = await crearClienteServidor()
   const { error, count } = await supabase.from('planes').update({ dia, orden }, { count: 'exact' }).eq('id', planId).eq('viaje_id', viajeId)
-  if (error || !count) return { ok: false, error: GUARDAR }
+  if (error) return { ok: false, error: GUARDAR }
+  if (!count) { listo(viajeId); return { ok: false, error: NO_ESTA, noEsta: true } }
   listo(viajeId)
   return { ok: true }
 }
@@ -63,11 +68,11 @@ export async function restaurarPlan(viajeId: string, plan: PlanRow): Promise<Res
   const hora = plan.hora ? plan.hora.slice(0, 5) : null
   if (!valido({ ...plan, hora }) || (plan.reserva_id !== null && !UUID.test(plan.reserva_id))) return { ok: false, error: GUARDAR }
   const supabase = await crearClienteServidor()
-  const { error } = await supabase.from('planes').insert({
-    id: plan.id, viaje_id: viajeId, dia: plan.dia, hora, titulo: titulo(plan.titulo), lugar: plan.lugar, notas: plan.notas,
-    orden: plan.orden, reserva_id: plan.reserva_id,
-  })
-  if (error && error.code !== '23505') return { ok: false, error: errorDe(error.code) }
+  const fila = { id: plan.id, viaje_id: viajeId, dia: plan.dia, hora, titulo: titulo(plan.titulo), lugar: plan.lugar, notas: plan.notas, orden: plan.orden }
+  let { error } = await supabase.from('planes').insert({ ...fila, reserva_id: plan.reserva_id })
+  // 23503: mientras tanto se borró la reserva vinculada; vuelve sin vínculo, como lo habría dejado el on delete set null
+  if (error?.code === '23503') ({ error } = await supabase.from('planes').insert({ ...fila, reserva_id: null }))
+  if (error && error.code !== '23505') return { ok: false, error: GUARDAR }
   listo(viajeId)
   return { ok: true }
 }

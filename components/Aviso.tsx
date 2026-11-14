@@ -13,8 +13,9 @@ export function Aviso({ texto, deshacer, onCerrar }: { texto: string; deshacer?:
   const [fallo, setFallo] = useState(false)
   const caja = useRef<HTMLDivElement>(null)
   const mensaje = useRef<HTMLSpanElement>(null)
-  // con el foco adentro (el aviso nuevo de un Deshacer que falló) no se va: se iría con el foco
-  useEffect(() => { setFallo(false); if (!caja.current?.contains(document.activeElement)) irse(9000); return quedarse }, [texto])
+  // con el foco adentro (el aviso nuevo de un Deshacer que falló) no se va: se iría con el foco.
+  // Cada aviso trae su propio deshacer: dos con el mismo texto (dos planes al mismo día) arrancan su cuenta cada uno.
+  useEffect(() => { setFallo(false); if (!caja.current?.contains(document.activeElement)) irse(9000); return quedarse }, [texto, deshacer])
 
   return createPortal(
     <div ref={caja} className="toast" role="status" onMouseEnter={quedarse} onFocus={quedarse} onMouseLeave={() => irse(4000)} onBlur={() => irse(4000)}>

@@ -25,10 +25,10 @@ export default async function PaginaDias({ params }: { params: Promise<{ viajeId
   const colores = Object.fromEntries(coloresDeCiudad(nochesDelViaje(viaje, reservas ?? []).map((n) => n.ciudad)))
 
   const titulos = new Map((reservas ?? []).map((r) => [r.id, r.titulo]))
-  // un plan sigue vinculado a su reserva aunque ya no esté reservada: se queda en la lista para que guardar no lo desvincule
-  const vinculadas = new Set((planes ?? []).map((p) => p.reserva_id))
-  const opciones = (reservas ?? []).filter((r) => r.estado === 'reservada' || vinculadas.has(r.id)).map((r) => ({
+  // van todas: la hoja de cada plan elige las reservadas y la que ese plan ya tiene vinculada
+  const opciones = (reservas ?? []).map((r) => ({
     id: r.id, titulo: r.titulo, tipo: r.tipo, inicio: r.inicio, fin: r.fin, paquete: (r.incluida_en && titulos.get(r.incluida_en)) || null,
+    reservada: r.estado === 'reservada',
   }))
 
   return (

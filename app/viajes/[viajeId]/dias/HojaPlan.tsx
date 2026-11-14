@@ -11,7 +11,7 @@ import type { TipoReserva } from '@/lib/supabase/filas'
 import { borrarPlan, editarPlan, restaurarPlan, type EstadoPlan } from './acciones'
 
 /** Una reserva para el select: `paquete` es el título del paquete que la incluye. */
-export type ReservaOpcion = { id: string; titulo: string; tipo: TipoReserva; inicio: string | null; fin: string | null; paquete: string | null }
+export type ReservaOpcion = { id: string; titulo: string; tipo: TipoReserva; inicio: string | null; fin: string | null; paquete: string | null; reservada: boolean }
 /** A dónde vuelve el foco al cerrar: `hacia` es el día donde quedó el plan, o null si se borró. */
 export type Cierre = { hacia: string | null }
 type Avisar = (texto: string, deshacer?: () => Promise<void>) => void
@@ -69,15 +69,17 @@ function Cuerpo({ plan, dias, fuera, reservas, viaje, onCerrar, alAvisar }: {
     onCerrar({ hacia: null })
     alAvisar(r.aviso, async () => {
       const b = await restaurarPlan(viajeId, r.plan)
+      // al rechazar, el aviso conserva Deshacer y dice "No pudimos deshacerlo. Probá de nuevo."
+      if (!b.ok) throw new Error(b.error)
       router.refresh()
-      if (!b.ok) alAvisar(b.error)
     })
   }
 
   // El plan va al final del día si cambió de día o perdió su hora (ya no tiene dónde ubicarse); si no, conserva su lugar.
   const destino = [...dias, ...fuera].find((d) => d.fecha === dia) ?? { fecha: dia, ciudad: null, dentro: false, items: [] }
   const orden = dia !== plan.dia || (plan.hora && !hora) ? ordenAlFinal(destino, plan.id) : plan.orden
-  const porInicio = [...reservas].sort((a, b) => (a.inicio === b.inicio ? 0 : a.inicio === null ? 1 : b.inicio === null ? -1 : a.inicio.localeCompare(b.inicio)))
+  // las reservadas, y la que este plan ya tiene aunque haya dejado de estarlo: así guardar no lo desvincula
+  const porInicio = reservas.filter((r) => r.reservada || r.id === plan.reservaId).sort((a, b) => (a.inicio === b.inicio ? 0 : a.inicio === null ? 1 : b.inicio === null ? -1 : a.inicio.localeCompare(b.inicio)))
   const opciones = [...porInicio.filter((r) => cubre(r, dia)), ...porInicio.filter((r) => !cubre(r, dia))]
   const errores = estado && !estado.ok ? estado.errores ?? {} : {}
   // con errores de campo, cada uno va en su campo; el general es el que no tiene campo

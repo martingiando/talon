@@ -1,7 +1,7 @@
 'use client'
 
 import { useRouter } from 'next/navigation'
-import { startTransition, useEffect, useOptimistic, useRef, useState, type CSSProperties } from 'react'
+import { startTransition, useEffect, useId, useOptimistic, useRef, useState, type CSSProperties } from 'react'
 import { flushSync } from 'react-dom'
 import { RouterProvider } from 'react-aria-components'
 import { Button, GridList, GridListItem } from 'react-aria-components/GridList'
@@ -41,6 +41,7 @@ function Carga({ fecha, onNuevo }: { fecha: string; onNuevo: (hora: string | nul
   const [texto, setTexto] = useState('')
   const [error, setError] = useState('')
   const boton = useRef<HTMLButtonElement>(null)
+  const idError = useId()
   const nombre = diaCorto(fecha)
   const cerrar = () => { setAbierto(false); setTexto(''); setError('') }
 
@@ -56,12 +57,12 @@ function Carga({ fecha, onNuevo }: { fecha: string; onNuevo: (hora: string | nul
       setTexto('')
     }}>
       <input autoFocus autoComplete="off" aria-label={`Nuevo plan, ${nombre}`} placeholder="10:00 Magic Kingdom" value={texto}
-        aria-invalid={error ? true : undefined}
+        aria-invalid={error ? true : undefined} aria-describedby={error ? idError : undefined}
         onChange={(e) => { setTexto(e.target.value); setError('') }}
         onKeyDown={(e) => { if (e.key === 'Escape') { flushSync(cerrar); boton.current?.focus() } }}
         // con texto sin Enter queda abierto: ni se pierde ni se guarda algo que nadie confirmó
         onBlur={() => { if (!texto.trim()) cerrar() }} />
-      {error && <small role="alert">{error}</small>}
+      {error && <small id={idError} role="alert">{error}</small>}
     </form>
   )
 }
@@ -128,11 +129,11 @@ function VistaDia({ dia, color, pendientes, base, rearme, onAbrir, onNuevo, onRe
             }
             const p = f.p
             return (
-              <GridListItem key={p.id} id={p.id} textValue={p.fallo ? `No se guardó: ${p.titulo}` : frase(p.hora, p.titulo)} className={p.fallo ? 'falta' : undefined}
+              <GridListItem key={p.id} id={p.id} textValue={frase(p.fallo && 'No se guardó:', p.hora, p.titulo)} className={p.fallo ? 'falta' : undefined}
                 render={(props) => <div {...props} aria-busy={!p.fallo || undefined} />}>
                 {p.fallo ? (
                   <>
-                    <span>No se guardó: {p.titulo}</span>
+                    <span>No se guardó: <Hora h={p.hora} />{p.titulo}</span>
                     {/* los dos botones desaparecen al tocarlos: el foco va antes a la fila, o al pie del día, y no cae en <body> */}
                     <Button className="linkbtn" onPress={(e) => { (e.target as HTMLElement).closest<HTMLElement>('[role=row]')?.focus(); onReintentar(p) }}>Reintentá</Button>
                     <Button className="linkbtn" onPress={(e) => {
@@ -165,6 +166,8 @@ export function Dias({ viajeId, viaje, dias, fuera, ciudades, colores, reservas 
   const [pendientes, setPendientes] = useState<Pendiente[]>([])
   const [hoja, setHoja] = useState<PlanVista | null>(null)
   const [aviso, setAviso] = useState<{ texto: string; deshacer?: () => Promise<void> } | null>(null)
+  // shortcut: el mismo texto dos veces seguidas no se vuelve a anunciar; si molesta, alternar un sufijo invisible
+  const [anuncio, setAnuncio] = useState('')
   // el plan que abrió la hoja (o que se borró) y dónde tiene que quedar el foco; el efecto lo busca hasta que aparece
   const [volver, setVolver] = useState<{ id: string; desde: string; hacia: string | null } | null>(null)
   const ultimo = useRef<PlanVista | null>(null)
@@ -190,7 +193,9 @@ export function Dias({ viajeId, viaje, dias, fuera, ciudades, colores, reservas 
   const marcar = (id: string, fallo: boolean) => setPendientes((ps) => ps.map((x) => (x.id === id ? { ...x, fallo } : x)))
   const guardar = async (p: Nuevo) => {
     const r = await crearPlan(viajeId, p).catch(() => null) // sin red, la acción rechaza
-    if (!r?.ok) marcar(p.id, true)
+    if (r?.ok) return
+    marcar(p.id, true)
+    setAnuncio(frase('No se guardó:', p.hora, p.titulo)) // la fila cambia en silencio: el lector de pantalla lo oye acá
   }
   const agregar = (dia: Dia) => (hora: string | null, titulo: string) => {
     // el orden cuenta los pendientes del día, así tres renglones seguidos quedan en el orden en que se escribieron
@@ -213,13 +218,16 @@ export function Dias({ viajeId, viaje, dias, fuera, ciudades, colores, reservas 
       startTransition(() => {
         if (!r?.ok) {
           setRearme((x) => ({ ...x, [dia]: (x[dia] ?? 0) + 1, [p.dia]: (x[p.dia] ?? 0) + 1 }))
-          setVolver({ id, desde: dia, hacia: p.dia }) // vuelve a su lugar, y el foco con él
-          setAviso({ texto: MOVER })
+          // vuelve a su lugar, y el foco con él; si lo borraron, el foco va al pie de su día como al borrarlo
+          setVolver({ id, desde: p.dia, hacia: r?.noEsta ? null : p.dia })
+          setAviso({ texto: r?.noEsta ? r.error : MOVER })
         } else if (dia !== p.dia) setAviso({
           texto: `Plan movido al ${diaCorto(dia)}.`,
           deshacer: async () => {
             const b = await moverPlan(viajeId, id, p.dia, p.orden)
-            if (!b.ok) return setAviso({ texto: MOVER })
+            // si lo borraron no hay qué reintentar: se dice. Si no, al rechazar Aviso deja Deshacer para probar de nuevo
+            if (!b.ok && b.noEsta) return setAviso({ texto: b.error })
+            if (!b.ok) throw new Error(b.error)
             setVolver({ id, desde: dia, hacia: p.dia })
           },
         })
@@ -230,7 +238,9 @@ export function Dias({ viajeId, viaje, dias, fuera, ciudades, colores, reservas 
   const abrir = (p: PlanVista) => { ultimo.current = p; setHoja(p) }
   const cerrar = (c?: Cierre) => {
     setHoja(null)
-    if (ultimo.current) setVolver({ id: ultimo.current.id, desde: ultimo.current.dia, hacia: c ? c.hacia : ultimo.current.dia })
+    // si lo borró la otra persona mientras la hoja estaba abierta, el foco va adonde va al borrarlo
+    const u = ultimo.current
+    if (u) setVolver({ id: u.id, desde: u.dia, hacia: c ? c.hacia : planes.has(u.id) ? u.dia : null })
   }
   const avisar = (texto: string, deshacer?: () => Promise<void>) => {
     const p = ultimo.current // el plan de ESTE aviso, no el último que se abra después
@@ -269,7 +279,7 @@ export function Dias({ viajeId, viaje, dias, fuera, ciudades, colores, reservas 
   }, [volver, hoja])
 
   const n = dias.length === 1 ? '1 día' : `${dias.length} días`
-  const frase = ciudades.length
+  const cabecera = ciudades.length
     ? `${n}: ${enLista(ciudades.map((c) => `${c.dias} en ${c.ciudad}`))}. La ciudad de cada día sale de dónde duermen esa noche.`
     : `${n}. La ciudad de cada día sale de dónde duermen esa noche: cuando carguen los alojamientos, aparece sola.`
   // grilla semanal: columna del primer día (lunes = 1); el encabezado ocupa las de antes, o la fila entera si arranca un lunes
@@ -286,7 +296,7 @@ export function Dias({ viajeId, viaje, dias, fuera, ciudades, colores, reservas 
         <div className="days" style={{ '--col': col, '--cab': col > 1 ? col : -1 } as CSSProperties}>
           <div className="dhead">
             <h2 tabIndex={-1}>{rango(viaje.inicio, viaje.fin)}</h2>
-            <p className="mute sm">{frase}</p>
+            <p className="mute sm">{cabecera}</p>
           </div>
           {verDias.map(vista)}
         </div>
@@ -299,6 +309,8 @@ export function Dias({ viajeId, viaje, dias, fuera, ciudades, colores, reservas 
       </RouterProvider>
       <HojaPlan plan={hoja} dias={dias} fuera={fuera} reservas={reservas} viaje={viaje} abierta={!!hoja} onCerrar={cerrar} alAvisar={avisar} />
       {aviso && <Aviso texto={aviso.texto} deshacer={aviso.deshacer} onCerrar={() => setAviso((a) => (a === aviso ? null : a))} />}
+      {/* aria-live y no role=status: el status de la página es el aviso */}
+      <p className="vh" aria-live="polite">{anuncio}</p>
     </I18nProvider>
   )
 }

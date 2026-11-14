@@ -1,4 +1,4 @@
-import { expect, test, type Page, type Route } from '@playwright/test'
+import { expect, test, type Locator, type Page, type Route } from '@playwright/test'
 import { entrar, mailNuevo, nuevoViaje, ponerFecha } from './ayudantes'
 
 /** Viaje nuevo del 4 al 18 de sep; con hotel, suma el Hotel RIU reservado en Miami del 14 al 18. */
@@ -32,6 +32,29 @@ async function cortarProxima(page: Page, llega = false) {
   await page.route('**/*', cortar)
 }
 
+/** Entradas a parque reservadas del 6 al 10 de sep. Devuelve la URL de la reserva. */
+async function parque(page: Page, viaje: string, nombre: string) {
+  await page.goto(`${viaje}/reservas/nueva`)
+  await page.getByRole('link', { name: 'Entradas a parque' }).click()
+  await page.getByLabel('Nombre').fill(nombre)
+  await page.getByLabel('Ya está reservada').check()
+  await ponerFecha(page, 'Desde', '2027-09-06')
+  await ponerFecha(page, 'Hasta', '2027-09-10')
+  await page.getByRole('button', { name: 'Guardá la reserva' }).click()
+  await expect(page.getByRole('heading', { name: nombre })).toBeVisible()
+  return page.url()
+}
+
+/** Abre la hoja del plan de esa fila. Recién cargada la página, un click antes de que hidrate no abre nada. */
+async function abrirHoja(page: Page, fila: Locator) {
+  const hoja = page.getByRole('dialog', { name: 'Editá el plan' })
+  await expect(async () => {
+    await fila.click({ timeout: 1000 })
+    await expect(hoja).toBeVisible({ timeout: 1000 })
+  }).toPass()
+  return hoja
+}
+
 /** Carga un plan con la carga rápida de ese día ('vie 10 de sep') y cierra el campo. */
 async function agregarPlan(page: Page, dia: string, texto: string) {
   await page.getByRole('button', { name: `Agregá un plan el ${dia}` }).click()
@@ -48,6 +71,10 @@ test('carga rápida: tres renglones seguidos quedan guardados una sola vez', asy
   await expect(d14).toContainText('15:00')
   await expect(d14).toContainText('Check-in Hotel RIU')
   await expect(d14).toContainText('Miami')
+  // el encabezado cuenta los días por ciudad; la noche sin hotel dice "Sin alojamiento" en la banda
+  await expect(page.getByText('15 días: 5 en Miami. La ciudad de cada día sale de dónde duermen esa noche.', { exact: true })).toBeVisible()
+  await expect(d14.locator('.city')).toHaveText('Miami')
+  await expect(page.locator('#d-2027-09-04 .city')).toHaveText('Sin alojamiento')
   // el nombre de la fila es todo lo que se ve, con el aviso oculto de que sale de una reserva
   await expect(d14.getByRole('row', { name: '15:00 Check-in Hotel RIU (de una reserva)', exact: true })).toBeVisible()
 
@@ -73,6 +100,7 @@ test('carga rápida: tres renglones seguidos quedan guardados una sola vez', asy
   await page.getByRole('button', { name: 'Agregá un plan el jue 16 de sep' }).click()
   await page.keyboard.press('Enter')
   await expect(page.locator('#d-2027-09-16').getByRole('alert')).toHaveText('Escribí qué van a hacer.')
+  await expect(page.getByRole('textbox', { name: 'Nuevo plan, jue 16 de sep' })).toHaveAccessibleDescription('Escribí qué van a hacer.')
   await page.keyboard.type('Playa')
   await page.keyboard.press('Escape')
   await expect(page.getByRole('textbox', { name: 'Nuevo plan, jue 16 de sep' })).toHaveCount(0)
@@ -98,17 +126,22 @@ test('carga rápida: tres renglones seguidos quedan guardados una sola vez', asy
 
 test('si falla el guardado, el renglón queda con Reintentá', async ({ page }) => {
   await viajeNuevo(page)
+  // sin alojamientos, el encabezado avisa de dónde va a salir la ciudad
+  await expect(page.getByText('15 días. La ciudad de cada día sale de dónde duermen esa noche: cuando carguen los alojamientos, aparece sola.', { exact: true })).toBeVisible()
+  await expect(page.locator('#d-2027-09-04 .city')).toHaveText('Sin alojamiento')
   await cortarProxima(page)
   await page.getByRole('button', { name: 'Agregá un plan el sáb 4 de sep' }).click()
-  await page.keyboard.type('Cena')
+  await page.keyboard.type('10:00 Cena')
   await page.keyboard.press('Enter')
   const dia = page.getByRole('grid', { name: 'sáb 4 de sep' })
-  await expect(dia.getByRole('row', { name: 'No se guardó: Cena', exact: true })).toBeVisible()
+  await expect(dia.getByRole('row', { name: 'No se guardó: 10:00 Cena', exact: true })).toBeVisible()
+  // la fila cambia sin que nadie la mire: el lector de pantalla lo oye en la región en vivo
+  await expect(page.locator('[aria-live=polite]')).toHaveText('No se guardó: 10:00 Cena')
   await dia.getByRole('button', { name: 'Reintentá' }).click()
   // el botón desaparece: el foco queda en la fila, que pasa a pendiente y después a guardada
-  const cena = dia.getByRole('row', { name: 'Cena', exact: true })
+  const cena = dia.getByRole('row', { name: '10:00 Cena', exact: true })
   await expect(cena).toBeFocused()
-  await expect(dia.getByRole('row')).toHaveText(['Cena'])
+  await expect(dia.getByRole('row')).toHaveText(['10:00 Cena'])
   await expect(dia.locator('[aria-busy]')).toHaveCount(0)
   await expect(cena).toBeFocused()
 
@@ -119,11 +152,11 @@ test('si falla el guardado, el renglón queda con Reintentá', async ({ page }) 
   await page.keyboard.press('Enter')
   await expect(dia.getByRole('row', { name: 'No se guardó: Playa', exact: true })).toBeVisible()
   await dia.getByRole('button', { name: 'Sacalo' }).click()
-  await expect(dia.getByRole('row')).toHaveText(['Cena'])
+  await expect(dia.getByRole('row')).toHaveText(['10:00 Cena'])
   await expect(page.getByRole('button', { name: 'Agregá un plan el sáb 4 de sep' })).toBeFocused()
 
   await page.reload()
-  await expect(dia.getByRole('row')).toHaveText(['Cena'])
+  await expect(dia.getByRole('row')).toHaveText(['10:00 Cena'])
 })
 
 test('si se guardó pero no volvió la respuesta, Reintentá no lo duplica', async ({ page }) => {
@@ -157,7 +190,7 @@ test('sin scroll horizontal', async ({ page }) => {
   await expect(page.locator('#d-2027-09-04 [aria-busy]')).toHaveCount(0)
   await expect(page.locator('#d-2027-09-04')).toContainText('x'.repeat(120))
 
-  for (const width of [390, 768, 1280]) {
+  for (const width of [390, 768, 1024, 1280]) {
     await page.setViewportSize({ width, height: 900 })
     expect(await page.evaluate(() => document.documentElement.scrollWidth), `a ${width}px`).toBeLessThanOrEqual(width)
   }
@@ -303,6 +336,14 @@ test('si falla Deshacer se avisa, y el select pone primero las reservas del día
     await page.getByRole('button', { name: 'Guardá la reserva' }).click()
     await expect(page.getByRole('heading', { name: nombre })).toBeVisible()
   }
+  await page.goto(`${viaje}/reservas/nueva`)
+  await page.getByRole('link', { name: 'Paquete' }).click()
+  await page.getByLabel('Nombre').fill('Universal')
+  await page.getByRole('button', { name: 'Agregá algo incluido' }).click()
+  await page.getByLabel('Tipo').selectOption('parque')
+  await page.getByLabel('Nombre').nth(1).fill('3-Day Ticket')
+  await page.getByRole('button', { name: 'Guardá la reserva' }).click()
+  await expect(page.getByRole('heading', { name: 'Universal' })).toBeVisible()
   await page.goto(`${viaje}/dias`)
   await page.getByRole('button', { name: 'Agregá un plan el mar 7 de sep' }).click()
   await page.keyboard.type('Parque')
@@ -310,8 +351,12 @@ test('si falla Deshacer se avisa, y el select pone primero las reservas del día
   await expect(page.locator('[aria-busy]')).toHaveCount(0)
   await page.getByRole('row', { name: 'Parque', exact: true }).click()
   const hoja = page.getByRole('dialog', { name: 'Editá el plan' })
-  // el 7 lo cubre Disney: va primero aunque Epcot empiece antes
-  await expect(hoja.getByLabel('De qué reserva es (opcional)').locator('option')).toHaveText(['Ninguna', 'Disney (Entradas a parque)', 'Epcot (Entradas a parque)'])
+  // el 7 lo cubre Disney: va primero aunque Epcot empiece antes; las sin fechas van al final
+  const opciones = hoja.getByLabel('De qué reserva es (opcional)').locator('option')
+  await expect(opciones).toHaveText(['Ninguna', 'Disney (Entradas a parque)', 'Epcot (Entradas a parque)', /^(Universal|3-Day)/, /^(Universal|3-Day)/])
+  // una incluida dice de qué paquete es
+  await expect(opciones.filter({ hasText: '3-Day Ticket' })).toHaveText('3-Day Ticket (en Universal)')
+  await expect(opciones.filter({ hasText: /^Universal/ })).toHaveText('Universal (Paquete)')
 
   await hoja.getByRole('button', { name: 'Borrá el plan' }).click()
   await expect(page.getByRole('status')).toContainText('Plan borrado: Parque.')
@@ -329,6 +374,13 @@ test('borrar un solo segmento de la hora deja el plan sin hora', async ({ page }
   await expect(page.locator('[aria-busy]')).toHaveCount(0)
   await page.getByRole('row', { name: '09:00 Desayuno', exact: true }).click()
   const hoja = page.getByRole('dialog', { name: 'Editá el plan' })
+  // sin título: el error va en su campo y la hoja sigue abierta
+  await hoja.getByLabel('Título').fill('')
+  await hoja.getByRole('button', { name: 'Guardá los cambios' }).click()
+  await expect(hoja.locator('label', { hasText: 'Título' }).getByRole('alert')).toHaveText('Poné un título.')
+  await expect(hoja.getByLabel('Título')).toHaveAttribute('aria-invalid', 'true')
+  await expect(hoja).toBeVisible()
+  await hoja.getByLabel('Título').fill('Desayuno')
   await hoja.getByRole('group', { name: 'Hora (opcional)' }).getByRole('spinbutton').first().click()
   await page.keyboard.press('Backspace')
   await page.keyboard.press('Backspace')
@@ -441,9 +493,136 @@ test('si Deshacer ya no encuentra el plan, se avisa y el foco no se pierde', asy
   await hoja.getByRole('button', { name: 'Borrá el plan' }).click()
   await expect(otra.getByRole('status')).toContainText('Plan borrado: Shopping.')
 
+  // reintentar no serviría: se dice que ya no está, sin Deshacer, y el foco pasa al mensaje
   await page.getByRole('status').getByRole('button', { name: 'Deshacer' }).click()
-  await expect(page.getByRole('status')).toHaveText('No pudimos mover el plan. Probá de nuevo.')
+  await expect(page.getByRole('status')).toHaveText('Ese plan ya no está.')
   expect(await page.evaluate(() => document.activeElement !== document.body)).toBe(true)
+})
+
+test('si la otra persona borró el plan, guardarlo o moverlo dice que ya no está', async ({ page, context }) => {
+  const viaje = await viajeNuevo(page)
+  await agregarPlan(page, 'vie 10 de sep', 'Shopping')
+  await agregarPlan(page, 'vie 10 de sep', 'Cena')
+  const d10 = page.locator('#d-2027-09-10')
+  const otra = await context.newPage()
+  await otra.goto(`${viaje}/dias`)
+  const borrar = async (titulo: string) => {
+    const hoja = await abrirHoja(otra, otra.getByRole('row', { name: titulo, exact: true }))
+    await hoja.getByRole('button', { name: 'Borrá el plan' }).click()
+    await expect(otra.getByRole('status')).toContainText(`Plan borrado: ${titulo}.`)
+  }
+
+  // guardarlo: la hoja lo dice y queda abierta, la fila se va de atrás y al cerrar el foco va al pie del día
+  await borrar('Shopping')
+  await d10.getByRole('row', { name: 'Shopping', exact: true }).click()
+  const hoja = page.getByRole('dialog', { name: 'Editá el plan' })
+  await hoja.getByLabel('Título').fill('Shopping en Aventura')
+  await hoja.getByRole('button', { name: 'Guardá los cambios' }).click()
+  await expect(hoja.getByRole('alert')).toHaveText('Ese plan ya no está.')
+  await expect(d10.locator('[data-plan]')).toHaveCount(1)
+  await hoja.getByRole('button', { name: 'Cancelar' }).click()
+  await expect(d10.getByRole('row')).toHaveText(['Cena'])
+  await expect(page.getByRole('button', { name: 'Agregá un plan el vie 10 de sep' })).toBeFocused()
+
+  // moverlo: el aviso lo dice, la fila no vuelve y el foco va al pie de su día
+  await borrar('Cena')
+  await d10.getByRole('row', { name: 'Cena', exact: true }).dragTo(page.locator('#d-2027-09-11').getByRole('grid'))
+  await expect(page.getByRole('status')).toHaveText('Ese plan ya no está.')
+  await expect(page.locator('[data-plan]')).toHaveCount(0)
+  await expect(page.getByRole('button', { name: 'Agregá un plan el vie 10 de sep' })).toBeFocused()
+})
+
+test('si mientras tanto borraron la reserva, Deshacer devuelve el plan sin vínculo', async ({ page, context }) => {
+  const viaje = await viajeNuevo(page)
+  const reserva = await parque(page, viaje, 'Disney')
+  await page.goto(`${viaje}/dias`)
+  await agregarPlan(page, 'mar 7 de sep', 'Magic Kingdom')
+  const d7 = page.locator('#d-2027-09-07')
+  const hoja = page.getByRole('dialog', { name: 'Editá el plan' })
+  await d7.getByRole('row', { name: 'Magic Kingdom', exact: true }).click()
+  await hoja.getByLabel('De qué reserva es (opcional)').selectOption({ label: 'Disney (Entradas a parque)' })
+  await hoja.getByRole('button', { name: 'Guardá los cambios' }).click()
+  const vinculado = d7.getByRole('row', { name: 'Magic Kingdom · entrada Disney', exact: true })
+  await expect(vinculado).toBeVisible()
+
+  // en la otra pestaña, la confirmación de borrar la reserva avisa qué pasa con el plan
+  const otra = await context.newPage()
+  await otra.goto(reserva)
+  const confirmar = otra.getByRole('dialog')
+  await expect(async () => {
+    await otra.getByRole('button', { name: 'Borrá la reserva' }).click({ timeout: 1000 })
+    await expect(confirmar).toBeVisible({ timeout: 1000 })
+  }).toPass()
+  await expect(confirmar).toContainText('¿Borrás Disney? Su plan en Días no se borra: queda sin vínculo.')
+
+  // se borra el plan y, con su aviso abierto, la reserva
+  await vinculado.click()
+  await hoja.getByRole('button', { name: 'Borrá el plan' }).click()
+  await expect(page.getByRole('status')).toHaveText('Plan borrado: Magic Kingdom.Deshacer')
+  await page.getByRole('status').hover() // que el aviso no se vaya mientras tanto
+  await confirmar.getByRole('button', { name: 'Borrá', exact: true }).click()
+  await expect(otra).toHaveURL(`${viaje}/reservas`)
+
+  await page.getByRole('status').getByRole('button', { name: 'Deshacer' }).click()
+  const suelto = d7.getByRole('row', { name: 'Magic Kingdom', exact: true })
+  await expect(suelto).toBeFocused()
+  await page.reload()
+  await expect(suelto).toBeVisible()
+})
+
+test('una reserva que deja de estar reservada sigue en el select de su plan, y solo en el suyo', async ({ page }) => {
+  const viaje = await viajeNuevo(page)
+  const reserva = await parque(page, viaje, 'Disney')
+  await page.goto(`${viaje}/dias`)
+  await agregarPlan(page, 'mar 7 de sep', 'Magic Kingdom')
+  await agregarPlan(page, 'mié 8 de sep', 'Epcot')
+  const hoja = page.getByRole('dialog', { name: 'Editá el plan' })
+  const select = hoja.getByLabel('De qué reserva es (opcional)')
+  await page.getByRole('row', { name: 'Magic Kingdom', exact: true }).click()
+  await select.selectOption({ label: 'Disney (Entradas a parque)' })
+  await hoja.getByRole('button', { name: 'Guardá los cambios' }).click()
+  await expect(page.getByRole('row', { name: 'Magic Kingdom · entrada Disney', exact: true })).toBeVisible()
+
+  await page.goto(reserva)
+  await page.getByRole('button', { name: 'Pasala a opción' }).click()
+  await expect(page.getByRole('button', { name: 'Reservá' })).toBeVisible()
+  await page.goto(`${viaje}/dias`)
+
+  // otro plan no la ofrece: solo están las reservadas
+  await abrirHoja(page, page.getByRole('row', { name: 'Epcot', exact: true }))
+  await expect(select.locator('option')).toHaveText(['Ninguna'])
+  await page.keyboard.press('Escape')
+
+  // el suyo la conserva (el vínculo se guarda aunque no se muestre) y guardar otro cambio no lo desvincula
+  await page.getByRole('row', { name: 'Magic Kingdom', exact: true }).click()
+  await expect(select.locator('option:checked')).toHaveText('Disney (Entradas a parque)')
+  await hoja.getByLabel('Título').fill('Magic Kingdom de noche')
+  await hoja.getByRole('button', { name: 'Guardá los cambios' }).click()
+  await expect(hoja).toBeHidden()
+  await page.reload()
+  await abrirHoja(page, page.getByRole('row', { name: 'Magic Kingdom de noche', exact: true }))
+  await expect(select.locator('option:checked')).toHaveText('Disney (Entradas a parque)')
+})
+
+test('dos planes movidos al mismo día: el segundo aviso dura sus 9 segundos', async ({ page }) => {
+  await viajeNuevo(page)
+  await agregarPlan(page, 'vie 10 de sep', 'Shopping')
+  await agregarPlan(page, 'vie 10 de sep', 'Cena')
+  const aviso = page.getByRole('status')
+  const mover = async (titulo: string) => {
+    await page.locator('#d-2027-09-10').getByRole('row', { name: titulo, exact: true }).dragTo(page.locator('#d-2027-09-11').getByRole('grid'))
+    await expect(page.locator('#d-2027-09-11').getByRole('row', { name: titulo, exact: true })).toBeVisible()
+    await expect(aviso).toHaveText('Plan movido al sáb 11 de sep.Deshacer')
+    // con el puntero encima, el aviso no se iría y el test no probaría nada
+    expect(await aviso.evaluate((e) => e.matches(':hover'))).toBe(false)
+  }
+  await mover('Shopping')
+  // esperas medidas, con 2s de margen a cada lado: la cuenta del primero termina antes de t0+9s y la del segundo, después de t0+14s
+  const t0 = Date.now()
+  await page.waitForTimeout(5000)
+  await mover('Cena')
+  await page.waitForTimeout(Math.max(0, t0 + 11000 - Date.now()))
+  await expect(aviso).toHaveText('Plan movido al sáb 11 de sep.Deshacer', { timeout: 1000 })
 })
 
 test('arrastrar con el teclado', async ({ page }) => {
