@@ -70,6 +70,32 @@ test('Hoy, Días, el detalle y un adjunto se abren sin conexión', async ({ page
   await expect(page.getByRole('link', { name: 'Hoy' })).toBeVisible()
 })
 
+test('con señal que no contesta, tocar una pestaña abre la copia en un tiempo acotado', async ({ page, context }) => {
+  const v = await viajeConRiu(page)
+  await page.evaluate((k) => localStorage.removeItem(k), 'talon-guardado')
+  await page.goto(`${v.viaje}/hoy`)
+  await expect(page.getByText(/^Guardado en este teléfono: hoy a las/)).toBeVisible({ timeout: 30_000 })
+  await page.evaluate(() => navigator.serviceWorker.ready)
+  if (!(await page.evaluate(() => !!navigator.serviceWorker.controller))) await page.reload()
+
+  // lie-fi: los pedidos RSC nunca contestan (el handler no llama a nada) y lo demás no llega
+  await context.route('**/*', (r) => (r.request().headers()['rsc'] === '1' ? undefined : r.abort('internetdisconnected')))
+  await page.getByRole('navigation', { name: 'Secciones del viaje' }).getByRole('link', { name: 'Días' }).click()
+  await expect(page).toHaveURL(`${v.viaje}/dias`, { timeout: 15_000 })
+  await expect(page.getByText('Viaje a Miami')).toBeVisible({ timeout: 15_000 })
+})
+
+test('si una página no se pudo guardar, no dice que está guardado', async ({ page, context }) => {
+  const v = await viajeConRiu(page)
+  await context.route(`**${v.viaje}/dias`, (r) => r.abort())
+  await page.evaluate((k) => localStorage.removeItem(k), 'talon-guardado')
+  await page.goto(`${v.viaje}/hoy`)
+  // los archivos son lo último de la lista: cuando aparece esto, el guardado terminó
+  await expect(page.getByText('Guardado en el teléfono: se abre sin conexión')).toBeVisible({ timeout: 30_000 })
+  await expect(page.getByText('Todavía no se guardó en este teléfono.')).toBeVisible()
+  expect(await page.evaluate(() => localStorage.getItem('talon-guardado'))).toBeNull()
+})
+
 test('Salí de tu cuenta borra lo guardado', async ({ page }) => {
   const v = await viajeConRiu(page)
   await page.evaluate((k) => localStorage.removeItem(k), 'talon-guardado')

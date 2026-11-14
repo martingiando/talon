@@ -22,8 +22,10 @@ function Mapa({ donde }: { donde: string }) {
 
 /** Lo que hay que mostrar en la puerta: el código bien grande, a nombre de quién y los vouchers. */
 function BloqueAMano({ aMano, viajeId }: { aMano: AMano; viajeId: string }) {
-  const archivos = aMano.adjuntos.map((a) => archivoDe(viajeId, a.id))
-  const guardados = useGuardados(archivos) // null mientras mira la caché: no se dice nada
+  // lo que tiene que estar guardado para abrirlo: la imagen se ve acá; el PDF abre su página, que muestra el archivo
+  const necesita = aMano.adjuntos.map((a) => (a.imagen ? [archivoDe(viajeId, a.id)] : [paginaAdjunto(viajeId, a.id), archivoDe(viajeId, a.id)]))
+  const guardados = useGuardados(necesita.flat()) // null mientras mira la caché: no se dice nada
+  const guardado = necesita.map((us) => !!guardados && us.every((u) => guardados.has(u)))
   return (
     <div className="amano">
       {aMano.codigo && <p className="conf"><span className="lbl">Confirmación</span><span className="code">{aMano.codigo}</span></p>}
@@ -32,12 +34,12 @@ function BloqueAMano({ aMano, viajeId }: { aMano: AMano; viajeId: string }) {
         <div key={a.id} className="amano-adj">
           {a.imagen
             // eslint-disable-next-line @next/next/no-img-element
-            ? <img src={archivos[i]} alt={a.nombre} />
+            ? <img src={archivoDe(viajeId, a.id)} alt={a.nombre} />
             : <Link className="btn" href={paginaAdjunto(viajeId, a.id)}>Abrí {a.nombre}</Link>}
-          {guardados && !guardados.has(archivos[i]) && <span className="sm mute">Este archivo necesita conexión</span>}
+          {guardados && !guardado[i] && <span className="sm mute">Este archivo necesita conexión</span>}
         </div>
       ))}
-      {guardados && archivos.some((u) => guardados.has(u)) && <p className="sm mute">Guardado en el teléfono: se abre sin conexión</p>}
+      {guardado.some(Boolean) && <p className="sm mute">Guardado en el teléfono: se abre sin conexión</p>}
     </div>
   )
 }
