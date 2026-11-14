@@ -1,23 +1,31 @@
 'use client'
 
 import { useRouter } from 'next/navigation'
-import { useEffect, useRef, useState, type CSSProperties } from 'react'
+import { startTransition, useEffect, useOptimistic, useRef, useState, type CSSProperties } from 'react'
 import { flushSync } from 'react-dom'
 import { RouterProvider } from 'react-aria-components'
 import { Button, GridList, GridListItem } from 'react-aria-components/GridList'
 import { I18nProvider } from 'react-aria-components/I18nProvider'
+import { isTextDropItem, useDragAndDrop, type DropItem, type ItemDropTarget } from 'react-aria-components/useDragAndDrop'
 import { Aviso } from '@/components/Aviso'
-import { minutos, ordenAlFinal, type Dia, type PlanVista } from '@/lib/dias/armar'
+import { minutos, ordenAlFinal, ordenEntre, type Dia, type Item, type PlanVista } from '@/lib/dias/armar'
 import { parsearRenglon } from '@/lib/dias/renglon'
 import { diaCorto, juntas, rango } from '@/lib/fechas'
 import { nuevoId } from '@/lib/id'
 import { enLista } from '@/lib/resumen'
-import { crearPlan } from './acciones'
+import { crearPlan, moverPlan } from './acciones'
 import { HojaPlan, type Cierre, type ReservaOpcion } from './HojaPlan'
 
 type Nuevo = { id: string; dia: string; hora: string | null; titulo: string; orden: number }
 /** Un renglón de la carga rápida que todavía no volvió del servidor (o que no se guardó). */
 type Pendiente = Nuevo & { fallo: boolean }
+type Fila = Item | { tipo: 'pendiente'; p: Pendiente; clave: number }
+/** Un plan soltado en otro lugar, mientras moverPlan no vuelve. */
+type Mov = { id: string; dia: string; orden: number }
+
+const MOVER = 'No pudimos mover el plan. Probá de nuevo.'
+const idDe = (f: Fila) => (f.tipo === 'evento' ? f.evento.clave : f.tipo === 'plan' ? f.plan.id : f.p.id)
+const soltado = async (items: DropItem[]) => items.find(isTextDropItem)?.getText('talon/plan')
 
 // el espacio va en el DOM: sin él, el lector de pantalla y el texto copiado dicen "09:30Desayuno"
 const Hora = ({ h }: { h: string | null }) => (h ? <><span className="t">{h}</span>{' '}</> : null)
@@ -56,15 +64,35 @@ function Carga({ fecha, onNuevo }: { fecha: string; onNuevo: (hora: string | nul
   )
 }
 
-function VistaDia({ dia, color, pendientes, base, onAbrir, onNuevo, onReintentar, onSacar }: {
-  dia: Dia; color: string | undefined; pendientes: Pendiente[]; base: string; onAbrir: (p: PlanVista) => void
+function VistaDia({ dia, color, pendientes, base, rearme, onAbrir, onNuevo, onReintentar, onSacar, onSoltar }: {
+  dia: Dia; color: string | undefined; pendientes: Pendiente[]; base: string; rearme: number; onAbrir: (p: PlanVista) => void
   onNuevo: (hora: string | null, titulo: string) => void; onReintentar: (p: Pendiente) => void; onSacar: (id: string) => void
+  /** Sin él (fuera de las fechas) el día solo sirve para sacar planes: no tiene una fecha del viaje donde soltarlos. */
+  onSoltar?: (id: string, orden: number) => void
 }) {
   const [sem, num, , mes] = diaCorto(dia.fecha).split(' ')
   // sort estable: lo del servidor ya viene ordenado y en un empate queda antes que el pendiente
-  const filas = [...dia.items, ...pendientes.map((p) => ({ tipo: 'pendiente' as const, p, clave: claveDe(p) }))]
+  const filas: Fila[] = [...dia.items, ...pendientes.map((p) => ({ tipo: 'pendiente' as const, p, clave: claveDe(p) }))]
     .sort((a, b) => a.clave - b.clave)
   const clase = ['day', !filas.length && 'empty', !dia.dentro && 'fuera'].filter(Boolean).join(' ')
+  // un plan sin hora cae entre sus vecinos del hueco, sin contarse a sí mismo
+  const ordenEn = ({ key, dropPosition }: ItemDropTarget, id: string) => {
+    const i = filas.findIndex((f) => idDe(f) === key) + (dropPosition === 'after' ? 1 : 0)
+    const vecino = (xs: Fila[]) => xs.find((f) => idDe(f) !== id)?.clave ?? null
+    return ordenEntre(vecino(filas.slice(0, i).reverse()), vecino(filas.slice(i)))
+  }
+  // solo un plan guardado lleva 'talon/plan', el único tipo que aceptan los días: lo demás se arrastra pero no cae en ningún lado
+  const { dragAndDropHooks } = useDragAndDrop({
+    getItems: (keys) => filas.filter((f) => keys.has(idDe(f))).map((f): Record<string, string> =>
+      f.tipo === 'plan' ? { 'talon/plan': f.plan.id, 'text/plain': f.plan.titulo } : { 'text/plain': f.tipo === 'evento' ? f.evento.texto : f.p.titulo }),
+    acceptedDragTypes: ['talon/plan'],
+    getDropOperation: () => 'move',
+    ...(onSoltar && {
+      onReorder: (e) => { const id = String([...e.keys][0]); onSoltar(id, ordenEn(e.target, id)) },
+      onInsert: async (e) => { const id = await soltado(e.items); if (id) onSoltar(id, ordenEn(e.target, id)) },
+      onRootDrop: async (e) => { const id = await soltado(e.items); if (id) onSoltar(id, ordenAlFinal(dia, id)) },
+    }),
+  })
 
   return (
     <article className={clase} id={`d-${dia.fecha}`} style={color ? ({ '--c': color } as CSSProperties) : undefined}>
@@ -73,7 +101,7 @@ function VistaDia({ dia, color, pendientes, base, onAbrir, onNuevo, onReintentar
       </div>
       <div className="body">
         {dia.dentro && <span className="city">{dia.ciudad ?? 'Sin alojamiento'}</span>}
-        <GridList aria-label={diaCorto(dia.fecha)} renderEmptyState={() => <span className="mute">Día libre</span>}>
+        <GridList key={rearme} aria-label={diaCorto(dia.fecha)} dragAndDropHooks={dragAndDropHooks} renderEmptyState={() => <span className="mute">Día libre</span>}>
           {filas.map((f) => {
             if (f.tipo === 'evento') {
               const e = f.evento
@@ -90,6 +118,9 @@ function VistaDia({ dia, color, pendientes, base, onAbrir, onNuevo, onReintentar
               return (
                 <GridListItem key={p.id} id={p.id} data-plan={p.id} textValue={frase(p.hora, p.titulo, via && `· ${via}`)} onAction={() => onAbrir(p)}>
                   <span><Hora h={p.hora} />{p.titulo}{via && <span className="via"> · {via}</span>}</span>
+                  <Button slot="drag" className="agarre" aria-label={`Mové ${p.titulo}`}>
+                    <svg className="ico" viewBox="0 0 16 16" aria-hidden="true"><path d="M6 4h0M10 4h0M6 8h0M10 8h0M6 12h0M10 12h0" /></svg>
+                  </Button>
                 </GridListItem>
               )
             }
@@ -135,10 +166,24 @@ export function Dias({ viajeId, viaje, dias, fuera, ciudades, colores, reservas 
   // el plan que abrió la hoja (o que se borró) y dónde tiene que quedar el foco; el efecto lo busca hasta que aparece
   const [volver, setVolver] = useState<{ id: string; desde: string; hacia: string | null } | null>(null)
   const ultimo = useRef<PlanVista | null>(null)
+  // el plan soltado se ve donde cayó mientras dura la transición de moverPlan; al terminar mandan las props del servidor
+  const [movidos, mover] = useOptimistic<Mov[], Mov>([], (ms, m) => [...ms.filter((x) => x.id !== m.id), m])
+  // si el movimiento falla, las listas se rearman: React Aria le daría el foco a la fila vecina de donde cayó el plan
+  const [rearme, setRearme] = useState(0)
+  const planes = new Map([...dias, ...fuera].flatMap((d) => d.items.flatMap((i) => (i.tipo === 'plan' ? [[i.plan.id, i.plan] as const] : []))))
   // un pendiente se va cuando su id llega en los planes del servidor (si se fuera antes, parpadearía)
-  const guardados = new Set([...dias, ...fuera].flatMap((d) => d.items.flatMap((i) => (i.tipo === 'plan' ? [i.plan.id] : []))))
-  const vivos = pendientes.filter((p) => !guardados.has(p.id))
+  const vivos = pendientes.filter((p) => !planes.has(p.id))
   if (vivos.length < pendientes.length) setPendientes(vivos)
+  const ahora = (id: string) => { const p = planes.get(id); return p && { ...p, ...movidos.find((m) => m.id === id) } }
+  const enVista = (ds: Dia[]) => ds.map((d) => ({
+    ...d,
+    items: [
+      ...d.items.filter((i) => i.tipo !== 'plan' || !movidos.some((m) => m.id === i.plan.id)),
+      ...movidos.flatMap((m) => { const plan = ahora(m.id); return plan?.dia === d.fecha ? [{ tipo: 'plan' as const, plan, clave: claveDe(plan) }] : [] }),
+    ].sort((a, b) => a.clave - b.clave),
+  }))
+  const verDias = enVista(dias)
+  const verFuera = enVista(fuera).filter((d) => d.items.length)
 
   const marcar = (id: string, fallo: boolean) => setPendientes((ps) => ps.map((x) => (x.id === id ? { ...x, fallo } : x)))
   const guardar = async (p: Nuevo) => {
@@ -154,6 +199,27 @@ export function Dias({ viajeId, viaje, dias, fuera, ciudades, colores, reservas 
   }
   const reintentar = ({ fallo: _, ...p }: Pendiente) => { marcar(p.id, false); guardar(p) }
   const sacar = (id: string) => setPendientes((ps) => ps.filter((x) => x.id !== id))
+  const soltar = (dia: string) => (id: string, orden: number) => {
+    const p = ahora(id)
+    if (!p || (p.hora && p.dia === dia)) return // con hora, el lugar dentro del día lo da la hora
+    const m = { id, dia, orden: p.hora ? p.orden : orden }
+    startTransition(async () => {
+      mover(m)
+      const r = await moverPlan(viajeId, id, dia, m.orden).catch(() => null) // sin red, la acción rechaza
+      if (!r?.ok) {
+        setRearme((n) => n + 1)
+        setVolver({ id, desde: dia, hacia: p.dia }) // vuelve a su lugar, y el foco con él
+        setAviso({ texto: MOVER })
+      } else if (dia !== p.dia) setAviso({
+        texto: `Plan movido al ${diaCorto(dia)}.`,
+        deshacer: async () => {
+          const b = await moverPlan(viajeId, id, p.dia, p.orden)
+          if (!b.ok) return setAviso({ texto: MOVER })
+          setVolver({ id, desde: dia, hacia: p.dia })
+        },
+      })
+    })
+  }
 
   const abrir = (p: PlanVista) => { ultimo.current = p; setHoja(p) }
   const cerrar = (c?: Cierre) => {
@@ -203,8 +269,9 @@ export function Dias({ viajeId, viaje, dias, fuera, ciudades, colores, reservas 
   // grilla semanal: columna del primer día (lunes = 1); el encabezado ocupa las de antes, o la fila entera si arranca un lunes
   const col = dias.length ? ((new Date(`${dias[0].fecha}T00:00:00Z`).getUTCDay() + 6) % 7) + 1 : 1
   const vista = (d: Dia) => (
-    <VistaDia key={d.fecha} dia={d} color={d.ciudad ? colores[d.ciudad] : undefined} base={base} onAbrir={abrir}
-      pendientes={vivos.filter((p) => p.dia === d.fecha)} onNuevo={agregar(d)} onReintentar={reintentar} onSacar={sacar} />
+    <VistaDia key={d.fecha} dia={d} color={d.ciudad ? colores[d.ciudad] : undefined} base={base} rearme={rearme} onAbrir={abrir}
+      pendientes={vivos.filter((p) => p.dia === d.fecha)} onNuevo={agregar(d)} onReintentar={reintentar} onSacar={sacar}
+      onSoltar={d.dentro ? soltar(d.fecha) : undefined} />
   )
 
   return (
@@ -215,12 +282,12 @@ export function Dias({ viajeId, viaje, dias, fuera, ciudades, colores, reservas 
             <h2 tabIndex={-1}>{rango(viaje.inicio, viaje.fin)}</h2>
             <p className="mute sm">{frase}</p>
           </div>
-          {dias.map(vista)}
+          {verDias.map(vista)}
         </div>
-        {fuera.length > 0 && (
+        {verFuera.length > 0 && (
           <>
             <div className="sec"><h2>Fuera de las fechas del viaje</h2></div>
-            <div className="days">{fuera.map(vista)}</div>
+            <div className="days">{verFuera.map(vista)}</div>
           </>
         )}
       </RouterProvider>

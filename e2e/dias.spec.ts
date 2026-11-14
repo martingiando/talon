@@ -32,6 +32,15 @@ async function cortarProxima(page: Page, llega = false) {
   await page.route('**/*', cortar)
 }
 
+/** Carga un plan con la carga rápida de ese día ('vie 10 de sep') y cierra el campo. */
+async function agregarPlan(page: Page, dia: string, texto: string) {
+  await page.getByRole('button', { name: `Agregá un plan el ${dia}` }).click()
+  await page.keyboard.type(texto)
+  await page.keyboard.press('Enter')
+  await expect(page.locator('[aria-busy]')).toHaveCount(0)
+  await page.keyboard.press('Escape')
+}
+
 test('carga rápida: tres renglones seguidos quedan guardados una sola vez', async ({ page }) => {
   await viajeNuevo(page, true)
   await expect(page).toHaveTitle('Días · Orlando + Miami · Talón')
@@ -325,4 +334,89 @@ test('borrar un solo segmento de la hora deja el plan sin hora', async ({ page }
   await hoja.getByRole('button', { name: 'Guardá los cambios' }).click()
   await expect(hoja).toBeHidden()
   await expect(page.getByRole('row', { name: 'Desayuno', exact: true })).toBeVisible()
+})
+
+test('arrastrar con el mouse', async ({ page }) => {
+  await viajeNuevo(page)
+  await agregarPlan(page, 'vie 10 de sep', 'Shopping')
+  await agregarPlan(page, 'sáb 11 de sep', 'Outlet')
+  await agregarPlan(page, 'sáb 11 de sep', 'Cena')
+  const d10 = page.locator('#d-2027-09-10')
+  const d11 = page.locator('#d-2027-09-11')
+  const shopping = (dia: typeof d10) => dia.getByRole('row', { name: 'Shopping', exact: true })
+  const abajo = { x: 20, y: 38 } // mitad de abajo de la fila de 44px: cae después de ella
+
+  // al otro día, entre Outlet y Cena
+  await shopping(d10).dragTo(d11.getByRole('row', { name: 'Outlet', exact: true }), { targetPosition: abajo })
+  await expect(d11.getByRole('row')).toHaveText(['Outlet', 'Shopping', 'Cena'])
+  await expect(d10.getByRole('row', { name: 'Shopping' })).toHaveCount(0)
+  await expect(page.getByRole('status')).toHaveText('Plan movido al sáb 11 de sep.Deshacer')
+  await expect(page.getByRole('dialog', { name: 'Editá el plan' })).toBeHidden() // arrastrar no abre la hoja
+  await expect(shopping(d11)).toBeFocused()
+
+  await page.getByRole('status').getByRole('button', { name: 'Deshacer' }).click()
+  await expect(shopping(d10)).toBeVisible()
+  await expect(d11.getByRole('row')).toHaveText(['Outlet', 'Cena'])
+  await expect(shopping(d10)).toBeFocused()
+
+  // si no se guarda, vuelve a su lugar y se avisa
+  await cortarProxima(page)
+  await shopping(d10).dragTo(d11.getByRole('grid'))
+  await expect(page.getByRole('status')).toHaveText('No pudimos mover el plan. Probá de nuevo.')
+  await expect(shopping(d10)).toBeVisible()
+  await expect(d11.getByRole('row')).toHaveText(['Outlet', 'Cena'])
+  await expect(shopping(d10)).toBeFocused()
+
+  // dentro del día se reordena, sin aviso de día
+  await d11.getByRole('row', { name: 'Cena', exact: true }).dragTo(d11.getByRole('row', { name: 'Outlet', exact: true }), { targetPosition: { x: 20, y: 6 } })
+  await expect(d11.getByRole('row')).toHaveText(['Cena', 'Outlet'])
+  await page.reload()
+  await expect(d11.getByRole('row')).toHaveText(['Cena', 'Outlet'])
+  await expect(d10.getByRole('row')).toHaveText(['Shopping'])
+})
+
+test('arrastrar con el teclado', async ({ page }) => {
+  await viajeNuevo(page)
+  await agregarPlan(page, 'vie 10 de sep', 'Shopping')
+  const agarre = page.getByRole('button', { name: 'Mové Shopping' })
+  await agarre.focus()
+  await page.keyboard.press('Enter')
+  // la guía de React Aria: el arrastre arranca en la lista del plan (el foco pasa a dónde cae), Tab va a la
+  // siguiente lista que lo acepta y Enter lo suelta
+  await expect(agarre).not.toBeFocused()
+  await expect(page.locator('#d-2027-09-10 :focus')).toHaveCount(1)
+  await page.keyboard.press('Tab')
+  await expect(page.locator('#d-2027-09-11 :focus')).toHaveCount(1)
+  await page.keyboard.press('Enter')
+  const fila = page.locator('#d-2027-09-11').getByRole('row', { name: 'Shopping', exact: true })
+  await expect(fila).toBeFocused()
+  await expect(page.getByRole('status')).toHaveText('Plan movido al sáb 11 de sep.Deshacer')
+
+  await page.reload()
+  await expect(fila).toBeVisible()
+  await expect(page.locator('#d-2027-09-10').getByRole('row', { name: 'Shopping' })).toHaveCount(0)
+})
+
+test('un evento no se mueve', async ({ page }) => {
+  await viajeNuevo(page, true)
+  const checkin = page.locator('#d-2027-09-14').getByRole('row', { name: /Check-in Hotel RIU/ })
+  await checkin.dragTo(page.getByRole('grid', { name: 'mié 15 de sep' }))
+  await expect(page.locator('#d-2027-09-15')).toContainText('Día libre')
+  await expect(checkin).toBeVisible()
+  await expect(page).toHaveURL(/\/dias$/)
+  await expect(page.getByRole('button', { name: /^Mové/ })).toHaveCount(0) // los eventos no tienen agarre
+})
+
+test.describe('en el celu', () => {
+  test.use({ hasTouch: true, isMobile: true, viewport: { width: 390, height: 844 } })
+
+  test('en el celu tocar un plan abre la hoja', async ({ page }) => {
+    await viajeNuevo(page)
+    await agregarPlan(page, 'sáb 4 de sep', 'Museo')
+    const fila = page.getByRole('row', { name: 'Museo', exact: true })
+    // el arrastre táctil es con pulsación larga: la fila deja scrollear
+    expect(await fila.evaluate((e) => getComputedStyle(e).touchAction)).not.toBe('none')
+    await fila.tap()
+    await expect(page.getByRole('dialog', { name: 'Editá el plan' })).toBeVisible()
+  })
 })
