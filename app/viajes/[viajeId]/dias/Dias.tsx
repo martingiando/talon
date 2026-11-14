@@ -1,18 +1,19 @@
 'use client'
 
 import { useRouter } from 'next/navigation'
-import { useRef, useState, type CSSProperties } from 'react'
+import { useEffect, useRef, useState, type CSSProperties } from 'react'
 import { flushSync } from 'react-dom'
 import { RouterProvider } from 'react-aria-components'
 import { Button, GridList, GridListItem } from 'react-aria-components/GridList'
 import { I18nProvider } from 'react-aria-components/I18nProvider'
-import { minutos, ordenAlFinal, type Dia } from '@/lib/dias/armar'
+import { Aviso } from '@/components/Aviso'
+import { minutos, ordenAlFinal, type Dia, type PlanVista } from '@/lib/dias/armar'
 import { parsearRenglon } from '@/lib/dias/renglon'
 import { diaCorto, juntas, rango } from '@/lib/fechas'
 import { nuevoId } from '@/lib/id'
 import { enLista } from '@/lib/resumen'
-import type { ReservaRow } from '@/lib/supabase/filas'
 import { crearPlan } from './acciones'
+import { HojaPlan, type Cierre, type ReservaOpcion } from './HojaPlan'
 
 type Nuevo = { id: string; dia: string; hora: string | null; titulo: string; orden: number }
 /** Un renglón de la carga rápida que todavía no volvió del servidor (o que no se guardó). */
@@ -55,8 +56,8 @@ function Carga({ fecha, onNuevo }: { fecha: string; onNuevo: (hora: string | nul
   )
 }
 
-function VistaDia({ dia, color, pendientes, base, onNuevo, onReintentar, onSacar }: {
-  dia: Dia; color: string | undefined; pendientes: Pendiente[]; base: string
+function VistaDia({ dia, color, pendientes, base, onAbrir, onNuevo, onReintentar, onSacar }: {
+  dia: Dia; color: string | undefined; pendientes: Pendiente[]; base: string; onAbrir: (p: PlanVista) => void
   onNuevo: (hora: string | null, titulo: string) => void; onReintentar: (p: Pendiente) => void; onSacar: (id: string) => void
 }) {
   const [sem, num, , mes] = diaCorto(dia.fecha).split(' ')
@@ -87,7 +88,7 @@ function VistaDia({ dia, color, pendientes, base, onNuevo, onReintentar, onSacar
               const p = f.plan
               const via = juntas([p.lugar, p.vinculo].filter((x): x is string => !!x))
               return (
-                <GridListItem key={p.id} id={p.id} textValue={frase(p.hora, p.titulo, via && `· ${via}`)}>
+                <GridListItem key={p.id} id={p.id} data-plan={p.id} textValue={frase(p.hora, p.titulo, via && `· ${via}`)} onAction={() => onAbrir(p)}>
                   <span><Hora h={p.hora} />{p.titulo}{via && <span className="via"> · {via}</span>}</span>
                 </GridListItem>
               )
@@ -117,18 +118,23 @@ function VistaDia({ dia, color, pendientes, base, onNuevo, onReintentar, onSacar
   )
 }
 
-export function Dias({ viajeId, viaje, dias, fuera, ciudades, colores }: {
+export function Dias({ viajeId, viaje, dias, fuera, ciudades, colores, reservas }: {
   viajeId: string
   viaje: { inicio: string; fin: string }
   dias: Dia[]
   fuera: Dia[]
   ciudades: { ciudad: string; dias: number }[]
   colores: Record<string, string>
-  reservas: ReservaRow[] // las usa la hoja del plan
+  reservas: ReservaOpcion[]
 }) {
   const router = useRouter()
   const base = `/viajes/${viajeId}`
   const [pendientes, setPendientes] = useState<Pendiente[]>([])
+  const [hoja, setHoja] = useState<PlanVista | null>(null)
+  const [aviso, setAviso] = useState<{ texto: string; deshacer?: () => Promise<void> } | null>(null)
+  // el plan que abrió la hoja (o que se borró) y dónde tiene que quedar el foco; el efecto lo busca hasta que aparece
+  const [volver, setVolver] = useState<{ id: string; desde: string; hacia: string | null } | null>(null)
+  const ultimo = useRef<PlanVista | null>(null)
   // un pendiente se va cuando su id llega en los planes del servidor (si se fuera antes, parpadearía)
   const guardados = new Set([...dias, ...fuera].flatMap((d) => d.items.flatMap((i) => (i.tipo === 'plan' ? [i.plan.id] : []))))
   const vivos = pendientes.filter((p) => !guardados.has(p.id))
@@ -149,6 +155,37 @@ export function Dias({ viajeId, viaje, dias, fuera, ciudades, colores }: {
   const reintentar = ({ fallo: _, ...p }: Pendiente) => { marcar(p.id, false); guardar(p) }
   const sacar = (id: string) => setPendientes((ps) => ps.filter((x) => x.id !== id))
 
+  const abrir = (p: PlanVista) => { ultimo.current = p; setHoja(p) }
+  const cerrar = (c?: Cierre) => {
+    setHoja(null)
+    if (ultimo.current) setVolver({ id: ultimo.current.id, desde: ultimo.current.dia, hacia: c ? c.hacia : ultimo.current.dia })
+  }
+  const avisar = (texto: string, deshacer?: () => Promise<void>) => setAviso({
+    texto,
+    deshacer: deshacer && (async () => {
+      await deshacer()
+      if (ultimo.current) setVolver({ id: ultimo.current.id, desde: ultimo.current.dia, hacia: ultimo.current.dia })
+    }),
+  })
+  // un plan se remonta al cambiar de día: el foco se busca por id en el día donde quedó, y si el servidor todavía no lo trajo, se espera a que aparezca
+  useEffect(() => {
+    if (!volver || hoja) return
+    const ir = () => {
+      const dia = document.getElementById(`d-${volver.hacia ?? volver.desde}`)
+      const destino = volver.hacia
+        ? dia?.querySelector<HTMLElement>(`[data-plan="${volver.id}"]`)
+        : dia?.querySelector<HTMLElement>('.carga input, .add') // se borró: al "Agregá un plan" de su día
+      if (!destino) return false
+      destino.focus()
+      setVolver(null)
+      return true
+    }
+    if (ir()) return
+    const mo = new MutationObserver(() => { if (ir()) mo.disconnect() })
+    mo.observe(document.body, { childList: true, subtree: true })
+    return () => mo.disconnect()
+  }, [volver, hoja])
+
   const n = dias.length === 1 ? '1 día' : `${dias.length} días`
   const frase = ciudades.length
     ? `${n}: ${enLista(ciudades.map((c) => `${c.dias} en ${c.ciudad}`))}. La ciudad de cada día sale de dónde duermen esa noche.`
@@ -156,7 +193,7 @@ export function Dias({ viajeId, viaje, dias, fuera, ciudades, colores }: {
   // grilla semanal: columna del primer día (lunes = 1); el encabezado ocupa las de antes, o la fila entera si arranca un lunes
   const col = dias.length ? ((new Date(`${dias[0].fecha}T00:00:00Z`).getUTCDay() + 6) % 7) + 1 : 1
   const vista = (d: Dia) => (
-    <VistaDia key={d.fecha} dia={d} color={d.ciudad ? colores[d.ciudad] : undefined} base={base}
+    <VistaDia key={d.fecha} dia={d} color={d.ciudad ? colores[d.ciudad] : undefined} base={base} onAbrir={abrir}
       pendientes={vivos.filter((p) => p.dia === d.fecha)} onNuevo={agregar(d)} onReintentar={reintentar} onSacar={sacar} />
   )
 
@@ -177,6 +214,8 @@ export function Dias({ viajeId, viaje, dias, fuera, ciudades, colores }: {
           </>
         )}
       </RouterProvider>
+      <HojaPlan plan={hoja} dias={dias} fuera={fuera} reservas={reservas} viaje={viaje} abierta={!!hoja} onCerrar={cerrar} alAvisar={avisar} />
+      {aviso && <Aviso texto={aviso.texto} deshacer={aviso.deshacer} onCerrar={() => setAviso(null)} />}
     </I18nProvider>
   )
 }

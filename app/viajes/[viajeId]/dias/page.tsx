@@ -24,11 +24,16 @@ export default async function PaginaDias({ params }: { params: Promise<{ viajeId
   // mismo orden que el Resumen (las noches en orden), así cada ciudad tiene el mismo color en las dos pantallas
   const colores = Object.fromEntries(coloresDeCiudad(nochesDelViaje(viaje, reservas ?? []).map((n) => n.ciudad)))
 
+  const titulos = new Map((reservas ?? []).map((r) => [r.id, r.titulo]))
+  const opciones = (reservas ?? []).filter((r) => r.estado === 'reservada').map((r) => ({
+    id: r.id, titulo: r.titulo, tipo: r.tipo, inicio: r.inicio, fin: r.fin, paquete: (r.incluida_en && titulos.get(r.incluida_en)) || null,
+  }))
+
   return (
     <>
       <h1 className="vh">Días</h1>
       <Dias viajeId={viajeId} viaje={{ inicio: viaje.inicio, fin: viaje.fin }} dias={dias} fuera={fuera}
-        ciudades={ciudades} colores={colores} reservas={reservas ?? []} />
+        ciudades={ciudades} colores={colores} reservas={opciones} />
     </>
   )
 }

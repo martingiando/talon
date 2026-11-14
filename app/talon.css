@@ -212,6 +212,7 @@ dialog.sheet[open]{animation:up .32s var(--ease)}
 .x{width:44px;height:44px;margin-right:-10px;border:0;background:none;border-radius:var(--r);display:grid;place-items:center;cursor:pointer}
 .x .ico{width:18px;height:18px;stroke-width:2}
 .pair{display:grid;grid-template-columns:minmax(0,1fr) 112px;gap:12px}
+.pair.hd{grid-template-columns:112px minmax(0,1fr)} /* hora (angosta) y día */
 .pair.dos{grid-template-columns:minmax(0,1fr)}
 @media (min-width:480px){ .pair.dos{grid-template-columns:repeat(2,minmax(0,1fr))} }
 .pair.who{grid-template-columns:minmax(0,1fr) auto}

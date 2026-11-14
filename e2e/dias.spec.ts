@@ -179,3 +179,95 @@ test('pestañas', async ({ page }) => {
     if (i) expect(c.left).toBeGreaterThanOrEqual(cajas[i - 1].right)
   }
 })
+
+test('la hoja edita, vincula, mueve y borra con deshacer', async ({ page }) => {
+  const viaje = await viajeNuevo(page)
+  await page.goto(`${viaje}/reservas/nueva`)
+  await page.getByRole('link', { name: 'Entradas a parque' }).click()
+  await page.getByLabel('Nombre').fill('Disney')
+  await page.getByLabel('Ya está reservada').check()
+  await ponerFecha(page, 'Desde', '2027-09-06')
+  await ponerFecha(page, 'Hasta', '2027-09-10')
+  await page.getByRole('button', { name: 'Guardá la reserva' }).click()
+  await expect(page.getByRole('heading', { name: 'Disney' })).toBeVisible()
+  await page.goto(`${viaje}/dias`)
+  for (const [dia, texto] of [['mar 7', 'Magic Kingdom'], ['jue 9', 'Hollywood Studios']]) {
+    await page.getByRole('button', { name: `Agregá un plan el ${dia} de sep` }).click()
+    await page.keyboard.type(texto)
+    await page.keyboard.press('Enter')
+    await expect(page.locator('[aria-busy]')).toHaveCount(0)
+    await page.keyboard.press('Escape')
+  }
+  const d7 = page.locator('#d-2027-09-07')
+  const d9 = page.locator('#d-2027-09-09')
+
+  await d7.getByRole('row', { name: 'Magic Kingdom', exact: true }).click()
+  const hoja = page.getByRole('dialog', { name: 'Editá el plan' })
+  await expect(hoja).toBeVisible()
+  await hoja.getByLabel('De qué reserva es (opcional)').selectOption({ label: 'Disney (Entradas a parque)' })
+  await hoja.getByRole('group', { name: 'Hora (opcional)' }).getByRole('spinbutton').first().click()
+  await page.keyboard.type('0900')
+  await hoja.getByRole('button', { name: 'Guardá los cambios' }).click()
+  await expect(hoja).toBeHidden()
+  await expect(page.getByRole('status')).toHaveText('Plan guardado: Magic Kingdom.')
+  await expect(d7.getByRole('row', { name: '09:00 Magic Kingdom · entrada Disney', exact: true })).toBeVisible()
+  await expect(d7.getByRole('row', { name: '09:00 Magic Kingdom · entrada Disney', exact: true })).toBeFocused()
+
+  await d9.getByRole('row', { name: 'Hollywood Studios', exact: true }).click()
+  await hoja.getByLabel('De qué reserva es (opcional)').selectOption({ label: 'Disney (Entradas a parque)' })
+  await hoja.getByRole('button', { name: 'Guardá los cambios' }).click()
+  await expect(d7.getByRole('row', { name: '09:00 Magic Kingdom · entrada Disney, día 1', exact: true })).toBeVisible()
+  await expect(d9.getByRole('row', { name: 'Hollywood Studios · entrada Disney, día 2', exact: true })).toBeVisible()
+
+  // mover al 8: el día elegido cambia
+  await d9.getByRole('row', { name: /Hollywood Studios/ }).click()
+  await ponerFecha(page, 'Día', '2027-09-08')
+  await hoja.getByRole('button', { name: 'Guardá los cambios' }).click()
+  const d8 = page.locator('#d-2027-09-08')
+  const fila = d8.getByRole('row', { name: 'Hollywood Studios · entrada Disney, día 2', exact: true })
+  await expect(fila).toBeVisible()
+  await expect(fila).toBeFocused()
+
+  // borrar y deshacer
+  await fila.click()
+  await hoja.getByRole('button', { name: 'Borrá el plan' }).click()
+  await expect(page.getByRole('status')).toHaveText('Plan borrado: Hollywood Studios.Deshacer')
+  await expect(d8.getByRole('row', { name: /Hollywood/ })).toHaveCount(0)
+  await expect(d8.getByRole('button', { name: 'Agregá un plan el mié 8 de sep' })).toBeFocused()
+  await page.getByRole('status').getByRole('button', { name: 'Deshacer' }).click()
+  await expect(d8.getByRole('row', { name: 'Hollywood Studios · entrada Disney, día 2', exact: true })).toBeVisible()
+
+  // Escape cierra sin guardar y el foco vuelve a la fila
+  await d8.getByRole('row', { name: /Hollywood/ }).click()
+  await hoja.getByLabel('Lugar (opcional)').fill('no se guarda')
+  await page.keyboard.press('Escape')
+  await expect(hoja).toBeHidden()
+  await expect(d8.getByRole('row', { name: 'Hollywood Studios · entrada Disney, día 2', exact: true })).toBeFocused()
+})
+
+test('planes fuera de las fechas', async ({ page }) => {
+  const viaje = await viajeNuevo(page)
+  await page.getByRole('button', { name: 'Agregá un plan el sáb 4 de sep' }).click()
+  await page.keyboard.type('Vuelo de vuelta')
+  await page.keyboard.press('Enter')
+  await expect(page.locator('[aria-busy]')).toHaveCount(0)
+  // el plan va al 18 desde la hoja
+  await page.getByRole('row', { name: 'Vuelo de vuelta', exact: true }).click()
+  await ponerFecha(page, 'Día', '2027-09-18')
+  await page.getByRole('button', { name: 'Guardá los cambios' }).click()
+  await expect(page.locator('#d-2027-09-18')).toContainText('Vuelo de vuelta')
+
+  await page.goto(`${viaje}/editar`)
+  await ponerFecha(page, 'Hasta', '2027-09-16')
+  await page.getByRole('button', { name: 'Guardá los cambios' }).click()
+  await page.goto(`${viaje}/dias`)
+  await expect(page.getByRole('heading', { name: 'Fuera de las fechas del viaje' })).toBeVisible()
+  const fuera = page.locator('#d-2027-09-18')
+  await expect(fuera).toContainText('Vuelo de vuelta')
+
+  await fuera.getByRole('row', { name: 'Vuelo de vuelta', exact: true }).click()
+  await ponerFecha(page, 'Día', '2027-09-16')
+  await page.getByRole('button', { name: 'Guardá los cambios' }).click()
+  await expect(page.getByRole('heading', { name: 'Fuera de las fechas del viaje' })).toHaveCount(0)
+  await expect(page.locator('#d-2027-09-16')).toContainText('Vuelo de vuelta')
+})
