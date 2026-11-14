@@ -192,7 +192,7 @@ export function PagosCompra({ compra, integrantes }: { compra: Compra; integrant
       <button type="button" className="btn" onClick={(ev) => abrir(ev)}>Cargá un pago</button>
       <HojaPago compra={compra} integrantes={integrantes} pago={hoja?.pago}
         abierta={!!hoja} onCerrar={() => setHoja(null)} alAvisar={avisar} />
-      {aviso && <Aviso texto={aviso.texto} deshacer={aviso.deshacer} onCerrar={() => setAviso(null)} />}
+      {aviso && <Aviso texto={aviso.texto} deshacer={aviso.deshacer} onCerrar={() => setAviso((a) => (a === aviso ? null : a))} />}
     </>
   )
 }

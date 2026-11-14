@@ -160,21 +160,30 @@ export function Dias({ viajeId, viaje, dias, fuera, ciudades, colores, reservas 
     setHoja(null)
     if (ultimo.current) setVolver({ id: ultimo.current.id, desde: ultimo.current.dia, hacia: c ? c.hacia : ultimo.current.dia })
   }
-  const avisar = (texto: string, deshacer?: () => Promise<void>) => setAviso({
-    texto,
-    deshacer: deshacer && (async () => {
-      await deshacer()
-      if (ultimo.current) setVolver({ id: ultimo.current.id, desde: ultimo.current.dia, hacia: ultimo.current.dia })
-    }),
-  })
-  // un plan se remonta al cambiar de día: el foco se busca por id en el día donde quedó, y si el servidor todavía no lo trajo, se espera a que aparezca
+  const avisar = (texto: string, deshacer?: () => Promise<void>) => {
+    const p = ultimo.current // el plan de ESTE aviso, no el último que se abra después
+    setAviso({
+      texto,
+      deshacer: deshacer && (async () => {
+        await deshacer()
+        if (p) setVolver({ id: p.id, desde: p.dia, hacia: p.dia })
+      }),
+    })
+  }
+  // El foco vuelve al plan (en su día nuevo, que puede tardar en llegar del servidor) o, si se borró, al "Agregá un plan" de su día;
+  // en "Fuera de las fechas" no hay: va a otra fila del grupo y, si no queda ninguna, al título del viaje.
   useEffect(() => {
     if (!volver || hoja) return
     const ir = () => {
+      // si el foco ya está en otro lado (el usuario siguió con lo suyo), no se lo robamos
+      const a = document.activeElement
+      if (a && a !== document.body && a.closest<HTMLElement>('[data-plan]')?.dataset.plan !== volver.id && !a.closest('.toast')) { setVolver(null); return true }
       const dia = document.getElementById(`d-${volver.hacia ?? volver.desde}`)
       const destino = volver.hacia
         ? dia?.querySelector<HTMLElement>(`[data-plan="${volver.id}"]`)
-        : dia?.querySelector<HTMLElement>('.carga input, .add') // se borró: al "Agregá un plan" de su día
+        : dia?.querySelector<HTMLElement>('.carga input, .add')
+          ?? [...(dia?.querySelectorAll<HTMLElement>('[role=row]') ?? [])].find((r) => r.dataset.plan !== volver.id)
+          ?? document.querySelector<HTMLElement>('.dhead h2')
       if (!destino) return false
       destino.focus()
       setVolver(null)
@@ -183,7 +192,8 @@ export function Dias({ viajeId, viaje, dias, fuera, ciudades, colores, reservas 
     if (ir()) return
     const mo = new MutationObserver(() => { if (ir()) mo.disconnect() })
     mo.observe(document.body, { childList: true, subtree: true })
-    return () => mo.disconnect()
+    const tope = setTimeout(() => { mo.disconnect(); setVolver(null) }, 10000) // el servidor no llegó: se deja de esperar
+    return () => { mo.disconnect(); clearTimeout(tope) }
   }, [volver, hoja])
 
   const n = dias.length === 1 ? '1 día' : `${dias.length} días`
@@ -202,7 +212,7 @@ export function Dias({ viajeId, viaje, dias, fuera, ciudades, colores, reservas 
       <RouterProvider navigate={router.push}>
         <div className="days" style={{ '--col': col, '--cab': col > 1 ? col : -1 } as CSSProperties}>
           <div className="dhead">
-            <h2>{rango(viaje.inicio, viaje.fin)}</h2>
+            <h2 tabIndex={-1}>{rango(viaje.inicio, viaje.fin)}</h2>
             <p className="mute sm">{frase}</p>
           </div>
           {dias.map(vista)}
@@ -215,7 +225,7 @@ export function Dias({ viajeId, viaje, dias, fuera, ciudades, colores, reservas 
         )}
       </RouterProvider>
       <HojaPlan plan={hoja} dias={dias} fuera={fuera} reservas={reservas} viaje={viaje} abierta={!!hoja} onCerrar={cerrar} alAvisar={avisar} />
-      {aviso && <Aviso texto={aviso.texto} deshacer={aviso.deshacer} onCerrar={() => setAviso(null)} />}
+      {aviso && <Aviso texto={aviso.texto} deshacer={aviso.deshacer} onCerrar={() => setAviso((a) => (a === aviso ? null : a))} />}
     </I18nProvider>
   )
 }

@@ -21,7 +21,7 @@ export function CampoHora({ etiqueta, name, value, onChange, error }: {
         onBlur={(e) => { if (e.currentTarget.querySelector('[role=spinbutton][data-placeholder]')) onChange('') }}
         isInvalid={!!error} validationBehavior="aria" aria-describedby={error ? idError : undefined}>
         <Label>{etiqueta}</Label>
-        <DateInput className="fecha">{(s) => <DateSegment segment={s} />}</DateInput>
+        <DateInput className="fecha hora">{(s) => <DateSegment segment={s} />}</DateInput>
         <input type="hidden" name={name} value={value} />
         {error && <small id={idError} role="alert">{error}</small>}
       </TimeField>

@@ -158,6 +158,7 @@ form{min-width:0}
 
 /* Fecha: la caja de .field input con segmentos de React Aria, y el calendario en un popover */
 .fecha{display:flex;align-items:center;height:48px;border:1.5px solid var(--rule);border-radius:var(--r);background:#fff;padding-left:12px;font-size:16px;cursor:pointer}
+.fecha.hora{cursor:text} /* la hora no abre nada: es la caja de .fecha con cursor de texto */
 .fecha:focus-within{border-color:var(--ink);box-shadow:0 0 0 3px rgba(91,164,217,.4)}
 .fecha .react-aria-DateInput{flex:1;min-width:0;white-space:nowrap}
 .fecha > button{display:grid;place-items:center;width:44px;height:44px;margin-left:auto;border:0;background:none;border-radius:var(--r);cursor:pointer}

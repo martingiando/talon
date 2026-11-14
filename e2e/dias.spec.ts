@@ -271,6 +271,44 @@ test('planes fuera de las fechas', async ({ page }) => {
   await page.getByRole('button', { name: 'Guardá los cambios' }).click()
   await expect(page.getByRole('heading', { name: 'Fuera de las fechas del viaje' })).toHaveCount(0)
   await expect(page.locator('#d-2027-09-16')).toContainText('Vuelo de vuelta')
+
+  // borrar desde "Fuera de las fechas" (no hay "Agregá un plan"): el foco no cae en <body>
+  await page.locator('#d-2027-09-16').getByRole('row', { name: 'Vuelo de vuelta', exact: true }).click()
+  await ponerFecha(page, 'Día', '2027-09-18')
+  await page.getByRole('button', { name: 'Guardá los cambios' }).click()
+  await fuera.getByRole('row', { name: 'Vuelo de vuelta', exact: true }).click()
+  await page.getByRole('button', { name: 'Borrá el plan' }).click()
+  await expect(page.getByRole('heading', { name: 'Fuera de las fechas del viaje' })).toHaveCount(0)
+  await expect(page.getByRole('heading', { level: 2 }).first()).toBeFocused()
+})
+
+test('si falla Deshacer se avisa, y el select pone primero las reservas del día', async ({ page }) => {
+  const viaje = await viajeNuevo(page)
+  for (const [nombre, desde, hasta] of [['Epcot', '2027-09-01', '2027-09-02'], ['Disney', '2027-09-06', '2027-09-10']]) {
+    await page.goto(`${viaje}/reservas/nueva`)
+    await page.getByRole('link', { name: 'Entradas a parque' }).click()
+    await page.getByLabel('Nombre').fill(nombre)
+    await page.getByLabel('Ya está reservada').check()
+    await ponerFecha(page, 'Desde', desde)
+    await ponerFecha(page, 'Hasta', hasta)
+    await page.getByRole('button', { name: 'Guardá la reserva' }).click()
+    await expect(page.getByRole('heading', { name: nombre })).toBeVisible()
+  }
+  await page.goto(`${viaje}/dias`)
+  await page.getByRole('button', { name: 'Agregá un plan el mar 7 de sep' }).click()
+  await page.keyboard.type('Parque')
+  await page.keyboard.press('Enter')
+  await expect(page.locator('[aria-busy]')).toHaveCount(0)
+  await page.getByRole('row', { name: 'Parque', exact: true }).click()
+  const hoja = page.getByRole('dialog', { name: 'Editá el plan' })
+  // el 7 lo cubre Disney: va primero aunque Epcot empiece antes
+  await expect(hoja.getByLabel('De qué reserva es (opcional)').locator('option')).toHaveText(['Ninguna', 'Disney (Entradas a parque)', 'Epcot (Entradas a parque)'])
+
+  await hoja.getByRole('button', { name: 'Borrá el plan' }).click()
+  await expect(page.getByRole('status')).toContainText('Plan borrado: Parque.')
+  await cortarProxima(page)
+  await page.getByRole('status').getByRole('button', { name: 'Deshacer' }).click()
+  await expect(page.getByRole('status')).toContainText('No pudimos deshacerlo. Probá de nuevo.')
 })
 
 test('borrar un solo segmento de la hora deja el plan sin hora', async ({ page }) => {

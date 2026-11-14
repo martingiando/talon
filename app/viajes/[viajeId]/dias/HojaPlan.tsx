@@ -16,6 +16,7 @@ export type ReservaOpcion = { id: string; titulo: string; tipo: TipoReserva; ini
 export type Cierre = { hacia: string | null }
 type Avisar = (texto: string, deshacer?: () => Promise<void>) => void
 
+const SIN_RED = 'No pudimos conectarnos. Probá de nuevo.'
 const cubre = (r: ReservaOpcion, dia: string) => !!r.inicio && r.inicio.slice(0, 10) <= dia && dia <= (r.fin ?? r.inicio).slice(0, 10)
 
 export function HojaPlan({ plan, dias, fuera, reservas, viaje, abierta, onCerrar, alAvisar }: {
@@ -51,7 +52,7 @@ function Cuerpo({ plan, dias, fuera, reservas, viaje, onCerrar, alAvisar }: {
   const [borrando, setBorrando] = useState(false)
 
   const [estado, enviar, pending] = useActionState<EstadoPlan, FormData>(async (prev, form) => {
-    const r = await editarPlan(viajeId, plan.id, prev, form)
+    const r = await editarPlan(viajeId, plan.id, prev, form).catch((): EstadoPlan => ({ ok: false, error: SIN_RED }))
     if (!r?.ok) return r
     router.refresh()
     onCerrar({ hacia: String(form.get('dia')) })
@@ -61,7 +62,7 @@ function Cuerpo({ plan, dias, fuera, reservas, viaje, onCerrar, alAvisar }: {
 
   async function borrar() {
     setBorrando(true)
-    const r = await borrarPlan(viajeId, plan.id)
+    const r = await borrarPlan(viajeId, plan.id).catch(() => ({ ok: false as const, error: SIN_RED }))
     setBorrando(false)
     if (!r.ok) { setErrorBorrar(r.error); return }
     router.refresh()
@@ -76,8 +77,8 @@ function Cuerpo({ plan, dias, fuera, reservas, viaje, onCerrar, alAvisar }: {
   // El plan va al final del día si cambió de día o perdió su hora (ya no tiene dónde ubicarse); si no, conserva su lugar.
   const destino = [...dias, ...fuera].find((d) => d.fecha === dia) ?? { fecha: dia, ciudad: null, dentro: false, items: [] }
   const orden = dia !== plan.dia || (plan.hora && !hora) ? ordenAlFinal(destino, plan.id) : plan.orden
-  const opciones = [...reservas.filter((r) => cubre(r, dia)), ...reservas.filter((r) => !cubre(r, dia))
-    .sort((a, b) => (a.inicio ?? '￿').localeCompare(b.inicio ?? '￿'))]
+  const porInicio = [...reservas].sort((a, b) => (a.inicio === b.inicio ? 0 : a.inicio === null ? 1 : b.inicio === null ? -1 : a.inicio.localeCompare(b.inicio)))
+  const opciones = [...porInicio.filter((r) => cubre(r, dia)), ...porInicio.filter((r) => !cubre(r, dia))]
   const errores = estado && !estado.ok ? estado.errores ?? {} : {}
   // con errores de campo, cada uno va en su campo; el general es el que no tiene campo
   const error = errorBorrar || (estado && !estado.ok ? (estado.errores ? errores.orden : estado.error) : '')
