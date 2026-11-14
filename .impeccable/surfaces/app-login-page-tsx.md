@@ -8,8 +8,7 @@ related_targets: ["app/login/FormularioLogin.tsx"]
 # Login (`/login`)
 
 Modo: Persuade (alguien que llega sin conocer Talón decide entrar; ellos dos entran rápido). Construcción code-led (no hay generación de imágenes).
-Público: la pareja y quien llega con un link de invitación. Tarea: entrar con mail y código de 6 números (el link del mail sigue funcionando). Google queda como link secundario y no se muestra en la app instalada (`display-mode: standalone`), donde la sesión quedaría en Safari.
-Sin decidir: si Google sigue en producción (se define en el deploy).
+Público: la pareja y quien llega con un link de invitación. Tarea: entrar con mail y código de 6 números (el link del mail sigue funcionando). Google se sacó en el deploy (2026-11-14): en la app instalada la sesión quedaba en Safari y pisaba el nombre general.
 
 ## Direction contract
 

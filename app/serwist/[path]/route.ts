@@ -1,8 +1,9 @@
 import { spawnSync } from 'node:child_process'
 import { createSerwistRoute } from '@serwist/turbopack'
 
-// la copia de /sin-conexion se renueva con cada commit
-const revision = spawnSync('git', ['rev-parse', 'HEAD'], { encoding: 'utf-8' }).stdout?.trim() || crypto.randomUUID()
+// la copia de /sin-conexion se renueva con cada commit; en Vercel, con cada deploy: un redeploy del mismo
+// commit con otras variables cambia los chunks y la copia vieja quedaría apuntando a archivos que ya no están
+const revision = (!process.env.VERCEL && spawnSync('git', ['rev-parse', 'HEAD'], { encoding: 'utf-8' }).stdout?.trim()) || crypto.randomUUID()
 const distDir = process.env.TALON_DIST || '.next' // el mismo de next.config.ts
 
 export const { dynamic, dynamicParams, revalidate, generateStaticParams, GET } = createSerwistRoute({

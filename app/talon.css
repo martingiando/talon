@@ -524,9 +524,6 @@ body:has(.entrada){padding-bottom:0}
 .casillas:has(input:disabled) > span{opacity:.45}
 /* el error, del ancho de su texto: no se confunde con un botón del paso */
 .pasos .err{justify-self:start;padding:8px 12px}
-.con-google{margin-top:14px;text-align:center}
 .pie-pase{margin-top:14px;text-align:center}
 .pie-pase .linkbtn{display:inline-flex;align-items:center}
-/* en la app instalada, Google abre Safari y la sesión queda allá */
-@media (display-mode:standalone){ .con-google{display:none} }
 @media (min-width:768px) and (min-height:760px){ .entrada{align-content:center} .pase-entrada{margin-top:0} }

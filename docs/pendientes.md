@@ -11,7 +11,7 @@ Lo que las revisiones encontraron y se dejó para después en el Plan 1 (base, r
 - Faltan índices en las FK: `reservas.viaje_id`, `reservas.incluida_en`, `pagos.gasto_id` y `pagos.viaje_id`.
 - La FK de pagos a gastos es NO ACTION en vez de RESTRICT. Se comporta igual.
 - `/auth/confirm` castea `type` sin lista permitida (`app/auth/confirm/route.ts:9`). Fijarlo a `'email'`.
-- El nombre de respaldo de un usuario nuevo puede quedar null con un proveedor sin email ni metadata. Hoy no pasa, porque solo hay Google y mail.
+- El nombre de respaldo de un usuario nuevo puede quedar null con un proveedor sin email ni metadata. Hoy no pasa, porque solo se entra con mail.
 - `coalesce(exists(...), false)` es redundante.
 - La protección de moneda de un gasto con pagos vive en la app, no en la base, y el chequeo no es atómico con el update. Si el select falla, falla cerrado con un mensaje genérico.
 - `borrarViaje` borra de Storage solo los archivos que tienen fila. Lo que quedó suelto bajo `V/` se pierde: habría que listar el prefijo.
@@ -190,5 +190,4 @@ Tests:
 - Correr el e2e contra `build` + `start`, no contra `dev`.
 - Nunca correr `supabase test db` contra el proyecto en la nube.
 - Mis viajes guardado antes del viaje lleva la tarjeta al Resumen, que no se guarda: el "En curso" sale de `hoyISO()` del servidor. Idea: elegir el href en el cliente con `useHoy`, como `Barra`.
-- La revisión de `/sin-conexion` (`app/serwist/[path]/route.ts`) es el commit: si se reconstruye el mismo commit con otras variables de entorno no cambia y la copia queda apuntando a CSS que ya no está. Usar la SHA de Vercel.
 - El service worker no tiene e2e en WebKit (Playwright no lo intercepta): la cobertura de iOS es la prueba manual en el iPhone (`docs/red-local.md`).
