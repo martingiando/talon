@@ -141,6 +141,32 @@ isOneToOne: false
       referencedColumns: ["id"]
     }
                   ]
+                },"planes": {
+                  Row: {
+                    "creado_en": string,"dia": string,"hora": string | null,"id": string,"lugar": string | null,"notas": string | null,"orden": number,"reserva_id": string | null,"titulo": string,"viaje_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "creado_en"?: string,"dia": string,"hora"?: string | null,"id"?: string,"lugar"?: string | null,"notas"?: string | null,"orden"?: number,"reserva_id"?: string | null,"titulo": string,"viaje_id": string
+                  }
+                  Update: {
+                    "creado_en"?: string,"dia"?: string,"hora"?: string | null,"id"?: string,"lugar"?: string | null,"notas"?: string | null,"orden"?: number,"reserva_id"?: string | null,"titulo"?: string,"viaje_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "planes_reserva_id_viaje_id_fkey"
+      columns: ["reserva_id","viaje_id"]
+isOneToOne: false
+      referencedRelation: "reservas"
+      referencedColumns: ["id","viaje_id"]
+    },{
+      foreignKeyName: "planes_viaje_id_fkey"
+      columns: ["viaje_id"]
+isOneToOne: false
+      referencedRelation: "viajes"
+      referencedColumns: ["id"]
+    }
+                  ]
                 },"reservas": {
                   Row: {
                     "ciudad": string | null,"codigo": string | null,"creado_en": string,"detalles": NonNullable<Json>,"estado": Database["public"]['Enums']["estado_reserva"],"fin": string | null,"grupo": string | null,"id": string,"incluida_en": string | null,"incluye": (string)[],"inicio": string | null,"link": string | null,"moneda": string | null,"notas": string | null,"precio_cents": number | null,"proveedor": string | null,"tipo": Database["public"]['Enums']["tipo_reserva"],"titulo": string,"viaje_id": string
