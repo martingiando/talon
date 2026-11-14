@@ -8,7 +8,7 @@ import { CATEGORIAS } from '@/lib/pagos/leer'
 import { formatNumero, MONEDAS, parseMonto } from '@/lib/plata'
 import type { EstadoGastoForm } from './acciones'
 
-export function FormularioGasto({ accion, inicial, boton, cancelar, monedaFija, para, inicioViaje }: {
+export function FormularioGasto({ accion, inicial, boton, cancelar, monedaFija, para, inicioViaje, alojamiento }: {
   accion: (prev: EstadoGastoForm, form: FormData) => Promise<EstadoGastoForm>
   inicial: Record<string, string>
   boton: string
@@ -16,6 +16,7 @@ export function FormularioGasto({ accion, inicial, boton, cancelar, monedaFija, 
   monedaFija?: boolean
   para?: string
   inicioViaje: string
+  alojamiento?: boolean
 }) {
   const [version, setVersion] = useState(0)
   const [estado, enviar, pendiente] = useActionState(async (p: EstadoGastoForm, f: FormData) => {
@@ -60,6 +61,9 @@ export function FormularioGasto({ accion, inicial, boton, cancelar, monedaFija, 
         <CampoFecha key={version} etiqueta="Fecha límite de pago (opcional)" name="fecha_limite" defaultValue={v('fecha_limite')} mesInicial={inicioViaje} error={e.fecha_limite} />
         <small className="mute">Si se paga unos días antes, poné la fecha que da.</small>
       </div>
+      {alojamiento && (
+        <label className="check"><input type="checkbox" name="en_alojamiento" defaultChecked={!!v('en_alojamiento')} /> Se paga en el alojamiento: vence el día de llegada</label>
+      )}
       <div className="form-actions">
         <button className="btn solid" disabled={pendiente}>{boton}</button>
         <Link className="btn" href={cancelar}>Cancelar</Link>

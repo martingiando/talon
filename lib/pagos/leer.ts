@@ -15,7 +15,7 @@ export const categoriaDe = (t: TipoReserva): CategoriaGasto =>
 export const puedeTenerGasto = (r: { estado: string; incluida_en: string | null }) => r.estado === 'reservada' && !r.incluida_en
 
 export function leerGasto(form: FormData, monedaViaje: string): ResultadoFormulario<{
-  concepto: string; categoria: CategoriaGasto; total_cents: number; moneda: string; fecha_limite: string | null
+  concepto: string; categoria: CategoriaGasto; total_cents: number; moneda: string; fecha_limite: string | null; en_alojamiento: boolean
 }> {
   const t = (k: string) => String(form.get(k) ?? '').trim()
   const errores: Record<string, string> = {}
@@ -34,7 +34,7 @@ export function leerGasto(form: FormData, monedaViaje: string): ResultadoFormula
   const fecha = t('fecha_limite')
   if (fecha && !/^\d{4}-\d{2}-\d{2}$/.test(fecha)) errores.fecha_limite = 'Poné una fecha válida.'
   if (Object.keys(errores).length) return { ok: false, errores }
-  return { ok: true, fila: { concepto, categoria, total_cents: n!, moneda, fecha_limite: fecha || null } }
+  return { ok: true, fila: { concepto, categoria, total_cents: n!, moneda, fecha_limite: fecha || null, en_alojamiento: !!form.get('en_alojamiento') } }
 }
 
 /** Con pagos cargados la moneda no cambia: sus montos y equivalentes están en la moneda vieja. */

@@ -13,7 +13,8 @@ describe('leerGasto', () => {
   })
   it('fecha vacía es null y categoría vacía es otros', () => {
     expect(leerGasto(fd({ concepto: ' Taxi ', total: '1.200', fecha_limite: '', categoria: '' }), 'USD'))
-      .toEqual({ ok: true, fila: { concepto: 'Taxi', categoria: 'otros', total_cents: 120000, moneda: 'USD', fecha_limite: null } })
+      .toEqual({ ok: true, fila: { concepto: 'Taxi', categoria: 'otros', total_cents: 120000, moneda: 'USD', fecha_limite: null, en_alojamiento: false } })
+    expect(leerGasto(fd({ concepto: 'Casa', total: '1', en_alojamiento: 'on' }), 'USD')).toMatchObject({ ok: true, fila: { en_alojamiento: true } })
   })
 })
 

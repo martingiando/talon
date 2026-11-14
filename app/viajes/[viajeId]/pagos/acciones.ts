@@ -121,6 +121,7 @@ export async function restaurarPago(viajeId: string, pago: PagoRow): Promise<{ o
   const { error } = await supabase.from('pagos').insert({
     id: pago.id, gasto_id: pago.gasto_id, viaje_id: viajeId, monto_cents: pago.monto_cents, moneda: pago.moneda,
     equivalente_cents: pago.equivalente_cents, fecha: pago.fecha, pagado_por: pago.pagado_por,
+    concepto: pago.concepto, extra: pago.extra, programado: pago.programado,
   })
   if (error && error.code !== '23505') return { ok: false, error: 'No pudimos restaurar el pago. Probá de nuevo.' }
   return { ok: true }

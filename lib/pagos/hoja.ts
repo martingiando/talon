@@ -1,3 +1,4 @@
+import { diaCorto } from '@/lib/fechas'
 import type { ResultadoFormulario } from '@/lib/formulario'
 import { esDudoso, formatMonto, MONEDAS, parseMonto } from '@/lib/plata'
 
@@ -8,6 +9,7 @@ const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
 
 export function leerPago(form: FormData, monedaGasto: string): ResultadoFormulario<{
   id: string; fecha: string; monto_cents: number; moneda: string; equivalente_cents: number | null; pagado_por: string | null
+  concepto: string | null; extra: boolean; programado: boolean
 }> {
   const t = (k: string) => String(form.get(k) ?? '').trim()
   const errores: Record<string, string> = {}
@@ -32,18 +34,28 @@ export function leerPago(form: FormData, monedaGasto: string): ResultadoFormular
     if (esDudoso(e)) errores.equivalente = avisoDudoso(e)
     else if (!equivalente || equivalente <= 0) errores.equivalente = `Poné cuánto cubrió en ${monedaGasto}, o marcá "Todavía no lo sé".`
   }
+  const concepto = t('concepto')
+  if (concepto.length > 80) errores.concepto = 'Usá hasta 80 letras.'
+  const extra = !!form.get('extra')
+  if (extra && moneda !== monedaGasto) errores.extra = `Un extra va en la moneda de la compra (${monedaGasto}).`
   if (Object.keys(errores).length) return { ok: false, errores }
-  return { ok: true, fila: { id, fecha, monto_cents: m!, moneda, equivalente_cents: equivalente, pagado_por: t('pagado_por') || null } }
+  return { ok: true, fila: {
+    id, fecha, monto_cents: m!, moneda, equivalente_cents: equivalente, pagado_por: t('pagado_por') || null,
+    concepto: concepto || null, extra, programado: !!form.get('programado'),
+  } }
 }
 
 /** Cuánto baja la deuda (en la moneda del gasto), o null si todavía no se sabe. */
 export const cubre = (p: { monedaGasto: string; moneda: string; montoCents: number; equivalenteCents: number | null }): number | null =>
   p.moneda === p.monedaGasto ? p.montoCents : p.equivalenteCents
 
-export function fraseDespues(compra: { moneda: string; faltaCents: number }, moneda: string, montoCents: number, cubreCents: number | null): string {
+export function fraseDespues(compra: { moneda: string; faltaCents: number; totalCents: number }, moneda: string, montoCents: number, cubreCents: number | null,
+  opc: { extra?: boolean; programadoEl?: string } = {}): string {
   const carga = `Cargás ${formatMonto(montoCents, moneda)}. `
+    + (opc.extra ? `Suma ${formatMonto(montoCents, moneda)} al total: la compra pasa a ${formatMonto(compra.totalCents + montoCents, compra.moneda)}. ` : '')
+  if (opc.programadoEl) return carga + `Queda programado: cuenta como pagado el ${diaCorto(opc.programadoEl)}.`
   if (cubreCents === null) return carga + 'Queda sin restar de lo que falta hasta que sepas cuánto cubrió.'
-  const resto = compra.faltaCents - cubreCents
+  const resto = compra.faltaCents + (opc.extra ? montoCents : 0) - cubreCents
   return carga + (resto < 0 ? `Ojo: es ${formatMonto(-resto, compra.moneda)} más de lo que falta.`
     : resto === 0 ? 'Con este pago, la compra queda paga.'
     : `Después de este pago faltan ${formatMonto(resto, compra.moneda)}.`)

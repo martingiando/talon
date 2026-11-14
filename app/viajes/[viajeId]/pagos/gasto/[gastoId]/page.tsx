@@ -20,12 +20,13 @@ export default async function Editar({ params }: { params: Promise<{ viajeId: st
   ])
   if (error) throw error
   if (!g) notFound()
+  const { data: res } = g.reserva_id ? await supabase.from('reservas').select('tipo').eq('id', g.reserva_id).maybeSingle() : { data: null }
   return (
     <div style={{ display: 'grid', gap: 16, paddingTop: 16 }}>
       <Volver href={`/viajes/${viajeId}/pagos`} texto="Pagos" />
       <div className="sec" style={{ padding: 0 }}><h1>Editá el gasto</h1></div>
-      <FormularioGasto inicioViaje={viaje?.inicio ?? ''} cancelar={`/viajes/${viajeId}/pagos`} monedaFija={g.pagos.length > 0} boton="Guardá los cambios" accion={editarGasto.bind(null, viajeId, gastoId)}
-        inicial={{ concepto: g.concepto, categoria: g.categoria, total: formatNumero(g.total_cents), moneda: g.moneda, fecha_limite: g.fecha_limite ?? '' }} />
+      <FormularioGasto inicioViaje={viaje?.inicio ?? ''} cancelar={`/viajes/${viajeId}/pagos`} monedaFija={g.pagos.length > 0} alojamiento={res?.tipo === 'alojamiento'} boton="Guardá los cambios" accion={editarGasto.bind(null, viajeId, gastoId)}
+        inicial={{ concepto: g.concepto, categoria: g.categoria, total: formatNumero(g.total_cents), moneda: g.moneda, fecha_limite: g.fecha_limite ?? '', ...(g.en_alojamiento && { en_alojamiento: 'on' }) }} />
       <Confirmar clase="linkbtn" titulo="Borrá el gasto" texto={`¿Borrar "${g.concepto}"?`} confirmar="Borrá el gasto" accion={borrarGasto.bind(null, viajeId, gastoId)} />
     </div>
   )

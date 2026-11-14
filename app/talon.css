@@ -294,6 +294,8 @@ dialog.big svg{width:100%;height:auto;display:block;margin:8px 0 12px}
   .pay:hover b{text-decoration:underline}
   .pay b{white-space:nowrap}
   .pay span{font-size:15px}
+  /* cobro programado todavía futuro: fila punteada */
+  .hist li.prog{border:1.5px dashed var(--rule);border-radius:6px;padding:0 10px}
   .hist li.nuevo{margin:0 -8px;padding:0 8px;border-radius:4px;background:rgba(91,164,217,.18)}
   .buy .btn{justify-self:start;margin-top:6px}
   .top2{display:grid;gap:12px 24px;align-items:start}

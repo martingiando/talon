@@ -1,5 +1,5 @@
-import { expect, test } from '@playwright/test'
-import { borrarAnio, entrar, mailNuevo, ponerFecha } from './ayudantes'
+import { expect, test, type Page } from '@playwright/test'
+import { borrarAnio, entrar, mailNuevo, nuevoViaje, ponerFecha } from './ayudantes'
 
 test('compras, totales y costo agregado a una reserva', async ({ page }) => {
   await entrar(page, mailNuevo())
@@ -135,7 +135,9 @@ test('compras, totales y costo agregado a una reserva', async ({ page }) => {
   await expect(riu.getByText('sin equivalencia: no resta todavía')).toBeVisible()
   await expect(stub).toContainText('USD 620,23')
 
-  // editar el de 300 a 400
+  // editar el de 300 a 400 (queda entre los anteriores: solo se ve el último)
+  await expect(riu.locator('button.pay')).toHaveCount(1)
+  await riu.getByRole('button', { name: 'Ver el pago anterior' }).click()
   await riu.getByRole('button', { name: /USD 300,00/ }).click()
   await expect(hoja.getByRole('heading', { name: /Editá el pago/ })).toBeVisible()
   await hoja.getByLabel('Monto').fill('400')
@@ -211,4 +213,77 @@ test('compras, totales y costo agregado a una reserva', async ({ page }) => {
   await expect(page.getByLabel('Qué es')).toHaveValue('Hotel RIU')
   await expect(page.getByText('Tiene pagos cargados: no se puede cambiar la moneda.')).toBeVisible()
   await expect(page.locator('select[name=moneda]')).toHaveCount(0)
+})
+
+/** Un viaje con un gasto sin reserva; devuelve la URL de Pagos. */
+async function viajeConGasto(page: Page, concepto: string, total: string): Promise<string> {
+  await entrar(page, mailNuevo())
+  const pagos = `${await nuevoViaje(page)}/pagos`
+  await page.goto(`${pagos}/gasto/nuevo`)
+  await page.getByLabel('Qué es').fill(concepto)
+  await page.getByLabel('Total').fill(total)
+  await page.getByRole('button', { name: 'Guardá el gasto' }).click()
+  await expect(page).toHaveURL(pagos)
+  return pagos
+}
+
+test('un extra con concepto suma al total', async ({ page }) => {
+  await viajeConGasto(page, 'Vuelos', '3.200')
+  const compra = page.locator('article', { hasText: 'Vuelos' })
+  const hoja = page.getByRole('dialog')
+  await compra.getByRole('button', { name: 'Cargá un pago' }).click()
+  await hoja.getByLabel('Monto').fill('100')
+  await hoja.getByLabel('Qué pagás (opcional)').fill('Equipaje')
+  await hoja.getByLabel('Es un extra').check()
+  await expect(hoja.getByText('Suma USD 100,00 al total: la compra pasa a USD 3.300,00.')).toBeVisible()
+  await hoja.getByRole('button', { name: 'Cargá el pago' }).click()
+  await expect(compra).toContainText('USD 3.200,00 + Equipaje USD 100,00')
+  await expect(compra.locator('button.pay')).toContainText('USD 100,00 · Equipaje (extra)')
+  await expect(compra.locator('.stub')).toContainText('USD 3.200,00') // falta: 3.300 - 100
+  await expect(page.getByRole('region', { name: 'Total en USD' })).toContainText('USD 3.300,00')
+})
+
+test('un cobro programado no cuenta hasta su fecha', async ({ page }) => {
+  await viajeConGasto(page, 'Sunny Isles Beach', '594,75')
+  const compra = page.locator('article', { hasText: 'Sunny Isles Beach' })
+  const hoja = page.getByRole('dialog')
+  await compra.getByRole('button', { name: 'Cargá un pago' }).click()
+  await hoja.getByLabel('Monto').fill('594,75')
+  await expect(hoja.getByLabel('Se cobra solo en esa fecha')).toHaveCount(0) // la fecha es hoy
+  await ponerFecha(page, 'Fecha', '2027-08-22', { exact: true })
+  await hoja.getByLabel('Se cobra solo en esa fecha').check()
+  await expect(hoja.getByText('Queda programado: cuenta como pagado el dom 22 de ago.')).toBeVisible()
+  await hoja.getByRole('button', { name: 'Cargá el pago' }).click()
+  await expect(compra.getByText('Se cobra solo el dom 22 de ago: USD 594,75')).toBeVisible()
+  await expect(compra.locator('.stub')).toContainText('USD 594,75') // sigue faltando
+  await expect(page.getByText('Próximo cobro automático: Sunny Isles Beach, USD 594,75 el dom 22 de ago.')).toBeVisible()
+  // el servidor decide qué es "hoy": para que llegue su fecha se la adelanta al pasado
+  await compra.locator('li.prog button.pay').click()
+  await ponerFecha(page, 'Fecha', '2026-11-01', { exact: true })
+  await hoja.getByRole('button', { name: 'Guardá los cambios' }).click()
+  await expect(compra.getByText('Se cobró solo el 1 de nov')).toBeVisible()
+  await expect(compra.getByText(/Se cobra solo el/)).toHaveCount(0)
+  await expect(compra.locator('.stub')).not.toContainText('Falta')
+})
+
+test('se ve el último pago y Ver los anteriores', async ({ page }) => {
+  await viajeConGasto(page, 'Parques', '500')
+  const compra = page.locator('article', { hasText: 'Parques' })
+  const hoja = page.getByRole('dialog')
+  for (const monto of ['10', '20', '30']) {
+    await compra.getByRole('button', { name: 'Cargá un pago' }).click()
+    await hoja.getByLabel('Monto').fill(monto)
+    await hoja.getByRole('button', { name: 'Cargá el pago' }).click()
+    await expect(hoja).toHaveCount(0)
+  }
+  const pagos = compra.locator('button.pay')
+  await expect(pagos).toHaveCount(1)
+  await expect(pagos).toContainText('USD 30,00')
+  const ver = compra.getByRole('button', { name: 'Ver los 2 pagos anteriores' })
+  await expect(ver).toHaveAttribute('aria-expanded', 'false')
+  await ver.click()
+  await expect(ver).toHaveAttribute('aria-expanded', 'true')
+  await expect(pagos).toHaveCount(3)
+  await expect(pagos.nth(1)).toContainText('USD 20,00')
+  await expect(pagos.nth(2)).toContainText('USD 10,00')
 })
