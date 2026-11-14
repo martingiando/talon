@@ -215,7 +215,7 @@ La paleta es casi monocroma (tinta, cartulina y gris de hall), con tres acentos 
 ### Neutral
 - **Gris de hall** (`hall`, #E3E6E4): fondo de la página, de la barra superior y de los agujeros perforados (el agujero deja ver el fondo). También es el relleno de los campos deshabilitados.
 - **Cartulina** (`cartulina`, #FBFBF9): la superficie de los pases, de la hoja de pago y de la barra de pestañas en celular, y el texto sobre tinta.
-- **Blanco de campo** (`field-white`, #FFFFFF): solo el fondo de campos, chips y QR, para que se lean como algo que se completa o se escanea.
+- **Blanco de campo** (`field-white`, #FFFFFF): solo el fondo de campos y chips, para que se lean como algo que se completa.
 - **Tinta suave** (`ink-soft`, #4A4F4C): texto secundario, rótulos y pestañas inactivas (8,06:1 sobre cartulina).
 - **Filete** (`rule`, #C9CDCA): divisores finos dentro del pase, la perforación del talón y los bordes de campos y chips en reposo. Es decorativo. Nunca lleva información sola.
 - **Punteado** (`dash`, #747A76): los bordes punteados que se apoyan sobre el fondo (tiras de días libres, días vacíos, aviso de sin conexión, ítems sin costo), el anillo de los agujeros sin perforar y la etiqueta "Descartada". Da 3,49:1 sobre hall y 4,23:1 sobre cartulina.
@@ -264,9 +264,16 @@ La paleta es casi monocroma (tinta, cartulina y gris de hall), con tres acentos 
 - **Desde 768px (tablet):** las pestañas suben a la barra, alineadas a la derecha, y aparece el wordmark "TALÓN" con un filete vertical antes del nombre del viaje. Las páginas de dos zonas pasan a dos columnas (Resumen 1.2fr/1fr, Pagos 1.4fr/1fr, Reservas y las compras de Pagos 1fr/1fr). Días muestra dos columnas de días.
 - **Desde 1024px (compu):** el título del ítem sube a 20px y el monto a 36px. Días pasa a una grilla semanal de 7 columnas que arranca el lunes. El encabezado ocupa las columnas vacías antes del primer día, y cada día mide al menos 168px de alto.
 
-**Pestañas del viaje:** Resumen, Días, Reservas y Pagos. Durante el viaje, **Hoy reemplaza a Resumen** en la primera posición y siguen siendo cuatro. La pestaña activa se marca con `aria-current="page"`, tinta plena y un subrayado celeste de 3px.
+**Pestañas del viaje:** Resumen, Días, Reservas y Pagos. Durante el viaje (del inicio al fin inclusive, según el reloj del teléfono), **Hoy reemplaza a Resumen** en la primera posición y siguen siendo cuatro; en Mis viajes, la tarjeta de un viaje en curso también lleva a Hoy. La pestaña activa se marca con `aria-current="page"`, tinta plena y un subrayado celeste de 3px.
 
-**Hoy:** sin conexión abre con un aviso punteado ("Sin conexión. Ves lo que se guardó hoy a las 08:12…"). Debajo van el pase del día con la banda de la ciudad, la tira "Vence" si corresponde, y después "Todo el día" (voucher con QR), "Esta noche" y "Mañana".
+**Hoy:** solo lo de hoy, sin QR y sin "Mañana". El día lo elige el teléfono con su reloj, nunca el servidor: mientras la página hidrata no se ve ningún día (el lugar queda vacío, con alto reservado para que el pie no salte), y al volver a la app otro día cambia solo. Sin conexión abre con un aviso punteado ("Sin conexión. Ves lo que se guardó hoy a las 08:12…"). De arriba abajo:
+1. **El pase del día**, con la banda de la ciudad (la misma de Días): "Domingo 12 de septiembre" en título y debajo, en tinta suave, "Orlando · día 9 de 15". Una noche sin alojamiento dice "Sin alojamiento" y la banda va en `dash`.
+2. **Las tiras "Vence hoy"** de los pagos con fecha límite ese día (solo hoy, no los 30 días del Resumen).
+3. **Lo del día**, en el orden de Días: un pase por ítem, con la hora en negrita, el título (enlace: un evento va a su reserva y un plan a su día en Días), "· detalle" y "· vínculo" en 15px de tinta suave, las notas en 15px y el lugar con un pin y su enlace a Google Maps (se abre aparte, con el texto oculto "(se abre en Maps)"). Debajo de su ítem va [lo que hay que tener a mano](#lo-que-hay-que-tener-a-mano). Sin ítems, el hueco punteado "Día libre".
+4. **"Esta noche"** (título de sección), salvo el último día: un pase con el alojamiento (enlace a la reserva), "Código …" y la dirección con Maps. Sin alojamiento, el hueco con borde de tinta "Sin alojamiento para esta noche".
+5. **Al pie**, "Ver el resumen del viaje".
+
+Desde 768px, lo del día queda a la izquierda (1.2fr) y "Esta noche" a la derecha (1fr), arrancando a la misma altura; el pase del día ocupa el ancho. Fuera del viaje, en lugar del día va un pase con la banda celeste del viaje que dice "El viaje empieza el sáb 4 de sep" o "El viaje terminó el sáb 18 de sep", con el mismo pie.
 
 ### Named Rules
 **La regla del mismo producto en todas las pantallas.** Ninguna tarea queda atada a un tamaño: lo que se hace en compu se puede hacer en celular. Cambia la disposición, no lo que se puede hacer.
@@ -280,7 +287,7 @@ Casi plano. La profundidad la da la cartulina apoyada sobre el hall, con una sol
 - **Cartulina levantada** (`box-shadow: 0 2px 4px rgba(22,22,22,.14), 0 12px 22px -12px rgba(22,22,22,.32)` con `translateY(-1px)`): hover de un pase que es enlace.
 - **Recién cambiado** (`box-shadow: 0 0 0 2px #5BA4D9` sumado a la sombra de cartulina): el pase que cambió por la última acción.
 - **Aviso** (`box-shadow: 0 10px 30px -10px rgba(22,22,22,.5)`): solo el aviso con "Deshacer".
-- **Velos de diálogo:** tinta al 45% detrás de la hoja y al 80% detrás del QR en grande.
+- **Velo de diálogo:** tinta al 45% detrás de la hoja.
 
 ### Named Rules
 **La regla de la sombra única.** Hay una sola sombra de reposo, y nunca va con sombras duras ni desplazadas.
@@ -289,7 +296,7 @@ Casi plano. La profundidad la da la cartulina apoyada sobre el hall, con una sol
 
 Las esquinas son apenas suaves, como de cartulina cortada (6px), en pases, botones, campos y tiras. La hoja de pago usa 14px (solo arriba en celular, todas las esquinas desde 768px). Los chips y el atajo "Todo lo que falta" son píldoras. Las etiquetas de estado usan 3px y las barras de ciudad 2px.
 
-La silueta propia es el **pasaje con talón**. El talón mide 140px y lo separa del cuerpo una perforación punteada de 2px en `rule`. Tiene dos muescas semicirculares de 16px arriba y abajo, pintadas del color del hall, que muerden el pase. El voucher de Hoy usa la misma perforación en horizontal, con muescas a los costados, para separar el encabezado del QR. Ahí no hay agujeros porque no hay plata.
+La silueta propia es el **pasaje con talón**. El talón mide 140px y lo separa del cuerpo una perforación punteada de 2px en `rule`. Tiene dos muescas semicirculares de 16px arriba y abajo, pintadas del color del hall, que muerden el pase. En Hoy, la misma perforación va en horizontal, con muescas a los costados, para separar un ítem de lo que hay que tener a mano. Ahí no hay agujeros porque no hay plata.
 
 ## Components
 
@@ -300,7 +307,7 @@ La unidad de todo: una cartulina con sombra corta, 6px de radio y un cuerpo con 
 - **Cuándo va:** solo en lo que tiene plata. En cada compra con costo dice "Falta" (rótulo), "USD 1.545,60" (Barlow 700, 16px), la fila de 10 agujeros y "de USD 2.305,76" (13px). En el total cargado de una moneda (Resumen y Pagos) dice "Pagado", el porcentaje, los agujeros y lo pagado.
 - **Ancho:** 140px; en la ficha de una reserva a partir de 768px mide 172px, con el monto en el tamaño medio (19px, 20px desde 1024px).
 - **Total:** el de la compra más sus extras. El talón, los totales y "lo que falta" usan ese total. Un cobro programado no cuenta como pagado hasta su fecha, así que el talón sigue diciendo "Falta".
-- **Cuándo NO va:** en reservas sin costo cargado (llevan "Sin costo cargado · Agregá el costo"), en las que todavía no tienen precio (dicen "Todavía sin precio", en tinta suave), en el pase del viaje, en el pase de Hoy, en los días, en las opciones por decidir, en el voucher, en lo descartado ni en los gastos del viaje, que ya están pagos.
+- **Cuándo NO va:** en reservas sin costo cargado (llevan "Sin costo cargado · Agregá el costo"), en las que todavía no tienen precio (dicen "Todavía sin precio", en tinta suave), en el pase del viaje, en el pase de Hoy, en los días, en las opciones por decidir, en lo que hay que tener a mano, en lo descartado ni en los gastos del viaje, que ya están pagos.
 - **Pago completo:** con `.done`, el talón cambia "Falta…" por "Pago completo" y quedan los 10 agujeros perforados.
 - **Redondeo:** el porcentaje y los décimos se redondean, pero nunca muestran 100% ni 10 agujeros mientras falte algo (99% y 9 como máximo). Lo pagado de más en una compra no descuenta lo que se debe en otra.
 
@@ -325,7 +332,7 @@ Es una fila de tramos separados por 3px. Cada tramo es una barra de 6px con radi
 
 ### Botones
 - **Shape:** esquinas suaves (6px), al menos 44px de alto, 16px de relleno lateral, borde de tinta de 1,5px y Barlow 600 a 16px.
-- **Sólido:** tinta con texto en cartulina. Va en la acción principal de cada lugar ("Cargá un pago", "Cargá el pago", "Agregá una reserva", "Mostrá el QR en grande"). En hover pasa a `--ink2` (tinta suave).
+- **Sólido:** tinta con texto en cartulina. Va en la acción principal de cada lugar ("Cargá un pago", "Cargá el pago", "Agregá una reserva"). En hover pasa a `--ink2` (tinta suave).
 - **Contorno:** cartulina con texto en tinta. En hover se invierte a tinta. Las transiciones duran 150ms y solo cambian el color.
 - **Atajo punteado:** píldora con borde punteado de tinta, de 44px de alto ("Todo lo que falta: USD 920,23"). En hover el borde pasa a sólido.
 - **Enlace en línea:** subrayado de 1,5px con 3px de separación ("Agregá el costo", "Volver a opción").
@@ -416,8 +423,14 @@ Un aviso que aparece con el foco adentro no arranca su cuenta de 9s hasta que el
 ### Tabla de comparación de opciones
 Es un solo pase con una tabla de ancho fijo (14px) y una columna por opción, separadas por filetes punteados. Cada atributo se nombra con un rótulo en una fila de ancho completo ("Precio total", "Auto", "Incluye", "Retiro", "Devolución"). La mejor de una fila se dice con palabras ("la más barata"). Al pie hay un botón de contorno "Reservá" por columna, con `aria-label` que nombra la opción, y una frase que avisa que las otras pasan a descartadas y que se puede volver atrás.
 
-### Voucher con QR
-Es un pase sin talón con perforación horizontal y muescas laterales. Debajo va el QR sobre blanco con 10px de margen, de hasta 240px (66vw). Lleva "Mostrá el QR en grande" (un `dialog` blanco con velo de tinta al 80%, "Subí el brillo del teléfono…" y "Listo") y "Abrí el voucher". Debajo dice qué funciona sin conexión.
+### Lo que hay que tener a mano
+Es lo que se muestra en la puerta (en Universal, el número de confirmación y el apellido se escriben en un tótem). Va en Hoy, debajo del primer ítem del día que sale de una reserva o está vinculado a una reservada, una sola vez por reserva y por día, dentro del pase de ese ítem: lo separa una perforación horizontal de 2px en `rule`, con muescas de 16px del color del hall a los costados y sin agujeros. Adentro, alineado a la izquierda y con 10px entre cosas:
+- El rótulo "Confirmación" y, debajo, el código en Red Hat Mono a 30px (36px desde 1024px), que se corta donde haga falta y se selecciona entero de un toque.
+- "A nombre de {titulares}", si están cargados.
+- Cada imagen adjunta, entera, con 4px de radio, filete `rule` y como mucho el 70% del alto de la pantalla.
+- Cada PDF como botón de contorno "Abrí {nombre}", que lleva a la página del adjunto.
+
+Una incluida en un paquete muestra solo lo suyo, nunca lo del paquete. Sin código, titulares ni adjuntos (una entrada que va en la Wallet), no hay bloque. No hay QR generado: un QR, si lo hay, es una imagen adjunta.
 
 ### Día
 Es un pase con la banda de 6px del color de su ciudad. En celular, la fecha va en una columna de 64px y en la grilla semanal, en línea. Cada ítem es una fila de 44px tocables (una lista de React Aria). Los que salen de una reserva son enlaces con un texto oculto "(de una reserva)" y la hora en negrita cuando la hay; los planes propios abren la hoja del plan. Un día sin planes es un hueco punteado sin sombra, con "Día libre" y "Agregá un plan".
@@ -444,14 +457,14 @@ Con `prefers-reduced-motion: reduce`, los valores cambian de golpe, los agujeros
 ### Do:
 - **Do** poné moneda en todo monto ("USD 920,23", "ARS 450.000,00"), en formato es-AR con dos decimales y cifras tabulares.
 - **Do** mostrá un total por moneda. Si hay pesos y dólares, son dos totales.
-- **Do** escribí las acciones en voseo e imperativo: "Cargá un pago", "Agregá una reserva", "Reservá", "Anotá un gasto del día", "Mostrá el QR en grande", "Deshacer".
+- **Do** escribí las acciones en voseo e imperativo: "Cargá un pago", "Agregá una reserva", "Reservá", "Anotá un gasto del día", "Abrí voucher.pdf", "Deshacer".
 - **Do** decí "Borrá" para quitar algo ("Borrá el pago", "Borrá el tramo 2", "Borralo") y "Eliminá del viaje" para una persona ("¿Eliminamos a Chiara del viaje?").
 - **Do** usá fechas naturales: "sáb 4 de sep", "4 al 18 de septiembre de 2027", "el 7 de septiembre de 2027". En el historial de pagos va la forma corta "7 jul 2026".
 - **Do** preguntá cuando un monto es ambiguo. "450,000" muestra "¿Quisiste decir 450.000? Acá la coma separa los centavos." y no se guarda hasta corregirlo.
 - **Do** dejá marcado lo que cambió (anillo celeste, pago resaltado) y ofrecé "Deshacer" después de cada carga.
 - **Do** dale foco visible a todo lo interactivo: contorno de tinta de 2px con 2px de separación, y halo celeste en los campos.
 - **Do** dale a los estados una palabra o una forma: "Descartada" y el título tachado, agujero perforado o anillo punteado, borde punteado para un hueco.
-- **Do** usá texto oculto (`.vh`) donde la forma no se lee: "(de una reserva)", "Nuevo:", y un `aria-label` en el recorrido, el QR y los botones repetidos.
+- **Do** usá texto oculto (`.vh`) donde la forma no se lee: "(de una reserva)", "Nuevo:", "(se abre en Maps)", y un `aria-label` en el recorrido y los botones repetidos.
 - **Do** decí la verdad sobre el total: "Total cargado", "No incluye las 3 reservas que todavía no tienen costo cargado." y "No incluye 2 reservas que todavía no tienen precio." Un cobro programado no es un pago hasta su fecha, y un extra suma al total.
 
 ### Don't:

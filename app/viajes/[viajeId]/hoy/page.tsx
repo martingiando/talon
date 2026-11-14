@@ -1,0 +1,36 @@
+import { notFound } from 'next/navigation'
+import { coloresDeCiudad, nochesDelViaje } from '@/lib/ciudades'
+import { armarHoy } from '@/lib/hoy'
+import { crearClienteServidor, viajeDe } from '@/lib/supabase/server'
+import { tituloViaje } from '@/lib/titulo'
+import { Hoy } from './Hoy'
+
+export async function generateMetadata({ params }: { params: Promise<{ viajeId: string }> }) {
+  return tituloViaje((await params).viajeId, 'Hoy')
+}
+
+export default async function PaginaHoy({ params }: { params: Promise<{ viajeId: string }> }) {
+  const { viajeId } = await params
+  const supabase = await crearClienteServidor()
+  const [{ data: viaje, error: e1 }, { data: reservas, error: e2 }, { data: planes, error: e3 }, { data: adjuntos, error: e4 }, { data: gastos, error: e5 }] = await Promise.all([
+    viajeDe(viajeId),
+    supabase.from('reservas').select('*').eq('viaje_id', viajeId),
+    supabase.from('planes').select('*').eq('viaje_id', viajeId),
+    supabase.from('adjuntos').select('id, reserva_id, nombre, tipo_mime').eq('viaje_id', viajeId).order('creado_en'),
+    supabase.from('gastos').select('*, pagos(*)').eq('viaje_id', viajeId),
+  ])
+  const fallo = e1 ?? e2 ?? e3 ?? e4 ?? e5
+  if (fallo) throw fallo
+  if (!viaje) notFound()
+  // todos los días del viaje: el día de hoy lo elige el teléfono, con su reloj
+  const dias = armarHoy({ viaje, reservas: reservas ?? [], planes: planes ?? [], adjuntos: adjuntos ?? [], gastos: gastos ?? [] })
+  // el mismo orden que Días y el Resumen, así cada ciudad tiene el mismo color en todas las pantallas
+  const colores = Object.fromEntries(coloresDeCiudad(nochesDelViaje(viaje, reservas ?? []).map((n) => n.ciudad)))
+
+  return (
+    <>
+      <h1 className="vh">Hoy</h1>
+      <Hoy viajeId={viajeId} viaje={{ inicio: viaje.inicio, fin: viaje.fin }} dias={dias} colores={colores} />
+    </>
+  )
+}

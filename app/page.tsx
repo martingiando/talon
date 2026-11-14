@@ -9,7 +9,7 @@ export const metadata: Metadata = { title: 'Mis viajes · Talón' }
 
 type Viaje = { id: string; nombre: string; destino: string; inicio: string; fin: string; portada?: string }
 
-function Seccion({ titulo, viajes, hoy }: { titulo: string; viajes: Viaje[]; hoy: string }) {
+function Seccion({ titulo, viajes, hoy, ruta = '' }: { titulo: string; viajes: Viaje[]; hoy: string; ruta?: string }) {
   if (!viajes.length) return null
   return (
     <>
@@ -17,7 +17,7 @@ function Seccion({ titulo, viajes, hoy }: { titulo: string; viajes: Viaje[]; hoy
       {viajes.map((v) => {
         const cuenta = cuentaRegresiva(hoy, v.inicio, v.fin)
         return (
-          <Link key={v.id} className={v.portada ? 'pass cover' : 'pass banded'} href={`/viajes/${v.id}`}>
+          <Link key={v.id} className={v.portada ? 'pass cover' : 'pass banded'} href={`/viajes/${v.id}${ruta}`}>
             {v.portada && <img className="portada" src={v.portada} alt="" />}
             <div className="main">
               <span className="row">
@@ -59,7 +59,7 @@ export default async function MisViajes({ searchParams }: { searchParams: Promis
           </div>
         ) : (
           <>
-            <Seccion titulo="En curso" viajes={enCurso} hoy={hoy} />
+            <Seccion titulo="En curso" viajes={enCurso} hoy={hoy} ruta="/hoy" />
             <Seccion titulo="Próximos" viajes={proximos} hoy={hoy} />
             <Seccion titulo="Pasados" viajes={pasados} hoy={hoy} />
             <div className="actions" style={{ marginTop: 24 }}><Link className="btn" href="/viajes/nuevo">Creá un viaje</Link></div>

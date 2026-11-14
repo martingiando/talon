@@ -2,6 +2,7 @@
 
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
+import { useHoy } from './useHoy'
 
 const PESTANAS = [
   { ruta: '', texto: 'Resumen' },
@@ -10,12 +11,17 @@ const PESTANAS = [
   { ruta: '/pagos', texto: 'Pagos' },
 ]
 
-function Pestanas({ id }: { id: string }) {
+type Viaje = { id: string; nombre: string; inicio: string; fin: string }
+
+function Pestanas({ viaje, hoy: servidor }: { viaje: Viaje; hoy?: string }) {
   const pathname = usePathname()
+  const hoy = useHoy(servidor ?? null)
+  // durante el viaje, Hoy toma el lugar del Resumen
+  const pestanas = hoy && viaje.inicio <= hoy && hoy <= viaje.fin ? [{ ruta: '/hoy', texto: 'Hoy' }, ...PESTANAS.slice(1)] : PESTANAS
   return (
     <nav className="tabs" aria-label="Secciones del viaje">
-      {PESTANAS.map(({ ruta, texto }) => {
-        const href = `/viajes/${id}${ruta}`
+      {pestanas.map(({ ruta, texto }) => {
+        const href = `/viajes/${viaje.id}${ruta}`
         // Resumen solo en /viajes/<id> exacto: sus hijos (editar, integrantes) no son el Resumen
         const activa = pathname === href || (!!ruta && pathname.startsWith(`${href}/`))
         return <Link key={texto} href={href} aria-current={activa ? 'page' : undefined}>{texto}</Link>
@@ -24,7 +30,7 @@ function Pestanas({ id }: { id: string }) {
   )
 }
 
-export function Barra({ viaje }: { viaje?: { id: string; nombre: string } }) {
+export function Barra({ viaje, hoy }: { viaje?: Viaje; hoy?: string }) {
   return (
     <header className="bar">
       <Link className="brand" href="/">
@@ -36,7 +42,7 @@ export function Barra({ viaje }: { viaje?: { id: string; nombre: string } }) {
         <>
           <span className="trip">{viaje.nombre}</span>
           <Link className="ajustes" href={`/viajes/${viaje.id}/editar`}>Ajustes</Link>
-          <Pestanas id={viaje.id} />
+          <Pestanas viaje={viaje} hoy={hoy} />
         </>
       ) : null}
     </header>

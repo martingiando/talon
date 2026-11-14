@@ -235,11 +235,6 @@ fieldset.tramo .pair.hd{grid-template-columns:subgrid}
 .foot .btn{flex:1}
 @media (min-width:768px){ .foot .btn{flex:none} }
 
-/* QR en grande */
-dialog.big{margin:auto;border:0;background:#fff;color:var(--ink);border-radius:14px;padding:20px;width:min(92vw,460px);text-align:center}
-dialog.big::backdrop{background:rgba(22,22,22,.8)}
-dialog.big svg{width:100%;height:auto;display:block;margin:8px 0 12px}
-
 /* Aviso que se va solo */
 .toast{position:fixed;left:12px;right:12px;bottom:calc(76px + env(safe-area-inset-bottom));z-index:20;max-width:520px;margin:0 auto;background:var(--ink);color:var(--pass);border-radius:var(--r);padding:6px 6px 6px 16px;display:flex;align-items:center;justify-content:space-between;gap:12px;box-shadow:0 10px 30px -10px rgba(22,22,22,.5);animation:up .3s var(--ease)}
 .toast button{min-height:44px;padding:0 12px;border:0;background:none;color:var(--band);font-weight:700;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
@@ -450,6 +445,28 @@ label.btn{position:relative}
 .gv-total{display:grid;gap:4px;padding:16px 4px 12px}
 .free .btn{flex:none} /* "Anotá un gasto del día" no se parte en dos renglones */
 .gv-total .say b{font-weight:700}
+
+/* Hoy (maqueta hoy.html, sin QR ni Mañana): el pase del día, lo que vence, lo del día y esta noche */
+.hoy{padding-top:16px}
+.hoy-espera{min-height:70svh} /* hidratando no hay día: el pie queda abajo y no salta cuando llega */
+.hoy-lista{display:grid;gap:12px;align-content:start;padding-top:12px}
+.hoy-lista .pass + .pass{margin-top:0}
+.hoy .main{overflow-wrap:anywhere}
+.hoy .title b{font-weight:700}
+.hoy .via{font:400 15px/1.4 var(--font-body);color:var(--ink2)}
+.mapa{justify-self:start;display:inline-flex;align-items:center;gap:6px;min-height:44px;margin:-6px 0 -10px;font-size:15px;line-height:1.3}
+.mapa .ico{color:var(--ink2)}
+/* lo que hay que tener a mano: debajo de la perforación del voucher, con muescas a los costados y sin agujeros (no es plata) */
+.amano{grid-column:1/-1;position:relative;display:grid;gap:10px;justify-items:start;border-top:2px dashed var(--rule);padding:14px 16px 16px}
+.amano::before,.amano::after{content:"";position:absolute;top:-9px;width:16px;height:16px;border-radius:50%;background:var(--ground)}
+.amano::before{left:-8px}.amano::after{right:-8px}
+.amano .conf{display:grid;gap:4px}
+.amano .code{font-size:var(--t-l);line-height:1.1;overflow-wrap:anywhere;user-select:all} /* para escribirlo en el tótem de la entrada */
+.amano img{display:block;max-width:100%;max-height:70svh;border-radius:4px;border:1px solid var(--rule)}
+.amano .btn{max-width:100%;padding-block:10px;overflow-wrap:anywhere}
+.hoy-pie{padding:28px 4px 0}
+.hoy-pie a{font-size:15px;color:var(--ink2)}
+@media (min-width:768px){ .hoy-noche > .sec{padding-top:12px} } /* "Esta noche" arranca a la altura de lo del día */
 
 /* Adjunto: el archivo ocupa la pantalla; arriba, Volver y el nombre */
 .adj{padding-top:4px;display:grid;gap:8px}
