@@ -22,7 +22,7 @@ Los dos procesos se cortan cuando se cierra la sesión que los arrancó.
    caddy run --config docs/red-local/Caddyfile --adapter caddyfile
    ```
 
-2. **El server de la red local.** Si hay que reconstruirlo, primero hay que parar el que corre (solo el PID que escucha en `192.168.0.57:3000`) y después:
+2. **El server de la red local.** Antes, `site_url` en `supabase/config.toml` tiene que ser `https://192.168.0.57:3443` (si no, el link del mail lleva a otra dirección), con Supabase reiniciado: `supabase stop` y `supabase start`, nunca `db reset`. Si hay que reconstruirlo, primero hay que parar el que corre (solo el PID que escucha en `192.168.0.57:3000`) y después:
 
    ```powershell
    $env:NEXT_PUBLIC_SUPABASE_URL='https://192.168.0.57:55443'; pnpm build
