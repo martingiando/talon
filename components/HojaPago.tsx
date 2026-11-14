@@ -10,7 +10,7 @@ import { diaCorto, fechaCorta, hoyISO } from '@/lib/fechas'
 import { nuevoId } from '@/lib/id'
 import type { Compra, PagoVista } from '@/lib/pagos/armar'
 import { avisoDudoso, cubre, fraseDespues } from '@/lib/pagos/hoja'
-import { esDudoso, formatMonto, formatNumero, MONEDAS, parseMonto } from '@/lib/plata'
+import { esDudoso, formatMonto, formatNumero, MONEDAS, montoJunto, parseMonto } from '@/lib/plata'
 
 type Integrante = { id: string; nombre: string; soyYo: boolean }
 type Avisar = (texto: string, deshacer?: () => Promise<void>) => void
@@ -153,7 +153,8 @@ function Cuerpo({ compra, integrantes, pago, onCerrar, alAvisar }: {
       </div>
       <label className="field"><span>Qué pagás (opcional)</span>
         <input name="concepto" autoComplete="off" placeholder="Equipaje, seña, segunda cuota…" value={concepto} onChange={(ev) => setConcepto(ev.target.value)} /></label>
-      <label className="check"><input type="checkbox" name="extra" checked={extra} onChange={(ev) => setExtra(ev.target.checked)} /> Es un extra: suma al total de la compra</label>
+      {/* un extra va en la moneda de la compra */}
+      {!otra && <label className="check"><input type="checkbox" name="extra" checked={extra} onChange={(ev) => setExtra(ev.target.checked)} /> Es un extra: suma al total de la compra</label>}
       {puedeProgramar && (
         <label className="check"><input type="checkbox" name="programado" checked={programado} onChange={(ev) => setProgramado(ev.target.checked)} /> Se cobra solo en esa fecha</label>
       )}
@@ -190,28 +191,32 @@ export function PagosCompra({ compra, integrantes }: { compra: Compra; integrant
     deshacer: deshacer && (async () => { await deshacer(); abridor.current?.focus() }),
   })
 
-  const fila = (p: PagoVista, futuro = false) => (
+  const fila = (p: PagoVista, futuro = false) => {
+    // en el futuro la fecha ya está en la frase; un cobro automático puede no tener quién pagó
+    const pie = [!futuro && fechaCorta(p.fecha), p.quien].filter(Boolean).join(' · ')
+    return (
     <li key={p.id} className={[p.id === idNuevo && 'nuevo', futuro && 'prog'].filter(Boolean).join(' ') || undefined} ref={p.id === idNuevo ? nuevo : undefined}>
       <button type="button" className="pay" onClick={(ev) => abrir(ev, p)}>
         <b>
           {p.id === idNuevo && <span className="vh">Nuevo: </span>}
-          {futuro ? `Se cobra solo el ${diaCorto(p.fecha)}: ${formatMonto(p.montoCents, p.moneda)}`
-            : <>{formatMonto(p.montoCents, p.moneda)}{(p.concepto || p.extra) && ` · ${p.concepto ?? 'Extra'}${p.concepto && p.extra ? ' (extra)' : ''}`}</>}
+          {futuro ? `Se cobra solo el ${diaCorto(p.fecha)}: ${montoJunto(p.montoCents, p.moneda)}`
+            : <>{montoJunto(p.montoCents, p.moneda)}{(p.concepto || p.extra) && ` · ${p.concepto ?? 'Extra'}${p.concepto && p.extra ? ' (extra)' : ''}`}</>}
         </b>
         {futuro && p.concepto && <span className="mute">{p.concepto}{p.extra && ' (extra)'}</span>}
-        <span className="mute">{fechaCorta(p.fecha)} · {p.quien}</span>
+        {pie && <span className="mute">{pie}</span>}
         {p.programado && !futuro && <span className="mute">Se cobró solo el {diaCorto(p.fecha).replace(/^\S+ /, '')}</span>}
         {p.moneda !== compra.moneda && (
           <span className="mute">{p.equivalenteCents === null ? 'sin equivalencia: no resta todavía' : `= ${formatMonto(p.equivalenteCents, compra.moneda)}`}</span>
         )}
       </button>
     </li>
-  )
+    )
+  }
 
   return (
     <>
       {compra.extras.length > 0 && (
-        <span className="sm">{formatMonto(compra.baseCents, compra.moneda)}{compra.extras.map((x) => ` + ${x.concepto} ${formatMonto(x.montoCents, compra.moneda)}`)}</span>
+        <span className="sm">{montoJunto(compra.baseCents, compra.moneda)}{compra.extras.map((x) => ` + ${x.concepto} ${montoJunto(x.montoCents, compra.moneda)}`)}</span>
       )}
       <ul className="hist" id={`ant-${compra.id}`} aria-label={`Pagos de ${compra.concepto}`}>
         {!compra.pagos.length && !compra.programados.length && <li className="vacio">Todavía no hay pagos.</li>}
@@ -221,7 +226,8 @@ export function PagosCompra({ compra, integrantes }: { compra: Compra; integrant
       </ul>
       {anteriores.length > 0 && (
         <button type="button" className="linkbtn" aria-expanded={ver} aria-controls={`ant-${compra.id}`} onClick={() => setVer(!ver)}>
-          {anteriores.length === 1 ? 'Ver el pago anterior' : `Ver los ${anteriores.length} pagos anteriores`}
+          {ver ? `Ocultá ${anteriores.length === 1 ? 'el pago anterior' : 'los pagos anteriores'}`
+            : anteriores.length === 1 ? 'Ver el pago anterior' : `Ver los ${anteriores.length} pagos anteriores`}
         </button>
       )}
       {compra.demasCents > 0 && <span className="sm">Pagado de más: {formatMonto(compra.demasCents, compra.moneda)}</span>}

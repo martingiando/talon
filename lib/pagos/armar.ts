@@ -40,7 +40,8 @@ export function armarPagos({ gastos, reservas, integrantes, yo, hoy, monedaViaje
         id: p.id, fecha: p.fecha, montoCents: p.monto_cents, moneda: p.moneda,
         equivalenteCents: otra ? p.equivalente_cents : null,
         cubreCents: otra ? p.equivalente_cents : p.monto_cents,
-        quien: quien(p.pagado_por), pagadoPor: p.pagado_por,
+        // un cobro automático cargado al reservar no dice quién pagó: no es alguien que se fue del viaje
+        quien: p.programado && !p.pagado_por ? '' : quien(p.pagado_por), pagadoPor: p.pagado_por,
         concepto: p.concepto, extra: p.extra, programado: p.programado, futuro: p.programado && p.fecha > hoy,
       }
     })

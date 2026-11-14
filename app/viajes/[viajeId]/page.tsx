@@ -7,7 +7,7 @@ import { coloresDeCiudad } from '@/lib/ciudades'
 import { ahoraLocal, diaCorto, diaORango, diasEntre, fechaNatural, hoyISO, juntas, rango } from '@/lib/fechas'
 import { armarDias } from '@/lib/dias/armar'
 import { diasLibres, diasSueltos, proximo } from '@/lib/dias/resumen'
-import { formatMonto } from '@/lib/plata'
+import { formatMonto, montoJunto } from '@/lib/plata'
 import { nombreCorto } from '@/lib/reservas/tipos'
 import { armarResumen, enLista, type Tramo } from '@/lib/resumen'
 import { crearClienteServidor, usuarioActual, viajeDe } from '@/lib/supabase/server'
@@ -110,7 +110,7 @@ export default async function Resumen({ params }: { params: Promise<{ viajeId: s
                     </p>
                   )}
                   {i === 0 && r.cobros[0] && (
-                    <p className="next-due mute">Próximo cobro automático: {r.cobros[0].concepto}, {formatMonto(r.cobros[0].montoCents, r.cobros[0].moneda)} el {diaCorto(r.cobros[0].fecha)}.</p>
+                    <p className="next-due mute">Próximo cobro automático: {r.cobros[0].concepto}, {montoJunto(r.cobros[0].montoCents, r.cobros[0].moneda)} el {diaCorto(r.cobros[0].fecha)}.</p>
                   )}
                   {i === 0 && r.sinPrecio > 0 && (
                     <p className="next-due mute">No incluye {r.sinPrecio === 1 ? 'la reserva que todavía no tiene' : `${r.sinPrecio} reservas que todavía no tienen`} precio.</p>

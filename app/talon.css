@@ -220,12 +220,12 @@ dialog.sheet[open]{animation:up .32s var(--ease)}
 .pair.dos{grid-template-columns:minmax(0,1fr)}
 @media (min-width:480px){ .pair.dos{grid-template-columns:repeat(2,minmax(0,1fr))} }
 .pair.who{grid-template-columns:minmax(0,1fr) auto}
-/* Ida o vuelta de un transporte: un recuadro punteado, como los tramos de la lista */
-.tramo{display:grid;grid-template-columns:minmax(0,1fr);gap:12px;border:1.5px dashed var(--rule);border-radius:var(--r);padding:12px}
-.tramo > legend{font:600 var(--t-s)/1.2 var(--font-cond);letter-spacing:.03em;color:var(--ink2);padding:0 4px}
-/* en celular el recuadro no deja lugar para hora y día lado a lado */
-.tramo .pair.hd{grid-template-columns:minmax(0,1fr)}
-@media (min-width:480px){ .tramo .pair.hd{grid-template-columns:112px minmax(0,1fr)} }
+/* Ida o vuelta de un transporte: un recuadro punteado, como los tramos de la lista (li.tramo es el del detalle) */
+fieldset.tramo{display:grid;grid-template-columns:auto minmax(0,1fr);gap:12px;border:1.5px dashed var(--rule);border-radius:var(--r);padding:12px}
+fieldset.tramo > *{grid-column:1/-1}
+fieldset.tramo > legend{font:600 var(--t-s)/1.2 var(--font-cond);letter-spacing:.03em;color:var(--ink2);padding:0 4px}
+/* la hora toma el ancho del rótulo más largo, que no se parte: hora y día quedan a la misma altura y alineados entre renglones */
+fieldset.tramo .pair.hd{grid-template-columns:subgrid}
 .todo{justify-self:start;min-height:44px;padding:0 14px;border:1.5px dashed var(--ink);border-radius:999px;background:none;font-weight:600;cursor:pointer}
 .todo:hover{border-style:solid}
 .equiv{display:grid;gap:8px}
@@ -295,10 +295,10 @@ dialog.big svg{width:100%;height:auto;display:block;margin:8px 0 12px}
   .hist .vacio{color:var(--ink2);font-size:var(--t-s);padding:6px 0}
   .pay{flex:1;min-width:0;display:flex;flex-direction:column;align-items:flex-start;gap:0;min-height:44px;padding:4px 0;border:0;background:none;text-align:left;font-size:var(--t-b);cursor:pointer}
   .pay:hover b{text-decoration:underline}
-  .pay b{white-space:nowrap}
   .pay span{font-size:15px}
-  /* cobro programado todavía futuro: fila punteada */
-  .hist li.prog{border:1.5px dashed var(--rule);border-radius:6px;padding:0 10px}
+  /* cobro programado todavía futuro: fila punteada en dash, porque marca algo que no pasó */
+  .hist li.prog{border:1.5px dashed var(--dash);border-radius:6px;padding:0 10px}
+  .hist + .linkbtn{justify-self:start;padding:0} /* "Ver los N pagos anteriores", alineado con la lista */
   .hist li.nuevo{margin:0 -8px;padding:0 8px;border-radius:4px;background:rgba(91,164,217,.18)}
   .buy .btn{justify-self:start;margin-top:6px}
   .top2{display:grid;gap:12px 24px;align-items:start}
@@ -323,9 +323,9 @@ dialog.big svg{width:100%;height:auto;display:block;margin:8px 0 12px}
 .det-lista{display:grid;gap:6px}
 .det-lista.sep{gap:0}
 .det-lista.sep > li + li{border-top:1px dashed var(--rule)}
-.tramo{display:grid;grid-template-columns:1fr auto;gap:2px 12px;align-items:baseline;padding:10px 0}
-.tramo:first-child{padding-top:0}.tramo:last-child{padding-bottom:0}
-.tramo > span.sm:not(.mute){grid-column:1/-1}
+li.tramo{display:grid;grid-template-columns:1fr auto;gap:2px 12px;align-items:baseline;padding:10px 0}
+li.tramo:first-child{padding-top:0}li.tramo:last-child{padding-bottom:0}
+li.tramo > span.sm:not(.mute){grid-column:1/-1}
 .parte{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;column-gap:12px}
 .parte a{display:flex;align-items:center;min-height:44px}
 .det-lista + .libre{border-top:1px dashed var(--rule);padding-top:10px}
@@ -377,6 +377,7 @@ label.btn{position:relative}
 .resumen .owed .main{gap:12px}
 .resumen .say{max-width:24ch}
 .next-due{border-top:1px dashed var(--rule);padding-top:12px;max-width:40ch}
+.next-due + .next-due{border-top:0;padding-top:0} /* varias frases seguidas: un solo filete */
 .next-due b{color:var(--ink)}
 .pass > .go{margin-right:14px}
 .route .sin{color:var(--ink2)}
@@ -444,7 +445,8 @@ label.btn{position:relative}
 }
 
 /* Gastos del viaje: un pase por día, sin talón, y el total al pie */
-.gv ul{display:grid;gap:2px;border-top:1px dashed var(--rule);margin-top:6px;padding-top:8px}
-.gv .pay{width:100%;flex-direction:row;align-items:center;white-space:normal;overflow-wrap:anywhere}
-.gv-total{display:grid;gap:4px;padding:16px 4px 4px}
+/* un renglón que se parte como texto corrido: en flex, el espacio después del <b> se perdería */
+.gv .pay{display:block;padding:10px 0;overflow-wrap:anywhere}
+.gv-total{display:grid;gap:4px;padding:16px 4px 12px}
+.free .btn{flex:none} /* "Anotá un gasto" no se parte en dos renglones */
 .gv-total .say b{font-weight:700}

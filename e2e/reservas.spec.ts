@@ -305,6 +305,8 @@ test('reservar una opción con precio pregunta cómo se paga', async ({ page }) 
   await page.getByRole('region', { name: 'Excursión con precio' }).getByRole('button', { name: 'Reservá' }).click()
   const hoja = page.getByRole('dialog', { name: 'Reservá Excursión con precio' })
   await expect(hoja).toBeVisible()
+  await expect(hoja.getByText('Cuesta USD 100,00.')).toBeVisible()
+  await expect(hoja.getByLabel('Lo pago yo')).toBeFocused()
   await hoja.getByLabel('Ya está pago').check()
   await hoja.getByRole('button', { name: 'Reservá', exact: true }).click()
   await expect(page.getByRole('dialog')).toHaveCount(0)
@@ -330,6 +332,8 @@ test('todavía no tiene precio', async ({ page }) => {
   await expect(page.getByText('Cómo se paga')).toBeVisible()
   await page.getByRole('button', { name: 'Guardá los cambios' }).click()
   await expect(page.getByText('Falta')).toBeVisible()
+  await expect(page.getByRole('link', { name: 'Agregá la fecha límite' })).toBeVisible() // un solo enlace al gasto
+  await expect(page.getByRole('link', { name: 'Editá el gasto' })).toHaveCount(0)
 })
 
 test('una descartada no pregunta cómo se paga y una opción con gasto reserva sin hoja', async ({ page }) => {

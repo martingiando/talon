@@ -8,7 +8,7 @@ import { reservarConCobro, type RespuestaEstado } from './acciones'
 
 type Integrante = { id: string; nombre: string; soyYo: boolean }
 type Props = {
-  viajeId: string; reservaId: string; titulo: string; tipo: TipoReserva; integrantes: Integrante[]; hoy: string
+  viajeId: string; reservaId: string; titulo: string; monto: string; tipo: TipoReserva; integrantes: Integrante[]; hoy: string
   onCerrar: () => void; alAvisar: (texto: string) => void
 }
 
@@ -18,7 +18,7 @@ export function HojaReservar({ abierta, ...p }: Props & { abierta: boolean }) {
   useEffect(() => {
     const d = dialogo.current
     if (!d) return
-    if (abierta && !d.open) d.showModal()
+    if (abierta && !d.open) { d.showModal(); d.querySelector<HTMLInputElement>('[name=cobro]:checked')?.focus() }
     if (!abierta && d.open) d.close()
   }, [abierta])
   return (
@@ -28,7 +28,7 @@ export function HojaReservar({ abierta, ...p }: Props & { abierta: boolean }) {
   )
 }
 
-function Cuerpo({ viajeId, reservaId, titulo, tipo, integrantes, hoy, onCerrar, alAvisar }: Props) {
+function Cuerpo({ viajeId, reservaId, titulo, monto, tipo, integrantes, hoy, onCerrar, alAvisar }: Props) {
   const router = useRouter()
   const [estado, enviar, pending] = useActionState<RespuestaEstado, FormData>(async (prev, form) => {
     const r = await reservarConCobro(viajeId, reservaId, prev, form)
@@ -46,6 +46,7 @@ function Cuerpo({ viajeId, reservaId, titulo, tipo, integrantes, hoy, onCerrar, 
           <svg className="ico" viewBox="0 0 16 16" aria-hidden="true"><path d="M4 4l8 8M12 4l-8 8" /></svg>
         </button>
       </div>
+      <p className="mute">Cuesta {monto}.</p>
       <CamposCobro tipo={tipo} integrantes={integrantes} hoy={hoy} valores={{}} errores={{}} />
       {estado?.error && <p className="err" role="alert">{estado.error}</p>}
       <div className="foot">

@@ -29,6 +29,8 @@ export const formatNumero = (cents: number) =>
   (cents / 100).toLocaleString('es-AR', { minimumFractionDigits: 2, maximumFractionDigits: 2 })
 
 export const formatMonto = (cents: number, moneda: string) => `${moneda} ${formatNumero(cents)}`
+/** El mismo monto con un espacio que no se corta: "USD 100,00" queda en un renglón. */
+export const montoJunto = (cents: number, moneda: string) => formatMonto(cents, moneda).replace(' ', '\u00a0')
 
 export type Saldo = {
   totalCents: number; pagadoCents: number; faltaCents: number; demasCents: number

@@ -7,7 +7,7 @@ import { TiraVence } from '@/components/TiraVence'
 import { diaCorto, fechaNatural, hoyISO, rangoCorto } from '@/lib/fechas'
 import { armarGastosViaje } from '@/lib/gastosViaje'
 import { armarPagos, CATEGORIAS, cubierta } from '@/lib/pagos/armar'
-import { formatMonto } from '@/lib/plata'
+import { formatMonto, montoJunto } from '@/lib/plata'
 import { crearClienteServidor, usuarioActual } from '@/lib/supabase/server'
 
 const ROTULO: Record<string, string> = { USD: 'En dólares', ARS: 'En pesos', EUR: 'En euros' }
@@ -45,7 +45,6 @@ export default async function Pagos({ params }: { params: Promise<{ viajeId: str
       {vencen.map((c) => (
         <TiraVence key={c.id} href={`#${c.id}`} plazo={c.plazo} concepto={c.concepto} faltaCents={c.faltaCents} moneda={c.moneda} />
       ))}
-      {cobros[0] && <p className="mute">Próximo cobro automático: {cobros[0].concepto}, {formatMonto(cobros[0].montoCents, cobros[0].moneda)} el {diaCorto(cobros[0].fecha)}.</p>}
       <div className="sec"><h2>Total cargado</h2></div>
       <div className="top2">
         <div className="side">
@@ -60,6 +59,8 @@ export default async function Pagos({ params }: { params: Promise<{ viajeId: str
                   {i === 0 && sinCosto.length > 0 && ` No incluye ${sinCosto.length === 1 ? 'la reserva que todavía no tiene' : `las ${sinCosto.length} reservas que todavía no tienen`} costo cargado.`}
                   {i === 0 && sinPrecio.length > 0 && ` No incluye ${sinPrecio.length === 1 ? 'la reserva que todavía no tiene' : `${sinPrecio.length} reservas que todavía no tienen`} precio.`}
                 </p>
+                {/* como en el Resumen: la frase va con el total, no suelta arriba de la página */}
+                {i === 0 && cobros[0] && <p className="next-due mute">Próximo cobro automático: {cobros[0].concepto}, {montoJunto(cobros[0].montoCents, cobros[0].moneda)} el {diaCorto(cobros[0].fecha)}.</p>}
               </div>
               <Talon variante="pagado" saldo={t} moneda={t.moneda} />
             </section>

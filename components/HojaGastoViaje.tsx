@@ -115,9 +115,8 @@ function Cuerpo({ gasto, integrantes, moneda: monedaViaje, viaje, onCerrar, alAv
       <fieldset className="field"><legend>Categoría (opcional)</legend>
         <div className="chips">
           {(Object.entries(CATEGORIAS_VIAJE) as [CategoriaGastoViaje, string][]).map(([k, texto]) => (
-            // tocar la elegida otra vez la saca: un radio solo no se puede desmarcar
             <label key={k} className="chip">
-              <input type="radio" name="categoria" value={k} checked={categoria === k} onChange={() => setCategoria(k)} onClick={() => categoria === k && setCategoria('')} />
+              <input type="radio" name="categoria" value={k} checked={categoria === k} onChange={() => setCategoria(k)} />
               <span>{texto}</span>
             </label>
           ))}

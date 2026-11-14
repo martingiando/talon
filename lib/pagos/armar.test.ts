@@ -59,6 +59,8 @@ describe('armarPagos', () => {
   it('quién pagó', () => {
     const g = { ...gasto('g', 'X', 1000), pagos: [pago('a', 'g', 1, '2026-01-01', { pagado_por: 'ana' }), pago('b', 'g', 1, '2026-01-02', { pagado_por: null })] }
     expect(armarPagos({ ...base, gastos: [g] }).compras[0].pagos.map((p) => p.quien)).toEqual(['Ana', 'Alguien que ya no está en el viaje'])
+    const solo = { ...gasto('g', 'X', 1000), pagos: [pago('c', 'g', 1, '2026-01-03', { pagado_por: null, programado: true })] }
+    expect(armarPagos({ ...base, gastos: [solo] }).compras[0].pagos[0].quien).toBe('') // un cobro automático sin quién
   })
   it('sinCosto: solo reservadas sin gasto, no incluidas', () => {
     const { sinCosto } = armarPagos({ ...base, reservas: [
