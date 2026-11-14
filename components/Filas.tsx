@@ -1,17 +1,19 @@
 'use client'
 
 import { useRef, useState } from 'react'
+import { CampoRango } from '@/components/Fecha'
 
-export type CampoFila = { nombre: string; etiqueta: string; type?: string; opciones?: Record<string, string>; par?: boolean /* va en la misma fila que el campo anterior */ }
+export type CampoFila = { nombre: string; etiqueta: string; type?: string; opciones?: Record<string, string>; par?: boolean /* va en la misma fila que el campo anterior */; rango?: { nombre: string; etiqueta: string } /* segundo extremo: el campo se dibuja como un CampoRango */; conHora?: boolean }
 
 /** Filas repetibles con claves `prefijo.N.campo` (se leen con `filas()` en el servidor). */
-export function Filas({ prefijo, campos, inicial, agregar, quitar, errores = {} }: {
+export function Filas({ prefijo, campos, inicial, agregar, quitar, errores = {}, mesInicial }: {
   prefijo: string
   campos: CampoFila[]
   inicial: [number, Record<string, string>][]
   agregar: string
   quitar: string // 'el tramo' → "Sacá el tramo 2"
   errores?: Record<string, string>
+  mesInicial?: string
 }) {
   const sig = useRef(Math.max(-1, ...inicial.map(([n]) => n)) + 1)
   const [ids, setIds] = useState(() => inicial.map(([n]) => n))
@@ -24,6 +26,11 @@ export function Filas({ prefijo, campos, inicial, agregar, quitar, errores = {} 
             const campos = grupo.map((c) => {
               const name = `${prefijo}.${id}.${c.nombre}`
               const error = errores[name]
+              if (c.rango) {
+                const n2 = `${prefijo}.${id}.${c.rango.nombre}`
+                return <CampoRango key={c.nombre} etiquetas={[c.etiqueta, c.rango.etiqueta]} names={[name, n2]} conHora={c.conHora} mesInicial={mesInicial}
+                  defaultValues={[valores(id)[c.nombre] ?? '', valores(id)[c.rango.nombre] ?? '']} errores={[error, errores[n2]]} />
+              }
               return (
                 <label key={c.nombre} className="field">
                   <span>{c.etiqueta}</span>

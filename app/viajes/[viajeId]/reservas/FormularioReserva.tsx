@@ -3,6 +3,7 @@
 import Link from 'next/link'
 import { useActionState, useState } from 'react'
 import { Campo } from '@/components/Campo'
+import { CampoRango } from '@/components/Fecha'
 import { Filas } from '@/components/Filas'
 import { filasN } from '@/lib/formulario'
 import { formatNumero, MONEDAS, parseMonto } from '@/lib/plata'
@@ -20,7 +21,7 @@ const filasDe = (v: Record<string, string>, prefijo: string) => {
   return filasN(f, prefijo)
 }
 
-export function FormularioReserva({ accion, tipo, inicial, grupos, monedaViaje, incluida, incluidasExistentes, viajeId, boton, cancelar, editando, gastoId }: {
+export function FormularioReserva({ accion, tipo, inicial, grupos, monedaViaje, incluida, incluidasExistentes, viajeId, inicioViaje, boton, cancelar, editando, gastoId }: {
   accion: (prev: EstadoReservaForm, form: FormData) => Promise<EstadoReservaForm>
   tipo: TipoReserva
   inicial: Record<string, string>
@@ -29,6 +30,7 @@ export function FormularioReserva({ accion, tipo, inicial, grupos, monedaViaje, 
   incluida: boolean
   incluidasExistentes?: { id: string; titulo: string }[]
   viajeId: string
+  inicioViaje: string
   boton: string
   cancelar: string
   editando?: boolean
@@ -42,7 +44,7 @@ export function FormularioReserva({ accion, tipo, inicial, grupos, monedaViaje, 
   const e = estado?.errores ?? {}
   const vals = { ...inicial, ...estado?.valores }
   const v = (k: string) => vals[k] ?? ''
-  const fechas = TIPOS[tipo].fechas === 'fecha' ? 'date' : 'datetime-local'
+  const conHora = TIPOS[tipo].fechas === 'fechahora'
   const abierto = [...Object.keys(CAMPOS_TIPO[tipo]), 'incluye', 'link', 'notas'].some((k) => v(k))
   const c = (k: string, etiqueta: string, extra: { type?: string } = {}) =>
     <Campo key={k} etiqueta={etiqueta} name={k} defaultValue={v(k)} error={e[k]} {...extra} />
@@ -86,18 +88,17 @@ export function FormularioReserva({ accion, tipo, inicial, grupos, monedaViaje, 
       <fieldset className="grupo">
         <legend>Cuándo</legend>
         {tipo !== 'transporte' && (
-          <div className="pair dos">
-            {c('inicio', tipo === 'parque' ? 'Válida desde' : tipo === 'alquiler_auto' ? 'Retiro' : tipo === 'excursion' ? 'Encuentro' : 'Desde', { type: fechas })}
-            {c('fin', tipo === 'parque' ? 'Válida hasta' : tipo === 'alquiler_auto' ? 'Devolución' : 'Hasta', { type: fechas })}
-          </div>
+          <CampoRango key={`r${version}`} conHora={conHora} mesInicial={inicioViaje} defaultValues={[v('inicio'), v('fin')]} errores={[e.inicio, e.fin]}
+            names={['inicio', 'fin']}
+            etiquetas={[tipo === 'parque' ? 'Válida desde' : tipo === 'alquiler_auto' ? 'Retiro' : tipo === 'excursion' ? 'Encuentro' : 'Desde', tipo === 'parque' ? 'Válida hasta' : tipo === 'alquiler_auto' ? 'Devolución' : 'Hasta']} />
         )}
         {tipo === 'transporte' && (
           <>
-            <Filas key={`t${version}`} prefijo="tramos" agregar="Agregá otro tramo" quitar="el tramo" errores={e}
+            <Filas key={`t${version}`} prefijo="tramos" agregar="Agregá otro tramo" quitar="el tramo" errores={e} mesInicial={inicioViaje}
               inicial={filasDe(vals, 'tramos')}
               campos={[
                 { nombre: 'origen', etiqueta: 'Origen' }, { nombre: 'destino', etiqueta: 'Destino' },
-                { nombre: 'salida', etiqueta: 'Sale', type: 'datetime-local' }, { nombre: 'llegada', etiqueta: 'Llega', type: 'datetime-local', par: true },
+                { nombre: 'salida', etiqueta: 'Sale', rango: { nombre: 'llegada', etiqueta: 'Llega' }, conHora: true },
                 { nombre: 'numero', etiqueta: 'Número de vuelo o servicio' },
               ]} />
             {e.tramos && <small role="alert">{e.tramos}</small>}
@@ -155,12 +156,12 @@ export function FormularioReserva({ accion, tipo, inicial, grupos, monedaViaje, 
           {incluidasExistentes.map((i) => <Link key={i.id} href={`/viajes/${viajeId}/reservas/${i.id}/editar`}>{i.titulo}</Link>)}
         </div>
       ) : (
-        <Filas key={`i${version}`} prefijo="incluidas" agregar="Agregá algo incluido" quitar="la parte" errores={e}
+        <Filas key={`i${version}`} prefijo="incluidas" agregar="Agregá algo incluido" quitar="la parte" errores={e} mesInicial={inicioViaje}
           inicial={filasDe(vals, 'incluidas')}
           campos={[
             { nombre: 'tipo', etiqueta: 'Tipo', opciones: TIPOS_INCLUIBLES },
             { nombre: 'titulo', etiqueta: 'Nombre' }, { nombre: 'ciudad', etiqueta: 'Ciudad' },
-            { nombre: 'inicio', etiqueta: 'Desde', type: 'datetime-local' }, { nombre: 'fin', etiqueta: 'Hasta', type: 'datetime-local', par: true },
+            { nombre: 'inicio', etiqueta: 'Desde', rango: { nombre: 'fin', etiqueta: 'Hasta' }, conHora: true },
           ]} />
       )}
       </fieldset>
