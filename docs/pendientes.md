@@ -47,7 +47,6 @@ Lo que las revisiones encontraron y se dejó para después en el Plan 1 (base, r
 - Pagos: `recien` solo se limpia al deshacer o borrar, así que las marcas `.fresh`/`.nuevo` quedan.
 - Pagos: hay un Aviso por compra, así que dos dentro de 9 segundos se pisan.
 - Resumen: un alojamiento sin ciudad se nombra por su título en el recorrido.
-- Resumen: si el viaje no tiene ningún alojamiento, Huecos lista todas las noches.
 - Calendario: si se abre justo después de borrar el año, muestra el mes viejo (año 2) hasta el blur.
 
 ## Pantallas, estilo y accesibilidad

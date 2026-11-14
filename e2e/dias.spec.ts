@@ -260,6 +260,8 @@ test('la hoja edita, vincula, mueve y borra con deshacer', async ({ page }) => {
   await hoja.getByRole('button', { name: 'Guardá los cambios' }).click()
   await expect(d7.getByRole('row', { name: '09:00 Magic Kingdom · entrada Disney, día 1', exact: true })).toBeVisible()
   await expect(d9.getByRole('row', { name: 'Hollywood Studios · entrada Disney, día 2', exact: true })).toBeVisible()
+  // sin espacios duros: en la grilla angosta "entrada Disney" corta entre palabras, no por la mitad de una
+  expect(await d9.locator('.via').first().textContent()).not.toContain(' ')
 
   // mover al 8: el día elegido cambia
   await d9.getByRole('row', { name: /Hollywood Studios/ }).click()

@@ -10,7 +10,7 @@ import { isTextDropItem, useDragAndDrop, type DropItem, type ItemDropTarget } fr
 import { Aviso } from '@/components/Aviso'
 import { minutos, ordenAlFinal, ordenEntre, type Dia, type Item, type PlanVista } from '@/lib/dias/armar'
 import { parsearRenglon } from '@/lib/dias/renglon'
-import { diaCorto, juntas, rango } from '@/lib/fechas'
+import { diaCorto, rango } from '@/lib/fechas'
 import { nuevoId } from '@/lib/id'
 import { enLista } from '@/lib/resumen'
 import { crearPlan, moverPlan } from './acciones'
@@ -117,7 +117,8 @@ function VistaDia({ dia, color, pendientes, base, rearme, onAbrir, onNuevo, onRe
             }
             if (f.tipo === 'plan') {
               const p = f.plan
-              const via = juntas([p.lugar, p.vinculo].filter((x): x is string => !!x))
+              // espacios normales (no juntas): en la columna angosta un lugar largo tiene que poder cortar entre palabras
+              const via = [p.lugar, p.vinculo].filter(Boolean).join(' · ')
               return (
                 <GridListItem key={p.id} id={p.id} data-plan={p.id} textValue={frase(p.hora, p.titulo, via && `· ${via}`)} onAction={() => onAbrir(p)}>
                   <span><Hora h={p.hora} />{p.titulo}{via && <span className="via"> · {via}</span>}</span>
