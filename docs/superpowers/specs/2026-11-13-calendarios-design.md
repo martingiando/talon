@@ -67,7 +67,8 @@ Desde y hasta
 
 - **Idioma:** `I18nProvider locale="es-AR"` envuelve los campos. Así salen los meses en castellano, el orden d/m/a y las 24 h, y la semana arranca como dice es-AR.
 - **Celular:** popover bajo el campo, no una hoja desde abajo. La doc de React Aria solo muestra el calendario dentro de `Popover`, así que la hoja sería un camino no documentado.
-- **Envío:** `name` en el simple, y `startName`/`endName` en el rango, con `validationBehavior="aria"`.
+- **Envío:** `name` en el simple, con `validationBehavior="aria"`.
+- **Cómo se arma el rango:** no con el `DateRangePicker` de React Aria, sino con dos `DateField` (uno por extremo, cada uno con su `name`) más un `RangeCalendar` compartido en un `Popover`. El `DateRangePicker` guarda un valor solo cuando tiene los dos extremos, y en reservas y tramos Desde y Hasta son opcionales por separado: editar una excursión con solo "Encuentro" perdería esa fecha. El calendario sigue eligiendo los dos juntos. Si un campo con hora no tenía hora, pone 00:00 y lleva el foco a la hora de Desde.
 - **Mes inicial:** `defaultFocusedValue` del `RangeCalendar`/`Calendar`, igual al inicio del viaje cuando el campo está vacío.
 - **Dependencias:** se agregan `react-aria-components` y `@internationalized/date` (para pasar del texto ISO a `CalendarDate`/`CalendarDateTime` y volver).
 - **Un archivo nuevo:** `components/Fecha.tsx`, con dos exportaciones: `CampoFecha` (simple) y `CampoRango` (par). Las dos reciben `etiqueta`, `name`/`names`, `defaultValue` ISO, `conHora`, `mesInicial` y `error`.
