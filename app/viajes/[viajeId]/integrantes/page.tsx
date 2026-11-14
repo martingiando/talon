@@ -42,9 +42,9 @@ export default async function Integrantes({ params }: { params: Promise<{ viajeI
             </span>
             {organiza && i.rol !== 'organizador' && (
               <Confirmar
-                titulo="Sacá del viaje"
-                texto={`¿Sacamos a ${i.nombre} del viaje?`}
-                confirmar="Sacá del viaje"
+                titulo="Eliminá del viaje"
+                texto={`¿Eliminamos a ${i.nombre} del viaje?`}
+                confirmar="Eliminá del viaje"
                 accion={sacarIntegrante.bind(null, viajeId, i.id)}
               />
             )}

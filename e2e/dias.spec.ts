@@ -146,13 +146,13 @@ test('si falla el guardado, el renglón queda con Reintentá', async ({ page }) 
   await expect(dia.locator('[aria-busy]')).toHaveCount(0)
   await expect(cena).toBeFocused()
 
-  // Sacalo quita el renglón que no se guardó y el foco va al pie del día
+  // Borralo quita el renglón que no se guardó y el foco va al pie del día
   await cortarProxima(page)
   await page.getByRole('button', { name: 'Agregá un plan el sáb 4 de sep' }).click()
   await page.keyboard.type('Playa')
   await page.keyboard.press('Enter')
   await expect(dia.getByRole('row', { name: 'No se guardó: Playa', exact: true })).toBeVisible()
-  await dia.getByRole('button', { name: 'Sacalo' }).click()
+  await dia.getByRole('button', { name: 'Borralo' }).click()
   await expect(dia.getByRole('row')).toHaveText(['10:00 Cena'])
   await expect(page.getByRole('button', { name: 'Agregá un plan el sáb 4 de sep' })).toBeFocused()
 

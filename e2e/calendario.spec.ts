@@ -187,7 +187,7 @@ test('una parte de un paquete se arma con su calendario de rango', async ({ page
   await page.getByRole('button', { name: 'Agregá algo incluido' }).click()
   // cada fila se llama por su número: los botones de calendario de cada parte no se confunden
   await expect(page.getByRole('group', { name: 'Parte 2' }).getByRole('button', { name: 'Elegí en el calendario Desde y Hasta' })).toBeVisible()
-  await page.getByRole('button', { name: 'Sacá la parte 2' }).click()
+  await page.getByRole('button', { name: 'Borrá la parte 2' }).click()
   const parte = page.getByRole('group', { name: 'Parte 1' })
   await parte.getByRole('button', { name: 'Elegí en el calendario Desde y Hasta' }).click()
   await expect(page.getByRole('dialog').getByRole('heading')).toHaveText('septiembre de 2027')
