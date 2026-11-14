@@ -17,6 +17,8 @@ export function CampoHora({ etiqueta, name, value, onChange, error }: {
   return (
     <I18nProvider locale="es-AR">
       <TimeField className="field" value={valor} onChange={(t) => onChange(aTexto(t))} hourCycle={24} shouldForceLeadingZeros
+        // con un segmento vacío React Aria sigue mandando la última hora completa: al salir del campo, lo que se manda es lo que se ve (sin hora)
+        onBlur={(e) => { if (e.currentTarget.querySelector('[role=spinbutton][data-placeholder]')) onChange('') }}
         isInvalid={!!error} validationBehavior="aria" aria-describedby={error ? idError : undefined}>
         <Label>{etiqueta}</Label>
         <DateInput className="fecha">{(s) => <DateSegment segment={s} />}</DateInput>

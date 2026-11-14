@@ -260,6 +260,7 @@ test('planes fuera de las fechas', async ({ page }) => {
   await page.goto(`${viaje}/editar`)
   await ponerFecha(page, 'Hasta', '2027-09-16')
   await page.getByRole('button', { name: 'Guardá los cambios' }).click()
+  await expect(page).not.toHaveURL(/\/editar/) // esperar a que se guarde antes de salir
   await page.goto(`${viaje}/dias`)
   await expect(page.getByRole('heading', { name: 'Fuera de las fechas del viaje' })).toBeVisible()
   const fuera = page.locator('#d-2027-09-18')
@@ -270,4 +271,20 @@ test('planes fuera de las fechas', async ({ page }) => {
   await page.getByRole('button', { name: 'Guardá los cambios' }).click()
   await expect(page.getByRole('heading', { name: 'Fuera de las fechas del viaje' })).toHaveCount(0)
   await expect(page.locator('#d-2027-09-16')).toContainText('Vuelo de vuelta')
+})
+
+test('borrar un solo segmento de la hora deja el plan sin hora', async ({ page }) => {
+  await viajeNuevo(page)
+  await page.getByRole('button', { name: 'Agregá un plan el sáb 4 de sep' }).click()
+  await page.keyboard.type('9:00 Desayuno')
+  await page.keyboard.press('Enter')
+  await expect(page.locator('[aria-busy]')).toHaveCount(0)
+  await page.getByRole('row', { name: '09:00 Desayuno', exact: true }).click()
+  const hoja = page.getByRole('dialog', { name: 'Editá el plan' })
+  await hoja.getByRole('group', { name: 'Hora (opcional)' }).getByRole('spinbutton').first().click()
+  await page.keyboard.press('Backspace')
+  await page.keyboard.press('Backspace')
+  await hoja.getByRole('button', { name: 'Guardá los cambios' }).click()
+  await expect(hoja).toBeHidden()
+  await expect(page.getByRole('row', { name: 'Desayuno', exact: true })).toBeVisible()
 })
