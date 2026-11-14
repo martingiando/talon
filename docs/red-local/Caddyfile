@@ -1,0 +1,24 @@
+{
+	# el iPhone no manda SNI cuando se entra por IP
+	default_sni 192.168.0.57
+	auto_https disable_redirects
+	skip_install_trust
+}
+
+https://192.168.0.57:3443 {
+	tls internal
+	reverse_proxy 192.168.0.57:3000
+}
+
+https://192.168.0.57:55443 {
+	tls internal
+	reverse_proxy 127.0.0.1:55321
+}
+
+# solo el certificado raíz (público), para instalarlo en el celu
+http://192.168.0.57:3480 {
+	root * {$APPDATA}/Caddy/pki/authorities/local
+	rewrite * /root.crt
+	header Content-Type application/x-x509-ca-cert
+	file_server
+}
