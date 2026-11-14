@@ -36,6 +36,8 @@ async function viajeConRiu(page: Page) {
   await expect(page.locator('[aria-busy]')).toHaveCount(0)
   await page.keyboard.press('Escape')
 
+  // install antes de setFixedTime: si no, Playwright lleva performance.timeOrigin a la fecha falsa y toda página parece una copia vieja (esCopia)
+  await page.clock.install()
   await page.clock.setFixedTime(new Date('2027-09-14T10:00:00-04:00'))
   return { viaje, reserva, pdf, png }
 }
@@ -57,17 +59,42 @@ test('Hoy, Días, el detalle y un adjunto se abren sin conexión', async ({ page
   await page.reload()
   await expect(page.getByText('Martes 14 de septiembre')).toBeVisible()
   await expect(page.getByText('PRUEBA5').first()).toBeVisible() // va dos veces: a mano y en Esta noche
+  await expect(page.getByText('Sin conexión.')).toBeVisible()
+  await expect(page.getByText('El mapa necesita conexión').first()).toBeVisible()
+  await expect(page.getByRole('link', { name: 'Ajustes' })).toBeHidden()
   await page.getByRole('navigation', { name: 'Secciones del viaje' }).getByRole('link', { name: 'Días' }).click() // navegación suave (Review Focus 3)
   await expect(page).toHaveURL(`${v.viaje}/dias`)
   await expect(page.getByText('Viaje a Miami')).toBeVisible()
+  await expect(page.getByText('Sin conexión.')).toBeVisible()
+  await expect(page.getByRole('button', { name: /^Agregá un plan/ })).toHaveCount(0)
+  await page.getByText('Viaje a Miami').click()
+  await expect(page.getByRole('dialog')).toHaveCount(0)
   await page.goto(v.reserva)
   await expect(page.getByRole('heading', { name: 'Riu Miami Beach' })).toBeVisible()
+  await expect(page.getByText('Sin conexión.')).toBeVisible()
+  await expect(page.getByRole('link', { name: 'Editá la reserva' })).toBeHidden()
+  await expect(page.getByLabel('Subí un voucher o QR')).not.toBeVisible()
   await page.getByRole('link', { name: 'voucher.pdf' }).click()
   await expect(page.locator('iframe[title="voucher.pdf"]')).toBeVisible()
   expect(await page.evaluate((u) => fetch(u).then((r) => r.status), `${v.pdf}/archivo`)).toBe(200)
   await page.goto(`${v.viaje}/pagos`)
   await expect(page.getByRole('heading', { name: 'Esto necesita conexión' })).toBeVisible()
   await expect(page.getByRole('link', { name: 'Hoy' })).toBeVisible()
+  await page.goto('/')
+  await expect(page.getByText('Sin conexión.')).toBeVisible()
+  await expect(page.getByRole('link', { name: 'Creá un viaje' })).toBeHidden()
+  await expect(page.getByRole('button', { name: 'Salí de tu cuenta' })).toBeHidden()
+})
+
+test('si se corta la conexión con Hoy abierto, el aviso aparece y se va sin recargar', async ({ page, context }) => {
+  const v = await viajeConRiu(page)
+  await page.goto(`${v.viaje}/hoy`)
+  await expect(page.getByText('Martes 14 de septiembre')).toBeVisible()
+  await expect(page.getByText('Sin conexión.')).toHaveCount(0)
+  await context.setOffline(true)
+  await expect(page.getByText('Sin conexión.')).toBeVisible()
+  await context.setOffline(false)
+  await expect(page.getByText('Sin conexión.')).toHaveCount(0)
 })
 
 test('con señal que no contesta, tocar una pestaña abre la copia en un tiempo acotado', async ({ page, context }) => {

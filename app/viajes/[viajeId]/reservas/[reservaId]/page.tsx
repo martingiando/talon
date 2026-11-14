@@ -3,6 +3,7 @@ import { notFound } from 'next/navigation'
 import { BorrarAdjunto } from '@/components/BorrarAdjunto'
 import { Confirmar } from '@/components/Confirmar'
 import { PagosCompra } from '@/components/HojaPago'
+import { AvisoSinRed } from '@/components/SinRed'
 import { SubirArchivo } from '@/components/SubirArchivo'
 import { Talon } from '@/components/Talon'
 import { Volver } from '@/components/Volver'
@@ -132,9 +133,11 @@ export default async function Detalle({ params }: { params: Promise<{ viajeId: s
         : ' Si la volvés a reservar, vas a tener que agregar el costo de nuevo.'}`,
     incluidas?.length ? 'Lo que incluye también pasa a opción.' : null,
   ].filter(Boolean).join(' ')
+  const armadoEn = Date.now()
 
   return (
     <div className="det">
+      <AvisoSinRed armadoEn={armadoEn} />
       <Volver href={base} texto="Reservas" />
       <div className="det-cols">
         <div className="det-col">
@@ -149,20 +152,23 @@ export default async function Detalle({ params }: { params: Promise<{ viajeId: s
                 <>
                   {/* un solo enlace al gasto: "Agregá la fecha límite" si falta, si no "Editá el gasto" */}
                   <p className="sm">
-                    {compra.fechaLimite && `${textoVence(compra, Number(viaje?.inicio.slice(0, 4)))} · `}
-                    <Link className="tap" href={`/viajes/${viajeId}/pagos/gasto/${compra.id}`}>
-                      {!compra.fechaLimite && !compra.completo && !cubierta(compra) ? 'Agregá la fecha límite' : 'Editá el gasto'}
-                    </Link>
+                    {compra.fechaLimite && textoVence(compra, Number(viaje?.inicio.slice(0, 4)))}
+                    <span className="solo-red">
+                      {compra.fechaLimite && ' · '}
+                      <Link className="tap" href={`/viajes/${viajeId}/pagos/gasto/${compra.id}`}>
+                        {!compra.fechaLimite && !compra.completo && !cubierta(compra) ? 'Agregá la fecha límite' : 'Editá el gasto'}
+                      </Link>
+                    </span>
                   </p>
                   {r.estado !== 'reservada' && <p className="sm mute">La reserva pasó a {r.estado === 'opcion' ? 'opción' : 'descartada'}, pero el gasto sigue en Pagos porque tiene pagos.</p>}
-                  <PagosCompra compra={compra} integrantes={quienes} />
+                  <div className="solo-red contents"><PagosCompra compra={compra} integrantes={quienes} /></div>
                 </>
               ) : paquete ? (
                 <p>Incluida en <Link className="tap" href={`${base}/${paquete.id}`}>{paquete.titulo}</Link>. Sigue el estado del paquete.</p>
               ) : r.sin_precio ? (
                 <p className="mute">Todavía sin precio</p>
               ) : r.estado === 'reservada' ? (
-                <p className="mute">Sin costo cargado{' · '}<Link className="tap" href={`/viajes/${viajeId}/pagos/gasto/nuevo?reserva=${r.id}`}>Agregá el costo</Link></p>
+                <p className="mute">Sin costo cargado<span className="solo-red">{' · '}<Link className="tap" href={`/viajes/${viajeId}/pagos/gasto/nuevo?reserva=${r.id}`}>Agregá el costo</Link></span></p>
               ) : r.precio_cents != null && r.moneda ? (
                 <p>Cuesta <b>{formatMonto(r.precio_cents, r.moneda)}</b>.{r.estado === 'opcion' && <span className="mute"> Al reservarla, pasa a Pagos.</span>}</p>
               ) : null}
@@ -209,7 +215,7 @@ export default async function Detalle({ params }: { params: Promise<{ viajeId: s
                 </ul>
               )}
               {r.incluye.length > 0 && <ul className="det-lista libre">{r.incluye.map((x) => <li key={x}>{x}</li>)}</ul>}
-              {r.tipo === 'paquete' && <p className="sm"><Link className="tap" href={`${base}/nueva?incluida_en=${r.id}`}>Agregá algo incluido</Link></p>}
+              {r.tipo === 'paquete' && <p className="sm solo-red"><Link className="tap" href={`${base}/nueva?incluida_en=${r.id}`}>Agregá algo incluido</Link></p>}
             </Bloque>
           )}
         </div>
@@ -237,18 +243,20 @@ export default async function Detalle({ params }: { params: Promise<{ viajeId: s
                 {(adjuntos ?? []).map((a) => (
                   <li key={a.id} className="adjunto">
                     <Link href={paginaAdjunto(viajeId, a.id)}>{a.nombre}</Link>
-                    <BorrarAdjunto nombre={a.nombre} accion={borrarAdjunto.bind(null, viajeId, a.id)} />
+                    <div className="solo-red contents"><BorrarAdjunto nombre={a.nombre} accion={borrarAdjunto.bind(null, viajeId, a.id)} /></div>
                   </li>
                 ))}
               </ul>
             )}
-            <SubirArchivo tipo="adjunto" viajeId={viajeId} reservaId={r.id} etiqueta="Subí un voucher o QR"
-              accept="application/pdf,image/png,image/jpeg,image/webp,image/heic" alSubir={registrarAdjunto.bind(null, viajeId, r.id)} />
+            <div className="solo-red contents">
+              <SubirArchivo tipo="adjunto" viajeId={viajeId} reservaId={r.id} etiqueta="Subí un voucher o QR"
+                accept="application/pdf,image/png,image/jpeg,image/webp,image/heic" alSubir={registrarAdjunto.bind(null, viajeId, r.id)} />
+            </div>
           </Bloque>
 
           {r.notas && <Bloque titulo="Notas"><p className="det-notas">{r.notas}</p></Bloque>}
 
-          <div className="det-acciones">
+          <div className="det-acciones solo-red">
             <div className="actions">
               <Link className="btn solid" href={`${base}/${r.id}/editar`}>Editá la reserva</Link>
               {r.incluida_en ? null : avisoOpcion && r.estado === 'reservada' ? (

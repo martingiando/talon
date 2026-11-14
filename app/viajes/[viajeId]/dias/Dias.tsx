@@ -8,6 +8,7 @@ import { Button, GridList, GridListItem } from 'react-aria-components/GridList'
 import { I18nProvider } from 'react-aria-components/I18nProvider'
 import { isTextDropItem, useDragAndDrop, type DropItem, type ItemDropTarget } from 'react-aria-components/useDragAndDrop'
 import { Aviso } from '@/components/Aviso'
+import { useSinRed } from '@/components/SinRed'
 import { minutos, ordenAlFinal, ordenEntre, type Dia, type Item, type PlanVista } from '@/lib/dias/armar'
 import { parsearRenglon } from '@/lib/dias/renglon'
 import { diaCorto, rango } from '@/lib/fechas'
@@ -67,8 +68,10 @@ function Carga({ fecha, onNuevo }: { fecha: string; onNuevo: (hora: string | nul
   )
 }
 
-function VistaDia({ dia, color, pendientes, base, rearme, onAbrir, onNuevo, onReintentar, onSacar, onSoltar }: {
+function VistaDia({ dia, color, pendientes, base, rearme, sinRed, onAbrir, onNuevo, onReintentar, onSacar, onSoltar }: {
   dia: Dia; color: string | undefined; pendientes: Pendiente[]; base: string; rearme: number; onAbrir: (p: PlanVista) => void
+  /** Sin red no se edita: sin carga, sin hoja y sin arrastre. */
+  sinRed: boolean
   onNuevo: (hora: string | null, titulo: string) => void; onReintentar: (p: Pendiente) => void; onSacar: (id: string) => void
   /** Sin él (fuera de las fechas) el día solo sirve para sacar planes: no tiene una fecha del viaje donde soltarlos. */
   onSoltar?: (id: string, orden: number) => void
@@ -85,7 +88,9 @@ function VistaDia({ dia, color, pendientes, base, rearme, onAbrir, onNuevo, onRe
     return ordenEntre(vecino(filas.slice(0, i).reverse()), vecino(filas.slice(i)))
   }
   // solo un plan guardado lleva 'talon/plan', el único tipo que aceptan los días: lo demás se arrastra pero no cae en ningún lado
+  // sin red, isDisabled en vez de sacar dragAndDropHooks: GridList llama otros hooks según estén o no, y cambiarlos ya montado rompe
   const { dragAndDropHooks } = useDragAndDrop({
+    isDisabled: sinRed,
     getItems: (keys) => filas.filter((f) => keys.has(idDe(f))).map((f): Record<string, string> =>
       f.tipo === 'plan' ? { 'talon/plan': f.plan.id, 'text/plain': f.plan.titulo } : { 'text/plain': f.tipo === 'evento' ? f.evento.texto : f.p.titulo }),
     acceptedDragTypes: ['talon/plan'],
@@ -120,9 +125,10 @@ function VistaDia({ dia, color, pendientes, base, rearme, onAbrir, onNuevo, onRe
               // espacios normales (no juntas): en la columna angosta un lugar largo tiene que poder cortar entre palabras
               const via = [p.lugar, p.vinculo].filter(Boolean).join(' · ')
               return (
-                <GridListItem key={p.id} id={p.id} data-plan={p.id} textValue={frase(p.hora, p.titulo, via && `· ${via}`)} onAction={() => onAbrir(p)}>
+                <GridListItem key={p.id} id={p.id} data-plan={p.id} textValue={frase(p.hora, p.titulo, via && `· ${via}`)} onAction={sinRed ? undefined : () => onAbrir(p)}>
                   <span><Hora h={p.hora} />{p.titulo}{via && <span className="via"> · {via}</span>}</span>
-                  <Button slot="drag" className="agarre" aria-label={`Mové ${p.titulo}`}>
+                  {/* sin red lo esconde .solo-red: si no estuviera, React Aria avisa que falta el agarre */}
+                  <Button slot="drag" className="agarre solo-red" aria-label={`Mové ${p.titulo}`}>
                     <svg className="ico" viewBox="0 0 16 16" aria-hidden="true"><path d="M6 4h0M10 4h0M6 8h0M10 8h0M6 12h0M10 12h0" /></svg>
                   </Button>
                 </GridListItem>
@@ -147,13 +153,13 @@ function VistaDia({ dia, color, pendientes, base, rearme, onAbrir, onNuevo, onRe
             )
           })}
         </GridList>
-        {dia.dentro && <Carga fecha={dia.fecha} onNuevo={onNuevo} />}
+        {dia.dentro && !sinRed && <Carga fecha={dia.fecha} onNuevo={onNuevo} />}
       </div>
     </article>
   )
 }
 
-export function Dias({ viajeId, viaje, dias, fuera, ciudades, colores, reservas }: {
+export function Dias({ viajeId, viaje, dias, fuera, ciudades, colores, reservas, armadoEn }: {
   viajeId: string
   viaje: { inicio: string; fin: string }
   dias: Dia[]
@@ -161,8 +167,10 @@ export function Dias({ viajeId, viaje, dias, fuera, ciudades, colores, reservas 
   ciudades: { ciudad: string; dias: number }[]
   colores: Record<string, string>
   reservas: ReservaOpcion[]
+  armadoEn: number
 }) {
   const router = useRouter()
+  const sinRed = useSinRed(armadoEn)
   const base = `/viajes/${viajeId}`
   const [pendientes, setPendientes] = useState<Pendiente[]>([])
   const [hoja, setHoja] = useState<PlanVista | null>(null)
@@ -286,7 +294,7 @@ export function Dias({ viajeId, viaje, dias, fuera, ciudades, colores, reservas 
   // grilla semanal: columna del primer día (lunes = 1); el encabezado ocupa las de antes, o la fila entera si arranca un lunes
   const col = dias.length ? ((new Date(`${dias[0].fecha}T00:00:00Z`).getUTCDay() + 6) % 7) + 1 : 1
   const vista = (d: Dia) => (
-    <VistaDia key={d.fecha} dia={d} color={d.ciudad ? colores[d.ciudad] : undefined} base={base} rearme={rearme[d.fecha] ?? 0} onAbrir={abrir}
+    <VistaDia key={d.fecha} dia={d} color={d.ciudad ? colores[d.ciudad] : undefined} base={base} rearme={rearme[d.fecha] ?? 0} sinRed={sinRed} onAbrir={abrir}
       pendientes={vivos.filter((p) => p.dia === d.fecha)} onNuevo={agregar(d)} onReintentar={reintentar} onSacar={sacar}
       onSoltar={d.dentro ? soltar(d.fecha) : undefined} />
   )

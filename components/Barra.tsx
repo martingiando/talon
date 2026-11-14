@@ -41,7 +41,7 @@ export function Barra({ viaje, hoy }: { viaje?: Viaje; hoy?: string }) {
       {viaje ? (
         <>
           <span className="trip">{viaje.nombre}</span>
-          <Link className="ajustes" href={`/viajes/${viaje.id}/editar`}>Ajustes</Link>
+          <Link className="ajustes solo-red" href={`/viajes/${viaje.id}/editar`}>Ajustes</Link>
           <Pestanas viaje={viaje} hoy={hoy} />
         </>
       ) : null}

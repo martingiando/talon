@@ -3,6 +3,7 @@
 import Link from 'next/link'
 import type { CSSProperties } from 'react'
 import { useGuardados, useRegistro } from '@/components/Guardado'
+import { useSinRed } from '@/components/SinRed'
 import { TiraVence } from '@/components/TiraVence'
 import { useHoy } from '@/components/useHoy'
 import { archivoDe, paginaAdjunto } from '@/lib/archivos'
@@ -10,13 +11,16 @@ import { diaCorto, diaLargo } from '@/lib/fechas'
 import { linkMaps, type AMano, type DiaHoy, type ItemHoy } from '@/lib/hoy'
 import { cuandoSeGuardo } from '@/lib/sinConexion'
 
-/** Un lugar con su link a Google Maps, que se abre aparte. */
-function Mapa({ donde }: { donde: string }) {
+/** Un lugar con su link a Google Maps, que se abre aparte. Sin red, avisa que el mapa no va a cargar. */
+function Mapa({ donde, sinRed }: { donde: string; sinRed: boolean }) {
   return (
-    <a className="mapa" href={linkMaps(donde)} target="_blank" rel="noreferrer">
-      <svg className="ico" viewBox="0 0 16 16" aria-hidden="true"><path d="M8 14.5s-4.6-4.2-4.6-8a4.6 4.6 0 0 1 9.2 0c0 3.8-4.6 8-4.6 8z" /><path d="M9.6 6.4a1.6 1.6 0 1 1-3.2 0 1.6 1.6 0 0 1 3.2 0z" /></svg>
-      <span>{donde}<span className="vh"> (se abre en Maps)</span></span>
-    </a>
+    <>
+      <a className="mapa" href={linkMaps(donde)} target="_blank" rel="noreferrer">
+        <svg className="ico" viewBox="0 0 16 16" aria-hidden="true"><path d="M8 14.5s-4.6-4.2-4.6-8a4.6 4.6 0 0 1 9.2 0c0 3.8-4.6 8-4.6 8z" /><path d="M9.6 6.4a1.6 1.6 0 1 1-3.2 0 1.6 1.6 0 0 1 3.2 0z" /></svg>
+        <span>{donde}<span className="vh"> (se abre en Maps)</span></span>
+      </a>
+      {sinRed && <span className="sm mute">El mapa necesita conexión</span>}
+    </>
   )
 }
 
@@ -52,7 +56,7 @@ function PieGuardado({ viajeId }: { viajeId: string }) {
   return <p className="sm mute">{reg?.viajeId === viajeId ? `Guardado en este teléfono: ${cuandoSeGuardo(reg.en)}` : 'Todavía no se guardó en este teléfono.'}</p>
 }
 
-function Item({ it, base, viajeId }: { it: ItemHoy; base: string; viajeId: string }) {
+function Item({ it, base, viajeId, sinRed }: { it: ItemHoy; base: string; viajeId: string; sinRed: boolean }) {
   return (
     <article className="pass hoy-item">
       <div className="main">
@@ -64,14 +68,16 @@ function Item({ it, base, viajeId }: { it: ItemHoy; base: string; viajeId: strin
           {it.vinculo && <span className="via"> · {it.vinculo}</span>}
         </h3>
         {it.notas && <p className="sm det-notas">{it.notas}</p>}
-        {it.donde && <Mapa donde={it.donde} />}
+        {it.donde && <Mapa donde={it.donde} sinRed={sinRed} />}
       </div>
       {it.aMano && <BloqueAMano aMano={it.aMano} viajeId={viajeId} />}
     </article>
   )
 }
 
-function DiaDeHoy({ dia, total, color, base, viajeId }: { dia: DiaHoy; total: number; color: string | undefined; base: string; viajeId: string }) {
+function DiaDeHoy({ dia, total, color, base, viajeId, sinRed }: {
+  dia: DiaHoy; total: number; color: string | undefined; base: string; viajeId: string; sinRed: boolean
+}) {
   const { noche } = dia
   return (
     <>
@@ -88,7 +94,7 @@ function DiaDeHoy({ dia, total, color, base, viajeId }: { dia: DiaHoy; total: nu
             <TiraVence key={c.id} href={`${base}/pagos#${c.id}`} plazo="Vence hoy" concepto={c.concepto} faltaCents={c.faltaCents} moneda={c.moneda} />
           ))}
           {dia.items.length
-            ? dia.items.map((it) => <Item key={it.clave} it={it} base={base} viajeId={viajeId} />)
+            ? dia.items.map((it) => <Item key={it.clave} it={it} base={base} viajeId={viajeId} sinRed={sinRed} />)
             : <p className="free">Día libre</p>}
         </div>
         {!dia.ultimo && (
@@ -99,7 +105,7 @@ function DiaDeHoy({ dia, total, color, base, viajeId }: { dia: DiaHoy; total: nu
                 <div className="main">
                   <h3 className="title"><Link href={`${base}/reservas/${noche.reservaId}`}>{noche.titulo}</Link></h3>
                   {noche.codigo && <span className="sm mute">Código <span className="code">{noche.codigo}</span></span>}
-                  {noche.direccion && <Mapa donde={noche.direccion} />}
+                  {noche.direccion && <Mapa donde={noche.direccion} sinRed={sinRed} />}
                 </div>
               </article>
             ) : <p className="free falta">Sin alojamiento para esta noche</p>}
@@ -110,21 +116,23 @@ function DiaDeHoy({ dia, total, color, base, viajeId }: { dia: DiaHoy; total: nu
   )
 }
 
-export function Hoy({ viajeId, viaje, dias, colores }: {
+export function Hoy({ viajeId, viaje, dias, colores, armadoEn }: {
   viajeId: string
   viaje: { inicio: string; fin: string }
   dias: DiaHoy[]
   colores: Record<string, string>
+  armadoEn: number
 }) {
   // null hasta hidratar: el servidor no sabe qué día es en el teléfono, y un día equivocado es peor que ninguno
   const hoy = useHoy(null)
   const base = `/viajes/${viajeId}`
   const dia = hoy ? dias.find((d) => d.fecha === hoy) : undefined
+  const sinRed = useSinRed(armadoEn)
 
   return (
     <div className="hoy">
       {!hoy ? <div className="hoy-espera" /> : dia ? (
-        <DiaDeHoy dia={dia} total={dias.length} color={dia.ciudad ? colores[dia.ciudad] : undefined} base={base} viajeId={viajeId} />
+        <DiaDeHoy dia={dia} total={dias.length} color={dia.ciudad ? colores[dia.ciudad] : undefined} base={base} viajeId={viajeId} sinRed={sinRed} />
       ) : (
         <section className="pass banded">
           <div className="main">

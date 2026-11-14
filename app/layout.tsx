@@ -15,7 +15,12 @@ export const metadata: Metadata = {
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="es" className={`${body.variable} ${cond.variable} ${mono.variable}`}>
+    // suppressHydrationWarning: el script de abajo pone data-sin-red antes de hidratar
+    <html lang="es" className={`${body.variable} ${cond.variable} ${mono.variable}`} suppressHydrationWarning>
+      <head>
+        {/* sin red, lo que edita (.solo-red) ya no se pinta; después lo sigue AvisoSinRed */}
+        <script dangerouslySetInnerHTML={{ __html: `(function(){try{if(!navigator.onLine)document.documentElement.setAttribute("data-sin-red","")}catch(e){}})()` }} />
+      </head>
       <body>
         {/* reloadOnOnline recargaría y perdería lo que se está escribiendo; cacheOnNavigation guardaría páginas que no van sin conexión */}
         <SerwistProvider swUrl="/serwist/sw.js" disable={process.env.NODE_ENV === 'development'} cacheOnNavigation={false} reloadOnOnline={false}>

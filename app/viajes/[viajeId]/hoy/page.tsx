@@ -1,4 +1,5 @@
 import { notFound } from 'next/navigation'
+import { AvisoSinRed } from '@/components/SinRed'
 import { coloresDeCiudad, nochesDelViaje } from '@/lib/ciudades'
 import { armarHoy } from '@/lib/hoy'
 import { crearClienteServidor, viajeDe } from '@/lib/supabase/server'
@@ -26,11 +27,13 @@ export default async function PaginaHoy({ params }: { params: Promise<{ viajeId:
   const dias = armarHoy({ viaje, reservas: reservas ?? [], planes: planes ?? [], adjuntos: adjuntos ?? [], gastos: gastos ?? [] })
   // el mismo orden que Días y el Resumen, así cada ciudad tiene el mismo color en todas las pantallas
   const colores = Object.fromEntries(coloresDeCiudad(nochesDelViaje(viaje, reservas ?? []).map((n) => n.ciudad)))
+  const armadoEn = Date.now()
 
   return (
     <>
       <h1 className="vh">Hoy</h1>
-      <Hoy viajeId={viajeId} viaje={{ inicio: viaje.inicio, fin: viaje.fin }} dias={dias} colores={colores} />
+      <AvisoSinRed armadoEn={armadoEn} />
+      <Hoy viajeId={viajeId} viaje={{ inicio: viaje.inicio, fin: viaje.fin }} dias={dias} colores={colores} armadoEn={armadoEn} />
     </>
   )
 }

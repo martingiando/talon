@@ -2,6 +2,7 @@ import type { Metadata } from 'next'
 import Link from 'next/link'
 import { Barra } from '@/components/Barra'
 import { Salir } from '@/components/Salir'
+import { AvisoSinRed } from '@/components/SinRed'
 import { cuentaRegresiva, hoyISO, rango } from '@/lib/fechas'
 import { crearClienteServidor } from '@/lib/supabase/server'
 import { clasificarViajes } from '@/lib/viajes'
@@ -45,25 +46,27 @@ export default async function MisViajes({ searchParams }: { searchParams: Promis
   const viajes: Viaje[] = (data ?? []).map(({ portada_ruta, ...v }) => ({ ...v, portada: (portada_ruta && urls.get(portada_ruta)) || undefined }))
   const hoy = hoyISO()
   const { enCurso, proximos, pasados } = clasificarViajes(viajes, hoy)
+  const armadoEn = Date.now()
   return (
     <>
       <Barra />
       <main className="wrap">
         <h1 className="vh">Mis viajes</h1>
+        <AvisoSinRed armadoEn={armadoEn} />
         {invitacion === 'invalida' && (
           <p className="free">Ese link de invitación ya no sirve. Pedile uno nuevo a quien organiza el viaje.</p>
         )}
         {viajes.length === 0 ? (
           <div style={{ display: 'grid', gap: 16, paddingTop: 16 }}>
             <p className="mute">Todavía no hay viajes. Creá el primero y sumá a quien viaja con vos.</p>
-            <Link className="btn solid" href="/viajes/nuevo">Creá un viaje</Link>
+            <Link className="btn solid solo-red" href="/viajes/nuevo">Creá un viaje</Link>
           </div>
         ) : (
           <>
             <Seccion titulo="En curso" viajes={enCurso} hoy={hoy} ruta="/hoy" />
             <Seccion titulo="Próximos" viajes={proximos} hoy={hoy} />
             <Seccion titulo="Pasados" viajes={pasados} hoy={hoy} />
-            <div className="actions" style={{ marginTop: 24 }}><Link className="btn" href="/viajes/nuevo">Creá un viaje</Link></div>
+            <div className="actions solo-red" style={{ marginTop: 24 }}><Link className="btn" href="/viajes/nuevo">Creá un viaje</Link></div>
           </>
         )}
         <Salir />

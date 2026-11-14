@@ -1,0 +1,45 @@
+'use client'
+
+import { useLayoutEffect, useSyncExternalStore } from 'react'
+import { cuandoSeGuardo, esCopia } from '@/lib/sinConexion'
+
+const suscribir = (cambio: () => void) => {
+  window.addEventListener('online', cambio)
+  window.addEventListener('offline', cambio)
+  return () => {
+    window.removeEventListener('online', cambio)
+    window.removeEventListener('offline', cambio)
+  }
+}
+const nada = () => () => {}
+
+/** Si el navegador tiene red. En el servidor y al hidratar, true. */
+export function useEnLinea(): boolean {
+  return useSyncExternalStore(suscribir, () => navigator.onLine, () => true)
+}
+
+/** Sin red, o viendo una copia guardada (se armó antes de que se abriera esta página). En el servidor y al hidratar, false. */
+export function useSinRed(armadoEn: number): boolean {
+  const enLinea = useEnLinea()
+  const copia = useSyncExternalStore(nada, () => esCopia(armadoEn, performance.timeOrigin), () => false)
+  return !enLinea || copia
+}
+
+/** "Sin conexión.": dice que lo que se ve es lo guardado, y con data-sin-red en <html> esconde lo que edita (.solo-red). */
+export function AvisoSinRed({ armadoEn }: { armadoEn: number }) {
+  const sinRed = useSinRed(armadoEn)
+  useLayoutEffect(() => {
+    const html = document.documentElement
+    // al hidratar sinRed todavía es false: sin red, no se saca lo que puso el script del <head> antes de pintar
+    html.toggleAttribute('data-sin-red', sinRed || !navigator.onLine)
+    return () => html.removeAttribute('data-sin-red')
+  }, [sinRed])
+  if (!sinRed) return null
+  // como el aviso con deshacer, el status va solo mientras se ve: con red, el status de la página es ese aviso
+  return (
+    <p className="offline" role="status">
+      <svg className="ico" viewBox="0 0 16 16" aria-hidden="true"><path d="M2 2l12 12M5.5 5.6A4 4 0 0 0 4 13h7.5M9 4.2A4 4 0 0 1 12.9 8 2.6 2.6 0 0 1 14 12.6" /></svg>
+      <span><b>Sin conexión.</b> Ves lo que se guardó {cuandoSeGuardo(armadoEn)}. Para cargar o cambiar algo, necesitás conexión.</span>
+    </p>
+  )
+}

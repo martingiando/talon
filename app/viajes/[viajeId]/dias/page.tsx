@@ -1,4 +1,5 @@
 import { notFound } from 'next/navigation'
+import { AvisoSinRed } from '@/components/SinRed'
 import { coloresDeCiudad, nochesDelViaje } from '@/lib/ciudades'
 import { armarDias } from '@/lib/dias/armar'
 import { crearClienteServidor, viajeDe } from '@/lib/supabase/server'
@@ -30,12 +31,14 @@ export default async function PaginaDias({ params }: { params: Promise<{ viajeId
     id: r.id, titulo: r.titulo, tipo: r.tipo, inicio: r.inicio, fin: r.fin, paquete: (r.incluida_en && titulos.get(r.incluida_en)) || null,
     reservada: r.estado === 'reservada',
   }))
+  const armadoEn = Date.now()
 
   return (
     <>
       <h1 className="vh">Días</h1>
+      <AvisoSinRed armadoEn={armadoEn} />
       <Dias viajeId={viajeId} viaje={{ inicio: viaje.inicio, fin: viaje.fin }} dias={dias} fuera={fuera}
-        ciudades={ciudades} colores={colores} reservas={opciones} />
+        ciudades={ciudades} colores={colores} reservas={opciones} armadoEn={armadoEn} />
     </>
   )
 }

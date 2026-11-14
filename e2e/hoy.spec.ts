@@ -46,6 +46,8 @@ async function viajeConUniversal(page: Page) {
   await hoja.getByLabel('De qué reserva es (opcional)').selectOption({ label: `${ENTRADA} (Entradas a parque)` })
   await hoja.getByRole('button', { name: 'Guardá los cambios' }).click()
   await expect(page.getByRole('row', { name: `Universal Studios · entrada ${ENTRADA}`, exact: true })).toBeVisible()
+  // install antes de setFixedTime: si no, Playwright lleva performance.timeOrigin a la fecha falsa y Hoy se toma por una copia vieja
+  await page.clock.install()
   return viaje
 }
 

@@ -474,3 +474,10 @@ label.btn{position:relative}
 .adj-t{font:600 18px/1.2 var(--font-body);min-width:0;overflow-wrap:anywhere}
 .adj-img{display:block;max-width:100%;height:auto;margin:0 auto;border-radius:var(--r)}
 .adj-pdf{width:100%;height:calc(100dvh - 260px);min-height:420px;border:1.5px solid var(--rule);border-radius:var(--r);background:var(--pass)}
+
+/* Sin conexión (maqueta hoy.html): la copia guardada lo dice, y con data-sin-red en <html> se esconde todo lo que edita */
+.offline{display:flex;gap:10px;align-items:flex-start;margin-top:16px;padding:10px 14px;border:1.5px dashed var(--dash);border-radius:var(--r)}
+.offline .ico{margin-top:3px}
+/* después de .pass .portada, que pone display:block. La portada es una URL firmada de Supabase: sin red sale rota */
+[data-sin-red] .solo-red,[data-sin-red] .portada{display:none}
+.contents{display:contents} /* envuelve un componente para esconderlo sin cambiar la disposición con red */
