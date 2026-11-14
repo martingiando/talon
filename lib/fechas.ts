@@ -17,6 +17,14 @@ export const hoyISO = (ahora = new Date()) =>
 export const diasEntre = (desde: string, hasta: string) => Math.round((utc(hasta) - utc(desde)) / 86400000)
 export const sumarDias = (iso: string, n: number) => new Date(utc(iso) + n * 86400000).toISOString().slice(0, 10)
 
+const DIAS_LARGO = ['Domingo', 'Lunes', 'Martes', 'Miércoles', 'Jueves', 'Viernes', 'Sábado']
+/** "Martes 7 de septiembre", sin el año. */
+export const diaLargo = (iso: string) => `${DIAS_LARGO[new Date(utc(iso)).getUTCDay()]} ${partes(iso).d} de ${MESES_LARGO[partes(iso).m]}`
+
+/** Fecha local del dispositivo como 'YYYY-MM-DD' (no la de Buenos Aires). */
+export const hoyDispositivo = (ahora = new Date()) =>
+  `${ahora.getFullYear()}-${String(ahora.getMonth() + 1).padStart(2, '0')}-${String(ahora.getDate()).padStart(2, '0')}`
+
 export const fechaLarga = (iso: string) => { const p = partes(iso); return `${p.d} de ${MESES_LARGO[p.m]} de ${p.a}` }
 export const fechaCorta = (iso: string) => { const p = partes(iso); return `${p.d} ${MESES[p.m]} ${p.a}` }
 export const diaCorto = (iso: string) => {

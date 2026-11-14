@@ -21,6 +21,10 @@ describe('ciudades', () => {
     expect(noches.find((x) => x.n === '2027-09-04')?.ciudad).toBe('Orlando')
     expect(noches.find((x) => x.n === '2027-09-17')?.ciudad).toBe('Miami')
   })
+  it('cada noche lleva su reserva, o null', () => {
+    expect(noches.find((x) => x.n === '2027-09-17')?.reservaId).toBe('riu')
+    expect(nochesDelViaje(viaje, []).every((x) => x.reservaId === null)).toBe(true)
+  })
   it('el último día usa la noche anterior', () => expect(ciudadDelDia(noches, 14)).toBe('Miami'))
   it('sin alojamientos todo es null', () => {
     const n = nochesDelViaje(viaje, [])

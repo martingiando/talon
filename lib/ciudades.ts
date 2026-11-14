@@ -1,7 +1,7 @@
 import { diasEntre, sumarDias } from '@/lib/fechas'
 import type { ReservaRow } from '@/lib/supabase/filas'
 
-export type Noche = { n: string; ciudad: string | null }
+export type Noche = { n: string; ciudad: string | null; reservaId: string | null }
 
 /** Una entrada por noche del viaje; ciudad null si esa noche no tiene alojamiento reservado. */
 export function nochesDelViaje(viaje: { inicio: string; fin: string }, reservas: ReservaRow[]): Noche[] {
@@ -13,7 +13,7 @@ export function nochesDelViaje(viaje: { inicio: string; fin: string }, reservas:
   return Array.from({ length: Math.max(0, diasEntre(viaje.inicio, viaje.fin)) }, (_, k) => {
     const n = sumarDias(viaje.inicio, k)
     const a = alojamientos.find((x) => x.inicio!.slice(0, 10) <= n && n < x.fin!.slice(0, 10))
-    return { n, ciudad: a ? (a.ciudad ?? a.titulo) : null }
+    return { n, ciudad: a ? (a.ciudad ?? a.titulo) : null, reservaId: a?.id ?? null }
   })
 }
 
