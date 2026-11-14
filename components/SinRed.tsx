@@ -1,15 +1,14 @@
 'use client'
 
-import { useLayoutEffect, useSyncExternalStore } from 'react'
+import { useRouter } from 'next/navigation'
+import { useEffect, useLayoutEffect, useSyncExternalStore } from 'react'
 import { cuandoSeGuardo, esCopia } from '@/lib/sinConexion'
 
+// pageshow: una página que vuelve del bfcache no oyó los cambios de red mientras estuvo guardada
+const EVENTOS = ['online', 'offline', 'pageshow']
 const suscribir = (cambio: () => void) => {
-  window.addEventListener('online', cambio)
-  window.addEventListener('offline', cambio)
-  return () => {
-    window.removeEventListener('online', cambio)
-    window.removeEventListener('offline', cambio)
-  }
+  EVENTOS.forEach((e) => window.addEventListener(e, cambio))
+  return () => EVENTOS.forEach((e) => window.removeEventListener(e, cambio))
 }
 const nada = () => () => {}
 
@@ -28,6 +27,15 @@ export function useSinRed(armadoEn: number): boolean {
 /** "Sin conexión.": dice que lo que se ve es lo guardado, y con data-sin-red en <html> esconde lo que edita (.solo-red). */
 export function AvisoSinRed({ armadoEn }: { armadoEn: number }) {
   const sinRed = useSinRed(armadoEn)
+  const router = useRouter()
+  useEffect(() => {
+    if (!esCopia(armadoEn, performance.timeOrigin)) return
+    // una copia no se vuelve fresca sola: al volver la red se piden los datos (con su armadoEn nuevo deja de ser copia).
+    // Solo con el evento, nunca al montar: con señal débil daría vueltas. En una copia no se edita, así que no se pierde nada
+    const alVolver = () => router.refresh()
+    window.addEventListener('online', alVolver)
+    return () => window.removeEventListener('online', alVolver)
+  }, [armadoEn, router])
   useLayoutEffect(() => {
     const html = document.documentElement
     // al hidratar sinRed todavía es false: sin red, no se saca lo que puso el script del <head> antes de pintar

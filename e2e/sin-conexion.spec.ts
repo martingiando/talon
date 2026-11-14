@@ -97,6 +97,39 @@ test('si se corta la conexión con Hoy abierto, el aviso aparece y se va sin rec
   await expect(page.getByText('Sin conexión.')).toHaveCount(0)
 })
 
+test('si se corta la conexión escribiendo un plan, lo escrito no se pierde', async ({ page, context }) => {
+  await entrar(page, mailNuevo())
+  const viaje = new URL(await nuevoViaje(page)).pathname
+  await page.goto(`${viaje}/dias`)
+  await page.getByRole('button', { name: 'Agregá un plan el mar 14 de sep' }).click()
+  const campo = page.getByLabel('Nuevo plan, mar 14 de sep')
+  await campo.fill('Viaje a Miami')
+  await context.setOffline(true)
+  await expect(page.getByText('Sin conexión.')).toBeVisible()
+  await expect(campo).toBeHidden()
+  await context.setOffline(false)
+  await expect(campo).toBeVisible()
+  await expect(campo).toHaveValue('Viaje a Miami')
+})
+
+test('una copia abierta sin conexión se pone al día sola cuando vuelve la red', async ({ page, context }) => {
+  await entrar(page, mailNuevo())
+  await page.evaluate((k) => localStorage.removeItem(k), 'talon-guardado')
+  await page.goto('/')
+  await expect.poll(() => page.evaluate((k) => localStorage.getItem(k), 'talon-guardado'), { timeout: 30_000 }).not.toBeNull()
+  await page.evaluate(() => navigator.serviceWorker.ready)
+  if (!(await page.evaluate(() => !!navigator.serviceWorker.controller))) await page.reload()
+  // el teléfono 30 s adelantado: lo guardado (armado antes de ahora) es una copia (esCopia), y lo que se arme desde ahora no
+  await page.clock.install({ time: Date.now() + 30_000 })
+  await context.setOffline(true)
+  await page.reload()
+  await expect(page.getByText('Sin conexión.')).toBeVisible()
+  await expect(page.getByRole('button', { name: 'Salí de tu cuenta' })).toBeHidden()
+  await context.setOffline(false)
+  await expect(page.getByText('Sin conexión.')).toHaveCount(0, { timeout: 10_000 })
+  await expect(page.getByRole('button', { name: 'Salí de tu cuenta' })).toBeVisible()
+})
+
 test('con señal que no contesta, tocar una pestaña abre la copia en un tiempo acotado', async ({ page, context }) => {
   const v = await viajeConRiu(page)
   await page.evaluate((k) => localStorage.removeItem(k), 'talon-guardado')

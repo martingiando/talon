@@ -47,10 +47,11 @@ function Carga({ fecha, onNuevo }: { fecha: string; onNuevo: (hora: string | nul
   const cerrar = () => { setAbierto(false); setTexto(''); setError('') }
 
   if (!abierto)
-    return <button ref={boton} type="button" className="add" aria-label={`Agregá un plan el ${nombre}`} onClick={() => setAbierto(true)}>Agregá un plan</button>
+    return <button ref={boton} type="button" className="add solo-red" aria-label={`Agregá un plan el ${nombre}`} onClick={() => setAbierto(true)}>Agregá un plan</button>
   return (
     // un form: Enter (y el "Ir" del teclado del celu) lo manda, y no lo manda a mitad de una composición
-    <form className="field carga" onSubmit={(e) => {
+    // sin red lo esconde .solo-red, sin desmontarlo: lo escrito queda para cuando vuelve la red
+    <form className="field carga solo-red" onSubmit={(e) => {
       e.preventDefault()
       const r = parsearRenglon(texto)
       if (!r.ok) return setError(r.error)
@@ -70,7 +71,7 @@ function Carga({ fecha, onNuevo }: { fecha: string; onNuevo: (hora: string | nul
 
 function VistaDia({ dia, color, pendientes, base, rearme, sinRed, onAbrir, onNuevo, onReintentar, onSacar, onSoltar }: {
   dia: Dia; color: string | undefined; pendientes: Pendiente[]; base: string; rearme: number; onAbrir: (p: PlanVista) => void
-  /** Sin red no se edita: sin carga, sin hoja y sin arrastre. */
+  /** Sin red no se edita: sin hoja y sin arrastre. La carga y el agarre los esconde .solo-red. */
   sinRed: boolean
   onNuevo: (hora: string | null, titulo: string) => void; onReintentar: (p: Pendiente) => void; onSacar: (id: string) => void
   /** Sin él (fuera de las fechas) el día solo sirve para sacar planes: no tiene una fecha del viaje donde soltarlos. */
@@ -153,7 +154,7 @@ function VistaDia({ dia, color, pendientes, base, rearme, sinRed, onAbrir, onNue
             )
           })}
         </GridList>
-        {dia.dentro && !sinRed && <Carga fecha={dia.fecha} onNuevo={onNuevo} />}
+        {dia.dentro && <Carga fecha={dia.fecha} onNuevo={onNuevo} />}
       </div>
     </article>
   )
