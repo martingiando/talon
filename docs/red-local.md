@@ -53,4 +53,4 @@ Se hace una sola vez en cada iPhone, en el tuyo y en el de Chiara. El iPhone tie
 3. Andá a **Ajustes → General → Información → Ajustes de confianza de certificados** y activá la autoridad de Caddy ("Caddy Local Authority").
 4. Abrí `https://192.168.0.57:3443`. Tiene que abrir sin avisos de seguridad.
 
-Mientras el certificado no esté instalado, la app no anda en ese iPhone: ni la dirección nueva, ni la vieja `http://192.168.0.57:3000`, porque la app le habla a Supabase por HTTPS.
+Con el server de la red local armado con HTTPS (los comandos de arriba), un iPhone sin el certificado no puede usar la app: ni la dirección nueva ni la vieja `http://192.168.0.57:3000`, porque la app le habla a Supabase por HTTPS.
