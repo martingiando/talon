@@ -43,7 +43,7 @@ export function FormularioReserva({ accion, tipo, inicial, grupos, monedaViaje, 
 }) {
   const [version, setVersion] = useState(0)
   // "Cómo se paga" depende de lo que se está tecleando: estado, precio y la casilla
-  const [reservada, setReservada] = useState((inicial.estado ?? '') !== 'opcion')
+  const [reservada, setReservada] = useState(inicial.estado ? inicial.estado === 'reservada' : true)
   const [precio, setPrecio] = useState(inicial.precio ?? '')
   const [sinPrecio, setSinPrecio] = useState(!!inicial.sin_precio)
   const [estado, enviar, pendiente] = useActionState(async (p: EstadoReservaForm, f: FormData) => {

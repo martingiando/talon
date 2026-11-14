@@ -7,7 +7,7 @@ import { SubirArchivo } from '@/components/SubirArchivo'
 import { Talon } from '@/components/Talon'
 import { Volver } from '@/components/Volver'
 import { diaCorto, diaORango as dias, fechaNatural, hora, hoyISO, juntas } from '@/lib/fechas'
-import { armarPagos } from '@/lib/pagos/armar'
+import { armarPagos, cubierta } from '@/lib/pagos/armar'
 import { formatMonto } from '@/lib/plata'
 import { CAMPOS_TIPO, MEDIOS, TIPOS } from '@/lib/reservas/tipos'
 import type { TipoReserva } from '@/lib/supabase/filas'
@@ -149,7 +149,7 @@ export default async function Detalle({ params }: { params: Promise<{ viajeId: s
               {compra ? (
                 <>
                   <p className="sm">
-                    <span className={compra.fechaLimite ? undefined : 'mute'}>{compra.fechaLimite ? `Vence el ${fechaNatural(compra.fechaLimite, Number(viaje?.inicio.slice(0, 4)))}` : <Link className="tap" href={`/viajes/${viajeId}/pagos/gasto/${compra.id}`}>Agregá la fecha límite</Link>}</span>
+                    <span className={compra.fechaLimite ? undefined : 'mute'}>{compra.fechaLimite ? `Vence el ${fechaNatural(compra.fechaLimite, Number(viaje?.inicio.slice(0, 4)))}` : !compra.completo && !cubierta(compra) && <Link className="tap" href={`/viajes/${viajeId}/pagos/gasto/${compra.id}`}>Agregá la fecha límite</Link>}</span>
                     {' · '}<Link className="tap" href={`/viajes/${viajeId}/pagos/gasto/${compra.id}`}>Editá el gasto</Link>
                   </p>
                   {r.estado !== 'reservada' && <p className="sm mute">La reserva pasó a {r.estado === 'opcion' ? 'opción' : 'descartada'}, pero el gasto sigue en Pagos porque tiene pagos.</p>}
@@ -255,7 +255,7 @@ export default async function Detalle({ params }: { params: Promise<{ viajeId: s
                 <BotonesEstado viajeId={viajeId} reservaId={r.id} botones={r.estado === 'opcion'
                   ? [{ estado: 'reservada', texto: 'Reservá' }, { estado: 'descartada', texto: 'Descartá' }]
                   : [{ estado: 'opcion', texto: r.estado === 'reservada' ? 'Pasala a opción' : 'Volver a opción' }]}
-                  cobro={r.estado === 'opcion' && r.precio_cents != null && r.moneda ? { tipo: r.tipo, integrantes: quienes, hoy: hoyISO(), titulo: r.titulo } : undefined} />
+                  cobro={r.estado === 'opcion' && !compra && r.precio_cents != null && r.moneda ? { tipo: r.tipo, integrantes: quienes, hoy: hoyISO(), titulo: r.titulo } : undefined} />
               )}
             </div>
             <Confirmar clase="linkbtn" titulo="Borrá la reserva" confirmar="Borrá" accion={borrarReserva.bind(null, viajeId, r.id)}

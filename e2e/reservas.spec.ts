@@ -255,6 +255,7 @@ test('alojamiento ya pago', async ({ page }) => {
   await expect(page.getByRole('heading', { name: 'Hotel RIU' })).toBeVisible()
   await page.goto(pagos)
   await expect(page.getByRole('article', { name: 'Hotel RIU' })).toContainText('Pago completo')
+  await expect(page.getByRole('link', { name: 'Agregá la fecha límite' })).toHaveCount(0)
 })
 
 test('se cobra solo', async ({ page }) => {
@@ -329,4 +330,30 @@ test('todavía no tiene precio', async ({ page }) => {
   await expect(page.getByText('Cómo se paga')).toBeVisible()
   await page.getByRole('button', { name: 'Guardá los cambios' }).click()
   await expect(page.getByText('Falta')).toBeVisible()
+})
+
+test('una descartada no pregunta cómo se paga y una opción con gasto reserva sin hoja', async ({ page }) => {
+  const { reservas } = await viajeConReservas(page)
+  await page.goto(`${reservas}/nueva?tipo=excursion&estado=opcion`)
+  await page.getByLabel('Nombre').fill('Tour')
+  await page.getByLabel('Precio', { exact: true }).fill('100')
+  await page.getByRole('button', { name: 'Guardá la reserva' }).click()
+  await page.getByRole('button', { name: 'Descartá' }).click()
+  await expect(page.locator('.tag')).toHaveText('Descartada')
+  await page.getByRole('link', { name: 'Editá la reserva' }).click()
+  await expect(page.getByLabel('Precio', { exact: true })).toHaveValue('100')
+  await expect(page.getByText('Cómo se paga')).toHaveCount(0)
+
+  await page.goto(`${reservas}/nueva?tipo=excursion`)
+  await page.getByLabel('Nombre').fill('Visita')
+  await page.getByLabel('Precio', { exact: true }).fill('80')
+  await page.getByLabel('Ya está pago').check()
+  await page.getByRole('button', { name: 'Guardá la reserva' }).click()
+  await expect(page.getByRole('heading', { name: 'Visita' })).toBeVisible()
+  await page.getByRole('button', { name: 'Pasala a opción' }).click()
+  await page.getByRole('dialog').getByRole('button', { name: 'Pasala a opción' }).click()
+  await expect(page.locator('.tag')).toHaveText('Opción')
+  await page.getByRole('button', { name: 'Reservá', exact: true }).click()
+  await expect(page.locator('.tag')).toHaveCount(0)
+  await expect(page.getByRole('dialog')).toHaveCount(0)
 })

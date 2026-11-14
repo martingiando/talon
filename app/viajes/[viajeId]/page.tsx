@@ -112,6 +112,9 @@ export default async function Resumen({ params }: { params: Promise<{ viajeId: s
                   {i === 0 && r.cobros[0] && (
                     <p className="next-due mute">Próximo cobro automático: {r.cobros[0].concepto}, {formatMonto(r.cobros[0].montoCents, r.cobros[0].moneda)} el {diaCorto(r.cobros[0].fecha)}.</p>
                   )}
+                  {i === 0 && r.sinPrecio > 0 && (
+                    <p className="next-due mute">No incluye {r.sinPrecio === 1 ? 'la reserva que todavía no tiene' : `${r.sinPrecio} reservas que todavía no tienen`} precio.</p>
+                  )}
                   {i === 0 && porPagar && <Link className="btn solid wide" href={`${base}/pagos`}>Cargá un pago</Link>}
                 </div>
                 <Talon variante="pagado" saldo={t} moneda={t.moneda} />
