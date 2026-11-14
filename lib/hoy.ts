@@ -47,6 +47,8 @@ export function armarHoy({ viaje, reservas, planes, adjuntos, gastos }: {
   gastos: (GastoRow & { pagos: PagoRow[] })[]
 }): DiaHoy[] {
   const porId = new Map(reservas.map((r) => [r.id, r]))
+  // sin código propio, el del paquete: es el que piden en el mostrador
+  const codigoDe = (r: ReservaRow) => r.codigo || (r.incluida_en && porId.get(r.incluida_en)?.codigo) || null
   const noches = nochesDelViaje(viaje, reservas)
   const { dias } = armarDias({ viaje, reservas, planes })
 
@@ -57,12 +59,12 @@ export function armarHoy({ viaje, reservas, planes, adjuntos, gastos }: {
       const alIrse = it.tipo === 'evento' && (it.evento.momento === 'checkout' || it.evento.momento === 'devolucion')
       const reservaId = alIrse ? null : it.tipo === 'evento' ? it.evento.reservaId : it.plan.vinculo ? it.plan.reservaId : null
       let aMano: AMano | null = null
-      // solo los datos de esa reserva, nunca los de su paquete
+      // titulares y adjuntos, solo los de esa reserva, nunca los de su paquete
       if (reservaId && !conBloque.has(reservaId)) {
         conBloque.add(reservaId)
         const r = porId.get(reservaId)!
         const a = adjuntos.filter((x) => x.reserva_id === reservaId).map((x) => ({ id: x.id, nombre: x.nombre, imagen: x.tipo_mime.startsWith('image/') }))
-        const bloque = { codigo: r.codigo || null, titulares: detalle(r, 'titulares'), adjuntos: a }
+        const bloque = { codigo: codigoDe(r), titulares: detalle(r, 'titulares'), adjuntos: a }
         if (bloque.codigo || bloque.titulares || a.length) aMano = bloque
       }
       const comun = { donde: dondeDe(it, porId, dia.ciudad), aMano }
@@ -76,7 +78,7 @@ export function armarHoy({ viaje, reservas, planes, adjuntos, gastos }: {
       .map((c) => ({ id: c.id, concepto: c.concepto, faltaCents: c.faltaCents, moneda: c.moneda }))
 
     const a = noches[k]?.reservaId ? porId.get(noches[k].reservaId!) : undefined
-    const noche = a ? { reservaId: a.id, titulo: a.titulo, codigo: a.codigo || null, direccion: detalle(a, 'direccion') } : null
+    const noche = a ? { reservaId: a.id, titulo: a.titulo, codigo: codigoDe(a), direccion: detalle(a, 'direccion') } : null
     return { fecha: dia.fecha, numero: k + 1, ciudad: dia.ciudad, items, vence, noche, ultimo: k === dias.length - 1 }
   })
 }

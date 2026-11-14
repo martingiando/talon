@@ -53,9 +53,11 @@ describe('armarHoy', () => {
     expect(d('2027-09-18').items.map((i) => [i.titulo, i.aMano?.codigo ?? null])).toEqual([
       ['Devolución del auto', null], ['Checkout Riu Miami Beach', null], ['Salida a Buenos Aires', 'PRUEBA1']])
   })
-  it('la entrada incluida no muestra nada del paquete', () => {
+  it('una incluida sin código propio muestra el del paquete, pero no sus adjuntos', () => {
     const mk = d('2027-09-07').items.find((i) => i.titulo === 'Magic Kingdom')!
-    expect([mk.aMano, mk.vinculo, mk.donde, mk.href]).toEqual([null, 'entrada Disneyworld', 'Magic Kingdom, Orlando', '/dias#d-2027-09-07'])
+    expect([mk.aMano, mk.vinculo, mk.donde, mk.href]).toEqual([{ codigo: 'PRUEBA3', titulares: null, adjuntos: [] }, 'entrada Disneyworld', 'Magic Kingdom, Orlando', '/dias#d-2027-09-07'])
+    expect(d('2027-09-06').items.find((i) => i.titulo === 'Check-in aoa')!.aMano?.codigo).toBe('PRUEBA3')
+    expect(d('2027-09-06').noche?.codigo).toBe('PRUEBA3')
   })
   it('Universal: su propio código y titulares', () => {
     expect(d('2027-09-12').items[0].aMano).toEqual({ codigo: 'PRUEBA4', titulares: 'Caro y Dani', adjuntos: [] })

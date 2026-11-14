@@ -433,7 +433,7 @@ Es lo que se muestra en la puerta (en Universal, el número de confirmación y e
 - Cada imagen adjunta, entera, con 4px de radio, filete `rule` y como mucho el 70% del alto de la pantalla.
 - Cada PDF como botón de contorno "Abrí {nombre}", que lleva a la página del adjunto.
 
-Una incluida en un paquete muestra solo lo suyo, nunca lo del paquete. Sin código, titulares ni adjuntos (una entrada que va en la Wallet), no hay bloque. No hay QR generado: un QR, si lo hay, es una imagen adjunta.
+Una incluida en un paquete muestra sus titulares y adjuntos, nunca los del paquete; si no tiene código propio, muestra el del paquete (es el que piden en el mostrador). Sin código, titulares ni adjuntos (una entrada que va en la Wallet), no hay bloque. No hay QR generado: un QR, si lo hay, es una imagen adjunta.
 
 ### Día
 Es un pase con la banda de 6px del color de su ciudad. En celular, la fecha va en una columna de 64px y en la grilla semanal, en línea. Cada ítem es una fila de 44px tocables (una lista de React Aria). Los que salen de una reserva son enlaces con un texto oculto "(de una reserva)" y la hora en negrita cuando la hay; los planes propios abren la hoja del plan. Un día sin planes es un hueco punteado sin sombra, con "Día libre" y "Agregá un plan".
