@@ -1,6 +1,6 @@
 import { nochesDelViaje } from '@/lib/ciudades'
 import { cuentaRegresiva } from '@/lib/fechas'
-import { armarPagos } from '@/lib/pagos/armar'
+import { armarPagos, cubierta } from '@/lib/pagos/armar'
 import { agruparReservas } from '@/lib/reservas/agrupar'
 import type { GastoRow, IntegranteRow, PagoRow, ReservaRow, ViajeRow } from '@/lib/supabase/filas'
 
@@ -36,7 +36,7 @@ export function armarResumen({ viaje, reservas, gastos, integrantes, yo, hoy }: 
     vencen,
     cobros,
     // lo que ya está cubierto por cobros programados no vence: no hay nada que hacer
-    proximoVence: compras.find((c) => c.fechaLimite && !c.completo && c.faltaCents > c.programados.reduce((s, p) => s + (p.cubreCents ?? 0), 0)) ?? null, // compras ya viene por fecha límite
+    proximoVence: compras.find((c) => c.fechaLimite && !c.completo && !cubierta(c)) ?? null, // compras ya viene por fecha límite
     porDecidir: [...porDecidir.filter((g) => g.opciones.length > 1), ...porDecidir.filter((g) => g.opciones.length === 1)],
   }
 }

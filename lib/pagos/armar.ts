@@ -17,6 +17,10 @@ export type Compra = Saldo & {
   baseCents: number; extras: { concepto: string; montoCents: number }[]; programados: PagoVista[]; enAlojamiento: boolean
 }
 
+/** Lo que falta ya lo cubren cobros programados: no hay nada que hacer. */
+export const cubierta = (c: Pick<Compra, 'faltaCents' | 'programados'>) =>
+  c.faltaCents <= c.programados.reduce((s, p) => s + (p.cubreCents ?? 0), 0)
+
 const SIN_PERSONA = 'Alguien que ya no está en el viaje'
 
 export function armarPagos({ gastos, reservas, integrantes, yo, hoy, monedaViaje }: {
@@ -54,7 +58,6 @@ export function armarPagos({ gastos, reservas, integrantes, yo, hoy, monedaViaje
   }).sort((a, b) =>
     (a.fechaLimite ?? '9999').localeCompare(b.fechaLimite ?? '9999') || a.concepto.localeCompare(b.concepto))
 
-  const cubierta = (c: Compra) => c.faltaCents <= c.programados.reduce((s, p) => s + (p.cubreCents ?? 0), 0)
   const conGasto = new Set(gastos.map((g) => g.reserva_id))
   return {
     totales: totalesPorMoneda(compras, monedaViaje),

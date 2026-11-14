@@ -14,7 +14,7 @@ const gasto = (id: string, concepto: string, total: number, o: Partial<GastoRow>
   id, concepto, total_cents: total, moneda: 'USD', categoria: 'otros', fecha_limite: null, reserva_id: null,
   viaje_id: 'v', en_alojamiento: false, creado_en: '2026-01-01', ...o,
   pagos: pagos.map((m, i) => ({ id: `${id}${i}`, gasto_id: id, monto_cents: m, fecha: '2026-07-07', moneda: o.moneda ?? 'USD',
-    equivalente_cents: null, pagado_por: 'caro', concepto: null, extra: false, programado: false, viaje_id: 'v', creado_en: '2026-07-07' } satisfies PagoRow)),
+    equivalente_cents: null, pagado_por: 'caro', concepto: null, extra: false, programado: false as boolean, viaje_id: 'v', creado_en: '2026-07-07' } satisfies PagoRow)),
 }) satisfies GastoRow & { pagos: PagoRow[] }
 
 // el viaje de muestra: Pop Century 4→11 y Cabana Bay 11→15 (incluidos en sus paquetes), RIU 15→18
@@ -59,6 +59,13 @@ describe('armarResumen', () => {
     expect(armarResumen({ ...muestra, hoy: '2027-08-10' }).proximoVence?.concepto).toBe('Paquete Disney')
     const pagoDisney = gastos.map((g) => (g.id === 'g-d' ? gasto('g-d', 'Paquete Disney', 230576, { fecha_limite: '2027-08-05' }, [230576]) : g))
     expect(armarResumen({ ...muestra, gastos: pagoDisney }).proximoVence?.concepto).toBe('Hotel RIU Plaza Miami Beach')
+  })
+  it('lo próximo que vence salta la compra cubierta por cobros programados', () => {
+    const d = gasto('g-d', 'Paquete Disney', 230576, { fecha_limite: '2027-08-05' }, [230576])
+    d.pagos[0] = { ...d.pagos[0], programado: true, fecha: '2027-08-20' }
+    const r = armarResumen({ ...muestra, hoy: '2027-08-10', gastos: gastos.map((g) => (g.id === 'g-d' ? d : g)) })
+    expect(r.proximoVence?.concepto).toBe('Hotel RIU Plaza Miami Beach')
+    expect(r.cobros[0]).toMatchObject({ concepto: 'Paquete Disney', fecha: '2027-08-20' })
   })
   it('faltan días, totales por moneda y lo que hay por decidir', () => {
     const r = armarResumen(muestra)
