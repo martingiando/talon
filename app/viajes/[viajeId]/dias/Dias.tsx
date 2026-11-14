@@ -32,6 +32,8 @@ const Hora = ({ h }: { h: string | null }) => (h ? <><span className="t">{h}</sp
 /** El nombre de la fila: React Aria usa textValue como aria-label, así que lleva todo lo que se ve. */
 const frase = (...xs: (string | null | false | undefined)[]) => xs.filter(Boolean).join(' ')
 const claveDe = (p: { hora: string | null; orden: number }) => (p.hora ? minutos(p.hora) : p.orden)
+/** El orden para quedar último en el día, contando los renglones de la carga rápida que todavía no volvieron. */
+const alFinal = (dia: Dia, pendientes: Pendiente[], sin?: string) => Math.max(ordenAlFinal(dia, sin), ...pendientes.map((x) => claveDe(x) + 1))
 
 /** Al pie del día: "Agregá un plan" se vuelve un campo; cada Enter carga un renglón y deja el campo vacío, con el foco. */
 function Carga({ fecha, onNuevo }: { fecha: string; onNuevo: (hora: string | null, titulo: string) => void }) {
@@ -90,7 +92,7 @@ function VistaDia({ dia, color, pendientes, base, rearme, onAbrir, onNuevo, onRe
     ...(onSoltar && {
       onReorder: (e) => { const id = String([...e.keys][0]); onSoltar(id, ordenEn(e.target, id)) },
       onInsert: async (e) => { const id = await soltado(e.items); if (id) onSoltar(id, ordenEn(e.target, id)) },
-      onRootDrop: async (e) => { const id = await soltado(e.items); if (id) onSoltar(id, ordenAlFinal(dia, id)) },
+      onRootDrop: async (e) => { const id = await soltado(e.items); if (id) onSoltar(id, alFinal(dia, pendientes, id)) },
     }),
   })
 
@@ -168,8 +170,8 @@ export function Dias({ viajeId, viaje, dias, fuera, ciudades, colores, reservas 
   const ultimo = useRef<PlanVista | null>(null)
   // el plan soltado se ve donde cayó mientras dura la transición de moverPlan; al terminar mandan las props del servidor
   const [movidos, mover] = useOptimistic<Mov[], Mov>([], (ms, m) => [...ms.filter((x) => x.id !== m.id), m])
-  // si el movimiento falla, las listas se rearman: React Aria le daría el foco a la fila vecina de donde cayó el plan
-  const [rearme, setRearme] = useState(0)
+  // si el movimiento falla, las listas de los dos días se rearman: React Aria le daría el foco a la fila vecina de donde cayó el plan
+  const [rearme, setRearme] = useState<Record<string, number>>({})
   const planes = new Map([...dias, ...fuera].flatMap((d) => d.items.flatMap((i) => (i.tipo === 'plan' ? [[i.plan.id, i.plan] as const] : []))))
   // un pendiente se va cuando su id llega en los planes del servidor (si se fuera antes, parpadearía)
   const vivos = pendientes.filter((p) => !planes.has(p.id))
@@ -192,7 +194,7 @@ export function Dias({ viajeId, viaje, dias, fuera, ciudades, colores, reservas 
   }
   const agregar = (dia: Dia) => (hora: string | null, titulo: string) => {
     // el orden cuenta los pendientes del día, así tres renglones seguidos quedan en el orden en que se escribieron
-    const orden = Math.max(ordenAlFinal(dia), ...vivos.filter((x) => x.dia === dia.fecha).map((x) => claveDe(x) + 1))
+    const orden = alFinal(dia, vivos.filter((x) => x.dia === dia.fecha))
     const p: Nuevo = { id: nuevoId(), dia: dia.fecha, hora, titulo, orden }
     setPendientes((ps) => [...ps, { ...p, fallo: false }])
     guardar(p)
@@ -206,17 +208,21 @@ export function Dias({ viajeId, viaje, dias, fuera, ciudades, colores, reservas 
     startTransition(async () => {
       mover(m)
       const r = await moverPlan(viajeId, id, dia, m.orden).catch(() => null) // sin red, la acción rechaza
-      if (!r?.ok) {
-        setRearme((n) => n + 1)
-        setVolver({ id, desde: dia, hacia: p.dia }) // vuelve a su lugar, y el foco con él
-        setAviso({ texto: MOVER })
-      } else if (dia !== p.dia) setAviso({
-        texto: `Plan movido al ${diaCorto(dia)}.`,
-        deshacer: async () => {
-          const b = await moverPlan(viajeId, id, p.dia, p.orden)
-          if (!b.ok) return setAviso({ texto: MOVER })
-          setVolver({ id, desde: dia, hacia: p.dia })
-        },
+      // después de un await, los set necesitan su startTransition para verse junto con el fin de `mover`: si no, el
+      // foco vuelve a la fila y la vuelta atrás la mueve en el DOM después, y el foco cae en <body>
+      startTransition(() => {
+        if (!r?.ok) {
+          setRearme((x) => ({ ...x, [dia]: (x[dia] ?? 0) + 1, [p.dia]: (x[p.dia] ?? 0) + 1 }))
+          setVolver({ id, desde: dia, hacia: p.dia }) // vuelve a su lugar, y el foco con él
+          setAviso({ texto: MOVER })
+        } else if (dia !== p.dia) setAviso({
+          texto: `Plan movido al ${diaCorto(dia)}.`,
+          deshacer: async () => {
+            const b = await moverPlan(viajeId, id, p.dia, p.orden)
+            if (!b.ok) return setAviso({ texto: MOVER })
+            setVolver({ id, desde: dia, hacia: p.dia })
+          },
+        })
       })
     })
   }
@@ -269,7 +275,7 @@ export function Dias({ viajeId, viaje, dias, fuera, ciudades, colores, reservas 
   // grilla semanal: columna del primer día (lunes = 1); el encabezado ocupa las de antes, o la fila entera si arranca un lunes
   const col = dias.length ? ((new Date(`${dias[0].fecha}T00:00:00Z`).getUTCDay() + 6) % 7) + 1 : 1
   const vista = (d: Dia) => (
-    <VistaDia key={d.fecha} dia={d} color={d.ciudad ? colores[d.ciudad] : undefined} base={base} rearme={rearme} onAbrir={abrir}
+    <VistaDia key={d.fecha} dia={d} color={d.ciudad ? colores[d.ciudad] : undefined} base={base} rearme={rearme[d.fecha] ?? 0} onAbrir={abrir}
       pendientes={vivos.filter((p) => p.dia === d.fecha)} onNuevo={agregar(d)} onReintentar={reintentar} onSacar={sacar}
       onSoltar={d.dentro ? soltar(d.fecha) : undefined} />
   )

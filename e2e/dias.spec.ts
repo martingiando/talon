@@ -318,6 +318,7 @@ test('si falla Deshacer se avisa, y el select pone primero las reservas del día
   await cortarProxima(page)
   await page.getByRole('status').getByRole('button', { name: 'Deshacer' }).click()
   await expect(page.getByRole('status')).toContainText('No pudimos deshacerlo. Probá de nuevo.')
+  expect(await page.evaluate(() => document.activeElement !== document.body)).toBe(true)
 })
 
 test('borrar un solo segmento de la hora deja el plan sin hora', async ({ page }) => {
@@ -373,6 +374,76 @@ test('arrastrar con el mouse', async ({ page }) => {
   await page.reload()
   await expect(d11.getByRole('row')).toHaveText(['Cena', 'Outlet'])
   await expect(d10.getByRole('row')).toHaveText(['Shopping'])
+
+  // si el reordenamiento no se guarda, el plan vuelve y el foco sigue en él
+  await cortarProxima(page)
+  await d11.getByRole('row', { name: 'Outlet', exact: true }).dragTo(d11.getByRole('row', { name: 'Cena', exact: true }), { targetPosition: { x: 20, y: 6 } })
+  await expect(page.getByRole('status')).toHaveText('No pudimos mover el plan. Probá de nuevo.')
+  await expect(d11.getByRole('row')).toHaveText(['Cena', 'Outlet'])
+  await expect(d11.getByRole('row', { name: 'Outlet', exact: true })).toBeFocused()
+})
+
+test('un plan con hora cambia de día, pero en su día lo ordena la hora', async ({ page }) => {
+  await viajeNuevo(page)
+  await agregarPlan(page, 'vie 10 de sep', '10:00 Shopping')
+  await agregarPlan(page, 'vie 10 de sep', 'Cena')
+  const d10 = page.locator('#d-2027-09-10')
+  const d11 = page.locator('#d-2027-09-11')
+  const acciones: string[] = []
+  page.on('request', (r) => { if (r.method() === 'POST' && r.headers()['next-action']) acciones.push(r.url()) })
+
+  await d10.getByRole('row', { name: '10:00 Shopping', exact: true }).dragTo(d10.getByRole('row', { name: 'Cena', exact: true }), { targetPosition: { x: 20, y: 38 } })
+  await expect(d10.getByRole('row')).toHaveText(['10:00 Shopping', 'Cena'])
+  await expect(page.getByRole('status')).toHaveCount(0)
+
+  await d10.getByRole('row', { name: '10:00 Shopping', exact: true }).dragTo(d11.getByRole('grid'))
+  await expect(page.getByRole('status')).toHaveText('Plan movido al sáb 11 de sep.Deshacer')
+  await expect(d11.getByRole('row')).toHaveText(['10:00 Shopping'])
+  expect(acciones).toHaveLength(1) // soltarlo en su propio día no llamó al servidor
+})
+
+test('un plan fuera de las fechas se arrastra a un día del viaje', async ({ page }) => {
+  const viaje = await viajeNuevo(page)
+  await agregarPlan(page, 'sáb 18 de sep', 'Vuelo de vuelta')
+  await page.goto(`${viaje}/editar`)
+  await ponerFecha(page, 'Hasta', '2027-09-16')
+  await page.getByRole('button', { name: 'Guardá los cambios' }).click()
+  await expect(page).not.toHaveURL(/\/editar/)
+  await page.goto(`${viaje}/dias`)
+  const seccion = page.getByRole('heading', { name: 'Fuera de las fechas del viaje' })
+  const vuelo = (fecha: string) => page.locator(`#d-${fecha}`).getByRole('row', { name: 'Vuelo de vuelta', exact: true })
+
+  await vuelo('2027-09-18').dragTo(page.locator('#d-2027-09-16').getByRole('grid'))
+  await expect(seccion).toHaveCount(0)
+  await expect(vuelo('2027-09-16')).toBeVisible()
+  await expect(page.getByRole('status')).toHaveText('Plan movido al jue 16 de sep.Deshacer')
+
+  await page.getByRole('status').getByRole('button', { name: 'Deshacer' }).click()
+  await expect(seccion).toBeVisible()
+  await expect(vuelo('2027-09-18')).toBeFocused()
+})
+
+test('si Deshacer ya no encuentra el plan, se avisa y el foco no se pierde', async ({ page, context }) => {
+  const viaje = await viajeNuevo(page)
+  await agregarPlan(page, 'vie 10 de sep', 'Shopping')
+  await page.locator('#d-2027-09-10').getByRole('row', { name: 'Shopping', exact: true }).dragTo(page.locator('#d-2027-09-11').getByRole('grid'))
+  await expect(page.getByRole('status')).toHaveText('Plan movido al sáb 11 de sep.Deshacer')
+  await page.getByRole('status').hover() // que el aviso no se vaya mientras tanto
+
+  // mientras tanto, desde otra pestaña lo borran
+  const otra = await context.newPage()
+  await otra.goto(`${viaje}/dias`)
+  const hoja = otra.getByRole('dialog', { name: 'Editá el plan' })
+  await expect(async () => { // un click antes de que la página hidrate no abre nada
+    await otra.getByRole('row', { name: 'Shopping', exact: true }).click({ timeout: 1000 })
+    await expect(hoja).toBeVisible({ timeout: 1000 })
+  }).toPass()
+  await hoja.getByRole('button', { name: 'Borrá el plan' }).click()
+  await expect(otra.getByRole('status')).toContainText('Plan borrado: Shopping.')
+
+  await page.getByRole('status').getByRole('button', { name: 'Deshacer' }).click()
+  await expect(page.getByRole('status')).toHaveText('No pudimos mover el plan. Probá de nuevo.')
+  expect(await page.evaluate(() => document.activeElement !== document.body)).toBe(true)
 })
 
 test('arrastrar con el teclado', async ({ page }) => {
