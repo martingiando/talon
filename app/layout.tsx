@@ -6,7 +6,10 @@ const body = Barlow({ subsets: ['latin'], weight: ['400', '500', '600', '700'], 
 const cond = Barlow_Condensed({ subsets: ['latin'], weight: ['600', '700'], variable: '--font-cond' })
 const mono = Red_Hat_Mono({ subsets: ['latin'], weight: ['500'], variable: '--font-mono' })
 
-export const metadata: Metadata = { title: { template: '%s · Talón', default: 'Talón' } }
+export const metadata: Metadata = {
+  title: { template: '%s · Talón', default: 'Talón' },
+  appleWebApp: { capable: true, title: 'Talón', statusBarStyle: 'default' },
+}
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
