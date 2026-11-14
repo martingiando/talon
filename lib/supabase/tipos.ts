@@ -69,6 +69,32 @@ isOneToOne: false
       referencedColumns: ["id"]
     }
                   ]
+                },"gastos_viaje": {
+                  Row: {
+                    "categoria": Database["public"]['Enums']["categoria_gasto_viaje"] | null,"concepto": string,"creado_en": string,"dia": string,"id": string,"moneda": string,"monto_cents": number,"pagado_por": string | null,"viaje_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "categoria"?: Database["public"]['Enums']["categoria_gasto_viaje"] | null,"concepto": string,"creado_en"?: string,"dia": string,"id"?: string,"moneda": string,"monto_cents": number,"pagado_por"?: string | null,"viaje_id": string
+                  }
+                  Update: {
+                    "categoria"?: Database["public"]['Enums']["categoria_gasto_viaje"] | null,"concepto"?: string,"creado_en"?: string,"dia"?: string,"id"?: string,"moneda"?: string,"monto_cents"?: number,"pagado_por"?: string | null,"viaje_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "gastos_viaje_pagado_por_viaje_id_fkey"
+      columns: ["pagado_por","viaje_id"]
+isOneToOne: false
+      referencedRelation: "integrantes"
+      referencedColumns: ["id","viaje_id"]
+    },{
+      foreignKeyName: "gastos_viaje_viaje_id_fkey"
+      columns: ["viaje_id"]
+isOneToOne: false
+      referencedRelation: "viajes"
+      referencedColumns: ["id"]
+    }
+                  ]
                 },"integrantes": {
                   Row: {
                     "creado_en": string,"id": string,"nombre": string,"rol": Database["public"]['Enums']["rol_integrante"],"usuario_id": string,"viaje_id": string
@@ -224,7 +250,7 @@ isOneToOne: false
                            }
           }
           Enums: {
-            "categoria_gasto": "alojamiento"|"transporte"|"paquete"|"alquiler_auto"|"parques"|"actividades"|"otros","estado_reserva": "opcion"|"reservada"|"descartada","rol_integrante": "organizador"|"integrante","tipo_reserva": "transporte"|"alojamiento"|"paquete"|"alquiler_auto"|"parque"|"excursion"
+            "categoria_gasto": "alojamiento"|"transporte"|"paquete"|"alquiler_auto"|"parques"|"actividades"|"otros","categoria_gasto_viaje": "comida"|"salidas"|"compras"|"transporte"|"otros","estado_reserva": "opcion"|"reservada"|"descartada","rol_integrante": "organizador"|"integrante","tipo_reserva": "transporte"|"alojamiento"|"paquete"|"alquiler_auto"|"parque"|"excursion"
           }
           CompositeTypes: {
             [_ in never]: never
@@ -344,7 +370,7 @@ export const Constants = {
           }
         },"public": {
           Enums: {
-            "categoria_gasto": ["alojamiento", "transporte", "paquete", "alquiler_auto", "parques", "actividades", "otros"],"estado_reserva": ["opcion", "reservada", "descartada"],"rol_integrante": ["organizador", "integrante"],"tipo_reserva": ["transporte", "alojamiento", "paquete", "alquiler_auto", "parque", "excursion"]
+            "categoria_gasto": ["alojamiento", "transporte", "paquete", "alquiler_auto", "parques", "actividades", "otros"],"categoria_gasto_viaje": ["comida", "salidas", "compras", "transporte", "otros"],"estado_reserva": ["opcion", "reservada", "descartada"],"rol_integrante": ["organizador", "integrante"],"tipo_reserva": ["transporte", "alojamiento", "paquete", "alquiler_auto", "parque", "excursion"]
           }
         }
 } as const

@@ -1,9 +1,11 @@
 import Link from 'next/link'
+import { GastosViaje } from './GastosViaje'
 import { PagosCompra } from '@/components/HojaPago'
 import { tituloViaje } from '@/lib/titulo'
 import { Talon } from '@/components/Talon'
 import { TiraVence } from '@/components/TiraVence'
 import { diaCorto, fechaNatural, hoyISO, rangoCorto } from '@/lib/fechas'
+import { armarGastosViaje } from '@/lib/gastosViaje'
 import { armarPagos, CATEGORIAS, cubierta } from '@/lib/pagos/armar'
 import { formatMonto } from '@/lib/plata'
 import { crearClienteServidor, usuarioActual } from '@/lib/supabase/server'
@@ -17,14 +19,15 @@ export async function generateMetadata({ params }: { params: Promise<{ viajeId: 
 export default async function Pagos({ params }: { params: Promise<{ viajeId: string }> }) {
   const { viajeId } = await params
   const supabase = await crearClienteServidor()
-  const [user, { data: viaje, error: e1 }, { data: gastos, error: e2 }, { data: reservas, error: e3 }, { data: integrantes, error: e4 }] = await Promise.all([
+  const [user, { data: viaje, error: e1 }, { data: gastos, error: e2 }, { data: reservas, error: e3 }, { data: integrantes, error: e4 }, { data: gastosViaje, error: e5 }] = await Promise.all([
     usuarioActual(),
-    supabase.from('viajes').select('moneda, inicio').eq('id', viajeId).maybeSingle(),
+    supabase.from('viajes').select('moneda, inicio, fin').eq('id', viajeId).maybeSingle(),
     supabase.from('gastos').select('*, pagos(*)').eq('viaje_id', viajeId),
     supabase.from('reservas').select('*').eq('viaje_id', viajeId),
     supabase.from('integrantes').select('*').eq('viaje_id', viajeId),
+    supabase.from('gastos_viaje').select('*').eq('viaje_id', viajeId),
   ])
-  const fallo = e1 ?? e2 ?? e3 ?? e4
+  const fallo = e1 ?? e2 ?? e3 ?? e4 ?? e5
   if (fallo) throw fallo
   const yo = (integrantes ?? []).find((i) => i.usuario_id === user?.id)?.id ?? ''
   const { totales, compras, vencen, sinCosto: sinGasto, cobros } = armarPagos({
@@ -100,6 +103,9 @@ export default async function Pagos({ params }: { params: Promise<{ viajeId: str
           )
         })}
       </div>
+
+      {viaje && <GastosViaje filas={gastosViaje ?? []} vista={armarGastosViaje(gastosViaje ?? [], integrantes ?? [], yo)}
+        integrantes={quienes} moneda={viaje.moneda} viaje={{ inicio: viaje.inicio, fin: viaje.fin }} />}
     </div>
   )
 }

@@ -442,3 +442,9 @@ label.btn{position:relative}
   .day:not(.empty) .add{opacity:0;transition:opacity .15s}
   .day:hover .add,.day:focus-within .add{opacity:1}
 }
+
+/* Gastos del viaje: un pase por día, sin talón, y el total al pie */
+.gv ul{display:grid;gap:2px;border-top:1px dashed var(--rule);margin-top:6px;padding-top:8px}
+.gv .pay{width:100%;flex-direction:row;align-items:center;white-space:normal;overflow-wrap:anywhere}
+.gv-total{display:grid;gap:4px;padding:16px 4px 4px}
+.gv-total .say b{font-weight:700}
