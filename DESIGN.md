@@ -342,9 +342,11 @@ Desde y Hasta son independientes, y el calendario solo los llena juntos. Está a
   - **Elegido (y los extremos del rango):** tinta con texto en cartulina.
   - **Entre medio del rango:** celeste al 30%.
   - **Fuera del mes:** no se muestra.
+  - **Fuera del viaje (solo en los rangos de las reservas, partes de paquete y tramos):** apagado, en tinta suave y peso normal; los días del viaje van en tinta y semibold. Es solo el estilo: se pueden enfocar y elegir igual.
   - **Deshabilitado:** en `dash`.
   - **Foco:** el contorno de siempre.
-- **Mes inicial:** un campo vacío abre el calendario en el mes del inicio del viaje; en "Creá un viaje", en el mes actual. Si Desde ya tiene fecha, abre ahí.
+- **Mes inicial:** un campo vacío abre el calendario en el mes del inicio del viaje; en "Creá un viaje", en el mes actual. Si Desde ya tiene fecha, abre ahí; si solo la tiene Hasta, en la de Hasta.
+- **A medio escribir:** al salir de un campo con segmentos vacíos, se manda lo que se ve. Si solo falta la hora, va 00:00 (como en el calendario); si falta otra parte, el campo queda sin fecha.
 - **Movimiento:** el popover entra con opacidad y un traslado de 4px en 200ms con `--ease`. Con movimiento reducido aparece de golpe.
 
 ### Hoja (`dialog`)

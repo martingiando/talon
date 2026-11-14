@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test'
-import { entrar, mailNuevo, ponerFecha } from './ayudantes'
+import { borrarAnio, entrar, mailNuevo, ponerFecha } from './ayudantes'
 
 test('compras, totales y costo agregado a una reserva', async ({ page }) => {
   await entrar(page, mailNuevo())
@@ -193,7 +193,17 @@ test('compras, totales y costo agregado a una reserva', async ({ page }) => {
   await ponerFecha(page, 'Fecha límite de pago (opcional)', '2027-08-05')
   await page.getByRole('button', { name: 'Guardá el gasto' }).click()
   await expect(page).toHaveURL(pagos)
-  await expect(page.locator('article', { hasText: 'Excursión' })).toContainText('Vence el jue 5 de ago')
+  const excursion = page.locator('article', { hasText: 'Excursión' })
+  await expect(excursion).toContainText('Vence el jue 5 de ago')
+  // con el año borrado se guarda sin fecha límite, no con la última fecha completa (año 2)
+  await excursion.getByRole('link', { name: 'Excursión' }).click()
+  const limite = page.getByRole('group', { name: 'Fecha límite de pago (opcional)' })
+  await borrarAnio(limite)
+  await page.getByRole('button', { name: 'Guardá los cambios' }).click()
+  await expect(page).toHaveURL(pagos)
+  await expect(excursion).toContainText('Sin fecha límite cargada')
+  await excursion.getByRole('link', { name: 'Excursión' }).click()
+  await expect(limite).not.toHaveText(/\d/)
 
   // con pagos, la moneda del gasto es de solo lectura (Ruling 17)
   await page.goto(pagos)

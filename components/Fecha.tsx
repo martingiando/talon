@@ -1,6 +1,6 @@
 'use client'
 
-import { toCalendarDate, toCalendarDateTime, type DateValue } from '@internationalized/date'
+import { CalendarDateTime, toCalendarDate, toCalendarDateTime, type DateValue } from '@internationalized/date'
 import { useCallback, useId, useMemo, useRef, useState, type SyntheticEvent } from 'react'
 import { DateField } from 'react-aria-components/DateField'
 import { Button, Calendar, CalendarCell, CalendarGrid, DateInput, DatePicker, DateSegment, Group, Label, Popover } from 'react-aria-components/DatePicker'
@@ -21,19 +21,34 @@ function tocarAbre(abrir: () => void) {
   }
 }
 
+/** Con segmentos vacíos, React Aria sigue mandando el último valor completo (borrar el año de 2027 deja 0002).
+ *  Al salir del campo, lo que se manda pasa a ser lo que se ve: si solo falta la hora, va 00:00 (como en el
+ *  calendario); si falta otra cosa, no hay fecha. Lee los segmentos del DOM porque DatePicker no expone su estado. */
+function alSalir(campo: Element, conHora: boolean, poner: (v: CalendarDateTime | null) => void) {
+  const vacios = [...campo.querySelectorAll<HTMLElement>('[role=spinbutton][data-placeholder]')].map((s) => s.dataset.type)
+  if (!vacios.length) return
+  const n = (tipo: string) => Number(campo.querySelector(`[role=spinbutton][data-type=${tipo}]`)?.getAttribute('aria-valuenow')) // vacío: 0
+  poner(conHora && vacios.every((t) => t === 'hour' || t === 'minute') ? new CalendarDateTime(n('year'), n('month'), n('day'), n('hour'), n('minute')) : null)
+}
+
+type Viaje = { inicio: string; fin: string }
+
 const IconoCalendario = () => (
   <svg className="ico" viewBox="0 0 16 16" aria-hidden="true"><rect x="2" y="3" width="12" height="11" rx="1.5" /><path d="M2 6.5h12M5.5 1.5v3M10.5 1.5v3" /></svg>
 )
 
-/** El mes de Calendar y de RangeCalendar: los dos leen su estado del contexto. */
-const Mes = () => (
+/** El mes de Calendar y de RangeCalendar: los dos leen su estado del contexto. Con `viaje`, los días
+ *  de afuera se ven apagados (solo el estilo: se pueden elegir igual). */
+const Mes = ({ viaje }: { viaje?: Viaje }) => (
   <>
     <header>
       <Button slot="previous" aria-label="Mes anterior"><svg className="ico" viewBox="0 0 16 16" aria-hidden="true"><path d="M10 3L5 8l5 5" /></svg></Button>
       <CalendarHeading />
       <Button slot="next" aria-label="Mes siguiente"><svg className="ico" viewBox="0 0 16 16" aria-hidden="true"><path d="M6 3l5 5-5 5" /></svg></Button>
     </header>
-    <CalendarGrid weekdayStyle="short">{(d) => <CalendarCell date={d} />}</CalendarGrid>
+    <CalendarGrid weekdayStyle="short">
+      {(d) => <CalendarCell date={d} data-viaje={viaje && (d.toString() < viaje.inicio || d.toString() > viaje.fin ? 'fuera' : 'dentro')} />}
+    </CalendarGrid>
   </>
 )
 
@@ -61,13 +76,15 @@ export function CampoFecha({ etiqueta, name, defaultValue = '', value, onChange,
     mo.observe(el, { attributes: true, attributeFilter: ['style'] })
     return () => mo.disconnect()
   }, [hoja])
+  // sin `value`, el valor vive acá: alSalir necesita poder cambiarlo
+  const [propio, setPropio] = useState<DateValue | null>(() => aValorAria(defaultValue, conHora))
   // memo: un objeto nuevo en cada render haría que React Aria rehaga los segmentos
-  const valor = useMemo(() => (value === undefined ? undefined : aValorAria(value, conHora)), [value, conHora])
+  const valor = useMemo(() => (value === undefined ? propio : aValorAria(value, conHora)), [value, conHora, propio])
+  const cambiar = (v: DateValue | null) => (value === undefined ? setPropio(v) : onChange?.(aISO(v, conHora)))
   return (
     <I18nProvider locale="es-AR">
       <DatePicker className="field" name={name} granularity={conHora ? 'minute' : 'day'} hourCycle={24} shouldForceLeadingZeros
-        value={valor} defaultValue={value === undefined ? aValorAria(defaultValue, conHora) : undefined}
-        onChange={onChange && ((v) => onChange(aISO(v, conHora)))}
+        value={valor} onChange={cambiar} onBlur={(e) => alSalir(e.currentTarget, conHora, cambiar)}
         // con el campo vacío, React Aria pasa placeholderValue al Calendar como defaultFocusedValue
         placeholderValue={aValorAria(mesInicial, conHora) ?? undefined}
         isOpen={abierto} onOpenChange={setAbierto} isInvalid={!!error} validationBehavior="aria" aria-describedby={error ? idError : undefined}>
@@ -88,13 +105,14 @@ export function CampoFecha({ etiqueta, name, defaultValue = '', value, onChange,
 
 /** Desde y Hasta son dos campos independientes (cada uno con su name, un rango a medio llenar se manda
  *  tal cual); el calendario de rango solo los llena juntos.
- *  `defaultValues` se lee solo al montarse: para mostrar lo que devolvió el servidor, remontalo con `key` (como FormularioViaje). */
-export function CampoRango({ etiquetas, names, defaultValues = ['', ''], conHora = false, mesInicial = '', errores = [] }: {
+ *  `defaultValues` se lee solo al montarse: para mostrar lo que devolvió el servidor, remontalo con `key` (como FormularioViaje).
+ *  Con `viaje` (las reservas), el calendario abre en su inicio y apaga los días de afuera. */
+export function CampoRango({ etiquetas, names, defaultValues = ['', ''], conHora = false, viaje, errores = [] }: {
   etiquetas: [string, string]
   names: [string, string]
   defaultValues?: [string, string]
   conHora?: boolean
-  mesInicial?: string
+  viaje?: Viaje
   errores?: [string?, string?]
 }) {
   const [desde, setDesde] = useState(() => aValorAria(defaultValues[0], conHora))
@@ -115,6 +133,7 @@ export function CampoRango({ etiquetas, names, defaultValues = ['', ''], conHora
   }
   const extremo = (i: 0 | 1, valor: typeof desde, cambiar: typeof setDesde) => (
     <DateField ref={i === 0 ? refDesde : undefined} className="extremo" name={names[i]} value={valor} onChange={cambiar}
+      onBlur={(e) => alSalir(e.currentTarget, conHora, cambiar)}
       granularity={conHora ? 'minute' : 'day'} hourCycle={24} shouldForceLeadingZeros isInvalid={!!errores[i]} validationBehavior="aria"
       aria-describedby={errores[i] ? `${idError}-${i}` : undefined}>
       <Label className="lbl">{etiquetas[i]}</Label>
@@ -132,8 +151,8 @@ export function CampoRango({ etiquetas, names, defaultValues = ['', ''], conHora
             <Popover className="cal" triggerRef={caja} placement="bottom start">
               <Dialog>
                 <RangeCalendar autoFocus value={desde && hasta ? { start: desde, end: hasta } : null} onChange={elegir}
-                  defaultFocusedValue={desde ?? aValorAria(mesInicial, false) ?? undefined}>
-                  <Mes />
+                  defaultFocusedValue={desde ?? hasta ?? aValorAria(viaje?.inicio ?? '', false) ?? undefined}>
+                  <Mes viaje={viaje} />
                 </RangeCalendar>
               </Dialog>
             </Popover>

@@ -1,4 +1,4 @@
-import type { Page } from '@playwright/test'
+import type { Locator, Page } from '@playwright/test'
 
 const MAILPIT = 'http://127.0.0.1:55324'
 
@@ -27,6 +27,14 @@ export async function ponerFecha(page: Page, etiqueta: string, valor: string, op
   const [anio, mes, dia, hora, min] = valor.split(/\D/)
   await page.getByRole('group', { name: etiqueta, exact: opciones.exact }).getByRole('spinbutton').first().click()
   await page.keyboard.type([dia, mes, anio, hora, min].filter(Boolean).join(''))
+}
+
+/** Borra el año de un campo de fecha con Backspace (quedan "aaaa") y sale del campo con Tab. */
+export async function borrarAnio(campo: Locator): Promise<void> {
+  await campo.getByRole('spinbutton', { name: /año/i }).click()
+  for (let i = 0; i < 4; i++) await campo.page().keyboard.press('Backspace')
+  // Tab pasa antes por los segmentos que siguen (hora, minutos) y por el botón del calendario
+  while (await campo.evaluate((c) => c.contains(document.activeElement))) await campo.page().keyboard.press('Tab')
 }
 
 /** Pide el link desde /login y lo abre en la misma página. */

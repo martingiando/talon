@@ -66,7 +66,7 @@ export default async function Nueva({ params, searchParams }: {
 
   const supabase = await crearClienteServidor()
   const [{ data: viaje, error: e1 }, { data: gs, error: e2 }] = await Promise.all([
-    supabase.from('viajes').select('moneda, inicio').eq('id', viajeId).maybeSingle(),
+    supabase.from('viajes').select('moneda, inicio, fin').eq('id', viajeId).maybeSingle(),
     supabase.from('reservas').select('grupo').eq('viaje_id', viajeId).not('grupo', 'is', null),
   ])
   if (e1 ?? e2) throw e1 ?? e2
@@ -79,7 +79,7 @@ export default async function Nueva({ params, searchParams }: {
       <p className="mute" style={{ marginTop: -8 }}>{TIPOS[elegido].etiqueta}</p>
       <FormularioReserva
         cancelar={`/viajes/${viajeId}/reservas`}
-        viajeId={viajeId} inicioViaje={viaje.inicio} tipo={elegido} grupos={grupos} monedaViaje={viaje.moneda} incluida={!!incluidaEn}
+        viajeId={viajeId} viaje={viaje} tipo={elegido} grupos={grupos} monedaViaje={viaje.moneda} incluida={!!incluidaEn}
         inicial={grupo || estado === 'opcion' ? { ...(grupo && { grupo }), estado: 'opcion' } : { estado: 'reservada' }} boton="Guardá la reserva"
         accion={crearReserva.bind(null, viajeId, elegido, incluidaEn)}
       />

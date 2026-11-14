@@ -21,7 +21,7 @@ const filasDe = (v: Record<string, string>, prefijo: string) => {
   return filasN(f, prefijo)
 }
 
-export function FormularioReserva({ accion, tipo, inicial, grupos, monedaViaje, incluida, incluidasExistentes, viajeId, inicioViaje, boton, cancelar, editando, gastoId }: {
+export function FormularioReserva({ accion, tipo, inicial, grupos, monedaViaje, incluida, incluidasExistentes, viajeId, viaje, boton, cancelar, editando, gastoId }: {
   accion: (prev: EstadoReservaForm, form: FormData) => Promise<EstadoReservaForm>
   tipo: TipoReserva
   inicial: Record<string, string>
@@ -30,7 +30,7 @@ export function FormularioReserva({ accion, tipo, inicial, grupos, monedaViaje, 
   incluida: boolean
   incluidasExistentes?: { id: string; titulo: string }[]
   viajeId: string
-  inicioViaje: string
+  viaje: { inicio: string; fin: string }
   boton: string
   cancelar: string
   editando?: boolean
@@ -88,13 +88,13 @@ export function FormularioReserva({ accion, tipo, inicial, grupos, monedaViaje, 
       <fieldset className="grupo">
         <legend>Cuándo</legend>
         {tipo !== 'transporte' && (
-          <CampoRango key={`r${version}`} conHora={conHora} mesInicial={inicioViaje} defaultValues={[v('inicio'), v('fin')]} errores={[e.inicio, e.fin]}
+          <CampoRango key={`r${version}`} conHora={conHora} viaje={viaje} defaultValues={[v('inicio'), v('fin')]} errores={[e.inicio, e.fin]}
             names={['inicio', 'fin']}
             etiquetas={[tipo === 'parque' ? 'Válida desde' : tipo === 'alquiler_auto' ? 'Retiro' : tipo === 'excursion' ? 'Encuentro' : 'Desde', tipo === 'parque' ? 'Válida hasta' : tipo === 'alquiler_auto' ? 'Devolución' : 'Hasta']} />
         )}
         {tipo === 'transporte' && (
           <>
-            <Filas key={`t${version}`} prefijo="tramos" agregar="Agregá otro tramo" quitar="el tramo" errores={e} mesInicial={inicioViaje}
+            <Filas key={`t${version}`} prefijo="tramos" agregar="Agregá otro tramo" quitar="el tramo" errores={e} viaje={viaje}
               inicial={filasDe(vals, 'tramos')}
               campos={[
                 { nombre: 'origen', etiqueta: 'Origen' }, { nombre: 'destino', etiqueta: 'Destino' },
@@ -156,7 +156,7 @@ export function FormularioReserva({ accion, tipo, inicial, grupos, monedaViaje, 
           {incluidasExistentes.map((i) => <Link key={i.id} href={`/viajes/${viajeId}/reservas/${i.id}/editar`}>{i.titulo}</Link>)}
         </div>
       ) : (
-        <Filas key={`i${version}`} prefijo="incluidas" agregar="Agregá algo incluido" quitar="la parte" errores={e} mesInicial={inicioViaje}
+        <Filas key={`i${version}`} prefijo="incluidas" agregar="Agregá algo incluido" quitar="la parte" errores={e} viaje={viaje}
           inicial={filasDe(vals, 'incluidas')}
           campos={[
             { nombre: 'tipo', etiqueta: 'Tipo', opciones: TIPOS_INCLUIBLES },
