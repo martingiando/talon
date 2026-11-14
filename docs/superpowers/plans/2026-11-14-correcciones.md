@@ -106,12 +106,13 @@
 ### Task 2: Fecha y hora en campos separados
 
 **Archivos:**
+- Crear: `lib/reservas/fechahora.ts`
 - Modificar: `lib/reservas/tipos.ts`, `lib/reservas/leer.ts`, `app/viajes/[viajeId]/reservas/FormularioReserva.tsx`, `components/Hora.tsx`
 - Crear: `supabase/migrations/<ts>_reservas_rango_sin_hora.sql`, `supabase/tests/database/060-rango.sql`
 - Test: `lib/reservas/leer.test.ts`, `e2e/reservas.spec.ts`
 
 **Interfaces:**
-- Produce, en `lib/reservas/leer.ts`:
+- Produce, en `lib/reservas/fechahora.ts` (archivo nuevo: `leer.ts` y `tipos.ts` lo importan, y así no se importan entre sí):
   - `juntar(fecha: string, hora: string): string`. Devuelve `''` sin fecha y `'YYYY-MM-DDTHH:MM'` con fecha, con `'00:00'` si no hay hora.
   - `separar(ts: string | null): { fecha: string; hora: string }`. La `hora` es `''` cuando es 00:00.
   - `fueraDeOrden(inicio: string, fin: string): boolean`. Compara solo las fechas si una de las dos horas es 00:00.
@@ -430,7 +431,7 @@
     - La casilla "Es un extra: suma al total de la compra".
     - La casilla "Se cobra solo en esa fecha", que se ve si la fecha es futura o si el pago ya es programado.
   - **`PagosCompra`:**
-    - Arriba van los `programados` futuros, en filas punteadas que dicen `Se cobra solo el dom 22 de ago · USD 594,75`.
+    - Arriba van los `programados` futuros, en filas punteadas que dicen `Se cobra solo el dom 22 de ago: USD 594,75`.
     - Después, el último pago.
     - Después, el botón de texto `Ver los N pagos anteriores` (`aria-expanded` y `aria-controls`), que despliega el resto del más nuevo al más viejo.
     - Cada fila dice `USD 100,00 · Equipaje (extra)` y, si es un programado vencido, `Se cobró solo el 22 de ago`.
@@ -470,7 +471,7 @@
 - [ ] **Paso 1: e2e que fallan** en `reservas.spec.ts`:
   - **`test('alojamiento ya pago')`:** con "Ya está pago" (fecha de hoy, pagó Vos), en Pagos la compra dice `Pago completo`.
   - **`test('se cobra solo')`:** el Airbnb Sunny Isles Beach, USD 594,75, "Se cobra solo" el 22/08/2027. Pagos dice `Se cobra solo el dom 22 de ago: USD 594,75` y no hay tira `Vence`.
-  - **`test('fecha límite al crear')`:** "Lo pago yo" con fecha límite 02/08/2027. Pagos dice `Vence el 2 de agosto de 2027`.
+  - **`test('fecha límite al crear')`:** "Lo pago yo" con fecha límite 02/08/2027. Pagos dice `Vence el 2 de agosto` (con regex: `fechaNatural` omite el año si es el del viaje).
   - **`test('reservar una opción con precio pregunta cómo se paga')`:** "Reservá" abre la hoja "Reservá {título}", se elige "Ya está pago" y la compra queda paga. Una opción sin precio reserva sin hoja.
   - **`test('todavía no tiene precio')`:** la lista dice `Todavía sin precio`. Al editarla y cargarle el precio aparece "Cómo se paga".
 
@@ -505,11 +506,11 @@
 ### Task 10: "Sacá" pasa a "Borrá"
 
 **Archivos:**
-- Modificar: `app/viajes/[viajeId]/dias/Dias.tsx` (`Sacalo`), `components/Filas.tsx` (`Sacá`), `app/viajes/[viajeId]/integrantes/page.tsx`, DESIGN.md (`Sacalo`) y los e2e que los nombran (`grep -rn "Sac[áa]" e2e`)
+- Modificar: `app/viajes/[viajeId]/dias/Dias.tsx` (`Sacalo`), `components/Filas.tsx` (`Sacá`), `app/viajes/[viajeId]/integrantes/page.tsx`, DESIGN.md (`Sacalo`) y los e2e que los nombran (`grep -rnE "Sacá|Sacalo|Sacamos" e2e`)
 
 - [ ] **Paso 1: Cambiar los e2e primero** a los textos nuevos del spec §7 y verlos fallar: `pnpm test:e2e e2e/dias.spec.ts e2e/reservas.spec.ts e2e/invitacion.spec.ts --workers=1`.
 - [ ] **Paso 2: Cambiar los textos:** `Borralo`, `Borrá`, `Borrá el tramo N`, `Eliminá del viaje` y `¿Eliminamos a {nombre} del viaje?`. En DESIGN.md, `Sacalo` pasa a `Borralo`.
-- [ ] **Paso 3: Correr de nuevo.** Esperado: PASS. Además, `grep -rn "Sac[áa]" app components e2e DESIGN.md` no devuelve nada.
+- [ ] **Paso 3: Correr de nuevo.** Esperado: PASS. Además, `grep -rnE "Sacá|Sacalo|Sacamos" app components e2e DESIGN.md` no devuelve nada (los nombres de funciones como `onSacar` pueden quedar).
 - [ ] **Paso 4: Commit** con el mensaje `fix(textos): Borrá en lugar de Sacá`.
 
 ---
