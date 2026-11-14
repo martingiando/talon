@@ -1,7 +1,7 @@
 'use client'
 
 import { toCalendarDate, toCalendarDateTime, type DateValue } from '@internationalized/date'
-import { useEffect, useId, useMemo, useRef, useState, type SyntheticEvent } from 'react'
+import { useId, useMemo, useRef, useState, type SyntheticEvent } from 'react'
 import { DateField } from 'react-aria-components/DateField'
 import { Button, Calendar, CalendarCell, CalendarGrid, DateInput, DatePicker, DateSegment, Group, Label, Popover } from 'react-aria-components/DatePicker'
 import { Dialog, DialogTrigger } from 'react-aria-components/Dialog'
@@ -52,15 +52,6 @@ export function CampoFecha({ etiqueta, name, defaultValue = '', value, onChange,
   const idError = useId()
   const caja = useRef<HTMLDivElement>(null)
   const hoja = abierto ? caja.current?.closest('dialog') ?? undefined : undefined
-  // la hoja scrollea: el calendario que abre abajo se trae a la vista
-  useEffect(() => {
-    if (!hoja) return
-    const t = setTimeout(() => { // el popover se posiciona después de montarse
-      const c = hoja.querySelector('.cal')
-      if (c) hoja.scrollTop += c.getBoundingClientRect().bottom - Math.min(hoja.getBoundingClientRect().bottom, innerHeight) + 8
-    }, 100)
-    return () => clearTimeout(t)
-  }, [hoja])
   // memo: un objeto nuevo en cada render haría que React Aria rehaga los segmentos
   const valor = useMemo(() => (value === undefined ? undefined : aValorAria(value, conHora)), [value, conHora])
   return (
@@ -78,7 +69,8 @@ export function CampoFecha({ etiqueta, name, defaultValue = '', value, onChange,
         </Group>
         {error && <small id={idError} role="alert">{error}</small>}
         {/* en una hoja modal (<dialog> en la capa superior) el portal al body queda detrás: se monta dentro */}
-        <Popover className="cal" UNSTABLE_portalContainer={hoja} boundaryElement={hoja}>
+        {/* la hoja scrollea: al terminar la entrada (ya posicionado) el calendario se trae a la vista */}
+        <Popover className="cal" onTransitionEnd={(e) => e.currentTarget.scrollIntoView({ block: 'nearest', inline: 'nearest' })} UNSTABLE_portalContainer={hoja} boundaryElement={hoja}>
           <Dialog><Calendar><Mes /></Calendar></Dialog>
         </Popover>
       </DatePicker>
