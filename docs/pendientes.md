@@ -113,7 +113,7 @@ Lo que las revisiones encontraron y se dejó para después en el Plan 1 (base, r
 
 ## Días (Plan 2)
 
-- Los renglones de la carga rápida que no se guardaron viven solo en el estado del cliente: si se cambia de pestaña o se recarga, se pierden. Lo resuelve el modo sin conexión del Plan 3.
+- Los renglones de la carga rápida que no se guardaron viven solo en el estado del cliente: si se cambia de pestaña o se recarga, se pierden. El Plan 3 no lo resuelve: no hay edición sin conexión.
 - React Aria avisa en la consola, también en producción, que cada fila arrastrable necesita un `<Button slot="drag">`: salta por cada evento y cada pendiente, porque la lista entera arrastra y solo los planes tienen agarre. Se decidió aceptarlo: no se ve en la pantalla.
 - pgTAP: los `throws_ok` de `050-planes.sql` no tienen descripción.
 - `fechasDe` (`lib/dias/armar.ts`) arma un `Set` nuevo por cada plan vinculado.
@@ -124,7 +124,7 @@ Lo que las revisiones encontraron y se dejó para después en el Plan 1 (base, r
 - e2e: un click justo después de `goto` puede ganarle a la hidratación. Si alguno falla a veces, usar el patrón de `toPass` (`abrirHoja` en `dias.spec`).
 - El Resumen tiene un ternario anidado en Huecos (`app/viajes/[viajeId]/page.tsx`: sin reservas, noches sin alojamiento o "Todas las noches tienen alojamiento").
 - El e2e del Resumen espera `[aria-busy]` en toda la página, no en el día.
-- "Lo próximo" usa la hora de Buenos Aires también durante el viaje. Lo resuelve el Plan 3.
+- "Lo próximo" usa la hora de Buenos Aires también durante el viaje. Durante el viaje, Hoy (que usa el reloj del dispositivo) reemplaza al Resumen. "Lo próximo" pesa antes de salir, cuando están en Buenos Aires: queda como pendiente menor.
 - `Hora` en `Dias.tsx` se llama igual que `components/Hora.tsx`. (El `frase` de la cabecera ya se renombró a `cabecera`.)
 - En la compu, los días de "Fuera de las fechas del viaje" no se alinean por día de la semana.
 - Dos avisos seguidos con el mismo texto y sin Deshacer (dos "No pudimos mover el plan." dentro de 9 segundos) comparten la cuenta: el segundo se va cuando se iba el primero.
@@ -175,6 +175,10 @@ Tests:
 - e2e: falta el formulario de lista (una conexión o más de dos tramos) y que "Fecha del pago" arranque en hoy.
 - e2e: el cobro programado se prueba moviendo la fecha a `2026-11-01`, no con `page.clock` (el "hoy" lo decide el servidor).
 - e2e: el título de `invitacion.spec.ts` todavía dice "sacar a alguien".
+
+## Sin conexión (Plan 3)
+
+- Si el reloj del celu está más de 30 s adelantado respecto del server, la primera página de cada carga cuenta como copia guardada (`esCopia`, margen de 30 s): dice "Sin conexión." aunque haya señal y la edición queda oculta hasta que se toca una pestaña. Es poco probable con la hora automática. Salidas: un margen mayor, o medir el desfase del reloj con el header `Date` de los pedidos de guardado.
 
 ## Antes del deploy (además de la Task 12 del Plan 1)
 

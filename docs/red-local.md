@@ -14,6 +14,8 @@ Si cambia la IP de la compu, hay que cambiarla en `docs/red-local/Caddyfile`, en
 
 ## Levantar todo
 
+Justo después de `supabase start`, el primer mail del link puede salir con la plantilla por defecto de Supabase, sin el código: esperá unos segundos o pedí otro.
+
 Los dos procesos se cortan cuando se cierra la sesión que los arrancó.
 
 1. **Caddy**, desde la carpeta del repo:
@@ -49,8 +51,30 @@ Tiene que dar 200. El `curl.exe` de Windows no sirve para esto: no toma bien `--
 Se hace una sola vez en cada iPhone, en el tuyo y en el de Chiara. El iPhone tiene que estar en el mismo Wi-Fi que la compu.
 
 1. En Safari, abrí `http://192.168.0.57:3480` y tocá **Permitir** para bajar el perfil.
-2. Andá a **Ajustes → General → VPN y gestión de dispositivos**, tocá el perfil de Caddy e instalalo.
-3. Andá a **Ajustes → General → Información → Ajustes de confianza de certificados** y activá la autoridad de Caddy ("Caddy Local Authority").
+2. Instalá el perfil. En iOS reciente, al bajarlo aparece **Perfil descargado** arriba de todo en **Ajustes**: tocalo e instalalo. También anda el camino por **Ajustes → General → VPN y gestión de dispositivos**.
+3. Andá a **Ajustes → General → Información → Ajustes de confianza de certificados** y activá la autoridad de Caddy (el nombre empieza con "Caddy Local Authority"; completo es "Caddy Local Authority - <año> ECC Root").
 4. Abrí `https://192.168.0.57:3443`. Tiene que abrir sin avisos de seguridad.
 
 Con el server de la red local armado con HTTPS (los comandos de arriba), un iPhone sin el certificado no puede usar la app: ni la dirección nueva ni la vieja `http://192.168.0.57:3000`, porque la app le habla a Supabase por HTTPS.
+
+## El firewall de Windows
+
+El Wi-Fi de casa es una red "Pública" para Windows, así que `caddy.exe` necesita reglas de Allow para ese perfil. Se aprobó el aviso de Windows el 14/11 y hoy están en Allow. Si se actualiza Caddy con scoop, cambia la ruta del exe y Windows puede bloquearlo de nuevo: aprobá el aviso, o corré como administrador:
+
+```powershell
+Get-NetFirewallRule -DisplayName caddy.exe | Set-NetFirewallRule -Action Allow
+```
+
+## Probar Hoy sin conexión en el iPhone
+
+Hoy solo muestra algo durante un viaje, y el real empieza en septiembre de 2027. Por eso se prueba con "Prueba Hoy": una copia del viaje real, con las fechas corridas para que hoy (la fecha del reloj del celu) caiga en el día 3. El Wi-Fi tiene que ser el de casa. El iPhone de Chiara también necesita el certificado antes de poder usar la app, ahora que el server anda con HTTPS.
+
+1. Desde la carpeta del repo: `node scripts/prueba-hoy.mjs crear`.
+2. Instalá el certificado en el iPhone (la sección de arriba).
+3. Abrí `https://192.168.0.57:3443` en Safari.
+4. Agregá la app a la pantalla de inicio: **Compartir → Agregar a inicio**.
+5. Abrí la app desde ahí y entrá con el código que llega por mail.
+6. Abrí "Prueba Hoy" con señal y esperá el pie "Guardado en este teléfono".
+7. Poné el modo avión.
+8. Abrí la app y revisá Hoy, Días, un detalle y el PDF. Revisá que la app abra a pantalla completa desde el ícono, sin la barra de Safari, y que el PDF se vea entero: si solo se ve la primera página, avisá (es el `shortcut:` de la Task 4).
+9. Al terminar: `node scripts/prueba-hoy.mjs borrar`. Solo borra "Prueba Hoy", nunca el viaje real.
