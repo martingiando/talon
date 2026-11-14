@@ -30,8 +30,9 @@ export function proximo(dias: Dia[], fuera: Dia[], ahora: { fecha: string; hora:
   return null
 }
 
-/** "15, 16 y 17 de sep" (mismo mes) o "30 de sep y 1 de oct". */
+/** "15, 16 y 17 de sep" (mismo mes) o "30 de sep y 1 de oct"; con 4 o más (siempre seguidos), el rango: "4 al 18 de sep". */
 export function diasSueltos(fechas: string[]) {
+  if (fechas.length >= 4) return rangoCorto(fechas[0], fechas.at(-1)!)
   const mes = (f: string) => f.slice(0, 7)
   const corto = (f: string) => rangoCorto(f, f) // "15 de sep"
   if (fechas.every((f) => mes(f) === mes(fechas[0]))) return `${enLista(fechas.map((f) => String(Number(f.slice(8)))))} de ${corto(fechas[0]).split(' de ')[1]}`

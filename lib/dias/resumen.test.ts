@@ -52,6 +52,8 @@ describe('diasSueltos', () => {
   it('mismo mes y meses distintos', () => {
     expect(diasSueltos(['2027-09-15', '2027-09-16', '2027-09-17'])).toBe('15, 16 y 17 de sep')
     expect(diasSueltos(['2027-09-30', '2027-10-01'])).toBe('30 de sep y 1 de oct')
+    expect(diasSueltos(['2027-09-04', '2027-09-05', '2027-09-06', '2027-09-07'])).toBe('4 al 7 de sep')
+    expect(diasSueltos(['2027-09-30', '2027-10-01', '2027-10-02', '2027-10-03'])).toBe('30 de sep al 3 de oct')
     expect(diasSueltos(['2027-09-15'])).toBe('15 de sep')
   })
 })
