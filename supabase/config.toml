@@ -162,7 +162,7 @@ enabled = true
 # al server de la red local: http://192.168.0.57:3000 mientras va por HTTP, https://192.168.0.57:3443 cuando
 # va con Caddy (docs/red-local.md). GoTrue no acepta IPs en additional_redirect_urls y compara esquema y
 # puerto con site_url. Cambiala si cambia la IP.
-site_url = "http://192.168.0.57:3000"
+site_url = "https://192.168.0.57:3443"
 # The public URL that Auth serves on. Defaults to the API external URL with `/auth/v1` appended.
 # external_url = ""
 # A list of *exact* URLs that auth providers are permitted to redirect to post authentication.
