@@ -10,7 +10,7 @@ Un service worker solo funciona por HTTPS. Para que la app ande sin conexión en
 | Supabase | `https://192.168.0.57:55443` | `127.0.0.1:55321` |
 | El certificado para el celu | `http://192.168.0.57:3480` | `%APPDATA%\Caddy\pki\authorities\local\root.crt` |
 
-Si cambia la IP de la compu, hay que cambiarla en `docs/red-local/Caddyfile`, en `site_url` de `supabase/config.toml` y en estos comandos.
+Si cambia la IP de la compu, hay que cambiarla en `docs/red-local/Caddyfile`, en `site_url` de `supabase/config.toml`, en `URL_APP` de `scripts/prueba-hoy.mjs` y en estos comandos.
 
 ## Levantar todo
 
@@ -67,14 +67,16 @@ Get-NetFirewallRule -DisplayName caddy.exe | Set-NetFirewallRule -Action Allow
 
 ## Probar Hoy sin conexión en el iPhone
 
-Hoy solo muestra algo durante un viaje, y el real empieza en septiembre de 2027. Por eso se prueba con "Prueba Hoy": una copia del viaje real, con las fechas corridas para que hoy (la fecha del reloj del celu) caiga en el día 3. El Wi-Fi tiene que ser el de casa. El iPhone de Chiara también necesita el certificado antes de poder usar la app, ahora que el server anda con HTTPS.
+Antes de empezar, Caddy y el server de la red local tienen que estar arriba ("Levantar todo"): los dos se caen con la sesión que los arrancó.
+
+Hoy solo muestra algo durante un viaje, y el real empieza en septiembre de 2027. Por eso se prueba con "Prueba Hoy": una copia del viaje real, con las fechas corridas para que hoy (la fecha de la compu, no la del celu) caiga en el día 3. El Wi-Fi tiene que ser el de casa. El iPhone de Chiara también necesita el certificado antes de poder usar la app, ahora que el server anda con HTTPS.
 
 1. Desde la carpeta del repo: `node scripts/prueba-hoy.mjs crear`.
 2. Instalá el certificado en el iPhone (la sección de arriba).
 3. Abrí `https://192.168.0.57:3443` en Safari.
 4. Agregá la app a la pantalla de inicio: **Compartir → Agregar a inicio**.
-5. Abrí la app desde ahí y entrá con el código que llega por mail.
+5. Abrí la app desde ahí, escribí tu mail y tocá **Mandame el link**. El mail no sale a internet: se lee en Mailpit, en la compu (`http://127.0.0.1:55324`). Copiá el código de 6 dígitos en **Código del mail** y no toques el link, que abriría la sesión en la compu. Para Chiara es igual.
 6. Abrí "Prueba Hoy" con señal y esperá el pie "Guardado en este teléfono".
-7. Poné el modo avión.
-8. Abrí la app y revisá Hoy, Días, un detalle y el PDF. Revisá que la app abra a pantalla completa desde el ícono, sin la barra de Safari, y que el PDF se vea entero: si solo se ve la primera página, avisá (es el `shortcut:` de la Task 4).
+7. Poné el modo avión y dejá el Wi-Fi apagado: iOS lo vuelve a prender si alguna vez se lo prendió en modo avión, y con Wi-Fi la prueba no sería sin conexión.
+8. Cerrá la app del todo (deslizala para arriba en el selector de apps) y abrila desde el ícono, para probar la pantalla de inicio guardada. Revisá Hoy, Días, un detalle y el PDF. El PDF es el de Vuelos: sin conexión se llega por **Días**, el día 1, tocando el vuelo y después el archivo adjunto. La pestaña Reservas no se guarda a propósito y muestra "Esto necesita conexión". Revisá que la app abra a pantalla completa desde el ícono, sin la barra de Safari, y que el PDF se vea entero: si solo se ve la primera página, avisá (es el `shortcut:` de la Task 4).
 9. Al terminar: `node scripts/prueba-hoy.mjs borrar`. Solo borra "Prueba Hoy", nunca el viaje real.

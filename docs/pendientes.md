@@ -189,3 +189,6 @@ Tests:
 - Configurar un SMTP propio.
 - Correr el e2e contra `build` + `start`, no contra `dev`.
 - Nunca correr `supabase test db` contra el proyecto en la nube.
+- Mis viajes guardado antes del viaje lleva la tarjeta al Resumen, que no se guarda: el "En curso" sale de `hoyISO()` del servidor. Idea: elegir el href en el cliente con `useHoy`, como `Barra`.
+- La revisión de `/sin-conexion` (`app/serwist/[path]/route.ts`) es el commit: si se reconstruye el mismo commit con otras variables de entorno no cambia y la copia queda apuntando a CSS que ya no está. Usar la SHA de Vercel.
+- El service worker no tiene e2e en WebKit (Playwright no lo intercepta): la cobertura de iOS es la prueba manual en el iPhone (`docs/red-local.md`).
