@@ -1,5 +1,5 @@
 begin;
-select plan(19);
+select plan(20);
 
 select tests.crear_usuario('a@x.com', 'Ana') as a \gset
 select tests.crear_usuario('b@x.com', 'Beto') as b \gset
@@ -23,7 +23,7 @@ insert into public.reservas (id, viaje_id, tipo, titulo, grupo, precio_cents, mo
   (:'r4', :'v', 'transporte', 'Vuelo D', 'vuelta', 40000, 'USD'),
   (:'h', :'v', 'alojamiento', 'Hotel', null, 50000, 'USD'),
   (:'h2', :'v', 'alojamiento', 'Hotel 2', null, 60000, 'USD');
-insert into public.reservas (id, viaje_id, tipo, titulo) values (:'vu', :'v', 'parque', 'Epcot');
+insert into public.reservas (id, viaje_id, tipo, titulo, estado, sin_precio) values (:'vu', :'v', 'parque', 'Epcot', 'reservada', true);
 
 select lives_ok(format($q$select public.reservar('%s', '{"forma":"pagado","fecha":"2026-11-14","pago_id":"%s"}')$q$, :'r1', :'p1'), 'Reservar pagado');
 select is((select estado::text from public.reservas where id = :'r2'), 'descartada', 'La otra opción del grupo se descarta');
@@ -47,6 +47,7 @@ select throws_ok(format($q$update public.reservas set sin_precio = true where id
 
 select lives_ok(format($q$select public.reservar('%s', '{"forma":"yo","fecha_limite":"2027-02-01"}', 7000, 'USD')$q$, :'vu'), 'Reservar con precio sobre una reserva sin gasto');
 select is((select total_cents from public.gastos where reserva_id = :'vu'), 7000::bigint, 'Se crea el gasto con ese total');
+select is((select sin_precio from public.reservas where id = :'vu'), false, 'Y la reserva deja de estar sin precio');
 reset role;
 
 select tests.como(:'b');
