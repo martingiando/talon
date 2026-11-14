@@ -80,7 +80,7 @@ export default async function Pagos({ params }: { params: Promise<{ viajeId: str
               </ul>
             </details>
           )}
-          <div className="actions"><Link className="btn" href={nuevo}>Agregá un gasto sin reserva</Link></div>
+          <div className="actions"><Link className="btn" href={nuevo}>Agregá algo por pagar</Link></div>
         </div>
       </div>
 

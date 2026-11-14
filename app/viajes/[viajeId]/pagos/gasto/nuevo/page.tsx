@@ -8,7 +8,7 @@ import { crearGasto } from '../../acciones'
 import { FormularioGasto } from '../../FormularioGasto'
 
 export async function generateMetadata({ params }: { params: Promise<{ viajeId: string }> }) {
-  return tituloViaje((await params).viajeId, 'Cargá un gasto')
+  return tituloViaje((await params).viajeId, 'Agregá algo por pagar')
 }
 
 export default async function Nuevo({ params, searchParams }: {
@@ -36,7 +36,7 @@ export default async function Nuevo({ params, searchParams }: {
   return (
     <div style={{ display: 'grid', gap: 16, paddingTop: 16 }}>
       <Volver href={`/viajes/${viajeId}/pagos`} texto="Pagos" />
-      <div className="sec" style={{ padding: 0 }}><h1>{r ? 'Agregá el costo' : 'Cargá un gasto'}</h1></div>
+      <div className="sec" style={{ padding: 0 }}><h1>{r ? 'Agregá el costo' : 'Agregá algo por pagar'}</h1></div>
       <FormularioGasto inicioViaje={viaje.inicio} alojamiento={r?.tipo === 'alojamiento'} para={r?.titulo} cancelar={`/viajes/${viajeId}/pagos`} inicial={inicial} boton="Guardá el gasto" accion={crearGasto.bind(null, viajeId, r?.id ?? null)} />
     </div>
   )

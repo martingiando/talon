@@ -85,7 +85,7 @@ function Cuerpo({ gasto, integrantes, moneda: monedaViaje, viaje, onCerrar, alAv
   return (
     <form className="panel" noValidate onSubmit={(ev) => { ev.preventDefault(); setErrorBorrar(''); const f = new FormData(ev.currentTarget); startTransition(() => enviar(f)) }}>
       <div className="head">
-        <h2 className="title" id="hoja-gasto-viaje">{gasto ? 'Editá el gasto' : 'Anotá un gasto'}</h2>
+        <h2 className="title" id="hoja-gasto-viaje">{gasto ? 'Editá el gasto' : 'Anotá un gasto del día'}</h2>
         <button type="button" className="x" aria-label="Cerrar" onClick={onCerrar}>
           <svg className="ico" viewBox="0 0 16 16" aria-hidden="true"><path d="M4 4l8 8M12 4l-8 8" /></svg>
         </button>

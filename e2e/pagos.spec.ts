@@ -321,14 +321,14 @@ test('anotar, editar y borrar un gasto del viaje', async ({ page }) => {
   await expect(page.getByText('Todavía no anotaron gastos del viaje.')).toBeVisible()
 
   const hoja = page.getByRole('dialog')
-  await page.getByRole('button', { name: 'Anotá un gasto' }).click()
+  await page.getByRole('button', { name: 'Anotá un gasto del día' }).click()
   await hoja.getByLabel('Qué fue').fill('Top Golf')
   await hoja.getByLabel('Monto').fill('120')
   await ponerFecha(page, 'Día', '2027-09-11')
   await hoja.getByRole('radio', { name: 'Salidas' }).check()
   await hoja.getByRole('button', { name: 'Anotá el gasto' }).click()
   await expect(page.getByText('Gasto anotado: Top Golf, USD 120,00.')).toBeVisible()
-  await expect(page.getByRole('button', { name: 'Anotá un gasto' })).toBeFocused() // el botón del hueco ya no está
+  await expect(page.getByRole('button', { name: 'Anotá un gasto del día' })).toBeFocused() // el botón del hueco ya no está
   const fila = page.getByRole('button', { name: /Top Golf · USD 120,00 · Vos/ })
   await expect(fila).toBeVisible()
   await expect(page.getByText('Gastaron USD 120,00 en el viaje')).toBeVisible()
@@ -343,7 +343,7 @@ test('anotar, editar y borrar un gasto del viaje', async ({ page }) => {
   await page.getByRole('button', { name: /Top Golf/ }).click()
   await hoja.getByRole('button', { name: 'Borrá el gasto' }).click()
   await expect(page.getByText('Todavía no anotaron gastos del viaje.')).toBeVisible()
-  await expect(page.getByRole('button', { name: 'Anotá un gasto' })).toBeFocused()
+  await expect(page.getByRole('button', { name: 'Anotá un gasto del día' })).toBeFocused()
   await page.getByRole('button', { name: 'Deshacer' }).click()
   await expect(page.getByText('Gastaron USD 150,00 en el viaje')).toBeVisible()
   await expect(falta).toContainText('USD 3.200,00')

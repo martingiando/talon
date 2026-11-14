@@ -19,7 +19,7 @@ export function GastosViaje({ filas, vista, integrantes, moneda, viaje }: {
   const abrir = (ev: React.MouseEvent<HTMLElement>, gasto?: GastoViajeRow) => { abridor.current = ev.currentTarget; setHoja({ gasto }) }
   const anotar = (ev: React.MouseEvent<HTMLElement>) => abrir(ev)
   const anotarBoton = useRef<HTMLButtonElement>(null)
-  // al anotar el primero o al borrar, quien abrió la hoja se desmonta: el foco va a "Anotá un gasto" y no al cuerpo
+  // al anotar el primero o al borrar, quien abrió la hoja se desmonta: el foco va a "Anotá un gasto del día" y no al cuerpo
   useEffect(() => {
     if (hoja || !abridor.current || abridor.current.isConnected || document.activeElement !== document.body) return
     abridor.current = anotarBoton.current
@@ -32,7 +32,7 @@ export function GastosViaje({ filas, vista, integrantes, moneda, viaje }: {
       {!vista.dias.length ? (
         <div className="free">
           <span>Todavía no anotaron gastos del viaje.</span>
-          <button type="button" className="btn solid" ref={anotarBoton} onClick={anotar}>Anotá un gasto</button>
+          <button type="button" className="btn solid" ref={anotarBoton} onClick={anotar}>Anotá un gasto del día</button>
         </div>
       ) : (
         <>
@@ -60,7 +60,7 @@ export function GastosViaje({ filas, vista, integrantes, moneda, viaje }: {
               <p key={c.moneda} className="mute">{c.partes.map((p) => `${p.categoria} ${formatMonto(p.cents, c.moneda)}`).join(' · ')}</p>
             ))}
           </div>
-          <div className="actions"><button type="button" className="btn solid" ref={anotarBoton} onClick={anotar}>Anotá un gasto</button></div>
+          <div className="actions"><button type="button" className="btn solid" ref={anotarBoton} onClick={anotar}>Anotá un gasto del día</button></div>
         </>
       )}
       <HojaGastoViaje gasto={hoja?.gasto} integrantes={integrantes} moneda={moneda} viaje={viaje}

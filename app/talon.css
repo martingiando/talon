@@ -448,5 +448,5 @@ label.btn{position:relative}
 /* un renglón que se parte como texto corrido: en flex, el espacio después del <b> se perdería */
 .gv .pay{display:block;padding:10px 0;overflow-wrap:anywhere}
 .gv-total{display:grid;gap:4px;padding:16px 4px 12px}
-.free .btn{flex:none} /* "Anotá un gasto" no se parte en dos renglones */
+.free .btn{flex:none} /* "Anotá un gasto del día" no se parte en dos renglones */
 .gv-total .say b{font-weight:700}

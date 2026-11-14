@@ -30,7 +30,7 @@ export function FormularioGasto({ accion, inicial, boton, cancelar, monedaFija, 
     <form action={enviar} style={{ display: 'grid', gap: 16 }}>
       {e.general && <p className="err" role="alert">{e.general}</p>}
       {para && <p className="mute">Para {para}</p>}
-      <Campo etiqueta="Qué es" name="concepto" defaultValue={v('concepto')} error={e.concepto} />
+      <Campo etiqueta="Qué es" name="concepto" placeholder="Seguro de viaje" defaultValue={v('concepto')} error={e.concepto} />
       <label className="field">
         <span>Categoría</span>
         <select name="categoria" defaultValue={v('categoria') || 'otros'}>
