@@ -156,6 +156,23 @@ test('si una página no se pudo guardar, no dice que está guardado', async ({ p
   expect(await page.evaluate(() => localStorage.getItem('talon-guardado'))).toBeNull()
 })
 
+test('un guardado incompleto no se repite en cada pestaña', async ({ page, context }) => {
+  const v = await viajeConRiu(page)
+  await context.route(`**${v.viaje}/dias`, (r) => r.abort())
+  await page.evaluate((k) => localStorage.removeItem(k), 'talon-guardado')
+  let pedidos = 0
+  page.on('request', (r) => { if (new URL(r.url()).pathname === '/api/guardar') pedidos++ })
+  await page.goto(`${v.viaje}/hoy`)
+  await expect(page.getByText('Guardado en el teléfono: se abre sin conexión')).toBeVisible({ timeout: 30_000 })
+  const barra = page.getByRole('navigation', { name: 'Secciones del viaje' })
+  await barra.getByRole('link', { name: 'Días' }).click()
+  await expect(page).toHaveURL(`${v.viaje}/dias`)
+  await barra.getByRole('link', { name: 'Hoy' }).click()
+  await expect(page).toHaveURL(`${v.viaje}/hoy`)
+  await page.waitForTimeout(1500) // un pedido de más sale apenas cambia la ruta
+  expect(pedidos).toBe(1)
+})
+
 test('Salí de tu cuenta borra lo guardado', async ({ page }) => {
   const v = await viajeConRiu(page)
   await page.evaluate((k) => localStorage.removeItem(k), 'talon-guardado')

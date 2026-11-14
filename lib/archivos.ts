@@ -1,4 +1,4 @@
-const TIPOS_ADJUNTO = ['application/pdf', 'image/png', 'image/jpeg', 'image/webp', 'image/heic']
+export const TIPOS_ADJUNTO = ['application/pdf', 'image/png', 'image/jpeg', 'image/webp', 'image/heic']
 const TIPOS_PORTADA = ['image/png', 'image/jpeg', 'image/webp']
 
 export const sanear = (nombre: string): string =>

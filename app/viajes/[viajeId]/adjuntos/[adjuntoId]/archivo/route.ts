@@ -1,3 +1,4 @@
+import { TIPOS_ADJUNTO } from '@/lib/archivos'
 import { UUID } from '@/lib/dias/leer'
 import { crearClienteServidor } from '@/lib/supabase/server'
 
@@ -13,7 +14,9 @@ export async function GET(_: Request, { params }: { params: Promise<{ viajeId: s
   if (!archivo) return noEsta()
   return new Response(archivo, {
     headers: {
-      'Content-Type': a.tipo_mime,
+      // el tipo lo declaró el cliente al subir: solo se sirve uno conocido
+      'Content-Type': TIPOS_ADJUNTO.includes(a.tipo_mime) ? a.tipo_mime : 'application/octet-stream',
+      'X-Content-Type-Options': 'nosniff',
       'Content-Disposition': `inline; filename*=UTF-8''${encodeURIComponent(a.nombre)}`,
       'Cache-Control': 'private, no-cache',
     },

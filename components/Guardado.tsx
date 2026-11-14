@@ -16,6 +16,8 @@ const leer = (raw: string | null): Registro | null => {
 const avisar = () => window.dispatchEvent(new Event(EVENTO_GUARDADO))
 
 let enMarcha: Promise<void> | null = null
+// shortcut: una navegación dura reinicia el freno de intentos; si molesta, pasarlo a sessionStorage
+let ultimoIntento = -Infinity
 
 async function guardar(): Promise<void> {
   if (typeof caches === 'undefined' || !navigator.onLine) return
@@ -112,11 +114,20 @@ export function Guardado(): null {
       const reg = leer(crudo())
       const edad = reg ? Date.now() - reg.en : Infinity
       // edad < 0: el reloj del teléfono volvió para atrás
-      if (navigator.onLine && (edad >= DIEZ_MINUTOS || edad < 0)) void guardarViaje()
+      if (navigator.onLine && (edad >= DIEZ_MINUTOS || edad < 0) && Date.now() - ultimoIntento >= DIEZ_MINUTOS) {
+        ultimoIntento = Date.now()
+        void guardarViaje()
+      }
     }
+    // service worker nuevo: las copias apuntan a archivos que ya no están, se guarda de nuevo sin frenos
+    const nuevoSW = () => void guardarViaje() // sin sesión no guarda nada: /api/guardar no es guardable
     correr()
     window.addEventListener('online', correr)
-    return () => window.removeEventListener('online', correr)
+    navigator.serviceWorker?.addEventListener('controllerchange', nuevoSW)
+    return () => {
+      window.removeEventListener('online', correr)
+      navigator.serviceWorker?.removeEventListener('controllerchange', nuevoSW)
+    }
   }, [pathname])
   return null
 }
