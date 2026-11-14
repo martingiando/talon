@@ -1,5 +1,6 @@
 import { test, expect } from 'vitest'
-import { parseMonto, esDudoso, formatMonto, formatNumero, saldo, totalesPorMoneda, pagadoDe } from './plata'
+import { parseMonto, esDudoso, formatMonto, formatNumero, saldo, totalesPorMoneda, pagadoDe, totalDe } from './plata'
+import type { PagoCuenta } from './plata'
 
 test('parseMonto lee formatos de acá y de afuera', () => {
   expect(parseMonto('1.545,60')).toBe(154560)
@@ -47,10 +48,21 @@ test('totalesPorMoneda no mezcla monedas ni descuenta lo pagado de más', () => 
   expect(t[0]).toMatchObject({ totalCents: 516819, pagadoCents: 174816, faltaCents: 342003, pct: 34, decimos: 3 })
   expect(t[1]).toMatchObject({ pagadoCents: 100000, completo: true })
 })
+const pg = (o: Partial<PagoCuenta>): PagoCuenta => ({
+  moneda: 'USD', monto_cents: 0, equivalente_cents: null, fecha: '2027-01-01', programado: false, extra: false, ...o,
+})
 test('pagadoDe cuenta la equivalencia y no resta lo que no se sabe', () => {
   expect(pagadoDe({ moneda: 'USD', pagos: [
-    { moneda: 'USD', monto_cents: 40000, equivalente_cents: null },
-    { moneda: 'ARS', monto_cents: 140000000, equivalente_cents: 100000 },
-    { moneda: 'ARS', monto_cents: 50000000, equivalente_cents: null },
-  ] })).toBe(140000)
+    pg({ monto_cents: 40000 }),
+    pg({ moneda: 'ARS', monto_cents: 140000000, equivalente_cents: 100000 }),
+    pg({ moneda: 'ARS', monto_cents: 50000000 }),
+  ] }, '2027-08-21')).toBe(140000)
+})
+test('pagadoDe: un programado cuenta desde su fecha, ese mismo día incluido', () => {
+  const g = { moneda: 'USD', pagos: [pg({ monto_cents: 59475, fecha: '2027-08-22', programado: true })] }
+  expect(pagadoDe(g, '2027-08-21')).toBe(0)
+  expect(pagadoDe(g, '2027-08-22')).toBe(59475)
+})
+test('totalDe suma los extras al total', () => {
+  expect(totalDe({ total_cents: 320000, pagos: [pg({ monto_cents: 10000, extra: true }), pg({ monto_cents: 5000 })] })).toBe(330000)
 })

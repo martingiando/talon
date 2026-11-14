@@ -3,7 +3,7 @@ import { PagosCompra } from '@/components/HojaPago'
 import { tituloViaje } from '@/lib/titulo'
 import { Talon } from '@/components/Talon'
 import { TiraVence } from '@/components/TiraVence'
-import { fechaNatural, hoyISO, rangoCorto } from '@/lib/fechas'
+import { diaCorto, fechaNatural, hoyISO, rangoCorto } from '@/lib/fechas'
 import { armarPagos, CATEGORIAS } from '@/lib/pagos/armar'
 import { formatMonto } from '@/lib/plata'
 import { crearClienteServidor, usuarioActual } from '@/lib/supabase/server'
@@ -27,7 +27,7 @@ export default async function Pagos({ params }: { params: Promise<{ viajeId: str
   const fallo = e1 ?? e2 ?? e3 ?? e4
   if (fallo) throw fallo
   const yo = (integrantes ?? []).find((i) => i.usuario_id === user?.id)?.id ?? ''
-  const { totales, compras, vencen, sinCosto } = armarPagos({
+  const { totales, compras, vencen, sinCosto, cobros } = armarPagos({
     gastos: gastos ?? [], reservas: reservas ?? [], integrantes: integrantes ?? [],
     yo, hoy: hoyISO(), monedaViaje: viaje?.moneda ?? 'USD',
   })
@@ -40,6 +40,7 @@ export default async function Pagos({ params }: { params: Promise<{ viajeId: str
       {vencen.map((c) => (
         <TiraVence key={c.id} href={`#${c.id}`} plazo={c.plazo} concepto={c.concepto} faltaCents={c.faltaCents} moneda={c.moneda} />
       ))}
+      {cobros[0] && <p className="mute">Próximo cobro automático: {cobros[0].concepto}, {formatMonto(cobros[0].montoCents, cobros[0].moneda)} el {diaCorto(cobros[0].fecha)}.</p>}
       <div className="sec"><h2>Total cargado</h2></div>
       <div className="top2">
         <div className="side">

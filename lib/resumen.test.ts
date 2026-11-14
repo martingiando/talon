@@ -12,10 +12,10 @@ const res = (id: string, o: Partial<ReservaRow>): ReservaRow => ({
 })
 const gasto = (id: string, concepto: string, total: number, o: Partial<GastoRow>, pagos: number[] = []) => ({
   id, concepto, total_cents: total, moneda: 'USD', categoria: 'otros', fecha_limite: null, reserva_id: null,
-  viaje_id: 'v', creado_en: '2026-01-01', ...o,
+  viaje_id: 'v', en_alojamiento: false, creado_en: '2026-01-01', ...o,
   pagos: pagos.map((m, i) => ({ id: `${id}${i}`, gasto_id: id, monto_cents: m, fecha: '2026-07-07', moneda: o.moneda ?? 'USD',
-    equivalente_cents: null, pagado_por: 'caro', viaje_id: 'v', creado_en: '2026-07-07' }) as PagoRow),
-}) as GastoRow & { pagos: PagoRow[] }
+    equivalente_cents: null, pagado_por: 'caro', concepto: null, extra: false, programado: false, viaje_id: 'v', creado_en: '2026-07-07' } satisfies PagoRow)),
+}) satisfies GastoRow & { pagos: PagoRow[] }
 
 // el viaje de muestra: Pop Century 4→11 y Cabana Bay 11→15 (incluidos en sus paquetes), RIU 15→18
 const reservas = [

@@ -22,7 +22,7 @@ export function armarResumen({ viaje, reservas, gastos, integrantes, yo, hoy }: 
     else recorrido.push({ ciudad, noches: 1 })
   }
 
-  const { totales, compras, vencen } = armarPagos({ gastos, reservas, integrantes, yo, hoy, monedaViaje: viaje.moneda })
+  const { totales, compras, vencen, cobros } = armarPagos({ gastos, reservas, integrantes, yo, hoy, monedaViaje: viaje.moneda })
   const { porDecidir } = agruparReservas(reservas, gastos)
   const otros = integrantes.filter((i) => i.id !== yo).map((i) => i.nombre).sort((a, b) => a.localeCompare(b, 'es'))
   const quienes = [...(integrantes.some((i) => i.id === yo) ? ['vos'] : []), ...otros]
@@ -34,7 +34,9 @@ export function armarResumen({ viaje, reservas, gastos, integrantes, yo, hoy }: 
     nochesSinAlojamiento: noches.filter((x) => !x.ciudad).map((x) => x.n),
     totales,
     vencen,
-    proximoVence: compras.find((c) => c.fechaLimite && !c.completo) ?? null, // compras ya viene por fecha límite
+    cobros,
+    // lo que ya está cubierto por cobros programados no vence: no hay nada que hacer
+    proximoVence: compras.find((c) => c.fechaLimite && !c.completo && c.faltaCents > c.programados.reduce((s, p) => s + (p.cubreCents ?? 0), 0)) ?? null, // compras ya viene por fecha límite
     porDecidir: [...porDecidir.filter((g) => g.opciones.length > 1), ...porDecidir.filter((g) => g.opciones.length === 1)],
   }
 }

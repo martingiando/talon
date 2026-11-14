@@ -2,8 +2,8 @@ import { Fragment } from 'react'
 import Link from 'next/link'
 import { tituloViaje } from '@/lib/titulo'
 import { Talon } from '@/components/Talon'
-import { diaORango, hora, juntas } from '@/lib/fechas'
-import { pagadoDe, saldo } from '@/lib/plata'
+import { diaORango, hoyISO, hora, juntas } from '@/lib/fechas'
+import { saldoDeGasto } from '@/lib/plata'
 import { agruparReservas, filasComparacion, type ReservaLista } from '@/lib/reservas/agrupar'
 import { nombreCorto, TIPOS } from '@/lib/reservas/tipos'
 import { crearClienteServidor } from '@/lib/supabase/server'
@@ -23,6 +23,7 @@ export default async function Reservas({ params }: { params: Promise<{ viajeId: 
   if (e1 ?? e2) throw e1 ?? e2
   const { porDecidir, secciones } = agruparReservas(reservas ?? [], gastos ?? [])
   const base = `/viajes/${viajeId}/reservas`
+  const hoy = hoyISO()
   const frase = (r: ReservaLista) => juntas([
     nombreCorto(r),
     r.inicio && diaORango(r.inicio, r.fin ?? r.inicio),
@@ -105,7 +106,7 @@ export default async function Reservas({ params }: { params: Promise<{ viajeId: 
                   ? <span className="sm mute">Sin costo cargado{' · '}<Link className="tap" href={`/viajes/${viajeId}/pagos/gasto/nuevo?reserva=${r.id}`}>Agregá el costo</Link></span>
                   : <span className="sm mute">Sin costo cargado</span>)}
               </div>
-              {r.gasto && <Talon variante="falta" saldo={saldo(r.gasto.total_cents, pagadoDe(r.gasto))} moneda={r.gasto.moneda} />}
+              {r.gasto && <Talon variante="falta" saldo={saldoDeGasto(r.gasto, hoy)} moneda={r.gasto.moneda} />}
             </article>
           ))}
           {s.descartadas.length > 0 && (

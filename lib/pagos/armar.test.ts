@@ -71,4 +71,25 @@ describe('armarPagos', () => {
     const t = armarPagos({ ...base, gastos: [...base.gastos, { ...gasto('g', 'Taxi', 5000, { moneda: 'ARS' }), pagos: [] }] }).totales
     expect(t.map((x) => x.moneda)).toEqual(['USD', 'ARS'])
   })
+  it('un cobro programado futuro por el total: no vence y aparece en cobros', () => {
+    const g = { ...gasto('g', 'Sunny Isles Beach', 59475, { fecha_limite: '2027-08-25' }), pagos: [pago('p', 'g', 59475, '2027-08-22', { programado: true })] }
+    const r = armarPagos({ ...base, gastos: [g], hoy: '2027-08-10' })
+    expect(r.vencen).toEqual([])
+    expect(r.cobros).toEqual([{ compraId: 'g', concepto: 'Sunny Isles Beach', fecha: '2027-08-22', montoCents: 59475, moneda: 'USD' }])
+    expect(r.compras[0]).toMatchObject({ pagadoCents: 0, pagos: [] })
+    expect(r.compras[0].programados).toHaveLength(1)
+  })
+  it('un extra suma al total y borrarlo lo devuelve, sin pago de más', () => {
+    const extra = pago('e', 'g', 10000, '2027-01-01', { concepto: 'Equipaje', extra: true })
+    const g = (pagos: PagoRow[]) => ({ ...gasto('g', 'Vuelo', 320000), pagos })
+    const con = armarPagos({ ...base, gastos: [g([pago('p', 'g', 320000, '2027-01-01'), extra])] }).compras[0]
+    expect(con).toMatchObject({ totalCents: 330000, baseCents: 320000, extras: [{ concepto: 'Equipaje', montoCents: 10000 }] })
+    const sin = armarPagos({ ...base, gastos: [g([pago('p', 'g', 320000, '2027-01-01')])] }).compras[0]
+    expect(sin).toMatchObject({ totalCents: 320000, demasCents: 0, extras: [] })
+  })
+  it('en el alojamiento: la fecha límite es el check-in', () => {
+    const r = reserva('a', 'Airbnb Sunny Isles Beach', { inicio: '2027-09-04T15:00:00' })
+    const c = armarPagos({ ...base, reservas: [r], gastos: [{ ...gasto('g', 'Airbnb', 59475, { en_alojamiento: true, reserva_id: 'a', fecha_limite: '2027-01-01' }), pagos: [] }] }).compras[0]
+    expect(c).toMatchObject({ fechaLimite: '2027-09-04', enAlojamiento: true })
+  })
 })

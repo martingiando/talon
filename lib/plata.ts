@@ -62,10 +62,20 @@ export function totalesPorMoneda(
     .map(([moneda, v]) => ({ moneda, ...saldo(v.total, v.pagado) }))
 }
 
-export function pagadoDe(gasto: {
-  moneda: string
-  pagos: { moneda: string; monto_cents: number; equivalente_cents: number | null }[]
-}): number {
-  return gasto.pagos.reduce(
-    (s, p) => s + (p.moneda === gasto.moneda ? p.monto_cents : (p.equivalente_cents ?? 0)), 0)
+export type PagoCuenta = {
+  moneda: string; monto_cents: number; equivalente_cents: number | null; fecha: string; programado: boolean; extra: boolean
 }
+
+/** Un cobro programado no cuenta como pagado hasta su fecha (ese mismo día ya cuenta). */
+export function pagadoDe(gasto: { moneda: string; pagos: PagoCuenta[] }, hoy: string): number {
+  return gasto.pagos.reduce((s, p) =>
+    p.programado && p.fecha > hoy ? s
+      : s + (p.moneda === gasto.moneda ? p.monto_cents : (p.equivalente_cents ?? 0)), 0)
+}
+
+/** El total del gasto más sus extras (siempre en la moneda de la compra). */
+export const totalDe = (gasto: { total_cents: number; pagos: PagoCuenta[] }): number =>
+  gasto.pagos.reduce((s, p) => (p.extra ? s + p.monto_cents : s), gasto.total_cents)
+
+export const saldoDeGasto = (gasto: { total_cents: number; moneda: string; pagos: PagoCuenta[] }, hoy: string): Saldo =>
+  saldo(totalDe(gasto), pagadoDe(gasto, hoy))
