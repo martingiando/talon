@@ -20,11 +20,12 @@ test('invitar, unirse, regenerar el link y sacar a alguien', async ({ page, brow
   const b = await ctxB.newPage()
   await b.goto(link)
   await expect(b).toHaveURL(/\/login\?next=/)
-  await entrar(b, mailNuevo(), new URL(link).pathname)
+  await entrar(b, mailNuevo(), new URL(link).pathname, 'Dani')
   await expect(b).toHaveURL(new RegExp(`/viajes/${viajeId}$`))
   await b.goto(link) // unirse dos veces no duplica
   await b.goto(`/viajes/${viajeId}/integrantes`)
   await expect(b.getByText('(vos)')).toHaveCount(1)
+  await expect(b.getByText('Dani (vos)')).toBeVisible() // se sumó con su nombre general
   await b.getByLabel('Tu nombre en este viaje').fill('Beto')
   await b.getByRole('button', { name: 'Guardá' }).click()
   await expect(b.getByText('Beto (vos)')).toBeVisible()

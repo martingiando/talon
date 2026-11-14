@@ -93,6 +93,8 @@ function PasoCodigo({ email, next, activo, children }: { email: string; next: st
   useEffect(() => { if (activo) campo.current?.focus() }, [activo])
   // un código que no entra se borra para escribirlo de nuevo
   useEffect(() => { if (entrada.error) { setCodigo(''); campo.current?.focus() } }, [entrada])
+  useEffect(() => { if (entrada.destino) location.replace(entrada.destino) }, [entrada.destino])
+  const yendo = entrando || Boolean(entrada.destino)
 
   return (
     <div className="paso">
@@ -103,7 +105,7 @@ function PasoCodigo({ email, next, activo, children }: { email: string; next: st
             <span key={i} aria-hidden="true" data-lleno={codigo[i] ? '' : undefined}
               data-actual={activo && foco && i === Math.min(codigo.length, 5) ? '' : undefined}>{codigo[i]}</span>
           ))}
-          <input ref={campo} name="codigo" inputMode="numeric" autoComplete="one-time-code" disabled={!activo} readOnly={entrando}
+          <input ref={campo} name="codigo" inputMode="numeric" autoComplete="one-time-code" disabled={!activo} readOnly={yendo}
             value={codigo} aria-describedby={activo ? 'enviado-a' : undefined} aria-invalid={entrada.error ? true : undefined}
             onFocus={() => setFoco(true)} onBlur={() => setFoco(false)}
             onChange={(e) => {
@@ -116,7 +118,7 @@ function PasoCodigo({ email, next, activo, children }: { email: string; next: st
       </label>
       {activo && (entrada.error && !codigo
         ? <p className="err" role="alert">{entrada.error}</p>
-        : <p className="mute sm" role="status">{entrando ? 'Entrando…' : 'Escribí los 6 números: al completarlos, entrás.'}</p>)}
+        : <p className="mute sm" role="status">{yendo ? 'Entrando…' : 'Escribí los 6 números: al completarlos, entrás.'}</p>)}
       {children}
     </div>
   )

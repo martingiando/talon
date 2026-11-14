@@ -2,6 +2,7 @@ import { createServerClient } from '@supabase/ssr'
 import type { SupabaseClient } from '@supabase/supabase-js'
 import { cookies } from 'next/headers'
 import { cache } from 'react'
+import { nombreDeCuenta } from '@/lib/nombre'
 import type { Database } from './tipos'
 
 export const crearClienteServidor = cache(async (): Promise<SupabaseClient<Database>> => {
@@ -30,10 +31,10 @@ export const viajeDe = cache(async (viajeId: string) =>
 export const reservaDe = cache(async (viajeId: string, reservaId: string) =>
   (await crearClienteServidor()).from('reservas').select('*').eq('id', reservaId).eq('viaje_id', viajeId).maybeSingle())
 
-export const usuarioActual = cache(async (): Promise<{ id: string; email: string | null } | null> => {
+export const usuarioActual = cache(async (): Promise<{ id: string; email: string | null; nombre: string | null } | null> => {
   const supabase = await crearClienteServidor()
   const { data } = await supabase.auth.getClaims()
   const claims = data?.claims
   if (!claims?.sub) return null
-  return { id: claims.sub, email: typeof claims.email === 'string' ? claims.email : null }
+  return { id: claims.sub, email: typeof claims.email === 'string' ? claims.email : null, nombre: nombreDeCuenta(claims.user_metadata) }
 })

@@ -456,6 +456,7 @@ Es un solo pase de 440px como máximo, centrado en la compu y a 14px de los bord
 - **Errores:** el `.err` de siempre (tinta invertida), del ancho de su texto para que no se confunda con un botón. Un link del mail vencido llega con "Ese link ya se usó o venció. Pedí un código nuevo."
 - **Google:** un link chico debajo del pase, "o entrá con Google". Se esconde con `@media (display-mode: standalone)`, porque en la app instalada abre Safari y la sesión queda allá.
 - **El mail** ("Tu código para entrar a Talón") empieza por el código en grande; el link queda como alternativa para la compu o el navegador del teléfono.
+- **El nombre** (`/nombre`): el mismo pase, con la misma cabecera (`CabezaPase`). El titular es "¿Cómo te llamás?" y la bajada, "Así te ven quienes viajan con vos.". Pasando la perforación hay un solo campo, "Tu nombre" (52px, hasta 60 letras, con el foco adentro), y el botón sólido "Seguí" ("Guardando…" mientras guarda). Aparece una sola vez, al entrar con una cuenta sin nombre, antes de ir a donde iba (también a una invitación). Sin nombre dice "Poné tu nombre.". Al guardarlo, pasa a los viajes donde quedó el pedazo del mail o el nombre anterior; donde pusiste otro, no lo toca.
 
 ### Movimiento: el único momento animado
 Al cargar un pago, y solo entonces:

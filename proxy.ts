@@ -1,6 +1,6 @@
 import { createServerClient } from '@supabase/ssr'
 import { NextResponse, type NextRequest } from 'next/server'
-import { esPublica } from '@/lib/nombre'
+import { debePedirNombre, esPublica, nombreDeCuenta } from '@/lib/nombre'
 
 export async function proxy(req: NextRequest) {
   let response = NextResponse.next({ request: req })
@@ -40,6 +40,13 @@ export async function proxy(req: NextRequest) {
   if (!conSesion && !publica) {
     const url = req.nextUrl.clone()
     url.pathname = '/login'
+    url.search = `?next=${encodeURIComponent(pathname + search)}`
+    return redirigir(url)
+  }
+  // con sesión y sin nombre general, primero "¿Cómo te llamás?" (una invitación se acepta después, ya con el nombre)
+  if (debePedirNombre({ metodo: req.method, ruta: pathname, conSesion, nombre: nombreDeCuenta(data?.claims?.user_metadata) })) {
+    const url = req.nextUrl.clone()
+    url.pathname = '/nombre'
     url.search = `?next=${encodeURIComponent(pathname + search)}`
     return redirigir(url)
   }

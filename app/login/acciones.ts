@@ -1,8 +1,8 @@
 'use server'
 
 import { headers } from 'next/headers'
-import { redirect } from 'next/navigation'
 import { destinoSeguro } from '@/lib/destino'
+import { nombreDeCuenta } from '@/lib/nombre'
 import { urlBase } from '@/lib/sitio'
 import { crearClienteServidor } from '@/lib/supabase/server'
 
@@ -27,12 +27,15 @@ export async function pedirLink(prev: Estado, form: FormData): Promise<Estado> {
   return mismo ? { ...prev, error: mensaje } : { enviado: false, email, error: mensaje }
 }
 
-export async function entrarConCodigo(_prev: { error?: string }, form: FormData): Promise<{ error?: string }> {
+// devuelve el destino en vez de redirect(): el cliente navega con una carga completa, porque un redirect de un
+// server action a un route handler (/invitacion/…) no se sigue bien, y así el proxy y la sesión nueva corren enteros
+export async function entrarConCodigo(_prev: { error?: string; destino?: string }, form: FormData): Promise<{ error?: string; destino?: string }> {
   const email = String(form.get('email') ?? '').trim()
   const codigo = String(form.get('codigo') ?? '').trim()
   const malo = { error: 'Ese código no es o ya venció.' } // cómo seguir ya está a la vista: las casillas vacías con el foco y "mandalo de nuevo"
   if (!/^\d{6}$/.test(codigo)) return malo
-  const { error } = await (await crearClienteServidor()).auth.verifyOtp({ email, token: codigo, type: 'email' })
+  const { data, error } = await (await crearClienteServidor()).auth.verifyOtp({ email, token: codigo, type: 'email' })
   if (error) return malo
-  redirect(destinoSeguro(String(form.get('next') ?? '')))
+  const next = destinoSeguro(String(form.get('next') ?? ''))
+  return { destino: nombreDeCuenta(data.user?.user_metadata) ? next : `/nombre?next=${encodeURIComponent(next)}` }
 }

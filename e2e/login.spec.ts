@@ -21,6 +21,9 @@ test('el link abierto en otro contexto deja la sesión ahí', async ({ page, bro
   const otro = await browser.newContext({ baseURL: 'http://localhost:3000' })
   const pagina = await otro.newPage()
   await pagina.goto(link)
+  await expect(pagina).toHaveURL(/\/nombre\?next=%2F$/) // /nombre pide sesión: llegar ahí ya prueba que quedó
+  await pagina.getByLabel('Tu nombre').fill('Caro')
+  await pagina.getByRole('button', { name: 'Seguí' }).click()
   await expect(pagina).toHaveURL(/\/$/)
   await expect(pagina.getByRole('button', { name: 'Salí' })).toBeVisible()
   await otro.close()
@@ -48,6 +51,9 @@ test('con el código del mail entra y va al next', async ({ page }) => {
   await page.getByRole('button', { name: 'Mandame el código' }).click()
   await expect(page.getByLabel('El código que te llega')).toBeFocused()
   await page.getByLabel('El código que te llega').fill(await codigoDelMail(email)) // con 6 números entra solo
+  await expect(page).toHaveURL(/\/nombre\?next=%2Fviajes%2Fnuevo$/) // un mail nuevo no tiene nombre
+  await page.getByLabel('Tu nombre').fill('Caro')
+  await page.getByRole('button', { name: 'Seguí' }).click()
   await expect(page).toHaveURL(/\/viajes\/nuevo$/)
 })
 
