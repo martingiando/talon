@@ -6,9 +6,10 @@ import { destinoSeguro } from '@/lib/destino'
 import { urlBase } from '@/lib/sitio'
 import { crearClienteServidor } from '@/lib/supabase/server'
 
-type Estado = { enviado: boolean; error?: string; email?: string }
+// veces: cuántos códigos seguidos se mandaron a ese mail, para decir "otro código"
+type Estado = { enviado: boolean; error?: string; email?: string; veces?: number }
 
-export async function pedirLink(_prev: Estado, form: FormData): Promise<Estado> {
+export async function pedirLink(prev: Estado, form: FormData): Promise<Estado> {
   const email = String(form.get('email') ?? '').trim()
   if (!email) return { enviado: false, error: 'Escribí tu mail.' }
   const base = urlBase(await headers())
@@ -18,15 +19,18 @@ export async function pedirLink(_prev: Estado, form: FormData): Promise<Estado> 
     email,
     options: { emailRedirectTo: `${base}/auth/confirm?next=${encodeURIComponent(next)}` },
   })
-  if (!error) return { enviado: true, email }
+  const mismo = prev.enviado && prev.email === email
+  if (!error) return { enviado: true, email, veces: mismo ? (prev.veces ?? 1) + 1 : 1 }
   const limite = error.status === 429 || (error.code ?? '').includes('rate_limit')
-  return { enviado: false, error: limite ? 'Esperá un minuto y pedí otro link.' : 'No pudimos mandar el link. Probá de nuevo.' }
+  const mensaje = limite ? 'Esperá un minuto y pedí otro código.' : 'No pudimos mandar el código. Probá de nuevo.'
+  // si falla un reenvío, el código anterior sigue valiendo: el paso 2 queda abierto
+  return mismo ? { ...prev, error: mensaje } : { enviado: false, email, error: mensaje }
 }
 
 export async function entrarConCodigo(_prev: { error?: string }, form: FormData): Promise<{ error?: string }> {
   const email = String(form.get('email') ?? '').trim()
   const codigo = String(form.get('codigo') ?? '').trim()
-  const malo = { error: 'Ese código no anda. Pedí otro link.' }
+  const malo = { error: 'Ese código no es o ya venció.' } // cómo seguir ya está a la vista: las casillas vacías con el foco y "mandalo de nuevo"
   if (!/^\d{6}$/.test(codigo)) return malo
   const { error } = await (await crearClienteServidor()).auth.verifyOtp({ email, token: codigo, type: 'email' })
   if (error) return malo

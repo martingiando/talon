@@ -75,7 +75,7 @@ Hoy solo muestra algo durante un viaje, y el real empieza en septiembre de 2027.
 2. Instalá el certificado en el iPhone (la sección de arriba).
 3. Abrí `https://192.168.0.57:3443` en Safari.
 4. Agregá la app a la pantalla de inicio: **Compartir → Agregar a inicio**.
-5. Abrí la app desde ahí, escribí tu mail y tocá **Mandame el link**. El mail no sale a internet: se lee en Mailpit, en la compu (`http://127.0.0.1:55324`). Copiá el código de 6 dígitos en **Código del mail** y no toques el link, que abriría la sesión en la compu. Para Chiara es igual.
+5. Abrí la app desde ahí, escribí tu mail y tocá **Mandame el código**. El mail no sale a internet: se lee en Mailpit, en la compu (`http://127.0.0.1:55324`). Escribí el código de 6 números en las casillas de **El código que te llega** (con el sexto entra solo) y no toques el link del mail, que abriría la sesión en la compu. Para Chiara es igual.
 6. Abrí "Prueba Hoy" con señal y esperá el pie "Guardado en este teléfono".
 7. Poné el modo avión y dejá el Wi-Fi apagado: iOS lo vuelve a prender si alguna vez se lo prendió en modo avión, y con Wi-Fi la prueba no sería sin conexión.
 8. Cerrá la app del todo (deslizala para arriba en el selector de apps) y abrila desde el ícono, para probar la pantalla de inicio guardada. Revisá Hoy, Días, un detalle y el PDF. El PDF es el de Vuelos: sin conexión se llega por **Días**, el día 1, tocando el vuelo y después el archivo adjunto. La pestaña Reservas no se guarda a propósito y muestra "Esto necesita conexión". Revisá que la app abra a pantalla completa desde el ícono, sin la barra de Safari, y que el PDF se vea entero: si solo se ve la primera página, avisá (es el `shortcut:` de la Task 4).

@@ -432,9 +432,9 @@ enabled = true
 
 # Link magico con token_hash (sirve abierto desde otro navegador)
 [auth.email.template.magic_link]
-subject = "Tu link para entrar a Talón"
+subject = "Tu código para entrar a Talón"
 content_path = "./supabase/plantillas/link-magico.html"
 
 [auth.email.template.confirmation]
-subject = "Tu link para entrar a Talón"
+subject = "Tu código para entrar a Talón"
 content_path = "./supabase/plantillas/link-magico.html"
