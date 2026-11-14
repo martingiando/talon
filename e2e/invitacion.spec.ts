@@ -1,13 +1,13 @@
 import { expect, test } from '@playwright/test'
-import { entrar, mailNuevo } from './ayudantes'
+import { entrar, mailNuevo, ponerFecha } from './ayudantes'
 
 test('invitar, unirse, regenerar el link y sacar a alguien', async ({ page, browser }) => {
   await entrar(page, mailNuevo())
   await page.getByRole('link', { name: 'Creá un viaje' }).first().click()
   await page.getByLabel('Nombre').fill('Bariloche')
   await page.getByLabel('Destino').fill('Bariloche')
-  await page.getByLabel('Desde').fill('2027-07-10')
-  await page.getByLabel('Hasta').fill('2027-07-20')
+  await ponerFecha(page, 'Desde', '2027-07-10')
+  await ponerFecha(page, 'Hasta', '2027-07-20')
   await page.getByRole('button', { name: 'Creá el viaje' }).click()
   await expect(page).toHaveURL(/\/viajes\/([0-9a-f-]{36})$/)
   const viajeId = /viajes\/([0-9a-f-]{36})/.exec(page.url())![1]

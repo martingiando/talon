@@ -5,6 +5,7 @@ import { useRouter } from 'next/navigation'
 import { useActionState, useState, useTransition } from 'react'
 import { SubirArchivo } from '@/components/SubirArchivo'
 import { Campo } from '@/components/Campo'
+import { CampoRango } from '@/components/Fecha'
 import { MONEDAS } from '@/lib/plata'
 import { ponerPortada, quitarPortada, type EstadoViaje } from './acciones'
 
@@ -17,7 +18,11 @@ export function FormularioViaje({ accion, inicial, boton, cancelar, portada }: {
   cancelar: string
   portada?: { viajeId: string; url: string | null }
 }) {
-  const [estado, enviar, pendiente] = useActionState(accion, null)
+  const [version, setVersion] = useState(0)
+  const [estado, enviar, pendiente] = useActionState(async (p: EstadoViaje, f: FormData) => {
+    setVersion((n) => n + 1) // remonta las fechas con lo que devuelva el servidor
+    return accion(p, f)
+  }, null)
   const router = useRouter()
   const [quitando, quitar] = useTransition()
   const [errorPortada, setErrorPortada] = useState<string | null>(null)
@@ -28,10 +33,7 @@ export function FormularioViaje({ accion, inicial, boton, cancelar, portada }: {
       {e.general && <p className="err" role="alert">{e.general}</p>}
       <Campo etiqueta="Nombre" name="nombre" defaultValue={v('nombre')} error={e.nombre} />
       <Campo etiqueta="Destino" name="destino" defaultValue={v('destino')} error={e.destino} />
-      <div className="pair dos">
-        <Campo etiqueta="Desde" name="inicio" type="date" defaultValue={v('inicio')} error={e.inicio} />
-        <Campo etiqueta="Hasta" name="fin" type="date" defaultValue={v('fin')} error={e.fin} />
-      </div>
+      <CampoRango key={version} etiquetas={['Desde', 'Hasta']} names={['inicio', 'fin']} defaultValues={[v('inicio'), v('fin')]} errores={[e.inicio, e.fin]} />
       <label className="field">
         <span>Moneda</span>
         <select name="moneda" defaultValue={v('moneda')}>

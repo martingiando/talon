@@ -21,6 +21,14 @@ export async function linkDelMail(email: string): Promise<string> {
   throw new Error(`No llegó el mail a ${email}`)
 }
 
+/** Escribe una fecha ISO en un campo de fecha de React Aria: los dígitos van en el orden de es-AR
+ *  (día, mes, año y, si hay, hora y minutos). '2027-09-04T08:10' se escribe 040920270810. */
+export async function ponerFecha(page: Page, etiqueta: string, valor: string, opciones: { exact?: boolean } = {}): Promise<void> {
+  const [anio, mes, dia, hora, min] = valor.split(/\D/)
+  await page.getByRole('group', { name: etiqueta, exact: opciones.exact }).getByRole('spinbutton').first().click()
+  await page.keyboard.type([dia, mes, anio, hora, min].filter(Boolean).join(''))
+}
+
 /** Pide el link desde /login y lo abre en la misma página. */
 export async function entrar(page: Page, email: string, next?: string): Promise<void> {
   await page.goto(next ? `/login?next=${encodeURIComponent(next)}` : '/login')

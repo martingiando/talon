@@ -333,6 +333,20 @@ Son radios nativos ocultos con una píldora de 44px encima: fondo blanco y borde
 ### Campos
 Tienen el rótulo arriba (Condensed 13px), una caja blanca de 48px, borde `rule` de 1,5px y 6px de radio, con texto a 16px (que evita el zoom de iOS). Al enfocarlos, el borde pasa a tinta con un halo celeste de 3px. Deshabilitados, toman el fondo del hall. El selector usa una flecha propia y no la del navegador. Los montos usan `inputmode="decimal"` y, al salir del campo, se reescriben en formato es-AR.
 
+### Campo de fecha
+Desde y Hasta son independientes, y el calendario solo los llena juntos. Está armado con React Aria (`components/Fecha.tsx`), siempre en es-AR y con 24 h.
+- **Caja:** la de los campos (blanca, 48px, borde `rule` de 1,5px, 6px de radio y halo celeste al enfocar). Adentro van los segmentos "dd/mm/aaaa" (y "hh:mm" cuando lleva hora) a 16px: vacíos en tinta suave, el que tiene el foco en celeste. A la derecha va el botón "Elegí en el calendario", de 44px, con un calendario `.ico`. Tocar la caja fuera de un segmento abre el calendario; tocar un segmento lo edita.
+- **Rango:** Desde y Hasta van en una sola caja, con su rótulo chico adentro. En celular son dos renglones de 48px separados por un filete `rule`; desde 768px, uno solo. Cada uno se escribe y se manda por separado, así que un rango a medio llenar se guarda tal cual. Al elegir en el calendario, cada extremo conserva su hora (00:00 si no tenía) y, si lleva hora, el foco queda en la hora de Desde. Los errores van debajo de la caja, como en los demás campos.
+- **Calendario:** un popover de cartulina con sombra corta, 6px de radio y 12px de relleno, que nunca es más ancho que la pantalla menos 24px. El mes va en Condensed 15px, en mayúscula y con .06em, entre "Mes anterior" y "Mes siguiente" (44px). Los días de la semana van en rótulo chico en tinta suave ("lun mar mié…"). Los días son cuadrados de 44px y nunca círculos, porque el círculo es del agujero:
+  - **Hoy:** aro de tinta de 1,5px.
+  - **Elegido (y los extremos del rango):** tinta con texto en cartulina.
+  - **Entre medio del rango:** celeste al 30%.
+  - **Fuera del mes:** no se muestra.
+  - **Deshabilitado:** en `dash`.
+  - **Foco:** el contorno de siempre.
+- **Mes inicial:** un campo vacío abre el calendario en el mes del inicio del viaje; en "Creá un viaje", en el mes actual. Si Desde ya tiene fecha, abre ahí.
+- **Movimiento:** el popover entra con opacidad y un traslado de 4px en 200ms con `--ease`. Con movimiento reducido aparece de golpe.
+
 ### Hoja (`dialog`)
 Es un `<dialog>` nativo abierto con `showModal()`. En celular sale desde abajo, ocupa todo el ancho (máximo 520px y 92vh) y tiene 14px de radio arriba. Desde 768px queda centrada con todas las esquinas redondeadas. Va sobre cartulina, con el título a 19/20px y una cruz de cerrar de 44px. Abre el foco en el primer campo útil y, al cerrar, lo devuelve a quien la abrió. La hoja de pago:
 - Elige la moneda de la compra.
@@ -384,7 +398,7 @@ Con `prefers-reduced-motion: reduce`, los valores cambian de golpe, los agujeros
 - **Don't** uses el ámbar fuera de la tira de vencimiento, ni la tira para vencimientos a más de 30 días.
 - **Don't** sumes ni conviertas monedas distintas, y no consultes cotizaciones.
 - **Don't** muestres 100% o el talón completo mientras falte un centavo.
-- **Don't** pongas mayúsculas sostenidas en datos, rótulos o botones. Quedan solo para títulos de sección, pestañas y wordmark.
+- **Don't** pongas mayúsculas sostenidas en datos, rótulos o botones. Quedan solo para títulos de sección, pestañas, el mes del calendario y wordmark.
 - **Don't** apiles rótulos sobre cada dato ni uses fechas de aerolínea ("04 SEP 2027").
 - **Don't** pongas un pase dentro de otro pase.
 - **Don't** supongas un vuelo: nada de códigos de aeropuerto ni de "embarque". El medio se nombra ("en avión", "Avión", "micro").

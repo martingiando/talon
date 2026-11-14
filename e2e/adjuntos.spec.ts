@@ -1,5 +1,5 @@
 import { expect, test, type Page } from '@playwright/test'
-import { entrar, mailNuevo } from './ayudantes'
+import { entrar, mailNuevo, ponerFecha } from './ayudantes'
 
 const PDF = 'e2e/fixtures/voucher.pdf'
 
@@ -8,8 +8,8 @@ async function viajeConReserva(page: Page) {
   await page.getByRole('link', { name: 'Creá un viaje' }).first().click()
   await page.getByLabel('Nombre').fill('Orlando')
   await page.getByLabel('Destino').fill('Orlando')
-  await page.getByLabel('Desde').fill('2027-09-04')
-  await page.getByLabel('Hasta').fill('2027-09-18')
+  await ponerFecha(page, 'Desde', '2027-09-04')
+  await ponerFecha(page, 'Hasta', '2027-09-18')
   await page.getByRole('button', { name: 'Creá el viaje' }).click()
   await expect(page).toHaveURL(/\/viajes\/[0-9a-f-]{36}$/) // crear un viaje abre su Resumen
   const viaje = page.url()

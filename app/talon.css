@@ -156,6 +156,47 @@ form{min-width:0}
 .chip input:checked + span{border-color:var(--ink);background:var(--ink);color:var(--pass)}
 .chip input:focus-visible + span{outline:2px solid var(--ink);outline-offset:2px}
 
+/* Fecha: la caja de .field input con segmentos de React Aria, y el calendario en un popover */
+.fecha{display:flex;align-items:center;height:48px;border:1.5px solid var(--rule);border-radius:var(--r);background:#fff;padding-left:12px;font-size:16px;cursor:pointer}
+.fecha:focus-within{border-color:var(--ink);box-shadow:0 0 0 3px rgba(91,164,217,.4)}
+.fecha .react-aria-DateInput{flex:1;min-width:0;white-space:nowrap}
+.fecha > button{display:grid;place-items:center;width:44px;height:44px;margin-left:auto;border:0;background:none;border-radius:var(--r);cursor:pointer}
+.react-aria-DateSegment{padding:0 1px;border-radius:2px;outline:none;caret-color:transparent;cursor:text}
+.react-aria-DateSegment[data-type=literal]{padding:0}
+.react-aria-DateSegment[data-placeholder]{color:var(--ink2)}
+.react-aria-DateSegment[data-focused]{background:var(--band);color:var(--ink)}
+/* Rango: Desde y Hasta en dos renglones de 48px; desde 768px, en uno. El rótulo va adentro y alinea por subgrid. */
+.rango{height:auto;display:grid;grid-template-columns:auto minmax(0,1fr) 44px;column-gap:10px}
+.rango .extremo{grid-column:1/3;display:grid;grid-template-columns:subgrid;align-items:center;min-height:48px}
+.rango .extremo ~ .extremo{border-top:1px solid var(--rule)} /* ~: entre los dos va el input oculto de React Aria */
+.rango > button{grid-column:3;grid-row:1/3;align-self:center}
+@media (min-width:768px){
+  .rango{grid-template-columns:auto auto auto auto minmax(0,1fr) 44px}
+  .rango .extremo{grid-column:auto/span 2}
+  .rango .extremo ~ .extremo{border-top:0;border-left:1px solid var(--rule);padding-left:10px}
+  .rango > button{grid-column:6;grid-row:1}
+}
+.cal{background:var(--pass);color:var(--ink);box-shadow:var(--shadow);border-radius:var(--r);padding:12px;max-width:calc(100vw - 24px);overflow:auto;transition:opacity .2s var(--ease),transform .2s var(--ease)}
+.cal[data-entering]{opacity:0;transform:translateY(-4px)}
+.cal [role=dialog]{outline:none}
+.cal header{display:flex;align-items:center;justify-content:space-between}
+.cal h2{font:600 15px/1 var(--font-cond);text-transform:uppercase;letter-spacing:.06em}
+.cal header button{display:grid;place-items:center;width:44px;height:44px;border:0;background:none;border-radius:var(--r);cursor:pointer}
+.cal table{border-collapse:collapse}
+.cal th{padding:4px 0;font:600 var(--t-s)/1.25 var(--font-cond);letter-spacing:.03em;color:var(--ink2)}
+.cal td{padding:0}
+/* Días cuadrados, nunca círculos: el círculo lleno o vacío es solo un décimo pagado */
+.react-aria-CalendarCell{display:grid;place-items:center;width:44px;height:44px;border-radius:var(--r);cursor:pointer}
+.react-aria-CalendarCell[data-hovered]{background:var(--ground)}
+.react-aria-CalendarCell[data-today]{box-shadow:inset 0 0 0 1.5px var(--ink)}
+.react-aria-CalendarCell[data-selected]{background:color-mix(in srgb,var(--band) 30%,transparent);border-radius:0}
+.react-aria-Calendar .react-aria-CalendarCell[data-selected],.react-aria-CalendarCell:is([data-selection-start],[data-selection-end]){background:var(--ink);color:var(--pass);border-radius:var(--r)}
+.react-aria-CalendarCell[data-selection-start]:not([data-selection-end]){border-start-end-radius:0;border-end-end-radius:0}
+.react-aria-CalendarCell[data-selection-end]:not([data-selection-start]){border-start-start-radius:0;border-end-start-radius:0}
+.react-aria-CalendarCell[data-outside-month]{visibility:hidden}
+.react-aria-CalendarCell:is([data-disabled],[data-unavailable]){color:var(--dash);cursor:default}
+.react-aria-CalendarCell[data-focus-visible]{outline:2px solid var(--ink);outline-offset:2px;position:relative;z-index:1}
+
 /* Hoja para cargar un pago (dialog nativo) */
 dialog.sheet{margin:auto auto 0;width:100%;max-width:520px;max-height:92vh;overflow:auto;border:0;background:var(--pass);color:var(--ink);border-radius:14px 14px 0 0;padding:16px 16px calc(20px + env(safe-area-inset-bottom))}
 dialog.sheet::backdrop{background:rgba(22,22,22,.45)}
