@@ -231,7 +231,8 @@ enabled = true
 # addresses. If disabled, only the new email is required to confirm.
 double_confirm_changes = true
 # If enabled, users need to confirm their email address before signing in.
-enable_confirmations = false
+# true también acá, como en la nube: sin eso, cualquiera se registra con contraseña y el mail de otra persona
+enable_confirmations = true
 # If enabled, users will need to reauthenticate or have logged in recently to change their password.
 secure_password_change = false
 # If enabled, users will need to provide their current password to change their password, unless
@@ -438,3 +439,19 @@ content_path = "./supabase/plantillas/link-magico.html"
 [auth.email.template.confirmation]
 subject = "Tu código para entrar a Talón"
 content_path = "./supabase/plantillas/link-magico.html"
+
+# El proyecto en la nube (Talón, en São Paulo). `supabase config push` aplica esto encima de lo de arriba,
+# que es de esta compu (la red local, un mail por segundo para los e2e). El SMTP de Gmail se carga en el panel.
+[remotes.produccion]
+project_id = "ieiuzyeeoxczfecekemj"
+
+[remotes.produccion.auth]
+# se completan con la URL de Vercel
+site_url = "http://localhost:3000"
+additional_redirect_urls = []
+
+[remotes.produccion.auth.email]
+max_frequency = "1m0s"
+
+[remotes.produccion.storage.vector]
+enabled = false
