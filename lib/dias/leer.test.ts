@@ -20,6 +20,12 @@ describe('leerPlan', () => {
     expect(errs({ ...base, hora: '25:00' }).hora).toBe('Poné una hora válida.')
     expect(errs({ ...base, reserva_id: 'otra' }).reserva_id).toBe('Elegí una reserva de este viaje.')
     expect(errs({ ...base, orden: 'x' }).orden).toBeDefined()
+  })
+  it('sin orden es un error, no el principio del día', () => {
+    const { orden: _, ...sinOrden } = base
+    expect(errs(sinOrden).orden).toBe('Algo salió mal con el formulario. Cerralo y abrilo de nuevo.')
+    expect(errs({ ...base, orden: '' }).orden).toBe('Algo salió mal con el formulario. Cerralo y abrilo de nuevo.')
+    expect(errs({ ...base, orden: '0' })).toEqual({})
     expect(errs(base)).toEqual({})
   })
 })

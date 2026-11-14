@@ -12,7 +12,7 @@ export function leerPlan(form: FormData): ResultadoFormulario<{
   const t = (k: string) => String(form.get(k) ?? '').trim()
   const errores: Record<string, string> = {}
   const titulo = t('titulo'), hora = t('hora'), dia = t('dia'), lugar = t('lugar'), notas = t('notas'), reserva = t('reserva_id')
-  const orden = Number(t('orden'))
+  const orden = t('orden') === '' ? NaN : Number(t('orden')) // Number('') es 0: sin orden no es el principio del día
   if (!titulo) errores.titulo = 'Poné un título.'
   else if (titulo.length > 200) errores.titulo = 'Es muy largo: hasta 200 caracteres.'
   if (hora && !esHora(hora)) errores.hora = 'Poné una hora válida.'

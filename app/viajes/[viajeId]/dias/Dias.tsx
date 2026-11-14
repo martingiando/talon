@@ -20,6 +20,8 @@ type Pendiente = Nuevo & { fallo: boolean }
 
 // el espacio va en el DOM: sin él, el lector de pantalla y el texto copiado dicen "09:30Desayuno"
 const Hora = ({ h }: { h: string | null }) => (h ? <><span className="t">{h}</span>{' '}</> : null)
+/** El nombre de la fila: React Aria usa textValue como aria-label, así que lleva todo lo que se ve. */
+const frase = (...xs: (string | null | false | undefined)[]) => xs.filter(Boolean).join(' ')
 const claveDe = (p: { hora: string | null; orden: number }) => (p.hora ? minutos(p.hora) : p.orden)
 
 /** Al pie del día: "Agregá un plan" se vuelve un campo; cada Enter carga un renglón y deja el campo vacío, con el foco. */
@@ -75,7 +77,7 @@ function VistaDia({ dia, color, pendientes, base, onNuevo, onReintentar, onSacar
             if (f.tipo === 'evento') {
               const e = f.evento
               return (
-                <GridListItem key={e.clave} id={e.clave} textValue={e.texto} href={`${base}/reservas/${e.reservaId}`}>
+                <GridListItem key={e.clave} id={e.clave} textValue={frase(e.hora, e.texto, e.detalle && `· ${e.detalle}`, '(de una reserva)')} href={`${base}/reservas/${e.reservaId}`}>
                   <span><Hora h={e.hora} />{e.texto}
                     {e.detalle && <span className="via"> · {e.detalle}</span>}<span className="vh"> (de una reserva)</span></span>
                 </GridListItem>
@@ -85,20 +87,24 @@ function VistaDia({ dia, color, pendientes, base, onNuevo, onReintentar, onSacar
               const p = f.plan
               const via = juntas([p.lugar, p.vinculo].filter((x): x is string => !!x))
               return (
-                <GridListItem key={p.id} id={p.id} textValue={p.titulo}>
+                <GridListItem key={p.id} id={p.id} textValue={frase(p.hora, p.titulo, via && `· ${via}`)}>
                   <span><Hora h={p.hora} />{p.titulo}{via && <span className="via"> · {via}</span>}</span>
                 </GridListItem>
               )
             }
             const p = f.p
             return (
-              <GridListItem key={p.id} id={p.id} textValue={p.titulo} className={p.fallo ? 'falta' : undefined}
+              <GridListItem key={p.id} id={p.id} textValue={p.fallo ? `No se guardó: ${p.titulo}` : frase(p.hora, p.titulo)} className={p.fallo ? 'falta' : undefined}
                 render={(props) => <div {...props} aria-busy={!p.fallo || undefined} />}>
                 {p.fallo ? (
                   <>
                     <span>No se guardó: {p.titulo}</span>
-                    <Button className="linkbtn" onPress={() => onReintentar(p)}>Reintentá</Button>
-                    <Button className="linkbtn" onPress={() => onSacar(p.id)}>Sacalo</Button>
+                    {/* los dos botones desaparecen al tocarlos: el foco va antes a la fila, o al pie del día, y no cae en <body> */}
+                    <Button className="linkbtn" onPress={(e) => { (e.target as HTMLElement).closest<HTMLElement>('[role=row]')?.focus(); onReintentar(p) }}>Reintentá</Button>
+                    <Button className="linkbtn" onPress={(e) => {
+                      (e.target as HTMLElement).closest('article')?.querySelector<HTMLElement>('.carga input, .add')?.focus()
+                      onSacar(p.id)
+                    }}>Sacalo</Button>
                   </>
                 ) : <span><Hora h={p.hora} />{p.titulo}</span>}
               </GridListItem>

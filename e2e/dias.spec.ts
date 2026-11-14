@@ -20,6 +20,18 @@ async function viajeNuevo(page: Page, conHotel = false) {
   return viaje
 }
 
+/** Corta el próximo POST de una Server Action y después deja pasar todo. Con `llega`, el pedido llega
+ *  al servidor (el plan se guarda) y lo que se pierde es la respuesta. */
+async function cortarProxima(page: Page, llega = false) {
+  const cortar = async (route: Route) => {
+    if (route.request().method() !== 'POST' || !route.request().headers()['next-action']) return route.continue()
+    if (llega) await route.fetch()
+    await route.abort()
+    await page.unroute('**/*', cortar)
+  }
+  await page.route('**/*', cortar)
+}
+
 test('carga rápida: tres renglones seguidos quedan guardados una sola vez', async ({ page }) => {
   await viajeNuevo(page, true)
   await expect(page).toHaveTitle('Días · Orlando + Miami · Talón')
@@ -27,6 +39,8 @@ test('carga rápida: tres renglones seguidos quedan guardados una sola vez', asy
   await expect(d14).toContainText('15:00')
   await expect(d14).toContainText('Check-in Hotel RIU')
   await expect(d14).toContainText('Miami')
+  // el nombre de la fila es todo lo que se ve, con el aviso oculto de que sale de una reserva
+  await expect(d14.getByRole('row', { name: '15:00 Check-in Hotel RIU (de una reserva)', exact: true })).toBeVisible()
 
   await page.getByRole('button', { name: 'Agregá un plan el mié 15 de sep' }).click()
   const campo = page.getByRole('textbox', { name: 'Nuevo plan, mié 15 de sep' })
@@ -43,6 +57,7 @@ test('carga rápida: tres renglones seguidos quedan guardados una sola vez', asy
 
   await page.reload()
   await expect(filas).toHaveText(['09:30 Desayuno', '10:00 Aventura Mall', 'Shopping'])
+  await expect(filas.and(page.getByRole('row', { name: '09:30 Desayuno', exact: true }))).toHaveCount(1)
   await expect(page.locator('#d-2027-09-16')).toContainText('Día libre')
 
   // lo que no se puede guardar se avisa en el campo, sin mandarlo; Escape cierra y descarta
@@ -55,6 +70,18 @@ test('carga rápida: tres renglones seguidos quedan guardados una sola vez', asy
   await expect(page.getByRole('button', { name: 'Agregá un plan el jue 16 de sep' })).toBeFocused()
   await expect(page.locator('#d-2027-09-16')).toContainText('Día libre')
 
+  // salir con texto deja el campo abierto con ese texto; salir con el campo vacío lo cierra
+  await page.getByRole('button', { name: 'Agregá un plan el vie 17 de sep' }).click()
+  const campo17 = page.getByRole('textbox', { name: 'Nuevo plan, vie 17 de sep' })
+  await page.keyboard.type('Museo')
+  await page.keyboard.press('Tab')
+  await expect(campo17).not.toBeFocused()
+  await expect(campo17).toHaveValue('Museo')
+  await campo17.fill('')
+  await page.keyboard.press('Tab')
+  await expect(campo17).toHaveCount(0)
+  await expect(page.locator('#d-2027-09-17')).toContainText('Día libre')
+
   // un evento lleva a su reserva
   await d14.getByRole('row', { name: /Check-in Hotel RIU/ }).click()
   await expect(page.getByRole('heading', { name: 'Hotel RIU' })).toBeVisible()
@@ -62,24 +89,55 @@ test('carga rápida: tres renglones seguidos quedan guardados una sola vez', asy
 
 test('si falla el guardado, el renglón queda con Reintentá', async ({ page }) => {
   await viajeNuevo(page)
-  // corta el próximo POST de una Server Action y después deja pasar todo
-  const cortar = async (route: Route) => {
-    if (route.request().method() !== 'POST' || !route.request().headers()['next-action']) return route.continue()
-    await route.abort()
-    await page.unroute('**/*', cortar)
-  }
-  await page.route('**/*', cortar)
-
+  await cortarProxima(page)
   await page.getByRole('button', { name: 'Agregá un plan el sáb 4 de sep' }).click()
   await page.keyboard.type('Cena')
   await page.keyboard.press('Enter')
   const dia = page.getByRole('grid', { name: 'sáb 4 de sep' })
-  await expect(dia.getByText('No se guardó: Cena')).toBeVisible()
+  await expect(dia.getByRole('row', { name: 'No se guardó: Cena', exact: true })).toBeVisible()
   await dia.getByRole('button', { name: 'Reintentá' }).click()
+  // el botón desaparece: el foco queda en la fila, que pasa a pendiente y después a guardada
+  const cena = dia.getByRole('row', { name: 'Cena', exact: true })
+  await expect(cena).toBeFocused()
   await expect(dia.getByRole('row')).toHaveText(['Cena'])
   await expect(dia.locator('[aria-busy]')).toHaveCount(0)
+  await expect(cena).toBeFocused()
+
+  // Sacalo quita el renglón que no se guardó y el foco va al pie del día
+  await cortarProxima(page)
+  await page.getByRole('button', { name: 'Agregá un plan el sáb 4 de sep' }).click()
+  await page.keyboard.type('Playa')
+  await page.keyboard.press('Enter')
+  await expect(dia.getByRole('row', { name: 'No se guardó: Playa', exact: true })).toBeVisible()
+  await dia.getByRole('button', { name: 'Sacalo' }).click()
+  await expect(dia.getByRole('row')).toHaveText(['Cena'])
+  await expect(page.getByRole('button', { name: 'Agregá un plan el sáb 4 de sep' })).toBeFocused()
+
   await page.reload()
   await expect(dia.getByRole('row')).toHaveText(['Cena'])
+})
+
+test('si se guardó pero no volvió la respuesta, Reintentá no lo duplica', async ({ page }) => {
+  await viajeNuevo(page)
+  await cortarProxima(page, true)
+  await page.getByRole('button', { name: 'Agregá un plan el sáb 4 de sep' }).click()
+  await page.keyboard.type('Museo')
+  await page.keyboard.press('Enter')
+  const dia = page.getByRole('grid', { name: 'sáb 4 de sep' })
+  await expect(dia.getByRole('row', { name: 'No se guardó: Museo', exact: true })).toBeVisible()
+
+  // el primer intento sí llegó: otra pestaña ya lo ve guardado
+  const otra = await page.context().newPage()
+  await otra.goto(page.url())
+  await expect(otra.getByRole('grid', { name: 'sáb 4 de sep' }).getByRole('row')).toHaveText(['Museo'])
+  await otra.close()
+
+  // Reintentá manda el mismo id: el 23505 cuenta como guardado
+  await dia.getByRole('button', { name: 'Reintentá' }).click()
+  await expect(dia.getByRole('row')).toHaveText(['Museo'])
+  await expect(dia.locator('[aria-busy]')).toHaveCount(0)
+  await page.reload()
+  await expect(dia.getByRole('row')).toHaveText(['Museo'])
 })
 
 test('sin scroll horizontal', async ({ page }) => {
