@@ -1,7 +1,6 @@
 import { createServerClient } from '@supabase/ssr'
 import { NextResponse, type NextRequest } from 'next/server'
-
-const PUBLICAS = ['/login', '/auth/', '/api/ping', '/manifest.webmanifest', '/serwist/', '/sin-conexion']
+import { esPublica } from '@/lib/nombre'
 
 export async function proxy(req: NextRequest) {
   let response = NextResponse.next({ request: req })
@@ -26,7 +25,7 @@ export async function proxy(req: NextRequest) {
   const { data } = await supabase.auth.getClaims()
   const conSesion = Boolean(data?.claims?.sub)
   const { pathname, search } = req.nextUrl
-  const publica = PUBLICAS.some((p) => (p.endsWith('/') ? pathname.startsWith(p) : pathname === p || pathname.startsWith(`${p}/`)))
+  const publica = esPublica(pathname)
 
   // La redirección conserva las cookies refrescadas y los headers de no-cache
   const redirigir = (url: URL) => {
