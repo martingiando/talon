@@ -1,21 +1,27 @@
 'use client'
 
 import Link from 'next/link'
-import { useActionState } from 'react'
+import { useActionState, useState } from 'react'
 import { Campo } from '@/components/Campo'
+import { CampoFecha } from '@/components/Fecha'
 import { CATEGORIAS } from '@/lib/pagos/leer'
 import { formatNumero, MONEDAS, parseMonto } from '@/lib/plata'
 import type { EstadoGastoForm } from './acciones'
 
-export function FormularioGasto({ accion, inicial, boton, cancelar, monedaFija, para }: {
+export function FormularioGasto({ accion, inicial, boton, cancelar, monedaFija, para, inicioViaje }: {
   accion: (prev: EstadoGastoForm, form: FormData) => Promise<EstadoGastoForm>
   inicial: Record<string, string>
   boton: string
   cancelar: string
   monedaFija?: boolean
   para?: string
+  inicioViaje: string
 }) {
-  const [estado, enviar, pendiente] = useActionState(accion, null)
+  const [version, setVersion] = useState(0)
+  const [estado, enviar, pendiente] = useActionState(async (p: EstadoGastoForm, f: FormData) => {
+    setVersion((n) => n + 1) // remonta la fecha con lo que devuelva el servidor
+    return accion(p, f)
+  }, null)
   const e = estado?.errores ?? {}
   const vals = { ...inicial, ...estado?.valores }
   const v = (k: string) => vals[k] ?? ''
@@ -51,7 +57,7 @@ export function FormularioGasto({ accion, inicial, boton, cancelar, monedaFija, 
         )}
       </div>
       <div className="field">
-        <Campo etiqueta="Fecha límite de pago (opcional)" name="fecha_limite" type="date" defaultValue={v('fecha_limite')} error={e.fecha_limite} />
+        <CampoFecha key={version} etiqueta="Fecha límite de pago (opcional)" name="fecha_limite" defaultValue={v('fecha_limite')} mesInicial={inicioViaje} error={e.fecha_limite} />
         <small className="mute">Si se paga unos días antes, poné la fecha que da.</small>
       </div>
       <div className="form-actions">

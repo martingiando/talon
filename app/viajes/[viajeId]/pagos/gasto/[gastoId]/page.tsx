@@ -3,7 +3,7 @@ import { Volver } from '@/components/Volver'
 import { tituloViaje } from '@/lib/titulo'
 import { Confirmar } from '@/components/Confirmar'
 import { formatNumero } from '@/lib/plata'
-import { crearClienteServidor } from '@/lib/supabase/server'
+import { crearClienteServidor, viajeDe } from '@/lib/supabase/server'
 import { borrarGasto, editarGasto } from '../../acciones'
 import { FormularioGasto } from '../../FormularioGasto'
 
@@ -14,14 +14,17 @@ export async function generateMetadata({ params }: { params: Promise<{ viajeId: 
 export default async function Editar({ params }: { params: Promise<{ viajeId: string; gastoId: string }> }) {
   const { viajeId, gastoId } = await params
   const supabase = await crearClienteServidor()
-  const { data: g, error } = await supabase.from('gastos').select('*, pagos(id)').eq('id', gastoId).eq('viaje_id', viajeId).maybeSingle()
+  const [{ data: g, error }, { data: viaje }] = await Promise.all([
+    supabase.from('gastos').select('*, pagos(id)').eq('id', gastoId).eq('viaje_id', viajeId).maybeSingle(),
+    viajeDe(viajeId),
+  ])
   if (error) throw error
   if (!g) notFound()
   return (
     <div style={{ display: 'grid', gap: 16, paddingTop: 16 }}>
       <Volver href={`/viajes/${viajeId}/pagos`} texto="Pagos" />
       <div className="sec" style={{ padding: 0 }}><h1>Editá el gasto</h1></div>
-      <FormularioGasto cancelar={`/viajes/${viajeId}/pagos`} monedaFija={g.pagos.length > 0} boton="Guardá los cambios" accion={editarGasto.bind(null, viajeId, gastoId)}
+      <FormularioGasto inicioViaje={viaje?.inicio ?? ''} cancelar={`/viajes/${viajeId}/pagos`} monedaFija={g.pagos.length > 0} boton="Guardá los cambios" accion={editarGasto.bind(null, viajeId, gastoId)}
         inicial={{ concepto: g.concepto, categoria: g.categoria, total: formatNumero(g.total_cents), moneda: g.moneda, fecha_limite: g.fecha_limite ?? '' }} />
       <Confirmar clase="linkbtn" titulo="Borrá el gasto" texto={`¿Borrar "${g.concepto}"?`} confirmar="Borrá el gasto" accion={borrarGasto.bind(null, viajeId, gastoId)} />
     </div>

@@ -4,6 +4,7 @@ import { useParams, useRouter } from 'next/navigation'
 import { startTransition, useActionState, useEffect, useRef, useState } from 'react'
 import { borrarPago, cargarPago, editarPago, restaurarPago, type EstadoPago } from '@/app/viajes/[viajeId]/pagos/acciones'
 import { Aviso } from '@/components/Aviso'
+import { CampoFecha } from '@/components/Fecha'
 import { useRecien } from '@/components/Recien'
 import { fechaCorta, hoyISO } from '@/lib/fechas'
 import { nuevoId } from '@/lib/id'
@@ -132,8 +133,7 @@ function Cuerpo({ compra, integrantes, pago, onCerrar, alAvisar }: {
         </div>
       )}
       <div className="pair who">
-        <label className="field"><span>Fecha</span>
-          <input type="date" name="fecha" value={fecha} onChange={(ev) => setFecha(ev.target.value)} /></label>
+        <CampoFecha etiqueta="Fecha" name="fecha" value={fecha} onChange={setFecha} />
         <fieldset className="field"><legend>Pagó</legend>
           <div className="chips">
             {integrantes.map((i) => (

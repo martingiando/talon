@@ -19,7 +19,7 @@ export default async function Nuevo({ params, searchParams }: {
   const { reserva } = await searchParams
   const supabase = await crearClienteServidor()
   const [{ data: viaje, error: e1 }, { data: r, error: e2 }, { data: g, error: e3 }] = await Promise.all([
-    supabase.from('viajes').select('moneda').eq('id', viajeId).maybeSingle(),
+    supabase.from('viajes').select('moneda, inicio').eq('id', viajeId).maybeSingle(),
     reserva ? supabase.from('reservas').select('*').eq('id', reserva).eq('viaje_id', viajeId).maybeSingle() : { data: null, error: null },
     reserva ? supabase.from('gastos').select('id').eq('reserva_id', reserva).eq('viaje_id', viajeId).maybeSingle() : { data: null, error: null },
   ])
@@ -37,7 +37,7 @@ export default async function Nuevo({ params, searchParams }: {
     <div style={{ display: 'grid', gap: 16, paddingTop: 16 }}>
       <Volver href={`/viajes/${viajeId}/pagos`} texto="Pagos" />
       <div className="sec" style={{ padding: 0 }}><h1>{r ? 'Agregá el costo' : 'Cargá un gasto'}</h1></div>
-      <FormularioGasto para={r?.titulo} cancelar={`/viajes/${viajeId}/pagos`} inicial={inicial} boton="Guardá el gasto" accion={crearGasto.bind(null, viajeId, r?.id ?? null)} />
+      <FormularioGasto inicioViaje={viaje.inicio} para={r?.titulo} cancelar={`/viajes/${viajeId}/pagos`} inicial={inicial} boton="Guardá el gasto" accion={crearGasto.bind(null, viajeId, r?.id ?? null)} />
     </div>
   )
 }
