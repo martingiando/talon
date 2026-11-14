@@ -30,11 +30,39 @@ describe('eventosDe', () => {
   it('sale el 03 y llega el 04', () => {
     const r = armarDias({ viaje, reservas: [vuelo([tr('A', 'B', '2027-09-03T23:00:00', '2027-09-04T07:00:00')])], planes: [] })
     expect(r.fuera.map((d) => d.fecha)).toEqual(['2027-09-03'])
-    expect(dia(r, '2027-09-04').items).toHaveLength(1)
+    expect(dia(r, '2027-09-04').items.map((i) => i.tipo === 'evento' && [i.evento.hora, i.evento.texto])).toEqual([['07:00', 'Llegada a B']])
+    expect(dia(r, '2027-09-03').items.map((i) => i.tipo === 'evento' && [i.evento.hora, i.evento.texto])).toEqual([['23:00', 'Salida a B']])
   })
   it('conexión al día siguiente: dos viajes', () => {
     const ev = eventosDe([vuelo([tr('A', 'B', '2027-09-04T08:00:00', '2027-09-04T10:00:00'), tr('B', 'C', '2027-09-05T08:00:00', '2027-09-05T10:00:00')])])
-    expect(ev).toHaveLength(4)
+    expect(ev.map((e) => [e.dia, e.texto, e.detalle])).toEqual([
+      ['2027-09-04', 'Salida a B', null], ['2027-09-04', 'Llegada a B', null],
+      ['2027-09-05', 'Salida a C', null], ['2027-09-05', 'Llegada a C', null],
+    ])
+  })
+  it('varias escalas en plural', () => {
+    const [e] = eventosDe([vuelo([tr('A', 'B (BBB)', '2027-09-04T08:00:00', '2027-09-04T09:00:00'), tr('B', 'C', '2027-09-04T10:00:00', '2027-09-04T11:00:00'), tr('C', 'D', '2027-09-04T12:00:00', '2027-09-04T13:00:00')])])
+    expect([e.texto, e.detalle]).toEqual(['Salida a D', 'escalas en B y C'])
+  })
+  it('un tramo sin destino no deja espacio colgando', () => {
+    const ev = eventosDe([vuelo([{ origen: 'A', salida: '2027-09-04T08:00:00', llegada: '2027-09-04T09:00:00' } as never])])
+    expect(ev.map((e) => e.texto)).toEqual(['Salida', 'Llegada'])
+  })
+  it('transporte sin tramos', () => {
+    const t = res('Bus', { tipo: 'transporte', inicio: '2027-09-04T08:00:00', fin: '2027-09-04T10:30:00' })
+    expect(eventosDe([t, { ...t, id: 'x', titulo: '' }]).map((e) => [e.texto, e.hora])).toEqual([
+      ['Salida: Bus', '08:00'], ['Llegada: Bus', '10:30'], ['Salida', '08:00'], ['Llegada', '10:30'],
+    ])
+  })
+  it('auto y excursión con su detalle', () => {
+    const ev = eventosDe([
+      res('auto', { tipo: 'alquiler_auto', inicio: '2027-09-05T10:00:00', fin: '2027-09-07T10:00:00', detalles: { retiro_lugar: 'MIA', devolucion_lugar: 'Hotel' } }),
+      res('Everglades', { tipo: 'excursion', inicio: '2027-09-06T09:00:00', detalles: { punto_encuentro: 'el lobby' } }),
+      res('Sola', { tipo: 'excursion', inicio: '2027-09-06T11:00:00' }),
+    ])
+    expect(ev.map((e) => [e.texto, e.detalle])).toEqual([
+      ['Retiro del auto', 'MIA'], ['Devolución del auto', 'Hotel'], ['Everglades', 'encuentro en el lobby'], ['Sola', null],
+    ])
   })
   it('alojamiento a las 00:00 no tiene hora', () => {
     const [e] = eventosDe([res('Hotel', { inicio: '2027-09-14T00:00:00' })])
@@ -49,10 +77,25 @@ describe('eventosDe', () => {
 
 describe('armarDias', () => {
   it('orden mixto por clave', () => {
-    const reservas = [res('Hotel', { ciudad: 'Orlando', inicio: '2027-09-06T15:00:00', fin: '2027-09-06T10:00:00' })]
+    const reservas = [
+      res('A', { ciudad: 'Orlando', inicio: '2027-09-04T15:00:00', fin: '2027-09-06T10:00:00' }),
+      res('B', { ciudad: 'Orlando', inicio: '2027-09-06T15:00:00', fin: '2027-09-08T10:00:00' }),
+    ]
     const r = armarDias({ viaje, reservas, planes: [plan('p1', { titulo: 'Viaje a Orlando', orden: 750 }), plan('p2', { hora: '12:00:00', orden: 0 })] })
     expect(dia(r, '2027-09-06').items.map((i) => (i.tipo === 'evento' ? i.evento.texto : i.plan.titulo)))
-      .toEqual(['Checkout Hotel', 'p2', 'Viaje a Orlando', 'Check-in Hotel'])
+      .toEqual(['Checkout A', 'p2', 'Viaje a Orlando', 'Check-in B'])
+  })
+  it('empates: evento antes que plan, planes por id; sin hora los eventos siguen 1440+i', () => {
+    const reservas = [res('H', { inicio: '2027-09-06T10:00:00' }), res('E1', { tipo: 'excursion', inicio: '2027-09-06T00:00:00' }), res('E2', { tipo: 'excursion', inicio: '2027-09-06T00:00:00' })]
+    const planes = [plan('z', { hora: '10:00:00' }), plan('a', { hora: '10:00:00' }), plan('m', { orden: 1441 })]
+    const items = dia(armarDias({ viaje, reservas, planes }), '2027-09-06').items
+    expect(items.map((i) => [i.tipo === 'evento' ? i.evento.texto : i.plan.id, i.clave])).toEqual([
+      ['Check-in H', 600], ['a', 600], ['z', 600], ['E1', 1440], ['E2', 1441], ['m', 1441],
+    ])
+  })
+  it('paquete: día N', () => {
+    const v = armarDias({ viaje, reservas: [res('Disney', { tipo: 'paquete' })], planes: [plan('a', { dia: '2027-09-05', reserva_id: 'Disney' }), plan('b', { dia: '2027-09-06', reserva_id: 'Disney' })] })
+    expect(v.dias.flatMap((d) => d.items).map((i) => i.tipo === 'plan' && i.plan.vinculo)).toEqual(['Disney, día 1', 'Disney, día 2'])
   })
   it('sin alojamientos', () => {
     const r = armarDias({ viaje, reservas: [], planes: [] })

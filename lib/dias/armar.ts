@@ -41,8 +41,8 @@ export function eventosDe(reservas: ReservaRow[]): Evento[] {
         const destino = lugar(v.at(-1)!.destino)
         const escalas = v.slice(0, -1).map((t) => lugar(t.destino))
         const detalle = escalas.length ? `${escalas.length === 1 ? 'escala' : 'escalas'} en ${enLista(escalas)}` : null
-        nuevo(v[0].salida, `${i}:salida`, `Salida a ${destino}`, detalle)
-        nuevo(v.at(-1)!.llegada, `${i}:llegada`, `Llegada a ${destino}`)
+        nuevo(v[0].salida, `${i}:salida`, destino ? `Salida a ${destino}` : 'Salida', detalle)
+        nuevo(v.at(-1)!.llegada, `${i}:llegada`, destino ? `Llegada a ${destino}` : 'Llegada')
       })
     } else if (r.tipo === 'alojamiento') {
       nuevo(r.inicio, 'in', `Check-in ${r.titulo}`)
