@@ -1,5 +1,5 @@
 import { expect, test, type Page } from '@playwright/test'
-import { entrar, mailNuevo, ponerFecha } from './ayudantes'
+import { entrar, mailNuevo, objetosEnStorage, ponerFecha } from './ayudantes'
 
 const PDF = 'e2e/fixtures/voucher.pdf'
 
@@ -33,9 +33,30 @@ test('adjuntos, portada y borrados limpian Storage', async ({ page, request }) =
   const { viaje, reserva } = await viajeConReserva(page)
 
   const href = await subir(page)
-  expect((await request.get(href)).status()).toBe(200)
+  expect(href).toMatch(/\/viajes\/[0-9a-f-]{36}\/adjuntos\/[0-9a-f-]{36}$/)
+  const idViaje = viaje.split('/').pop()!
+  expect(objetosEnStorage(`${idViaje}/`)).toBe(1)
+  // el archivo sale con la sesión, no con una URL firmada
+  const conSesion = await page.request.get(href + '/archivo')
+  expect(conSesion.status()).toBe(200)
+  expect(conSesion.headers()['content-type']).toContain('application/pdf')
+  expect((await request.get(href + '/archivo')).headers()['content-type'] ?? '').not.toContain('application/pdf')
+  await page.getByRole('link', { name: 'voucher.pdf' }).click()
+  await expect(page).toHaveURL(href)
+  await expect(page.getByRole('link', { name: 'Hotel RIU' })).toBeVisible()
+  await expect(page.locator('iframe[title="voucher.pdf"]')).toBeVisible()
+  await page.goBack()
   await page.getByRole('button', { name: 'Borrá voucher.pdf' }).click()
   await expect(page.getByRole('link', { name: 'voucher.pdf' })).toHaveCount(0)
+  expect(objetosEnStorage(`${idViaje}/`)).toBe(0)
+
+  // una imagen se ve con <img>
+  await page.getByLabel('Subí un voucher o QR').setInputFiles('e2e/fixtures/portada.png')
+  await page.getByRole('link', { name: 'portada.png' }).click()
+  await expect(page.getByRole('img', { name: 'portada.png' })).toBeVisible()
+  await page.goBack()
+  await page.getByRole('button', { name: 'Borrá portada.png' }).click()
+  await expect(page.getByRole('link', { name: 'portada.png' })).toHaveCount(0)
 
   await page.goto(`${viaje}/editar`)
   await page.getByLabel('Subí una portada').setInputFiles('e2e/fixtures/portada.png')
@@ -46,12 +67,12 @@ test('adjuntos, portada y borrados limpian Storage', async ({ page, request }) =
   await expect(page.locator('a.pass img')).toBeVisible()
 
   await page.goto(reserva)
-  const href2 = await subir(page)
-  expect((await request.get(href2)).status()).toBe(200)
+  await subir(page)
+  expect(objetosEnStorage(`${idViaje}/`)).toBe(1) // la portada vive en otro bucket
   await page.getByRole('button', { name: 'Borrá la reserva', exact: true }).click()
   await page.getByRole('button', { name: 'Borrá', exact: true }).last().click()
   await expect(page).toHaveURL(/\/reservas$/)
-  expect((await request.get(href2)).status()).not.toBe(200)
+  expect(objetosEnStorage(`${idViaje}/`)).toBe(0)
 
   // Ruling 14: borrar el viaje limpia Storage antes de perder los permisos
   await page.goto(reserva.replace(/\/reservas\/.*/, '/reservas/nueva'))
@@ -60,12 +81,12 @@ test('adjuntos, portada y borrados limpian Storage', async ({ page, request }) =
   await page.getByLabel('Ciudad').fill('Miami')
   await page.getByRole('button', { name: 'Guardá la reserva' }).click()
   await expect(page.getByRole('heading', { name: 'Otro' })).toBeVisible()
-  const href3 = await subir(page)
-  expect((await request.get(href3)).status()).toBe(200)
+  await subir(page)
+  expect(objetosEnStorage(`${idViaje}/`)).toBe(1)
   await page.goto(`${viaje}/editar`)
   await page.getByRole('button', { name: 'Borrá el viaje', exact: true }).click()
   await page.getByRole('button', { name: 'Borrá el viaje', exact: true }).last().click()
   await expect(page).toHaveURL('/')
-  expect((await request.get(href3)).status()).not.toBe(200)
+  expect(objetosEnStorage(`${idViaje}/`)).toBe(0)
   expect((await request.get(portada)).status()).not.toBe(200)
 })

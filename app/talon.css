@@ -450,3 +450,9 @@ label.btn{position:relative}
 .gv-total{display:grid;gap:4px;padding:16px 4px 12px}
 .free .btn{flex:none} /* "Anotá un gasto del día" no se parte en dos renglones */
 .gv-total .say b{font-weight:700}
+
+/* Adjunto: el archivo ocupa la pantalla; arriba, Volver y el nombre */
+.adj{padding-top:4px;display:grid;gap:8px}
+.adj-t{font:600 18px/1.2 var(--font-body);min-width:0;overflow-wrap:anywhere}
+.adj-img{display:block;max-width:100%;height:auto;margin:0 auto;border-radius:var(--r)}
+.adj-pdf{width:100%;height:calc(100dvh - 260px);min-height:420px;border:1.5px solid var(--rule);border-radius:var(--r);background:var(--pass)}

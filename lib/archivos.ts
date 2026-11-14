@@ -18,3 +18,6 @@ export function revisarArchivo(f: { size: number; type: string }, tipo: 'adjunto
     return tipo === 'adjunto' ? 'Ese archivo pesa más de 10 MB.' : 'La portada puede pesar hasta 5 MB.'
   return null
 }
+
+export const paginaAdjunto = (viajeId: string, adjuntoId: string) => `/viajes/${viajeId}/adjuntos/${adjuntoId}`
+export const archivoDe = (viajeId: string, adjuntoId: string) => `${paginaAdjunto(viajeId, adjuntoId)}/archivo`

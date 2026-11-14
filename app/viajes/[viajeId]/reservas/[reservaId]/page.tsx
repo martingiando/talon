@@ -6,6 +6,7 @@ import { PagosCompra } from '@/components/HojaPago'
 import { SubirArchivo } from '@/components/SubirArchivo'
 import { Talon } from '@/components/Talon'
 import { Volver } from '@/components/Volver'
+import { paginaAdjunto } from '@/lib/archivos'
 import { diaCorto, diaORango as dias, hora, hoyISO, juntas } from '@/lib/fechas'
 import { armarPagos, cubierta, textoVence } from '@/lib/pagos/armar'
 import { formatMonto } from '@/lib/plata'
@@ -71,7 +72,7 @@ export default async function Detalle({ params }: { params: Promise<{ viajeId: s
       ? supabase.from('reservas').select('id, titulo, inicio, fin').eq('incluida_en', r.id).order('inicio')
       : Promise.resolve({ data: [], error: null }),
     supabase.from('gastos').select('*, pagos(*)').eq('reserva_id', r.id),
-    supabase.from('adjuntos').select('id, ruta, nombre').eq('reserva_id', r.id).order('creado_en'),
+    supabase.from('adjuntos').select('id, nombre').eq('reserva_id', r.id).order('creado_en'),
     supabase.from('integrantes').select('*').eq('viaje_id', viajeId),
     viajeDe(viajeId),
     // los planes de Días vinculados a ella o a sus incluidas, que se borran con ella
@@ -80,8 +81,6 @@ export default async function Detalle({ params }: { params: Promise<{ viajeId: s
   const fallo = e1 ?? e2 ?? e3 ?? e4 ?? e5 ?? e6 ?? e7
   if (fallo) throw fallo
   const vinculados = (conPlanes ?? []).reduce((n, x) => n + (x.planes[0]?.count ?? 0), 0)
-  const { data: firmadas } = adjuntos?.length ? await supabase.storage.from('adjuntos').createSignedUrls(adjuntos.map((a) => a.ruta), 3600) : { data: [] }
-  const urls = new Map((firmadas ?? []).map((f) => [f.path, f.signedUrl]))
 
   // la compra se arma igual que en Pagos (monedaViaje solo ordena totales, que acá no se usan)
   const yo = (integrantes ?? []).find((i) => i.usuario_id === user?.id)?.id ?? ''
@@ -237,7 +236,7 @@ export default async function Detalle({ params }: { params: Promise<{ viajeId: s
               <ul className="det-lista sep">
                 {(adjuntos ?? []).map((a) => (
                   <li key={a.id} className="adjunto">
-                    <a href={urls.get(a.ruta) ?? undefined} target="_blank" rel="noreferrer">{a.nombre}</a>
+                    <Link href={paginaAdjunto(viajeId, a.id)}>{a.nombre}</Link>
                     <BorrarAdjunto nombre={a.nombre} accion={borrarAdjunto.bind(null, viajeId, a.id)} />
                   </li>
                 ))}

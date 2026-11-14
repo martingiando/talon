@@ -1,3 +1,4 @@
+import { execFileSync } from 'node:child_process'
 import type { Locator, Page } from '@playwright/test'
 
 const MAILPIT = 'http://127.0.0.1:55324'
@@ -72,4 +73,11 @@ export async function nuevoViaje(page: Page, o: { nombre?: string; desde?: strin
   await page.getByRole('button', { name: 'Creá el viaje' }).click()
   await page.waitForURL(/\/viajes\/[0-9a-f-]{36}$/)
   return page.url()
+}
+
+/** Cuántos archivos hay en el bucket de adjuntos bajo un prefijo ("<viaje>/"). */
+export function objetosEnStorage(prefijo: string): number {
+  if (!/^[0-9a-f-]+\/$/.test(prefijo)) throw new Error(`Prefijo inválido: ${prefijo}`)
+  const sql = `select count(*) from storage.objects where bucket_id='adjuntos' and name like '${prefijo}%'`
+  return Number(execFileSync('docker', ['exec', 'supabase_db_TravelApp', 'psql', '-U', 'postgres', '-d', 'postgres', '-Atc', sql]).toString().trim())
 }
