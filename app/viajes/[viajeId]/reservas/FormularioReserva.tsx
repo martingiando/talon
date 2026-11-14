@@ -5,9 +5,10 @@ import { useActionState, useState } from 'react'
 import { Campo } from '@/components/Campo'
 import { CampoRango } from '@/components/Fecha'
 import { Filas } from '@/components/Filas'
+import { CampoHora } from '@/components/Hora'
 import { filasN } from '@/lib/formulario'
 import { formatNumero, MONEDAS, parseMonto } from '@/lib/plata'
-import { CAMPOS_TIPO, MEDIOS, TIPOS } from '@/lib/reservas/tipos'
+import { CAMPOS_TIPO, ETIQUETAS_FECHAS, HORAS, MEDIOS, TIPOS } from '@/lib/reservas/tipos'
 import type { TipoReserva } from '@/lib/supabase/filas'
 import type { EstadoReservaForm } from './acciones'
 
@@ -44,7 +45,6 @@ export function FormularioReserva({ accion, tipo, inicial, grupos, monedaViaje, 
   const e = estado?.errores ?? {}
   const vals = { ...inicial, ...estado?.valores }
   const v = (k: string) => vals[k] ?? ''
-  const conHora = TIPOS[tipo].fechas === 'fechahora'
   const abierto = [...Object.keys(CAMPOS_TIPO[tipo]), 'incluye', 'link', 'notas'].some((k) => v(k))
   const c = (k: string, etiqueta: string, extra: { type?: string } = {}) =>
     <Campo key={k} etiqueta={etiqueta} name={k} defaultValue={v(k)} error={e[k]} {...extra} />
@@ -88,9 +88,16 @@ export function FormularioReserva({ accion, tipo, inicial, grupos, monedaViaje, 
       <fieldset className="grupo">
         <legend>Cuándo</legend>
         {tipo !== 'transporte' && (
-          <CampoRango key={`r${version}`} conHora={conHora} viaje={viaje} defaultValues={[v('inicio'), v('fin')]} errores={[e.inicio, e.fin]}
-            names={['inicio', 'fin']}
-            etiquetas={[tipo === 'parque' ? 'Válida desde' : tipo === 'alquiler_auto' ? 'Retiro' : tipo === 'excursion' ? 'Encuentro' : 'Desde', tipo === 'parque' ? 'Válida hasta' : tipo === 'alquiler_auto' ? 'Devolución' : 'Hasta']} />
+          <>
+            <CampoRango key={`r${version}`} viaje={viaje} defaultValues={[v('inicio'), v('fin')]} errores={[e.inicio, e.fin]}
+              names={['inicio', 'fin']} etiquetas={ETIQUETAS_FECHAS[tipo]} />
+            {HORAS[tipo] && (
+              <div className="pair dos">
+                <CampoHora key={`hi${version}`} etiqueta={HORAS[tipo][0]} name="inicio_hora" defaultValue={v('inicio_hora')} />
+                <CampoHora key={`hf${version}`} etiqueta={HORAS[tipo][1]} name="fin_hora" defaultValue={v('fin_hora')} />
+              </div>
+            )}
+          </>
         )}
         {tipo === 'transporte' && (
           <>
@@ -161,7 +168,7 @@ export function FormularioReserva({ accion, tipo, inicial, grupos, monedaViaje, 
           campos={[
             { nombre: 'tipo', etiqueta: 'Tipo', opciones: TIPOS_INCLUIBLES },
             { nombre: 'titulo', etiqueta: 'Nombre' }, { nombre: 'ciudad', etiqueta: 'Ciudad' },
-            { nombre: 'inicio', etiqueta: 'Desde', rango: { nombre: 'fin', etiqueta: 'Hasta' }, conHora: true },
+            { nombre: 'inicio', etiqueta: 'Desde', rango: { nombre: 'fin', etiqueta: 'Hasta' }, conHora: false },
           ]} />
       )}
       </fieldset>

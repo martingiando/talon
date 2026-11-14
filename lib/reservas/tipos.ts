@@ -1,12 +1,30 @@
 import type { TipoReserva } from '@/lib/supabase/filas'
+import { separar } from './fechahora'
 
 export const TIPOS: Record<TipoReserva, { etiqueta: string; seccion: string; fechas: 'fecha' | 'fechahora' }> = {
   transporte: { etiqueta: 'Transporte', seccion: 'Transporte', fechas: 'fechahora' },
   alojamiento: { etiqueta: 'Alojamiento', seccion: 'Alojamiento', fechas: 'fechahora' },
-  paquete: { etiqueta: 'Paquete', seccion: 'Paquetes', fechas: 'fechahora' },
+  paquete: { etiqueta: 'Paquete', seccion: 'Paquetes', fechas: 'fecha' },
   alquiler_auto: { etiqueta: 'Alquiler de auto', seccion: 'Alquiler de auto', fechas: 'fechahora' },
   parque: { etiqueta: 'Entradas a parque', seccion: 'Parques', fechas: 'fecha' },
   excursion: { etiqueta: 'Excursión', seccion: 'Excursiones', fechas: 'fechahora' },
+}
+
+/** Rótulos del rango de fechas de cada tipo. */
+export const ETIQUETAS_FECHAS: Record<TipoReserva, [string, string]> = {
+  transporte: ['Sale', 'Llega'],
+  alojamiento: ['Check-in', 'Checkout'],
+  paquete: ['Empieza', 'Termina'],
+  alquiler_auto: ['Retiro', 'Devolución'],
+  parque: ['Válida desde', 'Válida hasta'],
+  excursion: ['Encuentro', 'Hasta'],
+}
+
+/** Rótulos de las horas, para los tipos que las tienen (el paquete y el parque no). */
+export const HORAS: Partial<Record<TipoReserva, [string, string]>> = {
+  alojamiento: ['Hora de check-in (opcional)', 'Hora de checkout (opcional)'],
+  alquiler_auto: ['Hora de retiro (opcional)', 'Hora de devolución (opcional)'],
+  excursion: ['Hora de encuentro (opcional)', 'Hora de fin (opcional)'],
 }
 
 export const MEDIOS = { avion: 'Avión', micro: 'Micro', tren: 'Tren', barco: 'Barco' } as const
@@ -34,10 +52,10 @@ type Guardada = {
 
 /** Pasa una reserva guardada a las claves planas del formulario. */
 export function aValores(r: Guardada, tipo: TipoReserva): Record<string, string> {
-  const corte = TIPOS[tipo].fechas === 'fecha' ? 10 : 16
+  const a = separar(r.inicio), z = separar(r.fin)
   const d = (r.detalles ?? {}) as Record<string, unknown>
   const v: Record<string, string> = {
-    inicio: r.inicio?.slice(0, corte) ?? '', fin: r.fin?.slice(0, corte) ?? '', incluye: r.incluye.join('\n'),
+    inicio: a.fecha, inicio_hora: a.hora, fin: z.fecha, fin_hora: z.hora, incluye: r.incluye.join('\n'),
     precio: r.precio_cents == null ? '' : String(r.precio_cents / 100).replace('.', ','),
   }
   for (const k of ['titulo', 'estado', 'grupo', 'ciudad', 'proveedor', 'codigo', 'moneda', 'link', 'notas']) v[k] = String(r[k] ?? '')

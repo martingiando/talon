@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test'
-import { entrar, mailNuevo, ponerFecha } from './ayudantes'
+import { entrar, mailNuevo, nuevoViaje, ponerFecha } from './ayudantes'
 
 test('alta y edición de reservas', async ({ page }) => {
   await entrar(page, mailNuevo())
@@ -19,8 +19,8 @@ test('alta y edición de reservas', async ({ page }) => {
   await page.getByLabel('Precio').fill('920,23')
   await page.getByLabel('Ciudad').fill('Miami')
   await page.getByLabel('Código de reserva').fill('RZ51902')
-  await ponerFecha(page, 'Desde', '2027-09-14T15:00')
-  await ponerFecha(page, 'Hasta', '2027-09-18T11:00')
+  await ponerFecha(page, 'Check-in', '2027-09-14')
+  await ponerFecha(page, 'Checkout', '2027-09-18')
   await page.getByRole('button', { name: 'Guardá la reserva' }).click()
   await expect(page.getByRole('heading', { name: 'Hotel RIU' })).toBeVisible()
   await expect(page.getByText('14 al 18 de sep')).toBeVisible()
@@ -67,6 +67,23 @@ test('alta y edición de reservas', async ({ page }) => {
   await expect(filas).toHaveCount(1) // la fila vacía se descarta
   await expect(filas.getByRole('alert')).toHaveText('Poné la ciudad: con ella se arma el itinerario.')
   await expect(filas.getByLabel('Nombre')).toHaveValue('Surfside Inn')
+})
+
+test('alojamiento con hora de check-in y de checkout', async ({ page }) => {
+  await entrar(page, mailNuevo())
+  await nuevoViaje(page)
+  await page.goto(`${page.url()}/reservas/nueva?tipo=alojamiento`)
+  await page.getByLabel('Nombre').fill('Airbnb Sunny Isles Beach')
+  await page.getByLabel('Ciudad').fill('Miami')
+  await ponerFecha(page, 'Check-in', '2027-09-04')
+  await ponerFecha(page, 'Checkout', '2027-09-06')
+  await ponerFecha(page, 'Hora de check-in (opcional)', '1500')
+  await ponerFecha(page, 'Hora de checkout (opcional)', '1100')
+  await page.getByRole('button', { name: 'Guardá la reserva' }).click()
+  await expect(page.getByRole('heading', { name: 'Airbnb Sunny Isles Beach' })).toBeVisible()
+  await expect(page.getByText('Check-in el sáb 4 de sep a las 15:00')).toBeVisible()
+  await page.getByRole('link', { name: 'Editá la reserva' }).click()
+  await expect(page.getByRole('group', { name: 'Hora de checkout (opcional)' })).toContainText('11')
 })
 
 test('comparar opciones, reservar una y volver atrás', async ({ page }) => {

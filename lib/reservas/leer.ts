@@ -1,6 +1,7 @@
 import { filas, filasN, lineas, type ResultadoFormulario } from '@/lib/formulario'
 import { esDudoso, MONEDAS, parseMonto } from '@/lib/plata'
 import type { ReservaInsert, TipoReserva } from '@/lib/supabase/filas'
+import { fueraDeOrden, juntar } from './fechahora'
 import { CAMPOS_TIPO, MEDIOS, TIPOS } from './tipos'
 
 export type FilaReserva = Omit<ReservaInsert, 'viaje_id'>
@@ -27,8 +28,11 @@ export function leerReserva(
   const fecha = TIPOS[tipo].fechas === 'fecha'
   const detalles: Record<string, unknown> = {}
   let titulo = t('titulo')
-  let inicio = dt(t('inicio'), fecha)
-  let fin = dt(t('fin'), fecha)
+  // fecha y hora vienen en campos separados (el transporte saca las suyas de los tramos)
+  const separadas = !fecha && tipo !== 'transporte'
+  const ts = (k: string) => dt(separadas ? juntar(t(k).slice(0, 10), t(`${k}_hora`)) : t(k), fecha)
+  let inicio = ts('inicio')
+  let fin = ts('fin')
 
   for (const k of Object.keys(CAMPOS_TIPO[tipo])) if (t(k)) detalles[k] = t(k)
 
@@ -50,7 +54,7 @@ export function leerReserva(
   if (!titulo) errores.titulo = 'Poné un nombre.'
   const ciudad = t('ciudad')
   if (tipo === 'alojamiento' && !ciudad) errores.ciudad = 'Poné la ciudad: con ella se arma el itinerario.'
-  if (inicio && fin && fin < inicio) errores.fin = 'Termina antes de empezar. Revisá las fechas.'
+  if (inicio && fin && fueraDeOrden(inicio, fin)) errores.fin = 'Termina antes de empezar. Revisá las fechas.'
 
   const { link, error } = leerLink(t('link'))
   if (error) errores.link = error

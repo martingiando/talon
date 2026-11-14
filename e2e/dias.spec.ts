@@ -11,8 +11,9 @@ async function viajeNuevo(page: Page, conHotel = false) {
     await page.getByLabel('Nombre').fill('Hotel RIU')
     await page.getByLabel('Ya está reservada').check()
     await page.getByLabel('Ciudad').fill('Miami')
-    await ponerFecha(page, 'Desde', '2027-09-14T15:00')
-    await ponerFecha(page, 'Hasta', '2027-09-18T11:00')
+    await ponerFecha(page, 'Check-in', '2027-09-14')
+    await ponerFecha(page, 'Checkout', '2027-09-18')
+    await ponerFecha(page, 'Hora de check-in (opcional)', '1500')
     await page.getByRole('button', { name: 'Guardá la reserva' }).click()
     await expect(page.getByRole('heading', { name: 'Hotel RIU' })).toBeVisible()
   }

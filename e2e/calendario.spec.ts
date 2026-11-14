@@ -73,12 +73,13 @@ async function viajeNuevo(page: Page) {
   return `${page.url()}/reservas`
 }
 
-test('editar una reserva con solo Desde conserva esa fecha y deja Hasta vacío', async ({ page }) => {
+test('editar una reserva con solo Encuentro conserva esa fecha y esa hora, y deja Hasta vacío', async ({ page }) => {
   const base = await viajeNuevo(page)
   await page.goto(`${base}/nueva?tipo=excursion`)
   await page.getByLabel('Nombre').fill('Everglades')
   await page.getByLabel('Ciudad').fill('Miami')
-  await ponerFecha(page, 'Encuentro', '2027-09-16T09:00')
+  await ponerFecha(page, 'Encuentro', '2027-09-16')
+  await ponerFecha(page, 'Hora de encuentro (opcional)', '0900')
   await page.getByRole('button', { name: 'Guardá la reserva' }).click()
   await expect(page.getByRole('heading', { name: 'Everglades' })).toBeVisible()
   const cuerpo = page.locator('main')
@@ -91,23 +92,24 @@ test('editar una reserva con solo Desde conserva esa fecha y deja Hasta vacío',
   expect(await cuerpo.innerText()).toBe(antes)
 
   await page.getByRole('link', { name: 'Editá la reserva' }).click()
-  await expect(page.getByRole('group', { name: 'Encuentro' })).toHaveText(conHora('16/09/2027', '09:00'))
+  await expect(page.getByRole('group', { name: 'Encuentro', exact: true })).toHaveText(/^16\/09\/2027$/)
+  await expect(page.getByRole('group', { name: 'Hora de encuentro (opcional)' })).toHaveText(/09\D+00/)
   await expect(page.getByRole('group', { name: 'Hasta' })).not.toHaveText(/\d{2}\/\d{2}\/\d{4}/)
 })
 
-test('borrar el año de Desde guarda la reserva sin esa fecha, no con el año 2', async ({ page }) => {
+test('borrar el año de Check-in guarda la reserva sin esa fecha, no con el año 2', async ({ page }) => {
   const base = await viajeNuevo(page)
   await page.goto(`${base}/nueva?tipo=alojamiento`)
   await page.getByLabel('Nombre').fill('Hotel RIU')
   await page.getByLabel('Ciudad').fill('Miami')
-  await ponerFecha(page, 'Desde', '2027-09-16T09:00')
-  await ponerFecha(page, 'Hasta', '2027-09-18T11:00')
+  await ponerFecha(page, 'Check-in', '2027-09-16')
+  await ponerFecha(page, 'Checkout', '2027-09-18')
   await page.getByRole('button', { name: 'Guardá la reserva' }).click()
   await expect(page.getByRole('heading', { name: 'Hotel RIU' })).toBeVisible()
   await expect(page.locator('main')).toContainText('16 al 18 de sep')
 
   await page.getByRole('link', { name: 'Editá la reserva' }).click()
-  const desde = page.getByRole('group', { name: 'Desde' })
+  const desde = page.getByRole('group', { name: 'Check-in', exact: true })
   await borrarAnio(desde)
   // al salir, el campo no muestra una fecha que no se va a guardar
   await expect(desde).not.toHaveText(/\d/)
@@ -117,10 +119,10 @@ test('borrar el año de Desde guarda la reserva sin esa fecha, no con el año 2'
 
   await page.getByRole('link', { name: 'Editá la reserva' }).click()
   await expect(desde).not.toHaveText(/\d/)
-  await expect(page.getByRole('group', { name: 'Hasta' })).toHaveText(conHora('18/09/2027', '11:00'))
+  await expect(page.getByRole('group', { name: 'Checkout', exact: true })).toHaveText(/^18\/09\/2027$/)
 })
 
-test('Encuentro escrito sin la hora se guarda a las 00:00', async ({ page }) => {
+test('Encuentro escrito sin hora se guarda sin hora', async ({ page }) => {
   const base = await viajeNuevo(page)
   await page.goto(`${base}/nueva?tipo=excursion`)
   await page.getByLabel('Nombre').fill('Everglades')
@@ -131,13 +133,14 @@ test('Encuentro escrito sin la hora se guarda a las 00:00', async ({ page }) => 
   await expect(page.locator('main')).toContainText('16 de sep')
 
   await page.getByRole('link', { name: 'Editá la reserva' }).click()
-  await expect(page.getByRole('group', { name: 'Encuentro' })).toHaveText(conHora('16/09/2027', '00:00'))
+  await expect(page.getByRole('group', { name: 'Encuentro', exact: true })).toHaveText(/^16\/09\/2027$/)
+  await expect(page.getByRole('group', { name: 'Hora de encuentro (opcional)' })).not.toHaveText(/\d/)
 })
 
-test('en una reserva, los días fuera del viaje se ven apagados y se eligen igual; con solo Hasta abre en su mes', async ({ page }) => {
+test('en una reserva, los días fuera del viaje se ven apagados y se eligen igual; con solo Checkout abre en su mes', async ({ page }) => {
   const base = await viajeNuevo(page)
   await page.goto(`${base}/nueva?tipo=alojamiento`)
-  const calendario = page.getByRole('button', { name: 'Elegí en el calendario Desde y Hasta', exact: true })
+  const calendario = page.getByRole('button', { name: 'Elegí en el calendario Check-in y Checkout', exact: true })
   const mes = page.getByRole('dialog').getByRole('heading')
 
   // el viaje va del 4 al 18 de septiembre
@@ -148,22 +151,22 @@ test('en una reserva, los días fuera del viaje se ven apagados y se eligen igua
   await expect(dia25).toHaveAttribute('data-viaje', 'fuera')
   await dia25.click()
   await page.getByRole('button', { name: / 26 de septiembre de 2027/ }).click()
-  await expect(page.getByRole('group', { name: 'Desde' })).toHaveText(conHora('25/09/2027', '00:00'))
-  await expect(page.getByRole('group', { name: 'Hasta' })).toHaveText(conHora('26/09/2027', '00:00'))
+  await expect(page.getByRole('group', { name: 'Check-in', exact: true })).toHaveText(/^25\/09\/2027$/)
+  await expect(page.getByRole('group', { name: 'Checkout', exact: true })).toHaveText(/^26\/09\/2027$/)
 
-  // con solo Hasta, abre en el mes de Hasta
+  // con solo Checkout, abre en el mes de Checkout
   await page.goto(`${base}/nueva?tipo=alojamiento`)
-  await ponerFecha(page, 'Hasta', '2027-10-02T10:00')
+  await ponerFecha(page, 'Checkout', '2027-10-02')
   await calendario.click()
   await expect(mes).toHaveText('octubre de 2027')
 })
 
-test('el calendario de rango de una reserva conserva la hora y deja el foco en la hora de Desde', async ({ page }) => {
+test('el calendario de rango de una reserva abre en el mes del viaje y elige las fechas', async ({ page }) => {
   const base = await viajeNuevo(page)
   await page.goto(`${base}/nueva?tipo=alojamiento`)
-  const desde = page.getByRole('group', { name: 'Desde' })
-  const hasta = page.getByRole('group', { name: 'Hasta' })
-  const calendario = page.getByRole('button', { name: 'Elegí en el calendario Desde y Hasta', exact: true })
+  const desde = page.getByRole('group', { name: 'Check-in', exact: true })
+  const hasta = page.getByRole('group', { name: 'Checkout', exact: true })
+  const calendario = page.getByRole('button', { name: 'Elegí en el calendario Check-in y Checkout', exact: true })
   const mes = page.getByRole('dialog').getByRole('heading')
 
   // reserva vacía: abre en el mes del viaje
@@ -171,13 +174,11 @@ test('el calendario de rango de una reserva conserva la hora y deja el foco en l
   await expect(mes).toHaveText('septiembre de 2027')
   await page.keyboard.press('Escape')
 
-  await ponerFecha(page, 'Desde', '2027-09-15T15:00')
   await calendario.click()
   await page.getByRole('button', { name: / 15 de septiembre de 2027/ }).click()
   await page.getByRole('button', { name: / 18 de septiembre de 2027/ }).click()
-  await expect(desde).toHaveText(conHora('15/09/2027', '15:00'))
-  await expect(hasta).toHaveText(conHora('18/09/2027', '00:00'))
-  await expect(desde.getByRole('spinbutton', { name: /hora/i })).toBeFocused()
+  await expect(desde).toHaveText(/^15\/09\/2027$/)
+  await expect(hasta).toHaveText(/^18\/09\/2027$/)
 })
 
 test('un tramo se arma con su calendario de rango', async ({ page }) => {
