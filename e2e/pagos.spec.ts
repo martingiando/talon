@@ -154,18 +154,28 @@ test('compras, totales y costo agregado a una reserva', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 })
   await riu.getByRole('button', { name: 'Cargá un pago' }).click()
   await hoja.getByLabel('Monto').fill('10')
+  const calendarioEntero = async () => {
+    const [g, h] = await Promise.all([page.locator('dialog.sheet[open] .cal').boundingBox(), page.locator('dialog.sheet[open]').boundingBox()])
+    return !!g && !!h && g.y >= h.y - 1 && g.y + g.height <= Math.min(h.y + h.height, 844) + 1 && g.x >= h.x - 1 && g.x + g.width <= h.x + h.width + 1
+  }
   await ponerFecha(page, 'Fecha', '2026-10-01', { exact: true })
   await hoja.getByRole('button', { name: 'Elegí en el calendario' }).click()
   await expect(hoja.getByRole('grid')).toBeVisible()
   // el calendario entero queda dentro de lo que se ve de la hoja
-  await expect.poll(async () => {
-    const [g, h] = await Promise.all([page.locator('dialog.sheet[open] .cal').boundingBox(), page.locator('dialog.sheet[open]').boundingBox()])
-    return !!g && !!h && g.y >= h.y - 1 && g.y + g.height <= Math.min(h.y + h.height, 844) + 1 && g.x >= h.x - 1 && g.x + g.width <= h.x + h.width + 1
-  }).toBe(true)
+  await expect.poll(calendarioEntero).toBe(true)
   await page.keyboard.press('Escape')
   await expect(hoja.getByRole('grid')).toHaveCount(0)
   await expect(page.locator('dialog.sheet[open]')).toHaveAttribute('open', '')
   await expect(hoja.getByRole('button', { name: 'Elegí en el calendario' })).toBeFocused()
+  // sin movimiento no hay transiciones: el calendario también se trae a la vista
+  await page.emulateMedia({ reducedMotion: 'reduce' })
+  await page.locator('dialog.sheet[open]').evaluate((d) => { d.scrollTop = 0 })
+  await hoja.getByRole('button', { name: 'Elegí en el calendario' }).click()
+  await expect(hoja.getByRole('grid')).toBeVisible()
+  await expect.poll(calendarioEntero).toBe(true)
+  await page.keyboard.press('Escape')
+  await expect(hoja.getByRole('grid')).toHaveCount(0)
+  await page.emulateMedia({ reducedMotion: 'no-preference' })
   await page.setViewportSize({ width: 1280, height: 800 })
   await hoja.getByRole('button', { name: 'Cargá el pago' }).click()
   await expect(riu.locator('button.pay', { hasText: '1 oct 2026' })).toBeVisible()

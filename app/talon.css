@@ -176,8 +176,9 @@ form{min-width:0}
   .rango .extremo ~ .extremo{border-top:0;border-left:1px solid var(--rule);padding-left:10px}
   .rango > button{grid-column:6;grid-row:1}
 }
-.cal{background:var(--pass);color:var(--ink);box-shadow:var(--shadow);border-radius:var(--r);padding:12px;max-width:calc(100vw - 24px);overflow:auto;transition:opacity .2s var(--ease),transform .2s var(--ease)}
+.cal{scroll-margin:8px;background:var(--pass);color:var(--ink);box-shadow:var(--shadow);border-radius:var(--r);padding:12px;max-width:calc(100vw - 24px);overflow:auto;transition:opacity .2s var(--ease),transform .2s var(--ease)}
 .cal[data-entering]{opacity:0;transform:translateY(-4px)}
+dialog .cal[data-entering]{transform:none} /* el desplazamiento de entrada cambia el scroll de la hoja y el calendario no queda entero a la vista */
 .cal [role=dialog]{outline:none}
 .cal header{display:flex;align-items:center;justify-content:space-between}
 .cal h2{font:600 15px/1 var(--font-cond);text-transform:uppercase;letter-spacing:.06em}

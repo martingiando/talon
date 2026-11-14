@@ -1,7 +1,7 @@
 'use client'
 
 import { toCalendarDate, toCalendarDateTime, type DateValue } from '@internationalized/date'
-import { useId, useMemo, useRef, useState, type SyntheticEvent } from 'react'
+import { useCallback, useId, useMemo, useRef, useState, type SyntheticEvent } from 'react'
 import { DateField } from 'react-aria-components/DateField'
 import { Button, Calendar, CalendarCell, CalendarGrid, DateInput, DatePicker, DateSegment, Group, Label, Popover } from 'react-aria-components/DatePicker'
 import { Dialog, DialogTrigger } from 'react-aria-components/Dialog'
@@ -52,6 +52,15 @@ export function CampoFecha({ etiqueta, name, defaultValue = '', value, onChange,
   const idError = useId()
   const caja = useRef<HTMLDivElement>(null)
   const hoja = abierto ? caja.current?.closest('dialog') ?? undefined : undefined
+  // La hoja scrollea: cada vez que React Aria (re)posiciona el calendario (style), se trae a la vista. Con o sin transiciones;
+  // el primer style es provisorio, por eso no alcanza con mirar una vez. Si ya se ve, scrollIntoView no hace nada.
+  const traer = useCallback((el: HTMLElement | null) => {
+    if (!el || !hoja) return
+    const ir = () => el.scrollIntoView({ block: 'nearest', inline: 'nearest' }) // scroll-margin de .cal cubre el desplazamiento de la entrada
+    const mo = new MutationObserver(ir)
+    mo.observe(el, { attributes: true, attributeFilter: ['style'] })
+    return () => mo.disconnect()
+  }, [hoja])
   // memo: un objeto nuevo en cada render haría que React Aria rehaga los segmentos
   const valor = useMemo(() => (value === undefined ? undefined : aValorAria(value, conHora)), [value, conHora])
   return (
@@ -69,8 +78,7 @@ export function CampoFecha({ etiqueta, name, defaultValue = '', value, onChange,
         </Group>
         {error && <small id={idError} role="alert">{error}</small>}
         {/* en una hoja modal (<dialog> en la capa superior) el portal al body queda detrás: se monta dentro */}
-        {/* la hoja scrollea: al terminar la entrada (ya posicionado) el calendario se trae a la vista */}
-        <Popover className="cal" onTransitionEnd={(e) => e.currentTarget.scrollIntoView({ block: 'nearest', inline: 'nearest' })} UNSTABLE_portalContainer={hoja} boundaryElement={hoja}>
+        <Popover className="cal" ref={traer} UNSTABLE_portalContainer={hoja} boundaryElement={hoja}>
           <Dialog><Calendar><Mes /></Calendar></Dialog>
         </Popover>
       </DatePicker>
