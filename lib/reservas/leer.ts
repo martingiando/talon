@@ -71,7 +71,8 @@ export function leerReserva(
 
   let precio_cents: number | null = null
   let moneda: string | null = null
-  const precio = opciones.incluida ? '' : t('precio')
+  const sin_precio = !opciones.incluida && !!form.get('sin_precio')
+  const precio = opciones.incluida || sin_precio ? '' : t('precio')
   if (precio) {
     const n = parseMonto(precio)
     if (esDudoso(precio)) errores.precio = `¿Quisiste decir ${precio.replace(',', '.')}? Acá la coma separa los centavos.`
@@ -104,7 +105,7 @@ export function leerReserva(
     ok: true,
     fila: {
       tipo, titulo, ciudad: ciudad || null, proveedor: t('proveedor') || null, codigo: t('codigo') || null,
-      inicio, fin, precio_cents, moneda, incluye: lineas(t('incluye')), link, notas: t('notas') || null,
+      inicio, fin, precio_cents, moneda, sin_precio, incluye: lineas(t('incluye')), link, notas: t('notas') || null,
       detalles: detalles as FilaReserva['detalles'],
       ...(!opciones.incluida && { estado: t('estado') === 'reservada' ? 'reservada' as const : 'opcion' as const, grupo: t('grupo') || null }),
       ...(tipo === 'paquete' && { incluidas }),

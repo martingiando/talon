@@ -9,6 +9,10 @@ const errs = (...a: Parameters<typeof leerReserva>) => { const r = leerReserva(.
 const fila = (...a: Parameters<typeof leerReserva>) => { const r = leerReserva(...a); if (!r.ok) throw new Error(JSON.stringify(r.errores)); return r.fila }
 
 describe('leerReserva', () => {
+  it('sin_precio ignora el precio', () => {
+    expect(leerReserva('excursion', fd({ titulo: 'X', precio: '100', moneda: 'USD', sin_precio: 'on' }), base))
+      .toMatchObject({ ok: true, fila: { precio_cents: null, moneda: null, sin_precio: true } })
+  })
   it('alojamiento reservado', () => {
     expect(leerReserva('alojamiento', fd({ titulo: 'Hotel RIU', estado: 'reservada', ciudad: 'Miami',
       inicio: '2027-09-14', inicio_hora: '15:00', fin: '2027-09-18', fin_hora: '11:00', precio: '920,23', moneda: 'USD', codigo: 'RZ51902',

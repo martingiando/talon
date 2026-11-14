@@ -2,6 +2,8 @@
 
 import { revalidatePath } from 'next/cache'
 import { redirect } from 'next/navigation'
+import { hoyISO } from '@/lib/fechas'
+import { leerCobro } from '@/lib/reservas/cobro'
 import { leerReserva } from '@/lib/reservas/leer'
 import { crearClienteServidor } from '@/lib/supabase/server'
 import type { EstadoReserva, TipoReserva } from '@/lib/supabase/filas'
@@ -21,7 +23,21 @@ export async function crearReserva(
   if (!r.ok) return { ...r, valores: valoresDe(form) }
   const { incluidas, ...fila } = r.fila
   const id = crypto.randomUUID()
-  const { error } = await supabase.from('reservas').insert({ id, viaje_id: viajeId, incluida_en: incluidaEn, ...fila })
+  // reservada y con precio: "cómo se paga" se guarda junto con la reserva (todo o nada)
+  const conCobro = fila.estado === 'reservada' && !!fila.precio_cents && !incluidaEn
+  const c = conCobro ? leerCobro(form, tipo, hoyISO()) : null
+  if (c && !c.ok) return { ...c, valores: valoresDe(form) }
+  const cobro = c?.ok && !(c.fila.forma === 'yo' && !c.fila.fecha_limite) ? c.fila : null
+  const { error } = await supabase.from('reservas').insert({ id, viaje_id: viajeId, incluida_en: incluidaEn, ...fila, ...(cobro && { estado: 'opcion' as const }) })
+  if (error) console.error('crearReserva', error)
+  if (!error && cobro) {
+    const { error: e } = await supabase.rpc('reservar', { p_reserva: id, p_cobro: cobro })
+    if (e) {
+      console.error('reservar al crear', e)
+      await supabase.from('reservas').delete().eq('id', id)
+      return { ok: false, errores: { general: 'No pudimos guardar la reserva. Probá de nuevo.' }, valores: valoresDe(form) }
+    }
+  }
   if (error) return { ok: false, errores: { general: 'No pudimos guardar la reserva. Probá de nuevo.' }, valores: valoresDe(form) }
   if (incluidas?.length) {
     // shortcut: no es atómico; si falla el segundo insert queda el paquete solo y se muestra el error
@@ -39,27 +55,42 @@ export async function editarReserva(
   const supabase = await crearClienteServidor()
   const [{ data: viaje }, { data: actual }] = await Promise.all([
     supabase.from('viajes').select('moneda').eq('id', viajeId).maybeSingle(),
-    supabase.from('reservas').select('incluida_en, tipo').eq('id', reservaId).eq('viaje_id', viajeId).maybeSingle(),
+    supabase.from('reservas').select('incluida_en, tipo, estado').eq('id', reservaId).eq('viaje_id', viajeId).maybeSingle(),
   ])
   if (!viaje || !actual) return { ok: false, errores: { general: 'No encontramos la reserva.' } }
   const r = leerReserva(actual.tipo, form, { monedaViaje: viaje.moneda, incluida: !!actual.incluida_en })
   if (!r.ok) return { ...r, valores: valoresDe(form) }
   // el tipo viene de la base, no del cliente; el estado y las incluidas no se tocan desde acá
   const { incluidas: _i, estado: _e, tipo: _t, ...fila } = r.fila
-  const { error, count } = await supabase.from('reservas').update(fila, { count: 'exact' }).eq('id', reservaId).eq('viaje_id', viajeId)
+  // reservada, sin gasto y ahora con precio: el precio entra por `reservar`, junto con "cómo se paga"
+  const { count: gastos } = await supabase.from('gastos').select('id', { count: 'exact', head: true }).eq('reserva_id', reservaId)
+  const conCobro = actual.estado === 'reservada' && !actual.incluida_en && !gastos && !!fila.precio_cents
+  const c = conCobro ? leerCobro(form, actual.tipo, hoyISO()) : null
+  if (c && !c.ok) return { ...c, valores: valoresDe(form) }
+  const { precio_cents, moneda, ...resto } = fila
+  const { error, count } = await supabase.from('reservas').update(c ? resto : fila, { count: 'exact' }).eq('id', reservaId).eq('viaje_id', viajeId)
+  if (error) console.error('editarReserva', error)
   if (error || !count) return { ok: false, errores: { general: 'No pudimos guardar los cambios. Probá de nuevo.' }, valores: valoresDe(form) }
+  if (c?.ok) {
+    const { error: e } = await supabase.rpc('reservar', { p_reserva: reservaId, p_cobro: c.fila, p_precio_cents: precio_cents!, p_moneda: moneda! })
+    // 23505: el mismo pago_id ya se guardó en un intento anterior
+    if (e && e.code !== '23505') {
+      console.error('reservar al editar', e)
+      return { ok: false, errores: { general: 'Guardamos los cambios, pero no el precio. Probá de nuevo.' }, valores: valoresDe(form) }
+    }
+  }
   revalidatePath(`/viajes/${viajeId}`, 'layout')
   redirect(`/viajes/${viajeId}/reservas/${reservaId}`)
 }
 
 export type RespuestaEstado = { aviso?: string; error?: string } | null
 
-export async function cambiarEstado(
-  viajeId: string, reservaId: string, estado: EstadoReserva, _prev: RespuestaEstado,
-): Promise<RespuestaEstado> {
-  const supabase = await crearClienteServidor()
-  const { data: r } = await supabase.from('reservas').select('estado, grupo').eq('id', reservaId).eq('viaje_id', viajeId).maybeSingle()
-  if (!r) return { error: 'No encontramos la reserva.' }
+type Cliente = Awaited<ReturnType<typeof crearClienteServidor>>
+
+/** Aviso de las reservas que dejan "reservada" con pagos: su gasto sigue en Pagos. */
+async function avisoDeSalen(
+  supabase: Cliente, viajeId: string, reservaId: string, estado: EstadoReserva, r: { estado: EstadoReserva; grupo: string | null },
+): Promise<{ aviso?: string } | { error: string }> {
   // reservas que van a dejar "reservada": esta, o las reservadas de su grupo si se reserva esta
   const { data: salen, error: e1 } = estado === 'reservada'
     ? r.grupo
@@ -70,17 +101,47 @@ export async function cambiarEstado(
       : { data: [], error: null }
   const falla = { error: 'No pudimos cambiar el estado. Probá de nuevo.' }
   if (e1) return falla
-  let aviso: string | undefined
-  if (salen?.length) {
-    const { data: gs, error: e2 } = await supabase.from('gastos').select('reserva_id, pagos(id)').in('reserva_id', salen.map((s) => s.id))
-    if (e2) return falla
-    const conPagos = new Set((gs ?? []).filter((g) => g.pagos.length).map((g) => g.reserva_id))
-    aviso = salen.filter((s) => conPagos.has(s.id)).map((s) => `${s.titulo} tenía pagos: su gasto sigue en Pagos.`).join(' ') || undefined
-  }
+  if (!salen?.length) return {}
+  const { data: gs, error: e2 } = await supabase.from('gastos').select('reserva_id, pagos(id)').in('reserva_id', salen.map((s) => s.id))
+  if (e2) return falla
+  const conPagos = new Set((gs ?? []).filter((g) => g.pagos.length).map((g) => g.reserva_id))
+  return { aviso: salen.filter((s) => conPagos.has(s.id)).map((s) => `${s.titulo} tenía pagos: su gasto sigue en Pagos.`).join(' ') || undefined }
+}
+
+export async function cambiarEstado(
+  viajeId: string, reservaId: string, estado: EstadoReserva, _prev: RespuestaEstado,
+): Promise<RespuestaEstado> {
+  const supabase = await crearClienteServidor()
+  const { data: r } = await supabase.from('reservas').select('estado, grupo').eq('id', reservaId).eq('viaje_id', viajeId).maybeSingle()
+  if (!r) return { error: 'No encontramos la reserva.' }
+  const salen = await avisoDeSalen(supabase, viajeId, reservaId, estado, r)
+  if ('error' in salen) return salen
+  const aviso = salen.aviso
   const { error, count } = await supabase.from('reservas').update({ estado }, { count: 'exact' }).eq('id', reservaId).eq('viaje_id', viajeId)
   if (error || !count) return { error: 'No pudimos cambiar el estado. Probá de nuevo.' }
   revalidatePath(`/viajes/${viajeId}`, 'layout')
   return aviso ? { aviso } : null
+}
+
+/** "Reservá" una opción con precio: el cobro y el cambio de estado se guardan juntos. */
+export async function reservarConCobro(
+  viajeId: string, reservaId: string, _prev: RespuestaEstado, form: FormData,
+): Promise<RespuestaEstado> {
+  const supabase = await crearClienteServidor()
+  const { data: r } = await supabase.from('reservas').select('estado, grupo, tipo').eq('id', reservaId).eq('viaje_id', viajeId).maybeSingle()
+  if (!r) return { error: 'No encontramos la reserva.' }
+  const c = leerCobro(form, r.tipo, hoyISO())
+  if (!c.ok) return { error: Object.values(c.errores)[0] }
+  const salen = await avisoDeSalen(supabase, viajeId, reservaId, 'reservada', r)
+  if ('error' in salen) return salen
+  const { error } = await supabase.rpc('reservar', { p_reserva: reservaId, p_cobro: c.fila })
+  // 23505: el mismo pago_id ya se guardó en un intento anterior
+  if (error && error.code !== '23505') {
+    console.error('reservarConCobro', error)
+    return { error: 'No pudimos reservar. Probá de nuevo.' }
+  }
+  revalidatePath(`/viajes/${viajeId}`, 'layout')
+  return salen.aviso ? { aviso: salen.aviso } : null
 }
 
 export async function borrarReserva(viajeId: string, reservaId: string): Promise<EstadoReservaForm> {
