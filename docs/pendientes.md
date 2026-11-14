@@ -1,0 +1,123 @@
+# Pendientes chicos de Talón
+
+Lo que las revisiones encontraron y se dejó para después en el Plan 1 (base, reservas y pagos), la pasada de UX y los calendarios. Nada de esto rompe el uso normal. Se juntó el 2026-11-13, desde las notas de cada plan. Algunos pueden haber cambiado en planes siguientes, así que fijate en el código antes de arreglarlos. Los que ya están resueltos no aparecen en esta lista.
+
+## Base de datos y seguridad
+
+- Una reserva incluida puede recibir precio con un update directo, porque el trigger BEFORE no mira `precio_cents` ni `moneda`.
+- Un update de varias filas del mismo grupo a `reservada` en un solo statement deja descartadas con gasto (el trigger AFTER ve un NEW viejo).
+- Una incluida cuyo paquete no aparece (insert en el mismo statement) conserva su precio: sacar el `:= null` de adentro del `if found`.
+- Cambiar el tipo de un paquete deja incluidas colgando de algo que ya no es paquete.
+- Faltan índices en las FK: `reservas.viaje_id`, `reservas.incluida_en`, `pagos.gasto_id` y `pagos.viaje_id`.
+- La FK de pagos a gastos es NO ACTION en vez de RESTRICT. Se comporta igual.
+- `/auth/confirm` castea `type` sin lista permitida (`app/auth/confirm/route.ts:9`). Fijarlo a `'email'`.
+- El nombre de respaldo de un usuario nuevo puede quedar null con un proveedor sin email ni metadata. Hoy no pasa, porque solo hay Google y mail.
+- `coalesce(exists(...), false)` es redundante.
+- La protección de moneda de un gasto con pagos vive en la app, no en la base, y el chequeo no es atómico con el update. Si el select falla, falla cerrado con un mensaje genérico.
+- `borrarViaje` borra de Storage solo los archivos que tienen fila. Lo que quedó suelto bajo `V/` se pierde: habría que listar el prefijo.
+- `ponerPortada` revisa solo `r.error` al borrar la portada vieja, no `data.length`.
+- `/api/ping` usa `crearClienteServidor` (con cookies) cuando alcanzaría un cliente sin estado.
+
+## Validación y errores
+
+- `parseMonto` con los dos separadores no valida los grupos de miles: `'12.34,56'` da 1234.56.
+- `hora()` no chequea el formato.
+- `leerViaje` no valida en el servidor que la fecha sea ISO.
+- `fecha_limite` solo pasa por una regex: `2027-02-31` termina en un error genérico de la base.
+- `leerPago` chequea la fecha solo por forma.
+- `crearGasto` no verifica que `reservaId` sea del viaje: la FK compuesta lo frena con un error genérico.
+- `editarViaje` no revisa cuántas filas cambió: si RLS lo bloquea, parece que guardó.
+- Tramos: origen y destino no se validan, y el título puede quedar `" → "`.
+- Algunos errores de la base se descartan sin `console.error` (`app/viajes/[viajeId]/reservas/acciones.ts`).
+- `Aviso.deshacer()` no tiene `catch`: si falla la red, no se ve ningún mensaje.
+- `CopiarLink` no atrapa el rechazo del portapapeles ni limpia el timer al desmontarse.
+- `Confirmar` conserva el texto del error viejo después de Cancelar y volver a abrir.
+- Fecha a medio escribir en un campo opcional vacío (por ejemplo `05/08/aaaa`): queda a la vista y se manda vacía, sin error. Se decidió dejarlo así, igual que el campo nativo de antes.
+
+## Reservas y pagos (comportamiento)
+
+- El aviso se pierde en la lista cuando la tarjeta se desmonta después de Reservá. Solo pasa si una reservada del mismo grupo tiene pagos. Además, el chequeo previo del aviso no es atómico con el update.
+- "Por decidir" agrupa solo por nombre de grupo: si se mezclan tipos, usa las etiquetas del primero.
+- "La más barata" se marca aunque haya una sola opción con precio, y en un empate marca solo la primera.
+- Una reserva con fin pero sin inicio no muestra fechas en el detalle.
+- `aValores` pone el precio como `String(cents/100)`, sin separador de miles.
+- Una incluida de transporte cargada desde el paquete no tiene medio ni tramos, y para editarla hay que completar las dos cosas.
+- HEIC: en Chrome/Edge de escritorio y en Android `file.type` suele llegar vacío, así que se rechaza. Habría que mirar la extensión (probarlo en un celular de verdad).
+- Pagos: después de deshacer un borrado, el foco apunta al pago que ya no está.
+- Pagos: `recien` solo se limpia al deshacer o borrar, así que las marcas `.fresh`/`.nuevo` quedan.
+- Pagos: hay un Aviso por compra, así que dos dentro de 9 segundos se pisan.
+- Resumen: un alojamiento sin ciudad se nombra por su título en el recorrido.
+- Resumen: si el viaje no tiene ningún alojamiento, Huecos lista todas las noches.
+- Calendario: si se abre justo después de borrar el año, muestra el mes viejo (año 2) hasta el blur.
+
+## Pantallas, estilo y accesibilidad
+
+- Tres links secundarios siguen con la altura del texto, no de 44px: "Incluida en <paquete>" y "Ver el gasto en Pagos" en el detalle, y "El monto vive en Pagos" en el formulario. Además, las áreas centradas de links apilados se pisan unos 10px.
+- El select de Moneda no tiene `aria-invalid`.
+- "Creá un viaje" aparece dos veces cuando ya hay viajes.
+- "Portada (opcional)" es una etiqueta solo visual.
+- En `components/Fecha.tsx:70` el botón de `CampoFecha` se llama solo "Elegí en el calendario". No se verificó que React Aria le sume la etiqueta del campo.
+- `.stub .amt` con `overflow-wrap:anywhere` puede cortar "ARS 1.400.000,00" a la mitad en el talón chico.
+- En el celu, los títulos de las partes de un paquete quedan apretados en el pase.
+- A 390px, Huecos y Agregar quedan debajo del pliegue en el Resumen.
+- El título de "Creá un viaje" depende del template: falta un comentario o un test.
+- `form{min-width:0}` global podría ser más específico.
+- CSS de fechas (`app/talon.css`, sección `/* Fecha */`): el halo de foco repite el de `.field input:focus`, y el bloque de botón de 44px repite el de `.x`.
+- Peso: React Aria suma unos 79 KB gzip en los formularios y en Pagos.
+
+## Código para limpiar
+
+- `components/Filas.tsx:27`: el `reduce` con operador coma es difícil de leer y revienta si el primer campo tiene `par: true`. Además, `par` ya no lo usa nadie.
+- `FormularioReserva.tsx`: las etiquetas por tipo son ternarios duplicados.
+- `Fecha.tsx`: lee un ref durante el render.
+- `Fecha.tsx`: el `onTransitionEnd` salta por cada propiedad y por transiciones de hijos.
+- `Fecha.tsx`: el observer salta también con el primer estilo provisorio de React Aria y hace un scroll de más (después se corrige solo).
+- `Fecha.tsx`: la normalización al salir del campo lee atributos del DOM de React Aria. Se decidió dejarlo así, pero si se actualiza React Aria, los tests lo van a marcar.
+- El tipo `{ inicio; fin }` está repetido en tres archivos.
+- `nuevo/page.tsx` usa `viaje.inicio` directo, y la de edición usa `?? ''`.
+- `Campo` metido dentro de un `div.field`, que queda redundante.
+- `reservas/page.tsx`: hay indentación rota, y "Otras opciones de …" es un ternario en línea que merece un helper.
+- `eslint-disable` sueltos en `app/login/page.tsx`, `components/Barra.tsx` y `components/Talon.tsx`, aunque el proyecto no tiene ESLint.
+- `cargar300` (e2e): el parámetro `doble` y su rama de dblclick están muertos, y el listener de respuesta queda colgado.
+- Línea en blanco suelta en `lib/formulario.ts`.
+
+## Tests que faltan o son flojos
+
+- pgTAP: `throws_ok 42501` sin mensaje, y un test de anon sin descripción.
+- pgTAP: faltan casos de denegación (un integrante que regenera el token, y un no integrante que edita o borra viajes).
+- pgTAP: "equivalente null = todavía no lo sé" es una tautología (`020-reservas.sql`).
+- El esquema `tests` persistente se metería en `supabase db diff`. Las migraciones se escriben a mano: nunca usar `db diff -f`.
+- Unit: el test de fechas es un único `test()` gigante.
+- Unit: falta un test de `agrupar` con incluidas de paquete que tengan gasto.
+- e2e: no hay test de un viaje que empieza o termina justo hoy.
+- e2e: el de descartadas cuenta, pero no dice cuáles.
+- e2e: falta el envío sin JS de Reservá, y el borrado de reserva solo pasó typecheck.
+- e2e: no se cubren estas cosas:
+  - los detalles abiertos al editar;
+  - "Sacá el tramo N";
+  - "Para {titulo}";
+  - el ancho de los formularios de viaje;
+  - el rango de las partes de un paquete;
+  - un rango de tramo guardado;
+  - que un error en el gasto conserve `fecha_limite`;
+  - que el calendario quede entero dentro de la hoja a 390px.
+- e2e: `calendario.spec.ts` revisa `data-invalid` donde debería mirar `aria-invalid`.
+- e2e: el "sin hora de fin" se prueba solo comparando antes y después.
+- e2e: `pagos.spec` depende del orden de `.amt > span`.
+- e2e: `login.spec` tiene `http://localhost:3000` escrito a mano en vez de `baseURL`.
+- e2e: hay una aserción redundante en `invitacion.spec`.
+- e2e: `pagos.spec` falla a veces con varios workers. Con `--workers=1` pasa.
+
+## Documentación
+
+- El spec y el plan de calendarios todavía nombran `mesInicial` para `CampoRango`.
+
+## Antes del deploy (además de la Task 12 del Plan 1)
+
+- Volver `site_url` en `supabase/config.toml` a la URL real. Hoy apunta a la IP de la red local.
+- Cargar en Supabase la Site URL y las Redirect URLs de cada origen.
+- Poner la plantilla del mail en "magic link" y también en "confirm signup".
+- `CRON_SECRET` y `SITE_URL` en Vercel.
+- Configurar un SMTP propio.
+- Correr el e2e contra `build` + `start`, no contra `dev`.
+- Nunca correr `supabase test db` contra el proyecto en la nube.
