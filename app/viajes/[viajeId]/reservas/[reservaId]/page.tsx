@@ -11,15 +11,14 @@ import { armarPagos } from '@/lib/pagos/armar'
 import { formatMonto } from '@/lib/plata'
 import { CAMPOS_TIPO, MEDIOS, TIPOS } from '@/lib/reservas/tipos'
 import type { TipoReserva } from '@/lib/supabase/filas'
-import { crearClienteServidor, usuarioActual } from '@/lib/supabase/server'
+import { crearClienteServidor, reservaDe, usuarioActual, viajeDe } from '@/lib/supabase/server'
 import { tituloViaje } from '@/lib/titulo'
 import { borrarAdjunto, borrarReserva, pasarAOpcion, registrarAdjunto } from '../acciones'
 import { BotonesEstado } from '../BotonesEstado'
 
 export async function generateMetadata({ params }: { params: Promise<{ viajeId: string; reservaId: string }> }) {
   const { viajeId, reservaId } = await params
-  const supabase = await crearClienteServidor()
-  const { data: r } = await supabase.from('reservas').select('titulo').eq('id', reservaId).eq('viaje_id', viajeId).maybeSingle()
+  const { data: r } = await reservaDe(viajeId, reservaId)
   return tituloViaje(viajeId, r?.titulo ?? 'Reserva')
 }
 
@@ -60,7 +59,7 @@ const FRASES: Record<string, (v: string) => string> = {
 export default async function Detalle({ params }: { params: Promise<{ viajeId: string; reservaId: string }> }) {
   const { viajeId, reservaId } = await params
   const supabase = await crearClienteServidor()
-  const { data: r, error } = await supabase.from('reservas').select('*').eq('id', reservaId).eq('viaje_id', viajeId).maybeSingle()
+  const { data: r, error } = await reservaDe(viajeId, reservaId)
   if (error) throw error
   if (!r) notFound()
   const [user, { data: paquete, error: e1 }, { data: incluidas, error: e2 }, { data: gastos, error: e3 }, { data: adjuntos, error: e4 }, { data: integrantes, error: e5 }, { data: viaje, error: e6 }] = await Promise.all([
@@ -74,7 +73,7 @@ export default async function Detalle({ params }: { params: Promise<{ viajeId: s
     supabase.from('gastos').select('*, pagos(*)').eq('reserva_id', r.id),
     supabase.from('adjuntos').select('id, ruta, nombre').eq('reserva_id', r.id).order('creado_en'),
     supabase.from('integrantes').select('*').eq('viaje_id', viajeId),
-    supabase.from('viajes').select('inicio').eq('id', viajeId).maybeSingle(),
+    viajeDe(viajeId),
   ])
   const fallo = e1 ?? e2 ?? e3 ?? e4 ?? e5 ?? e6
   if (fallo) throw fallo
@@ -185,7 +184,7 @@ export default async function Detalle({ params }: { params: Promise<{ viajeId: s
           {direccion && (
             <Bloque titulo="Dónde">
               {r.ciudad && <p className="b">{r.ciudad}</p>}
-              {direccion && <p>{direccion}</p>}
+              <p>{direccion}</p>
             </Bloque>
           )}
 

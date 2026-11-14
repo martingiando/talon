@@ -1,9 +1,8 @@
 import type { Metadata } from 'next'
-import { crearClienteServidor } from '@/lib/supabase/server'
+import { viajeDe } from '@/lib/supabase/server'
 
 /** "{pantalla} · {viaje}"; el layout raíz agrega "· Talón". */
 export async function tituloViaje(viajeId: string, pantalla: string): Promise<Metadata> {
-  const supabase = await crearClienteServidor()
-  const { data } = await supabase.from('viajes').select('nombre').eq('id', viajeId).maybeSingle()
+  const { data } = await viajeDe(viajeId)
   return { title: data ? `${pantalla} · ${data.nombre}` : pantalla }
 }

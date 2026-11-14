@@ -38,6 +38,7 @@ export default async function EditarViaje({ params }: { params: Promise<{ viajeI
       {yo?.rol === 'organizador' && (
         <div style={{ marginTop: 32 }}>
           <Confirmar
+            clase="linkbtn"
             titulo="Borrá el viaje"
             texto={`¿Borramos ${viaje.nombre}? Se borran sus reservas, gastos y pagos. No se puede deshacer.`}
             confirmar="Borrá el viaje"

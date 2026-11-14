@@ -23,7 +23,7 @@ export default async function Editar({ params }: { params: Promise<{ viajeId: st
       <div className="sec" style={{ padding: 0 }}><h1>Editá el gasto</h1></div>
       <FormularioGasto cancelar={`/viajes/${viajeId}/pagos`} monedaFija={g.pagos.length > 0} boton="Guardá los cambios" accion={editarGasto.bind(null, viajeId, gastoId)}
         inicial={{ concepto: g.concepto, categoria: g.categoria, total: formatNumero(g.total_cents), moneda: g.moneda, fecha_limite: g.fecha_limite ?? '' }} />
-      <Confirmar titulo="Borrá el gasto" texto={`¿Borrar "${g.concepto}"?`} confirmar="Borrá el gasto" accion={borrarGasto.bind(null, viajeId, gastoId)} />
+      <Confirmar clase="linkbtn" titulo="Borrá el gasto" texto={`¿Borrar "${g.concepto}"?`} confirmar="Borrá el gasto" accion={borrarGasto.bind(null, viajeId, gastoId)} />
     </div>
   )
 }

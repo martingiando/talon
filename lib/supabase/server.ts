@@ -24,6 +24,12 @@ export const crearClienteServidor = cache(async (): Promise<SupabaseClient<Datab
   )
 })
 
+// Lecturas compartidas entre layout, generateMetadata y página: una sola consulta por request.
+export const viajeDe = cache(async (viajeId: string) =>
+  (await crearClienteServidor()).from('viajes').select('*').eq('id', viajeId).maybeSingle())
+export const reservaDe = cache(async (viajeId: string, reservaId: string) =>
+  (await crearClienteServidor()).from('reservas').select('*').eq('id', reservaId).eq('viaje_id', viajeId).maybeSingle())
+
 export const usuarioActual = cache(async (): Promise<{ id: string; email: string | null } | null> => {
   const supabase = await crearClienteServidor()
   const { data } = await supabase.auth.getClaims()

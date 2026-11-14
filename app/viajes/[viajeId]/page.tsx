@@ -5,9 +5,9 @@ import { Talon } from '@/components/Talon'
 import { TiraVence } from '@/components/TiraVence'
 import { diaORango, diasEntre, fechaNatural, hoyISO, juntas, rango } from '@/lib/fechas'
 import { formatMonto } from '@/lib/plata'
-import { TIPOS } from '@/lib/reservas/tipos'
+import { nombreCorto } from '@/lib/reservas/tipos'
 import { armarResumen, enLista, type Tramo } from '@/lib/resumen'
-import { crearClienteServidor, usuarioActual } from '@/lib/supabase/server'
+import { crearClienteServidor, usuarioActual, viajeDe } from '@/lib/supabase/server'
 import { tituloViaje } from '@/lib/titulo'
 
 // paleta fija de ciudades, en orden de aparición en el recorrido
@@ -22,7 +22,7 @@ export default async function Resumen({ params }: { params: Promise<{ viajeId: s
   const supabase = await crearClienteServidor()
   const [user, { data: viaje, error: e1 }, { data: gastos, error: e2 }, { data: reservas, error: e3 }, { data: integrantes, error: e4 }] = await Promise.all([
     usuarioActual(),
-    supabase.from('viajes').select('*').eq('id', viajeId).maybeSingle(),
+    viajeDe(viajeId),
     supabase.from('gastos').select('*, pagos(*)').eq('viaje_id', viajeId),
     supabase.from('reservas').select('*').eq('viaje_id', viajeId),
     supabase.from('integrantes').select('*').eq('viaje_id', viajeId),
@@ -40,6 +40,7 @@ export default async function Resumen({ params }: { params: Promise<{ viajeId: s
   const noches = (t: Tramo, k: number) =>
     `${t.noches}${k === 0 ? (t.noches === 1 ? ' noche' : ' noches') : ''} ${t.ciudad ? `en ${t.ciudad}` : 'sin alojamiento'}`
 
+  const porPagar = r.totales.some((t) => !t.completo)
   const prox = r.proximoVence
   const enTira = prox && r.vencen.some((c) => c.id === prox.id)
   // noches seguidas van juntas: "15 al 17 de sep"
@@ -52,7 +53,7 @@ export default async function Resumen({ params }: { params: Promise<{ viajeId: s
 
   return (
     <div className="resumen">
-      <h1 className="sr">Resumen</h1>
+      <h1 className="vh">Resumen</h1>
       <section className="pass banded trip-line" aria-label="El viaje">
         <div className="main">
           <div className="top">
@@ -93,14 +94,14 @@ export default async function Resumen({ params }: { params: Promise<{ viajeId: s
                   {t.completo
                     ? <p className="say">Ya pagaron los <span className="hero">{formatMonto(t.totalCents, t.moneda)}</span> cargados.</p>
                     : <p className="say">Les falta pagar <span className="hero">{formatMonto(t.faltaCents, t.moneda)}</span> de {formatMonto(t.totalCents, t.moneda)} cargados.</p>}
-                  {i === 0 && !enTira && (
+                  {i === 0 && porPagar && !enTira && (
                     <p className="next-due mute">
                       {prox
                         ? <>Lo próximo que vence: <b>{prox.concepto}</b>, el {fechaNatural(prox.fechaLimite!, Number(viaje.inicio.slice(0, 4)))}. Faltan {formatMonto(prox.faltaCents, prox.moneda)}.</>
                         : 'Ninguna compra por pagar tiene fecha límite cargada.'}
                     </p>
                   )}
-                  {i === 0 && <Link className="btn solid wide" href={`${base}/pagos`}>Cargá un pago</Link>}
+                  {i === 0 && porPagar && <Link className="btn solid wide" href={`${base}/pagos`}>Cargá un pago</Link>}
                 </div>
                 <Talon variante="pagado" saldo={t} moneda={t.moneda} />
               </section>
@@ -121,7 +122,7 @@ export default async function Resumen({ params }: { params: Promise<{ viajeId: s
                         <span className="title">{g.nombre ?? o.titulo}</span>
                         <span className="sm mute">{g.opciones.length === 1 ? '1 opción' : `${g.opciones.length} opciones`}</span>
                       </span>
-                      <span className="mute sm">{juntas([TIPOS[o.tipo].etiqueta, o.ciudad, o.inicio && diaORango(o.inicio, o.fin ?? o.inicio)].filter((x): x is string => !!x))}</span>
+                      <span className="mute sm">{juntas([nombreCorto(o), o.ciudad, o.inicio && diaORango(o.inicio, o.fin ?? o.inicio)].filter((x): x is string => !!x))}</span>
                     </div>
                     <svg className="go" viewBox="0 0 16 16" aria-hidden="true"><path d="M6 3l5 5-5 5" /></svg>
                   </Link>

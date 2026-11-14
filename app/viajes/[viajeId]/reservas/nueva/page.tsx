@@ -28,16 +28,17 @@ export async function generateMetadata({ params }: { params: Promise<{ viajeId: 
 
 export default async function Nueva({ params, searchParams }: {
   params: Promise<{ viajeId: string }>
-  searchParams: Promise<{ tipo?: string; grupo?: string; incluida_en?: string }>
+  searchParams: Promise<{ tipo?: string; grupo?: string; estado?: string; incluida_en?: string }>
 }) {
   const { viajeId } = await params
-  const { tipo, grupo, incluida_en } = await searchParams
+  const { tipo, grupo, estado, incluida_en } = await searchParams
   const incluidaEn = incluida_en || null
   const elegido = tipo && tipo in TIPOS && !(incluidaEn && tipo === 'paquete') ? (tipo as TipoReserva) : null
 
   if (!elegido) {
     const resto = new URLSearchParams()
     if (grupo) resto.set('grupo', grupo)
+    if (estado === 'opcion') resto.set('estado', 'opcion')
     if (incluidaEn) resto.set('incluida_en', incluidaEn)
     return (
       <div style={{ paddingTop: 16 }}>
@@ -74,11 +75,12 @@ export default async function Nueva({ params, searchParams }: {
   return (
     <div style={{ display: 'grid', gap: 16, paddingTop: 16 }}>
       <Volver href={`/viajes/${viajeId}/reservas`} texto="Reservas" />
-      <div className="sec" style={{ padding: 0 }}><h1>{TIPOS[elegido].etiqueta}</h1></div>
+      <div className="sec" style={{ padding: 0 }}><h1>Agregá una reserva</h1></div>
+      <p className="mute" style={{ marginTop: -8 }}>{TIPOS[elegido].etiqueta}</p>
       <FormularioReserva
         cancelar={`/viajes/${viajeId}/reservas`}
         viajeId={viajeId} tipo={elegido} grupos={grupos} monedaViaje={viaje.moneda} incluida={!!incluidaEn}
-        inicial={grupo ? { grupo, estado: 'opcion' } : { estado: 'reservada' }} boton="Guardá la reserva"
+        inicial={grupo || estado === 'opcion' ? { ...(grupo && { grupo }), estado: 'opcion' } : { estado: 'reservada' }} boton="Guardá la reserva"
         accion={crearReserva.bind(null, viajeId, elegido, incluidaEn)}
       />
     </div>

@@ -192,7 +192,7 @@ dialog.big svg{width:100%;height:auto;display:block;margin:8px 0 12px}
 .note{margin:32px 4px 0;max-width:70ch;color:var(--ink2);font-size:var(--t-s)}
 
 /* Reservas */
-.res .main{gap:6px}
+.res .main{gap:6px;overflow-wrap:anywhere}
 .inc{display:grid;gap:6px;border-top:1px dashed var(--rule);margin-top:6px;padding-top:10px;font-size:15px}
 .inc li{display:grid;grid-template-columns:1fr auto;gap:2px 10px;align-items:baseline}
 .inc a{display:inline-flex;align-items:center;min-height:44px}
@@ -300,7 +300,6 @@ label.btn{position:relative}
 .linkbtn{min-height:44px;padding:0 12px;background:none;border:0;font:500 15px/1 var(--font-body);color:var(--ink2);text-decoration:underline;text-underline-offset:3px;cursor:pointer}
 .linkbtn:hover{color:var(--ink)}
 .fila{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:56px;padding:0 16px;border:1.5px solid var(--ink);border-radius:var(--r);background:var(--pass);text-decoration:none}
-.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 
 /* Formulario largo: grupos con rótulo */
 .form-grupos{display:grid;gap:28px}
@@ -308,7 +307,6 @@ label.btn{position:relative}
 .grupo > legend{font:700 14px/1.1 var(--font-cond);text-transform:uppercase;letter-spacing:.08em;margin-bottom:12px}
 .grupo details{display:grid}
 .grupo details > .grupo{padding-top:8px}
-.titulo-form{margin:8px 0 24px}
 
 /* Resumen */
 .resumen{padding-top:16px}

@@ -296,6 +296,7 @@ La unidad de todo: una cartulina con sombra corta, 6px de radio y un cuerpo con 
 
 ### Talón
 - **Cuándo va:** solo en lo que tiene plata. En cada compra con costo dice "Falta" (rótulo), "USD 1.545,60" (Barlow 700, 16px), la fila de 10 agujeros y "de USD 2.305,76" (13px). En el total cargado de una moneda (Resumen y Pagos) dice "Pagado", el porcentaje, los agujeros y lo pagado.
+- **Ancho:** 140px; en la ficha de una reserva a partir de 768px mide 172px, con el monto en el tamaño medio (19px, 20px desde 1024px).
 - **Cuándo NO va:** en reservas sin costo cargado (llevan "Sin costo cargado · Agregá el costo"), en el pase del viaje, en el pase de Hoy, en los días, en las opciones por decidir, en el voucher ni en lo descartado.
 - **Pago completo:** con `.done`, el talón cambia "Falta…" por "Pago completo" y quedan los 10 agujeros perforados.
 - **Redondeo:** el porcentaje y los décimos se redondean, pero nunca muestran 100% ni 10 agujeros mientras falte algo (99% y 9 como máximo). Lo pagado de más en una compra no descuenta lo que se debe en otra.
@@ -321,7 +322,7 @@ Es una fila de tramos separados por 3px. Cada tramo es una barra de 6px con radi
 
 ### Botones
 - **Shape:** esquinas suaves (6px), al menos 44px de alto, 16px de relleno lateral, borde de tinta de 1,5px y Barlow 600 a 16px.
-- **Sólido:** tinta con texto en cartulina. Va en la acción principal de cada lugar ("Cargá un pago", "Cargá el pago", "Agregá una reserva", "Mostrá el QR en grande"). En hover pasa a negro puro.
+- **Sólido:** tinta con texto en cartulina. Va en la acción principal de cada lugar ("Cargá un pago", "Cargá el pago", "Agregá una reserva", "Mostrá el QR en grande"). En hover pasa a `--ink2` (tinta suave).
 - **Contorno:** cartulina con texto en tinta. En hover se invierte a tinta. Las transiciones duran 150ms y solo cambian el color.
 - **Atajo punteado:** píldora con borde punteado de tinta, de 44px de alto ("Todo lo que falta: USD 920,23"). En hover el borde pasa a sólido.
 - **Enlace en línea:** subrayado de 1,5px con 3px de separación ("Agregá el costo", "Volver a opción").

@@ -5,7 +5,7 @@ import { Talon } from '@/components/Talon'
 import { diaORango, hora, juntas } from '@/lib/fechas'
 import { pagadoDe, saldo } from '@/lib/plata'
 import { agruparReservas, filasComparacion, type ReservaLista } from '@/lib/reservas/agrupar'
-import { TIPOS } from '@/lib/reservas/tipos'
+import { nombreCorto, TIPOS } from '@/lib/reservas/tipos'
 import { crearClienteServidor } from '@/lib/supabase/server'
 import { BotonesEstado } from './BotonesEstado'
 
@@ -24,7 +24,7 @@ export default async function Reservas({ params }: { params: Promise<{ viajeId: 
   const { porDecidir, secciones } = agruparReservas(reservas ?? [], gastos ?? [])
   const base = `/viajes/${viajeId}/reservas`
   const frase = (r: ReservaLista) => juntas([
-    TIPOS[r.tipo].etiqueta,
+    nombreCorto(r),
     r.inicio && diaORango(r.inicio, r.fin ?? r.inicio),
     r.inicio && r.inicio.length > 10 && hora(r.inicio) !== '00:00' && hora(r.inicio),
     r.ciudad,
@@ -34,7 +34,7 @@ export default async function Reservas({ params }: { params: Promise<{ viajeId: 
 
   return (
     <div style={{ paddingTop: 16 }}>
-      <h1 className="sr">Reservas</h1>
+      <h1 className="vh">Reservas</h1>
       <div className="actions"><Link className="btn solid" href={`${base}/nueva`}>Agregá una reserva</Link></div>
       {!reservas?.length && <p className="mute" style={{ paddingTop: 16 }}>Todavía no cargaron reservas.</p>}
 
@@ -43,7 +43,7 @@ export default async function Reservas({ params }: { params: Promise<{ viajeId: 
       )}
       {[...grupos, ...sueltas].map((g, k) => {
         const o = g.opciones
-        const nueva = `${base}/nueva?tipo=${g.tipo}${g.nombre ? `&grupo=${encodeURIComponent(g.nombre)}` : ''}`
+        const nueva = `${base}/nueva?tipo=${g.tipo}&estado=opcion${g.nombre ? `&grupo=${encodeURIComponent(g.nombre)}` : ''}`
         const id = `g-${o[0].id}`
         if (o.length === 1)
           return (

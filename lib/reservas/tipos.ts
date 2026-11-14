@@ -11,6 +11,12 @@ export const TIPOS: Record<TipoReserva, { etiqueta: string; seccion: string; fec
 
 export const MEDIOS = { avion: 'Avión', micro: 'Micro', tren: 'Tren', barco: 'Barco' } as const
 
+/** Cómo se nombra en una línea de lista: un transporte dice su medio ("Avión"), el resto su tipo. */
+export function nombreCorto(r: { tipo: TipoReserva; detalles: unknown }): string {
+  const medio = (r.detalles as { medio?: string } | null)?.medio
+  return r.tipo === 'transporte' && medio && medio in MEDIOS ? MEDIOS[medio as keyof typeof MEDIOS] : TIPOS[r.tipo].etiqueta
+}
+
 /** Campos propios de cada tipo (van en `detalles`) con su etiqueta. */
 export const CAMPOS_TIPO: Record<TipoReserva, Record<string, string>> = {
   transporte: { escalas: 'Escalas', terminal: 'Terminal', pasajeros: 'Pasajeros' },

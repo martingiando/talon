@@ -146,9 +146,12 @@ export function FormularioReserva({ accion, tipo, inicial, grupos, monedaViaje, 
             </label>
           </div>
         </details>
-      {tipo === 'paquete' && (incluidasExistentes ? (
+      </fieldset>
+      {tipo === 'paquete' && (
+      <fieldset className="grupo">
+        <legend>Qué incluye</legend>
+      {incluidasExistentes ? (
         <div style={{ display: 'grid', gap: 8 }}>
-          <b>Incluye</b>
           {incluidasExistentes.map((i) => <Link key={i.id} href={`/viajes/${viajeId}/reservas/${i.id}/editar`}>{i.titulo}</Link>)}
         </div>
       ) : (
@@ -159,8 +162,9 @@ export function FormularioReserva({ accion, tipo, inicial, grupos, monedaViaje, 
             { nombre: 'titulo', etiqueta: 'Nombre' }, { nombre: 'ciudad', etiqueta: 'Ciudad' },
             { nombre: 'inicio', etiqueta: 'Desde', type: 'datetime-local' }, { nombre: 'fin', etiqueta: 'Hasta', type: 'datetime-local', par: true },
           ]} />
-      ))}
+      )}
       </fieldset>
+      )}
       <div className="form-actions">
         <button className="btn solid" disabled={pendiente}>{boton}</button>
         <Link className="btn" href={cancelar}>Cancelar</Link>

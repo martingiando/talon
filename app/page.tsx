@@ -48,7 +48,7 @@ export default async function MisViajes({ searchParams }: { searchParams: Promis
     <>
       <Barra />
       <main className="wrap">
-        <h1 className="sr">Mis viajes</h1>
+        <h1 className="vh">Mis viajes</h1>
         {invitacion === 'invalida' && (
           <p className="free">Ese link de invitación ya no sirve. Pedile uno nuevo a quien organiza el viaje.</p>
         )}

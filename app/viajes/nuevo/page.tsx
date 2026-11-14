@@ -12,7 +12,7 @@ export default function NuevoViaje() {
       <Barra />
       <main className="wrap">
         <Volver href="/" texto="Mis viajes" />
-        <h1 className="title titulo-form">Creá un viaje</h1>
+        <div className="sec"><h1>Creá un viaje</h1></div>
         <FormularioViaje accion={crearViaje} boton="Creá el viaje" cancelar="/" />
       </main>
     </>
