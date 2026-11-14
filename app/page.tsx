@@ -71,7 +71,7 @@ export default async function MisViajes({ searchParams }: { searchParams: Promis
           </>
         )}
         {nombre && (
-          <p className="mute sm solo-red cuenta">Entrás como <strong>{nombre}</strong> · <Link href="/nombre?next=%2F">Cambiá tu nombre</Link></p>
+          <p className="mute sm solo-red cuenta">Entrás como <strong>{nombre}</strong> · <Link className="tap" href="/nombre?next=%2F">Cambiá tu nombre</Link></p>
         )}
         <Salir />
       </main>

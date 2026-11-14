@@ -88,3 +88,48 @@ test('el apodo de un viaje no lo pisa el nombre general', async ({ page }) => {
   await page.goto(`${amigos}/integrantes`)
   await expect(page.getByText('Tincho (vos)')).toBeVisible()
 })
+
+test('un toque justo debajo de "Cambiá tu nombre" no te saca de la cuenta', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 })
+  await entrar(page, mailNuevo())
+  await page.goto('/')
+  const a = (await page.getByRole('link', { name: 'Cambiá tu nombre' }).boundingBox())!
+  const s = (await page.getByRole('button', { name: 'Salí de tu cuenta' }).boundingBox())!
+  const x = Math.max(a.x, s.x) + 2 // donde el link y "Salí" se superponen
+  expect(x).toBeLessThan(Math.min(a.x + a.width, s.x + s.width))
+  await page.mouse.click(x, s.y + 2)
+  await expect(page).toHaveURL(/\/nombre\?next=%2F$/)
+})
+
+test('si otra sesión ya puso el nombre, el que se escribe acá igual llega a los viajes', async ({ page, browser }) => {
+  const email = mailNuevo()
+  await page.goto('/login')
+  await page.getByLabel('Tu mail').fill(email)
+  await page.getByRole('button', { name: 'Mandame el código' }).click()
+  const viejo = await codigoDelMail(email)
+  await page.getByLabel('El código que te llega').fill(viejo)
+  await expect(page).toHaveURL(/\/nombre/) // esta sesión queda con un JWT sin nombre
+  const ctx = await browser.newContext({ baseURL: 'http://localhost:3000' })
+  const otra = await ctx.newPage()
+  await entrarDeNuevo(otra, email, viejo)
+  await otra.getByLabel('Tu nombre').fill('Chiara')
+  await otra.getByRole('button', { name: 'Seguí' }).click()
+  await otra.waitForURL((u) => u.pathname === '/')
+  const viaje = await nuevoViaje(otra)
+  await ctx.close()
+  await page.getByLabel('Tu nombre').fill('Chiara M.')
+  await page.getByRole('button', { name: 'Seguí' }).click()
+  await page.waitForURL((u) => u.pathname === '/')
+  await page.goto(`${new URL(viaje).pathname}/integrantes`)
+  await expect(page.getByText('Chiara M. (vos)')).toBeVisible()
+})
+
+async function entrarDeNuevo(p: import('@playwright/test').Page, email: string, viejo: string) {
+  await p.goto('/login')
+  await p.getByLabel('Tu mail').fill(email)
+  await p.waitForTimeout(1100) // Supabase no manda otro código al mismo mail en el mismo segundo (max_frequency)
+  await p.getByRole('button', { name: 'Mandame el código' }).click()
+  await expect(p.getByText('Te mandamos un código a')).toBeVisible()
+  await p.getByLabel('El código que te llega').fill(await codigoDelMail(email, viejo))
+  await expect(p).toHaveURL(/\/nombre/)
+}
