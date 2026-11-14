@@ -247,7 +247,9 @@ La paleta es casi monocroma (tinta, cartulina y gris de hall), con tres acentos 
 ### Named Rules
 **La regla de las cifras tabulares.** Todo el cuerpo usa `font-variant-numeric: tabular-nums`, así los montos se alinean y los que cuentan en su lugar no saltan.
 
-**La regla de las mayúsculas.** Solo van en MAYÚSCULAS los títulos de sección, las pestañas y el wordmark. Ningún dato, rótulo ni botón.
+**La regla de las mayúsculas.** Solo van en MAYÚSCULAS los títulos de sección, las pestañas, el mes del calendario y el wordmark. Ningún dato, rótulo ni botón.
+
+**La regla del monto entero.** En las listas y las frases de plata, la moneda y el número no se separan: "USD 594,75" lleva un espacio que no se corta (`montoJunto`, `lib/plata.ts`). El renglón se parte antes o después del monto, nunca en el medio.
 
 **La regla de la frase antes que la etiqueta.** Un dato se dice en una frase ("Desde Buenos Aires, en avión · viajan vos y Ana") y no como una pila de rótulos con valor. El rótulo chico existe solo dentro del talón, en la grilla de comparación y en la fecha del día.
 
@@ -297,7 +299,8 @@ La unidad de todo: una cartulina con sombra corta, 6px de radio y un cuerpo con 
 ### Talón
 - **Cuándo va:** solo en lo que tiene plata. En cada compra con costo dice "Falta" (rótulo), "USD 1.545,60" (Barlow 700, 16px), la fila de 10 agujeros y "de USD 2.305,76" (13px). En el total cargado de una moneda (Resumen y Pagos) dice "Pagado", el porcentaje, los agujeros y lo pagado.
 - **Ancho:** 140px; en la ficha de una reserva a partir de 768px mide 172px, con el monto en el tamaño medio (19px, 20px desde 1024px).
-- **Cuándo NO va:** en reservas sin costo cargado (llevan "Sin costo cargado · Agregá el costo"), en el pase del viaje, en el pase de Hoy, en los días, en las opciones por decidir, en el voucher ni en lo descartado.
+- **Total:** el de la compra más sus extras. El talón, los totales y "lo que falta" usan ese total. Un cobro programado no cuenta como pagado hasta su fecha, así que el talón sigue diciendo "Falta".
+- **Cuándo NO va:** en reservas sin costo cargado (llevan "Sin costo cargado · Agregá el costo"), en las que todavía no tienen precio (dicen "Todavía sin precio", en tinta suave), en el pase del viaje, en el pase de Hoy, en los días, en las opciones por decidir, en el voucher, en lo descartado ni en los gastos del viaje, que ya están pagos.
 - **Pago completo:** con `.done`, el talón cambia "Falta…" por "Pago completo" y quedan los 10 agujeros perforados.
 - **Redondeo:** el porcentaje y los décimos se redondean, pero nunca muestran 100% ni 10 agujeros mientras falte algo (99% y 9 como máximo). Lo pagado de más en una compra no descuenta lo que se debe en otra.
 
@@ -313,7 +316,7 @@ Los estados de reserva se dicen con palabras.
 - **Descartada:** etiqueta punteada en `dash` de 22px de alto con la palabra "Descartada" en tinta suave, más el título tachado (1,5px) en tinta suave. Va plegada en un desplegable ("Otros hoteles que miraron para Miami (2)") con "Volver a opción".
 
 ### Tiras
-- **Vence:** una tira de tinta con 6px de radio y 12px×16px de relleno. Lleva "Vence hoy" (o el plazo en palabras) en ámbar (Condensed 600, 14px), después una frase en cartulina ("**Hotel RIU** · faltan USD 920,23") y un chevron. Es un enlace a la compra y solo aparece a 30 días o menos.
+- **Vence:** una tira de tinta con 6px de radio y 12px×16px de relleno. Lleva "Vence hoy" (o el plazo en palabras) en ámbar (Condensed 600, 14px), después una frase en cartulina ("**Hotel RIU** · faltan USD 920,23") y un chevron. Es un enlace a la compra y solo aparece a 30 días o menos. Si lo que falta ya lo cubren cobros programados, no hay tira: no hay nada que hacer.
 - **Días libres / huecos:** borde punteado en `dash`, sin relleno y sin sombra ("**15, 16 y 17 de sep** · Miami" y, a la derecha, "3 días libres"); con 4 o más días seguidos dice el rango ("**4 al 18 de sep**"). Un día libre es información, no alerta, y cada tira es un enlace: lleva al día en Días ("Días libres" y "Noches sin alojamiento" siguen en la sección Huecos, una tira por grupo de días seguidos de la misma ciudad). Si todas las noches tienen alojamiento, se dice con una tilde y una frase ("Todas las noches tienen alojamiento."). Una noche sin alojamiento es un problema: la misma tira punteada pero con borde de tinta, "Noches sin alojamiento: **vie 17 de sep**" y "Agregá un alojamiento" (enlace al alta). En el recorrido, esas noches son un tramo punteado en `dash` con "Sin alojamiento".
 - **Sin conexión** y **sin costo cargado:** usan la misma forma punteada.
 
@@ -328,14 +331,15 @@ Es una fila de tramos separados por 3px. Cada tramo es una barra de 6px con radi
 - **Enlace en línea:** subrayado de 1,5px con 3px de separación ("Agregá el costo", "Volver a opción").
 
 ### Chips
-Son radios nativos ocultos con una píldora de 44px encima: fondo blanco y borde `rule` en reposo, tinta con texto en cartulina cuando están elegidos. El foco se dibuja sobre la píldora. Sirven para elegir de qué compra es un pago y quién pagó (con nombres de verdad, nunca "Tu pareja").
+Son radios nativos ocultos con una píldora de 44px encima: fondo blanco y borde `rule` en reposo, tinta con texto en cartulina cuando están elegidos. El foco se dibuja sobre la píldora. Van en un `fieldset` con su rótulo como `legend` y saltan de renglón cuando no entran. Sirven para elegir uno entre pocos: quién pagó (con nombres de verdad, nunca "Tu pareja"; uno mismo es "Vos"), "Es una opción / Ya está reservada", "Solo ida / Ida y vuelta", "Cómo se paga" y la categoría de un gasto del viaje. Un chip elegido se cambia por otro, pero no se desmarca: si hace falta "ninguno", es una opción más ("Otros").
 
 ### Campos
-Tienen el rótulo arriba (Condensed 13px), una caja blanca de 48px, borde `rule` de 1,5px y 6px de radio, con texto a 16px (que evita el zoom de iOS). Al enfocarlos, el borde pasa a tinta con un halo celeste de 3px. Deshabilitados, toman el fondo del hall. El selector usa una flecha propia y no la del navegador. Los montos usan `inputmode="decimal"` y, al salir del campo, se reescriben en formato es-AR.
+Tienen el rótulo arriba (Condensed 13px), una caja blanca de 48px, borde `rule` de 1,5px y 6px de radio, con texto a 16px (que evita el zoom de iOS). Al enfocarlos, el borde pasa a tinta con un halo celeste de 3px. Deshabilitados, toman el fondo del hall. El selector usa una flecha propia y no la del navegador. Los montos usan `inputmode="decimal"` y, al salir del campo, se reescriben en formato es-AR. Las casillas (`.check`) son un checkbox nativo de 20px en tinta con su frase al lado, en una fila de 44px ("Todavía no tiene precio", "Es un extra: suma al total de la compra").
 
 ### Campo de fecha
-Desde y Hasta son independientes, y el calendario solo los llena juntos. Está armado con React Aria (`components/Fecha.tsx`), siempre en es-AR y con 24 h.
+Desde y Hasta son independientes, y el calendario solo los llena juntos. Está armado con React Aria (`components/Fecha.tsx`), siempre en es-AR y con 24 h. La fecha y la hora van en campos separados: la hora es el campo de hora de abajo. Solo los tramos de la lista de un transporte (ver Formulario de reserva) llevan la hora adentro del rango.
 - **Caja:** la de los campos (blanca, 48px, borde `rule` de 1,5px, 6px de radio y halo celeste al enfocar). Adentro van los segmentos "dd/mm/aaaa" (y "hh:mm" cuando lleva hora) a 16px: vacíos en tinta suave, el que tiene el foco en celeste. A la derecha va el botón "Elegí en el calendario", de 44px, con un calendario `.ico`. Tocar la caja fuera de un segmento abre el calendario; tocar un segmento lo edita.
+- **Segmentos en el iPhone:** se reconocen por `data-type` y su valor se lee del texto, nunca del rol ni de `aria-valuenow`: en iOS React Aria los pasa de `spinbutton` a `textbox` y deja `aria-valuenow` vacío. Así, tocar la hora en el iPhone la edita y no abre el calendario. Lo prueba el proyecto `iphone` del e2e (WebKit con `navigator.platform = 'iPhone'`).
 - **Rango:** Desde y Hasta van en una sola caja, con su rótulo chico adentro. En celular son dos renglones de 48px separados por un filete `rule`; desde 768px, uno solo. Cada uno se escribe y se manda por separado, así que un rango a medio llenar se guarda tal cual. Al elegir en el calendario, cada extremo conserva su hora (00:00 si no tenía) y, si lleva hora, el foco queda en la hora de Desde. Los errores van debajo de la caja, como en los demás campos.
 - **Calendario:** un popover de cartulina con sombra corta, 6px de radio y 12px de relleno, que nunca es más ancho que la pantalla menos 24px. El mes va en Condensed 15px, en mayúscula y con .06em, entre "Mes anterior" y "Mes siguiente" (44px). Los días de la semana van en rótulo chico en tinta suave ("lun mar mié…"). Los días son cuadrados de 44px y nunca círculos, porque el círculo es del agujero:
   - **Hoy:** aro de tinta de 1,5px.
@@ -349,18 +353,58 @@ Desde y Hasta son independientes, y el calendario solo los llena juntos. Está a
 - **A medio escribir:** al salir de un campo con segmentos vacíos, se manda lo que se ve. Si solo falta la hora, va 00:00 (como en el calendario); si falta otra parte, el campo queda sin fecha.
 - **Movimiento:** el popover entra con opacidad y un traslado de 4px en 200ms con `--ease`. Con movimiento reducido aparece de golpe.
 
+### Campo de hora
+Es la caja de la fecha con los segmentos "hh:mm" de 24 h y sin calendario (`components/Hora.tsx`): cursor de texto, vacía muestra "--:--" en tinta suave. Manda `'HH:MM'` o nada. Al salir con un segmento vacío queda sin hora, aunque React Aria recuerde la última completa: lo que se manda es lo que se ve. Las horas son locales y sin zona horaria. En una reserva, 00:00 quiere decir "sin hora", así que una hora guardada en 00:00 se ve vacía al editar.
+
+### Formulario de reserva
+Es una columna de grupos con rótulo de sección ("LO BÁSICO", "CUÁNDO", "PLATA", "DETALLES"), separados 28px, con el botón sólido "Guardá la reserva" y "Cancelar" al pie.
+- **Cuándo, con rango:** el rango es solo de fechas, con los rótulos de cada tipo ("Check-in" y "Checkout", "Retiro" y "Devolución", "Encuentro" y "Hasta", "Empieza" y "Termina", "Válida desde" y "Válida hasta"). Debajo van dos campos de hora, en una columna en celular y lado a lado desde 480px: "Hora de check-in (opcional)" y "Hora de checkout (opcional)", "Hora de retiro (opcional)" y "Hora de devolución (opcional)", "Hora de encuentro (opcional)" y "Hora de fin (opcional)". El paquete y el parque no llevan hora. Si a un extremo del mismo día le falta la hora, se comparan solo las fechas.
+- **Cuándo, en un transporte:** los chips "Tipo de viaje" ("Solo ida" / "Ida y vuelta", arranca en "Solo ida"). Cada sentido es un `fieldset.tramo`: un recuadro punteado en `rule` con 12px de relleno y su leyenda en rótulo chico ("Ida", "Vuelta"). Adentro:
+  - "Sale de" y "Llega a", en una columna en celular y lado a lado desde 480px.
+  - "Hora de salida (opcional)" con "Día de salida", y "Hora de llegada (opcional)" con "Día de llegada (opcional)". Hora y día van lado a lado en cualquier ancho: la columna de la hora mide lo que su rótulo más largo, que no se parte, y las dos filas se alinean por subgrid.
+  - "Número de vuelo o servicio (opcional)".
+
+  El día de llegada se completa con el de salida y se puede cambiar (un vuelo que llega al día siguiente). La vuelta aparece al elegir "Ida y vuelta" y arranca con "Sale de" y "Llega a" de la ida al revés. En un transporte, "Proveedor" se llama "Empresa", y el nombre, si queda vacío, sale de los tramos ("Buenos Aires ⇄ Miami", "Buenos Aires → Miami"). Una conexión guardada o más de dos tramos abren la lista de siempre: un recuadro punteado por tramo, con el rango de salida y llegada con hora, "Borrá el tramo N" y "Agregá otro tramo".
+- **Plata:** "Precio" y "Moneda" lado a lado, y la casilla "Todavía no tiene precio", que los esconde (sirve para cualquier tipo y estado). Con precio, "Ya está reservada" y sin gasto todavía, aparece "Cómo se paga", con chips y, debajo, el campo de la forma elegida:
+  - **Lo pago yo** (arranca elegido): "Fecha límite de pago (opcional)".
+  - **Ya está pago:** "Fecha del pago" (arranca en hoy) y los chips "Pagó". Guarda un pago por el total.
+  - **Se cobra solo:** "Fecha del cobro", que tiene que ser después de hoy. Guarda un cobro programado por el total.
+  - **Se paga en el alojamiento:** solo en un alojamiento. No pide fecha: vence el día del check-in, que se calcula al leer (si cambia el check-in, cambia el vencimiento). En Pagos se ve como "Vence el …", entra en la tira a 30 días o menos y se marca o desmarca al editar el gasto ("Se paga en el alojamiento: vence el día de llegada").
+
+  La reserva y su pago se guardan todo junto o nada. Una reserva que ya tiene gasto muestra el precio de solo lectura y "El monto vive en Pagos".
+- **Hoja de Reservá:** "Reservá" en una opción con precio y sin gasto (en Opciones sueltas, en la tabla de comparación y en la ficha) abre una hoja "Reservá {nombre}" con "Cuesta USD 920,23.", "Cómo se paga" y el botón sólido "Reservá". El foco arranca en el chip elegido. Sin precio, "Reservá" reserva con un toque. Sin JavaScript, el formulario de siempre reserva con "Lo pago yo" y sin fecha límite.
+
 ### Hoja (`dialog`)
-Es un `<dialog>` nativo abierto con `showModal()`. En celular sale desde abajo, ocupa todo el ancho (máximo 520px y 92vh) y tiene 14px de radio arriba. Desde 768px queda centrada con todas las esquinas redondeadas. Va sobre cartulina, con el título a 19/20px y una cruz de cerrar de 44px. Abre el foco en el primer campo útil y, al cerrar, lo devuelve a quien la abrió. La hoja de pago:
+Es un `<dialog>` nativo abierto con `showModal()`. En celular sale desde abajo, ocupa todo el ancho (máximo 520px y 92vh) y tiene 14px de radio arriba. Desde 768px queda centrada con todas las esquinas redondeadas. Va sobre cartulina, con el título a 19/20px y una cruz de cerrar de 44px. Su cuerpo se monta al abrir, así que cada apertura arranca con estado nuevo. Abre el foco en el primer campo útil y, al cerrar, lo devuelve a quien la abrió. Al pie van Cancelar, "Borrá …" si se está editando, y el botón sólido. La hoja de pago:
 - Elige la moneda de la compra.
-- Muestra "Falta USD X de USD Y".
+- Muestra "Falta USD X de USD Y" (al editar, sin contar el pago que se edita).
 - Pide la equivalencia solo si la moneda es distinta, con "Todavía no lo sé".
 - Ofrece "Todo lo que falta".
-- Dice en vivo lo que va a pasar ("Después de este pago faltan USD 1.245,60.", "Con este pago, la compra queda paga.", "Ojo: es USD X más de lo que falta.").
+- Pone la fecha (arranca en hoy) al lado de los chips "Pagó".
+- Pregunta "Qué pagás (opcional)", con el ejemplo "Equipaje, seña, segunda cuota…".
+- Ofrece la casilla "Es un extra: suma al total de la compra" solo en la moneda de la compra. Un extra en otra moneda no existe.
+- Con una fecha posterior a hoy (o al editar un cobro programado), suma la casilla "Se cobra solo en esa fecha".
+- Dice en vivo lo que va a pasar ("Cargás USD 100,00. Suma USD 100,00 al total: la compra pasa a USD 3.300,00. Después de este pago faltan USD 3.200,00.", "Queda programado: cuenta como pagado el dom 22 de ago.", "Con este pago, la compra queda paga.", "Ojo: es USD X más de lo que falta.").
 - Muestra los errores en una caja de tinta con `role="alert"`.
 - En la compu, Cancelar y el botón sólido van a la derecha. En celular ocupan el ancho por partes iguales.
 
 ### Hoja del plan
 Es la hoja de pago con los campos de un plan (`app/viajes/[viajeId]/dias/HojaPlan.tsx`). Se abre al tocar un plan, con el foco en el título, y al cerrar devuelve el foco al plan. Su cuerpo se monta al abrir, así que cada apertura arranca con estado nuevo. Campos, en este orden: "Título", "Hora (opcional)" y "Día" (lado a lado en cualquier ancho, la hora en 112px), "Lugar (opcional)", "Notas (opcional)" y "De qué reserva es (opcional)" (las reservadas, y la que ese plan ya tiene vinculada aunque haya dejado de estarlo, para que guardar no lo desvincule; una incluida dice "(en {paquete})"). La hora es un campo de 24 h con la caja de las fechas (`components/Hora.tsx`) y el día es el campo de fecha de siempre. Al pie: Cancelar, "Borrá el plan" y el botón sólido "Guardá los cambios". Guardar y borrar avisan con la cinta ("Plan guardado: {título}.", "Plan borrado: {título}."); solo borrar tiene Deshacer. Los errores van en su campo y la hoja queda abierta; si la otra persona borró el plan, dice "Ese plan ya no está." y el plan se va de la lista.
+
+### Compra y lista de pagos
+Cada compra de Pagos es un pase con talón, ordenado por fecha de vencimiento. Arriba va el título (enlace al gasto) y "Alojamiento · 4 al 6 de sep". Debajo, el vencimiento: "Vence el mar 7 de sep" o, si falta y la compra no está paga ni cubierta por cobros programados, el enlace en línea "Agregá la fecha límite". Si tiene extras, una línea de 15px los desglosa ("USD 3.200,00 + Equipaje USD 100,00"). Después va la lista (`ul.hist`, con un filete punteado arriba), "Pagado de más: …" si corresponde y el botón "Cargá un pago".
+- **Orden de la lista:** primero los cobros programados todavía futuros, después el último pago hecho. Si hay más, el botón de texto "Ver los N pagos anteriores" ("Ver el pago anterior" si es uno), alineado con la lista y con `aria-expanded`, los despliega ahí mismo, del más nuevo al más viejo, y pasa a decir "Ocultá los pagos anteriores". Sin pagos dice "Todavía no hay pagos.".
+- **Un pago:** una fila tocable de 44px que abre la hoja para editarlo. El monto va en negrita (con el concepto, si tiene: "USD 100,00 · Equipaje (extra)"; un extra sin concepto dice "Extra") y abajo, en tinta suave, "7 jul 2026 · Vos". En otra moneda suma "= USD X" o "sin equivalencia: no resta todavía". Un cobro programado que ya llegó a su fecha suma "Se cobró solo el 22 de ago". En hover se subraya el monto. El pago recién cargado se resalta en celeste al 18%.
+- **Un cobro programado futuro:** la misma fila con un borde punteado de 1,5px en `dash`, porque marca algo que todavía no pasó: "**Se cobra solo el dom 22 de ago: USD 594,75**", con el concepto abajo si tiene. Uno cargado desde "Cómo se paga" no tiene quién pagó y no lo dice.
+- **Próximo cobro automático:** el primero de todos se dice en una frase en tinta suave dentro del pase del total (en Resumen y en Pagos), bajo un filete punteado: "Próximo cobro automático: Airbnb Sunny Isles Beach, USD 594,75 el dom 22 de ago.". En Resumen, las frases que se siguen ahí ("Lo próximo que vence…", el cobro, "No incluye 2 reservas que todavía no tienen precio.") comparten un solo filete.
+- **En la ficha de una reserva:** el mismo historial, con "Vence el …" y un solo enlace al gasto: "Agregá la fecha límite" si falta, si no "Editá el gasto".
+
+### Gastos del viaje
+Los gastos del día (Top Golf, The Cheesecake Factory) viven en Pagos, en la sección "GASTOS DEL VIAJE", debajo de las compras. Ya están pagos y no suman a lo que falta, así que no llevan talón.
+- **Sin gastos:** un hueco punteado en `dash` (`.free`) con "Todavía no anotaron gastos del viaje." y el botón sólido "Anotá un gasto", que nunca se parte en dos renglones.
+- **La lista:** un pase por día, del más nuevo al más viejo (dos columnas desde 768px), con el día como título ("sáb 11 de sep") y la lista de siempre (`ul.hist`). Cada renglón es un botón de 44px que abre la hoja: "**Top Golf** · USD 120,00 · Vos", con el concepto en negrita, que se subraya en hover.
+- **El total:** al pie, uno por moneda, en la frase grande de plata: "Gastaron **USD 210,00** en el viaje". Debajo, en tinta suave, lo que va por categoría: "Comida USD 90,00 · Salidas USD 120,00". Después, 12px abajo, "Anotá un gasto". No entra en "Les falta pagar" ni en el talón del total.
+- **La hoja:** "Anotá un gasto" o "Editá el gasto", con "Qué fue" (ejemplo "Top Golf", con el foco), "Monto" y "Moneda" (arranca en la del viaje), "Día" (arranca en hoy si hoy está dentro del viaje y, si no, vacío; el calendario abre en el mes del viaje), los chips "Pagó" y los chips "Categoría (opcional)": Comida, Salidas, Compras, Transporte y Otros. Al pie: Cancelar, "Borrá el gasto" y "Anotá el gasto" o "Guardá los cambios". Anotar y borrar avisan con la cinta y Deshacer ("Gasto anotado: Top Golf, USD 120,00."). Si quien abrió la hoja ya no está (el hueco del primer gasto, o la fila borrada), el foco pasa a "Anotá un gasto".
 
 ### Aviso con deshacer
 Es una cinta de tinta fija abajo (encima de las pestañas en celular, a 24px del borde desde 768px, con 520px de ancho máximo) y `role="status"`. Dice "Pago cargado en Disney: USD 300,00." y tiene "Deshacer" en celeste subrayado. Se va solo a los 9s, pero no se va mientras el puntero o el foco estén encima, y a los 4s de salir. Cada aviso arranca su cuenta, aunque repita el texto del anterior (dos planes movidos al mismo día). Deshacer revierte el pago y devuelve el foco a quien abrió la hoja. Si el Deshacer falla, hay dos caminos:
@@ -381,6 +425,7 @@ Es un pase con la banda de 6px del color de su ciudad. En celular, la fecha va e
 - **No se guardó:** si el servidor no recibe el renglón, la fila queda con borde punteado de tinta (como la noche sin alojamiento), dice "No se guardó: {renglón}" con su hora, si la tiene ("No se guardó: 10:00 Cena"), y suma dos botones de texto, "Reintentá" y "Borralo". Como la fila cambia sin que nadie la esté mirando, lo mismo se anuncia en una región en vivo oculta (`aria-live="polite"`, una por página). Ninguno de los dos deja el foco en el aire: Reintentá lo pasa a la fila y Borralo, al campo o al botón del día.
 - **Mové …:** cada plan guardado tiene un agarre de 44px a la derecha, con seis puntos y el nombre accesible "Mové {título}". Se ve solo con el foco en la fila o en él, para no ensuciar la lista; con teclado es la manera de arrastrar. Con mouse se arrastra la fila entera y en el celular, con pulsación larga (la fila sigue scrolleando). Los eventos de reserva no se arrastran.
 - **Arrastre:** el plan que se mueve baja a opacidad .5. El lugar donde cae se marca con una línea `--band` de 2px entre filas y, si cae en la lista, con un contorno `--band` de 2px alrededor de la lista del día destino. Un plan con hora no se reordena dentro de su día: la hora manda. Al soltarlo en otro día aparece el aviso "Plan movido al {día}." con Deshacer. Si falla, el plan vuelve a su lugar y el aviso dice "No pudimos mover el plan. Probá de nuevo."; si la otra persona lo borró, dice "Ese plan ya no está." y el foco va al "Agregá un plan" de su día.
+- **Sin hora:** entre eventos con hora manda la hora. Sin hora, el checkout y la devolución del auto van al principio del día; la salida, la llegada y la excursión, después de los que tienen hora; y el retiro del auto y el check-in, al final. "Lo próximo" sale de los mismos días, así que un vuelo sin hora va antes que el check-in de ese día. Un ida y vuelta se ve como dos viajes, aunque sea en el día.
 - **Día sin ciudad:** si esa noche no tiene alojamiento, la banda es de `dash` y el rótulo de ciudad dice "Sin alojamiento".
 - **Fuera de las fechas del viaje:** lo que viene de una reserva o un plan fuera del rango (el vuelo que sale la víspera) va en un grupo aparte, debajo, con el título de sección "Fuera de las fechas del viaje". Cada día lleva el mes junto a la fecha, no tiene banda ni ciudad, ni "Agregá un plan", y no recibe planes arrastrados. Sin ítems, no se muestra.
 - **Foco:** al cerrar la hoja o al deshacer, el foco vuelve al plan, en el día donde quedó. Si el plan se borró (o lo borró la otra persona con la hoja abierta), va al "Agregá un plan" de su día; en "Fuera de las fechas", que no lo tiene, a otra fila del mismo día y, si no queda ninguna, al título del viaje. Si el usuario ya siguió con otra cosa, no se le quita.
@@ -399,19 +444,22 @@ Con `prefers-reduced-motion: reduce`, los valores cambian de golpe, los agujeros
 ### Do:
 - **Do** poné moneda en todo monto ("USD 920,23", "ARS 450.000,00"), en formato es-AR con dos decimales y cifras tabulares.
 - **Do** mostrá un total por moneda. Si hay pesos y dólares, son dos totales.
-- **Do** escribí las acciones en voseo e imperativo: "Cargá un pago", "Agregá una reserva", "Reservá", "Mostrá el QR en grande", "Deshacer".
+- **Do** escribí las acciones en voseo e imperativo: "Cargá un pago", "Agregá una reserva", "Reservá", "Anotá un gasto", "Mostrá el QR en grande", "Deshacer".
+- **Do** decí "Borrá" para quitar algo ("Borrá el pago", "Borrá el tramo 2", "Borralo") y "Eliminá del viaje" para una persona ("¿Eliminamos a Chiara del viaje?").
 - **Do** usá fechas naturales: "sáb 4 de sep", "4 al 18 de septiembre de 2027", "el 7 de septiembre de 2027". En el historial de pagos va la forma corta "7 jul 2026".
 - **Do** preguntá cuando un monto es ambiguo. "450,000" muestra "¿Quisiste decir 450.000? Acá la coma separa los centavos." y no se guarda hasta corregirlo.
 - **Do** dejá marcado lo que cambió (anillo celeste, pago resaltado) y ofrecé "Deshacer" después de cada carga.
 - **Do** dale foco visible a todo lo interactivo: contorno de tinta de 2px con 2px de separación, y halo celeste en los campos.
 - **Do** dale a los estados una palabra o una forma: "Descartada" y el título tachado, agujero perforado o anillo punteado, borde punteado para un hueco.
 - **Do** usá texto oculto (`.vh`) donde la forma no se lee: "(de una reserva)", "Nuevo:", y un `aria-label` en el recorrido, el QR y los botones repetidos.
-- **Do** decí la verdad sobre el total: "Total cargado" y "No incluye las 3 reservas que todavía no tienen costo cargado."
+- **Do** decí la verdad sobre el total: "Total cargado", "No incluye las 3 reservas que todavía no tienen costo cargado." y "No incluye 2 reservas que todavía no tienen precio." Un cobro programado no es un pago hasta su fecha, y un extra suma al total.
 
 ### Don't:
 - **Don't** le pongas talón a algo sin plata, ni le des al talón otro significado (cuenta regresiva, "dormís en", datos del viaje).
 - **Don't** uses círculos llenos o vacíos para estados de reserva ni para nada que no sea un décimo pagado.
-- **Don't** uses el ámbar fuera de la tira de vencimiento, ni la tira para vencimientos a más de 30 días.
+- **Don't** uses el ámbar fuera de la tira de vencimiento, ni la tira para vencimientos a más de 30 días o ya cubiertos por cobros programados.
+- **Don't** escribas "Sacá" ni "Sacalo".
+- **Don't** mezcles los gastos del viaje con lo que falta pagar de las compras.
 - **Don't** sumes ni conviertas monedas distintas, y no consultes cotizaciones.
 - **Don't** muestres 100% o el talón completo mientras falte un centavo.
 - **Don't** pongas mayúsculas sostenidas en datos, rótulos o botones. Quedan solo para títulos de sección, pestañas, el mes del calendario y wordmark.

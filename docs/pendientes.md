@@ -1,6 +1,6 @@
 # Pendientes chicos de Talón
 
-Lo que las revisiones encontraron y se dejó para después en el Plan 1 (base, reservas y pagos), la pasada de UX, los calendarios y el Plan 2 (Días). Nada de esto rompe el uso normal. Se juntó el 2026-11-13 (lo de Días, el 2026-11-14), desde las notas de cada plan. Algunos pueden haber cambiado en planes siguientes, así que fijate en el código antes de arreglarlos. Los que ya están resueltos no aparecen en esta lista.
+Lo que las revisiones encontraron y se dejó para después en el Plan 1 (base, reservas y pagos), la pasada de UX, los calendarios, el Plan 2 (Días) y las correcciones. Nada de esto rompe el uso normal. Se juntó el 2026-11-13 (lo de Días y lo de las correcciones, el 2026-11-14), desde las notas de cada plan. Algunos pueden haber cambiado en planes siguientes, así que fijate en el código antes de arreglarlos. Los que ya están resueltos no aparecen en esta lista.
 
 ## Base de datos y seguridad
 
@@ -129,6 +129,51 @@ Lo que las revisiones encontraron y se dejó para después en el Plan 1 (base, r
 - En la compu, los días de "Fuera de las fechas del viaje" no se alinean por día de la semana.
 - Dos avisos seguidos con el mismo texto y sin Deshacer (dos "No pudimos mover el plan." dentro de 9 segundos) comparten la cuenta: el segundo se va cuando se iba el primero.
 - La región en vivo de la carga rápida no vuelve a anunciar el mismo texto si falla dos veces seguidas el mismo renglón.
+
+## Correcciones (2026-11-14)
+
+Pantallas (quedaron así en la revisión visual):
+
+- Un cobro programado futuro lleva el concepto en un segundo renglón; un pago común lo lleva al lado del monto ("USD 100,00 · Equipaje"). Se dejó la frase del spec ("Se cobra solo el dom 22 de ago: USD 594,75").
+- Después de "Reservá" en la lista, la tarjeta se desmonta y el foco cae en `<body>`.
+- "Se paga en el alojamiento" se ve en Pagos y en la ficha como "Vence el sáb 4 de sep". El spec decía "Se paga en el alojamiento, al llegar el sáb 4 de sep".
+- Ficha de un transporte: un tramo que llega el mismo día y sin hora dice "Sale el sáb 18 de sep y llega el sáb 18 de sep" (el día de llegada se completa solo).
+- En la compu, el formulario de reserva ocupa todo el ancho: cada hora de un rango mide unos 560px para cinco caracteres.
+- "Próximo cobro automático" va siempre en el pase del primer total, aunque el cobro sea en otra moneda.
+
+Datos y validación:
+
+- Los tramos nuevos se guardan como `YYYY-MM-DDTHH:MM` y los viejos con `:00`: conviven los dos formatos.
+- Días y la lista (`armar`, `agrupar`) miran solo la marca `ida_y_vuelta`: un ida y vuelta viejo sin marca se ve como conexión hasta que se guarda de nuevo.
+- Una hora de llegada sin día de llegada se pierde. Es raro, porque el día se completa solo.
+- `reservar` con "Lo pago yo" y sin fecha límite pisa `gastos.fecha_limite` con null (un `coalesce` lo evitaría). Hoy no pasa: la hoja y la edición solo lo ofrecen sin gasto.
+- `crearReserva`: si falla `reservar`, el borrado de la reserva que queda suelta no se revisa ni se loguea, y no es atómico si el proceso muere entre el insert y la RPC.
+- `crearReserva`: un `23505` en `pago_id` (respuesta perdida y reintento) se muestra como error aunque se guardó.
+- `g.pagos.length` cuenta un cobro programado futuro como "tiene pagos" (bloqueo de moneda y mensaje al borrar) en `reservas/acciones.ts:107` y `pagos/acciones.ts:48`. Sin decidir.
+- `totalDe` (`lib/plata.ts`) suma los extras sin mirar la moneda. Lo frena el trigger de la base, y la hoja ya no ofrece un extra en otra moneda.
+- `FormularioReserva`: al marcar y desmarcar "Todavía no tiene precio", el campo vuelve con su valor inicial, pero "Cómo se paga" se decide con el último precio tecleado.
+- `CamposCobro`: `nuevoId()` en `useState` corre también en el servidor, así que el id del HTML no es el del cliente (posible aviso de hidratación). Se manda el del HTML, que no cambia entre reintentos.
+- La categoría de un gasto del viaje se valida con `in` (`lib/gastosViaje.ts:33`): `'toString'` pasa y lo frena la base. Usar `Object.hasOwn`.
+- `restaurarGastoViaje` no conserva `creado_en`: al deshacer un borrado, el gasto puede cambiar de lugar en su día.
+- Editar un gasto del viaje que la otra persona ya borró dice "No pudimos guardar los cambios. Probá de nuevo." en vez de "No encontramos el gasto.".
+
+Código para limpiar:
+
+- `reservas/acciones.ts` (`crearReserva`): el manejo de errores tiene un flujo enredado.
+- `BotonesEstado` tiene dos canales de aviso: el `role=status` del form y la cinta.
+- El armado de integrantes (`{ id, nombre, soyYo }`) está copiado en Pagos, Reservas y la ficha.
+- `avisoDudoso`, el chequeo del UUID y la validación del monto están copiados entre los gastos y los gastos del viaje.
+- `HojaPago`: "Se cobró solo el …" le saca el día de la semana a `diaCorto` con una regex.
+- `armarGastosViaje`: el total por moneda usa `sumar(…).get('')`, difícil de leer.
+
+Tests:
+
+- Unit: falta `leerReserva` con `leerTramosForm` juntos, `agrupar` con "Todavía sin precio" y `aValores` con `sin_precio`.
+- pgTAP: faltan casos de `reservar` (la fecha límite de "Lo pago yo", `sin_gasto`, `forma_invalida`, el trigger de un extra en la misma moneda al actualizar, que guarde `pagado_por`), y la reserva no se verifica directamente como `reservada`.
+- pgTAP 080: el chequeo de edición no mira el valor, y no prueba que un no integrante edite o borre 0 filas.
+- e2e: falta el formulario de lista (una conexión o más de dos tramos) y que "Fecha del pago" arranque en hoy.
+- e2e: el cobro programado se prueba moviendo la fecha a `2026-11-01`, no con `page.clock` (el "hoy" lo decide el servidor).
+- e2e: el título de `invitacion.spec.ts` todavía dice "sacar a alguien".
 
 ## Antes del deploy (además de la Task 12 del Plan 1)
 
