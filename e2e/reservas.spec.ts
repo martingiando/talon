@@ -1,4 +1,4 @@
-import { expect, test } from '@playwright/test'
+import { expect, type Locator, test } from '@playwright/test'
 import { entrar, mailNuevo, nuevoViaje, ponerFecha } from './ayudantes'
 
 test('alta y edición de reservas', async ({ page }) => {
@@ -150,7 +150,6 @@ test('en el celular el formulario no scrollea de costado y una reserva nueva arr
 
   for (const tipo of ['alojamiento', 'transporte']) {
     await page.goto(`${base}/nueva?tipo=${tipo}`)
-    if (tipo === 'transporte') await page.getByRole('button', { name: 'Agregá otro tramo' }).click()
     await expect(page.getByLabel('Ya está reservada')).toBeChecked()
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(390)
   }
@@ -178,10 +177,9 @@ test('la lista dice el medio y "Agregá otra opción" de una opción suelta arra
 
   await page.goto(`${base}/nueva?tipo=transporte`)
   await page.getByLabel('Medio').selectOption('avion')
-  await page.getByRole('button', { name: 'Agregá otro tramo' }).click()
-  await page.getByLabel('Origen').fill('Buenos Aires')
-  await page.getByLabel('Destino').fill('Orlando')
-  await ponerFecha(page, 'Sale', '2027-09-04T08:10', { exact: true })
+  await page.getByLabel('Sale de', { exact: true }).fill('Buenos Aires')
+  await page.getByLabel('Llega a', { exact: true }).fill('Orlando')
+  await ponerFecha(page, 'Día de salida', '2027-09-04')
   await page.getByRole('button', { name: 'Guardá la reserva' }).click()
   await expect(page.getByRole('heading', { name: /Buenos Aires/ })).toBeVisible()
   await page.goto(base)
@@ -196,4 +194,42 @@ test('la lista dice el medio y "Agregá otra opción" de una opción suelta arra
   await page.goto(base)
   await page.getByRole('link', { name: 'Agregá otra opción' }).click()
   await expect(page.getByLabel('Es una opción')).toBeChecked()
+})
+
+test('vuelo de ida y vuelta', async ({ page }) => {
+  await entrar(page, mailNuevo())
+  await nuevoViaje(page)
+  const viaje = page.url()
+  await page.goto(`${viaje}/reservas/nueva?tipo=transporte`)
+  await page.getByLabel('Medio').selectOption('avion')
+  await page.getByLabel('Empresa').fill('Aerolineas Argentinas')
+  await page.getByLabel('Código de reserva').fill('PRUEBA1')
+  const ida = page.getByRole('group', { name: 'Ida', exact: true })
+  const escribir = async (en: Locator, etiqueta: string, texto: string) => { // el mismo rótulo está en la ida y en la vuelta
+    await en.getByRole('group', { name: etiqueta }).locator('[data-type]:not([data-type=literal])').first().click()
+    await page.keyboard.type(texto)
+  }
+  await ida.getByLabel('Sale de', { exact: true }).fill('Buenos Aires')
+  await ida.getByLabel('Llega a', { exact: true }).fill('Miami')
+  await escribir(ida, 'Día de salida', '04092027')
+  await escribir(ida, 'Hora de salida (opcional)', '0810')
+  await escribir(ida, 'Hora de llegada (opcional)', '1540')
+  await ida.getByLabel('Número de vuelo o servicio (opcional)').fill('AR1304')
+  await page.getByLabel('Ida y vuelta').check()
+  const vuelta = page.getByRole('group', { name: 'Vuelta', exact: true })
+  await expect(vuelta.getByLabel('Sale de')).toHaveValue('Miami') // la vuelta arranca con la ida al revés
+  await expect(vuelta.getByLabel('Llega a')).toHaveValue('Buenos Aires')
+  await escribir(vuelta, 'Día de salida', '18092027')
+  await escribir(vuelta, 'Hora de salida (opcional)', '1700')
+  await vuelta.getByLabel('Número de vuelo o servicio (opcional)').fill('AR1303')
+  await page.getByRole('button', { name: 'Guardá la reserva' }).click()
+  await expect(page.getByRole('heading', { name: 'Buenos Aires ⇄ Miami' })).toBeVisible()
+
+  await page.getByRole('link', { name: 'Editá la reserva' }).click()
+  await expect(page.getByLabel('Ida y vuelta')).toBeChecked()
+  await expect(page.getByRole('group', { name: 'Vuelta', exact: true }).getByLabel('Número de vuelo o servicio (opcional)')).toHaveValue('AR1303')
+
+  await page.goto(`${viaje}/dias`)
+  await expect(page.getByText('Salida a Miami')).toBeVisible()
+  await expect(page.getByText('Salida a Buenos Aires')).toBeVisible()
 })

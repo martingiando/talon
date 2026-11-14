@@ -8,6 +8,7 @@ import { Filas } from '@/components/Filas'
 import { CampoHora } from '@/components/Hora'
 import { filasN } from '@/lib/formulario'
 import { formatNumero, MONEDAS, parseMonto } from '@/lib/plata'
+import { CamposTransporte } from './CamposTransporte'
 import { CAMPOS_TIPO, ETIQUETAS_FECHAS, HORAS, MEDIOS, TIPOS } from '@/lib/reservas/tipos'
 import type { TipoReserva } from '@/lib/supabase/filas'
 import type { EstadoReservaForm } from './acciones'
@@ -45,6 +46,7 @@ export function FormularioReserva({ accion, tipo, inicial, grupos, monedaViaje, 
   const e = estado?.errores ?? {}
   const vals = { ...inicial, ...estado?.valores }
   const v = (k: string) => vals[k] ?? ''
+  const lista = vals.sentido === 'lista' // una conexión o más de dos tramos: se edita como lista, para no perder ninguno
   const abierto = [...Object.keys(CAMPOS_TIPO[tipo]), 'incluye', 'link', 'notas'].some((k) => v(k))
   const c = (k: string, etiqueta: string, extra: { type?: string } = {}) =>
     <Campo key={k} etiqueta={etiqueta} name={k} defaultValue={v(k)} error={e[k]} {...extra} />
@@ -82,7 +84,7 @@ export function FormularioReserva({ accion, tipo, inicial, grupos, monedaViaje, 
           </div>
         )}
         {c('ciudad', 'Ciudad')}
-        {c('proveedor', 'Proveedor')}
+        {c('proveedor', tipo === 'transporte' ? 'Empresa' : 'Proveedor')}
         {c('codigo', 'Código de reserva')}
       </fieldset>
       <fieldset className="grupo">
@@ -99,7 +101,8 @@ export function FormularioReserva({ accion, tipo, inicial, grupos, monedaViaje, 
             )}
           </>
         )}
-        {tipo === 'transporte' && (
+        {tipo === 'transporte' && !lista && <CamposTransporte key={`c${version}`} valores={vals} errores={e} viaje={viaje} />}
+        {tipo === 'transporte' && lista && (
           <>
             <Filas key={`t${version}`} prefijo="tramos" agregar="Agregá otro tramo" quitar="el tramo" errores={e} viaje={viaje}
               inicial={filasDe(vals, 'tramos')}

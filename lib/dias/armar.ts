@@ -2,14 +2,13 @@ import { ciudadDelDia, nochesDelViaje } from '@/lib/ciudades'
 import { diasEntre, sumarDias } from '@/lib/fechas'
 import { enLista } from '@/lib/resumen'
 import type { PlanRow, ReservaRow } from '@/lib/supabase/filas'
+import { esEscala, type Tramo } from '@/lib/reservas/transporte'
 
 export type Momento = 'checkout' | 'devolucion' | 'salida' | 'llegada' | 'retiro' | 'excursion' | 'checkin'
 export type Evento = { clave: string; momento: Momento; reservaId: string; dia: string; hora: string | null; texto: string; detalle: string | null }
 export type PlanVista = { id: string; dia: string; hora: string | null; titulo: string; lugar: string | null; notas: string | null; orden: number; reservaId: string | null; vinculo: string | null }
 export type Item = { tipo: 'evento'; evento: Evento; clave: number } | { tipo: 'plan'; plan: PlanVista; clave: number }
 export type Dia = { fecha: string; ciudad: string | null; dentro: boolean; items: Item[] }
-
-type Tramo = { origen?: string; destino?: string; salida?: string | null; llegada?: string | null }
 
 /** "Miami (MIA)" -> "Miami" */
 const lugar = (x: string | undefined) => (x ?? '').replace(/\s*\([^()]*\)\s*$/, '')
@@ -35,12 +34,11 @@ export function eventosDe(reservas: ReservaRow[]): Evento[] {
         nuevo(r.fin, 'llegada', r.titulo ? `Llegada: ${r.titulo}` : 'Llegada')
         continue
       }
-      // un tramo se une al anterior si sale el mismo día que llegó el otro
+      // un tramo se une al anterior si es su escala; la vuelta de un ida y vuelta nunca
       const viajes: Tramo[][] = []
       for (const t of tramos) {
         const u = viajes.at(-1)
-        const llegada = u?.at(-1)?.llegada
-        if (u && llegada && t.salida && llegada.slice(0, 10) === t.salida.slice(0, 10)) u.push(t)
+        if (u && !d.ida_y_vuelta && esEscala(u.at(-1)!, t)) u.push(t)
         else viajes.push([t])
       }
       viajes.forEach((v, i) => {

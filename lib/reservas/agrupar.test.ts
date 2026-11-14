@@ -77,6 +77,11 @@ describe('filasComparacion', () => {
     expect(r('excursion')).toEqual(['Precio total', 'Encuentro', 'Duración', 'Incluye'])
     expect(r('paquete')).toEqual(['Precio total', 'Fechas', 'Incluye'])
   })
+  it('en un ida y vuelta, Llegada es la de la ida', () => {
+    const t = (origen: string, destino: string, salida: string, llegada: string) => ({ origen, destino, salida, llegada })
+    const f = filasComparacion('transporte', [res({ tipo: 'transporte', detalles: { ida_y_vuelta: true, tramos: [t('BA', 'Miami', '2027-09-04T08:10:00', '2027-09-04T15:40:00'), t('Miami', 'BA', '2027-09-18T17:00:00', '2027-09-19T05:00:00')] } })])
+    expect(f.find((x) => x.rotulo === 'Llegada')!.valores[0]).toContain('Miami')
+  })
   it('oculta las filas donde todas las opciones dan —', () => {
     expect(filasComparacion('alquiler_auto', [res({}), res({})]).map((f) => f.rotulo)).toEqual(['Precio total'])
     const f = filasComparacion('alquiler_auto', [res({}), res({ detalles: { seguro: 'Total' } })])

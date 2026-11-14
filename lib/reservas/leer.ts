@@ -3,6 +3,7 @@ import { esDudoso, MONEDAS, parseMonto } from '@/lib/plata'
 import type { ReservaInsert, TipoReserva } from '@/lib/supabase/filas'
 import { fueraDeOrden, juntar } from './fechahora'
 import { CAMPOS_TIPO, MEDIOS, TIPOS } from './tipos'
+import { leerTramosForm, nombreTransporte } from './transporte'
 
 export type FilaReserva = Omit<ReservaInsert, 'viaje_id'>
 
@@ -41,9 +42,18 @@ export function leerReserva(
     // en línea (fila de un paquete) solo valida sus campos; medio y tramos se completan al editar la incluida
     if (medio in MEDIOS) detalles.medio = medio
     else if (!opciones.enLinea) errores.medio = 'Elegí el medio.'
-    const tramos = filas(form, 'tramos')
-    if (!tramos.length) { if (!opciones.enLinea) errores.tramos = 'Agregá al menos un tramo.' }
+    if (form.has('sentido')) {
+      const r = leerTramosForm(form)
+      Object.assign(errores, r.errores)
+      detalles.tramos = r.tramos
+      if (r.idaYVuelta) detalles.ida_y_vuelta = true
+      if (!titulo) titulo = nombreTransporte(r.tramos, r.idaYVuelta)
+      inicio = dt(r.tramos[0].salida ?? '', false)
+      const u = r.tramos.at(-1)!
+      fin = dt(u.llegada || (r.idaYVuelta ? u.salida ?? '' : ''), false)
+    } else if (!filas(form, 'tramos').length) { if (!opciones.enLinea) errores.tramos = 'Agregá al menos un tramo.' }
     else {
+      const tramos = filas(form, 'tramos')
       detalles.tramos = tramos.map((x) => ({ ...x, salida: dt(x.salida ?? '', false) ?? '', llegada: dt(x.llegada ?? '', false) ?? '' }))
       const a = tramos[0], z = tramos[tramos.length - 1]
       if (!titulo) titulo = `${a.origen ?? ''} → ${z.destino ?? ''}`

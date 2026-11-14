@@ -59,7 +59,6 @@ test('el rango del viaje se elige en el calendario y las fechas sobreviven a los
 })
 
 // React Aria separa fecha y hora con una coma y marcas bidi invisibles
-const conHora = (fecha: string, hora: string) => new RegExp(`^${fecha}\\D+${hora}\\D*$`)
 
 async function viajeNuevo(page: Page) {
   await entrar(page, mailNuevo())
@@ -181,21 +180,19 @@ test('el calendario de rango de una reserva abre en el mes del viaje y elige las
   await expect(hasta).toHaveText(/^18\/09\/2027$/)
 })
 
-test('un tramo se arma con su calendario de rango', async ({ page }) => {
+test('una parte de un paquete se arma con su calendario de rango', async ({ page }) => {
   const base = await viajeNuevo(page)
-  await page.goto(`${base}/nueva?tipo=transporte`)
-  await page.getByRole('button', { name: 'Agregá otro tramo' }).click()
-  await page.getByRole('button', { name: 'Agregá otro tramo' }).click()
-  // cada fila se llama por su número: los botones de calendario de cada tramo no se confunden
-  await expect(page.getByRole('group', { name: 'Tramo 2' }).getByRole('button', { name: 'Elegí en el calendario Sale y Llega' })).toBeVisible()
-  await page.getByRole('button', { name: 'Sacá el tramo 2' }).click()
-  const tramo = page.getByRole('group', { name: 'Tramo 1' })
-  await tramo.getByLabel('Origen').fill('Buenos Aires')
-  await tramo.getByLabel('Destino').fill('Orlando')
-  await tramo.getByRole('button', { name: 'Elegí en el calendario Sale y Llega' }).click()
+  await page.goto(`${base}/nueva?tipo=paquete`)
+  await page.getByRole('button', { name: 'Agregá algo incluido' }).click()
+  await page.getByRole('button', { name: 'Agregá algo incluido' }).click()
+  // cada fila se llama por su número: los botones de calendario de cada parte no se confunden
+  await expect(page.getByRole('group', { name: 'Parte 2' }).getByRole('button', { name: 'Elegí en el calendario Desde y Hasta' })).toBeVisible()
+  await page.getByRole('button', { name: 'Sacá la parte 2' }).click()
+  const parte = page.getByRole('group', { name: 'Parte 1' })
+  await parte.getByRole('button', { name: 'Elegí en el calendario Desde y Hasta' }).click()
   await expect(page.getByRole('dialog').getByRole('heading')).toHaveText('septiembre de 2027')
   await page.getByRole('button', { name: / 4 de septiembre de 2027/ }).click()
   await page.getByRole('button', { name: / 5 de septiembre de 2027/ }).click()
-  await expect(tramo.getByRole('group', { name: 'Sale' })).toHaveText(conHora('04/09/2027', '00:00'))
-  await expect(tramo.getByRole('group', { name: 'Llega' })).toHaveText(conHora('05/09/2027', '00:00'))
+  await expect(parte.getByRole('group', { name: 'Desde' })).toHaveText('04/09/2027')
+  await expect(parte.getByRole('group', { name: 'Hasta' })).toHaveText('05/09/2027')
 })

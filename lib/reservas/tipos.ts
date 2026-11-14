@@ -1,5 +1,6 @@
 import type { TipoReserva } from '@/lib/supabase/filas'
 import { separar } from './fechahora'
+import { sentidoDe, valoresTramos, type Tramo } from './transporte'
 
 export const TIPOS: Record<TipoReserva, { etiqueta: string; seccion: string; fechas: 'fecha' | 'fechahora' }> = {
   transporte: { etiqueta: 'Transporte', seccion: 'Transporte', fechas: 'fechahora' },
@@ -60,8 +61,12 @@ export function aValores(r: Guardada, tipo: TipoReserva): Record<string, string>
   }
   for (const k of ['titulo', 'estado', 'grupo', 'ciudad', 'proveedor', 'codigo', 'moneda', 'link', 'notas']) v[k] = String(r[k] ?? '')
   for (const [k, x] of Object.entries(d)) if (typeof x === 'string') v[k] = x
-  if (Array.isArray(d.tramos))
-    (d.tramos as Record<string, string>[]).forEach((t, i) => {
+  const tramos = Array.isArray(d.tramos) ? (d.tramos as Tramo[]) : []
+  const sentido = tipo === 'transporte' ? sentidoDe(tramos, d.ida_y_vuelta === true) : null
+  if (sentido === 'lista') v.sentido = 'lista' // el formulario deja la lista de tramos
+  if (sentido === 'ida' || sentido === 'ida_y_vuelta') Object.assign(v, valoresTramos(tramos, sentido === 'ida_y_vuelta'))
+  else
+    (d.tramos as Record<string, string>[] | undefined)?.forEach((t, i) => {
       for (const [k, x] of Object.entries(t)) v[`tramos.${i}.${k}`] = k === 'salida' || k === 'llegada' ? x.slice(0, 16) : x
     })
   return v

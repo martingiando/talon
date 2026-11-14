@@ -217,6 +217,12 @@ dialog.sheet[open]{animation:up .32s var(--ease)}
 .pair.dos{grid-template-columns:minmax(0,1fr)}
 @media (min-width:480px){ .pair.dos{grid-template-columns:repeat(2,minmax(0,1fr))} }
 .pair.who{grid-template-columns:minmax(0,1fr) auto}
+/* Ida o vuelta de un transporte: un recuadro punteado, como los tramos de la lista */
+.tramo{display:grid;grid-template-columns:minmax(0,1fr);gap:12px;border:1.5px dashed var(--rule);border-radius:var(--r);padding:12px}
+.tramo > legend{font:600 var(--t-s)/1.2 var(--font-cond);letter-spacing:.03em;color:var(--ink2);padding:0 4px}
+/* en celular el recuadro no deja lugar para hora y día lado a lado */
+.tramo .pair.hd{grid-template-columns:minmax(0,1fr)}
+@media (min-width:480px){ .tramo .pair.hd{grid-template-columns:112px minmax(0,1fr)} }
 .todo{justify-self:start;min-height:44px;padding:0 14px;border:1.5px dashed var(--ink);border-radius:999px;background:none;font-weight:600;cursor:pointer}
 .todo:hover{border-style:solid}
 .equiv{display:grid;gap:8px}

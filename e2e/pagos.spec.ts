@@ -38,9 +38,9 @@ test('compras, totales y costo agregado a una reserva', async ({ page }) => {
   await page.getByLabel('Medio').selectOption({ index: 1 })
   await page.getByLabel('Nombre (opcional: sale de los tramos)').fill('Vuelo ida')
   await page.getByLabel('Ya está reservada').check()
-  await page.getByRole('button', { name: 'Agregá otro tramo' }).click()
-  await page.getByLabel('Origen').fill('Buenos Aires')
-  await page.getByLabel('Destino').fill('Miami')
+  await page.getByLabel('Sale de', { exact: true }).fill('Buenos Aires')
+  await page.getByLabel('Llega a', { exact: true }).fill('Miami')
+  await ponerFecha(page, 'Día de salida', '2027-09-04')
   await page.getByRole('button', { name: 'Guardá la reserva' }).click()
   await expect(page.getByRole('heading', { name: 'Vuelo ida' })).toBeVisible()
   await expect(page.locator('.stub')).toHaveCount(0) // reservada sin gasto: sin talón

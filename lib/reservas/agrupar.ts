@@ -64,7 +64,7 @@ function valor(rotulo: string, r: ReservaRow): string {
   const s = (k: string) => (d[k] ? String(d[k]) : VACIO)
   switch (rotulo) {
     case 'Salida': return conHora(tramos[0]?.origen, tramos[0]?.salida ?? null)
-    case 'Llegada': return conHora(tramos.at(-1)?.destino, tramos.at(-1)?.llegada ?? null)
+    case 'Llegada': { const l = d.ida_y_vuelta ? tramos[0] : tramos.at(-1); return conHora(l?.destino, l?.llegada ?? null) }
     case 'Escalas': return s('escalas')
     case 'Ciudad': return r.ciudad ?? VACIO
     case 'Fechas': case 'Validez': return fechas(r)

@@ -27,6 +27,10 @@ describe('eventosDe', () => {
       ['2027-09-04', '19:45', 'Llegada a Orlando', null],
     ])
   })
+  it('un ida y vuelta en el día son dos viajes', () => {
+    const r = res('ferry', { tipo: 'transporte', detalles: { ida_y_vuelta: true, tramos: [tr('A', 'B', '2027-09-04T08:00:00', '2027-09-04T10:00:00'), tr('B', 'A', '2027-09-04T17:00:00', '2027-09-04T19:00:00')] } })
+    expect(eventosDe([r]).map((e) => [e.hora, e.texto])).toEqual([['08:00', 'Salida a B'], ['10:00', 'Llegada a B'], ['17:00', 'Salida a A'], ['19:00', 'Llegada a A']])
+  })
   it('sale el 03 y llega el 04', () => {
     const r = armarDias({ viaje, reservas: [vuelo([tr('A', 'B', '2027-09-03T23:00:00', '2027-09-04T07:00:00')])], planes: [] })
     expect(r.fuera.map((d) => d.fecha)).toEqual(['2027-09-03'])
