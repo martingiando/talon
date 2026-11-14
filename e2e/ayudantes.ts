@@ -25,7 +25,7 @@ export async function linkDelMail(email: string): Promise<string> {
  *  (día, mes, año y, si hay, hora y minutos). '2027-09-04T08:10' se escribe 040920270810. */
 export async function ponerFecha(page: Page, etiqueta: string, valor: string, opciones: { exact?: boolean } = {}): Promise<void> {
   const [anio, mes, dia, hora, min] = valor.split(/\D/)
-  await page.getByRole('group', { name: etiqueta, exact: opciones.exact }).getByRole('spinbutton').first().click()
+  await page.getByRole('group', { name: etiqueta, exact: opciones.exact }).locator('[data-type]:not([data-type=literal])').first().click() // en iOS el rol es textbox
   await page.keyboard.type([dia, mes, anio, hora, min].filter(Boolean).join(''))
 }
 

@@ -14,7 +14,7 @@ import { aISO, aValorAria } from '@/lib/fechaAria'
  *  del popover, que en React suben por la caja aunque estén en un portal. */
 function tocarAbre(abrir: () => void) {
   const fuera = (e: SyntheticEvent) =>
-    e.currentTarget.contains(e.target as Node) && !(e.target as Element).closest('[role=spinbutton], button')
+    e.currentTarget.contains(e.target as Node) && !(e.target as Element).closest('[data-type]:not([data-type=literal]), button')
   return {
     onPointerDownCapture: (e: SyntheticEvent) => { if (fuera(e)) e.stopPropagation() },
     onClickCapture: (e: SyntheticEvent) => { if (fuera(e)) { e.stopPropagation(); abrir() } },
@@ -25,9 +25,10 @@ function tocarAbre(abrir: () => void) {
  *  Al salir del campo, lo que se manda pasa a ser lo que se ve: si solo falta la hora, va 00:00 (como en el
  *  calendario); si falta otra cosa, no hay fecha. Lee los segmentos del DOM porque DatePicker no expone su estado. */
 function alSalir(campo: Element, conHora: boolean, poner: (v: CalendarDateTime | null) => void) {
-  const vacios = [...campo.querySelectorAll<HTMLElement>('[role=spinbutton][data-placeholder]')].map((s) => s.dataset.type)
+  // en iOS React Aria cambia el role a textbox y deja aria-valuenow en null: se busca por data-type y se lee textContent
+  const vacios = [...campo.querySelectorAll<HTMLElement>('[data-type]:not([data-type=literal])[data-placeholder]')].map((s) => s.dataset.type)
   if (!vacios.length) return
-  const n = (tipo: string) => Number(campo.querySelector(`[role=spinbutton][data-type=${tipo}]`)?.getAttribute('aria-valuenow')) // vacío: 0
+  const n = (tipo: string) => Number(campo.querySelector(`[data-type=${tipo}]:not([data-placeholder])`)?.textContent ?? 0) // vacío: 0
   poner(conHora && vacios.every((t) => t === 'hour' || t === 'minute') ? new CalendarDateTime(n('year'), n('month'), n('day'), n('hour'), n('minute')) : null)
 }
 
