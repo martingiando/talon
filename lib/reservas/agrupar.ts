@@ -87,7 +87,7 @@ export function filasComparacion(tipo: TipoReserva, opciones: ReservaRow[]): { r
   return [
     {
       rotulo: 'Precio total',
-      valores: opciones.map((o) => (o.precio_cents != null && o.moneda ? formatMonto(o.precio_cents, o.moneda) : 'Sin precio')),
+      valores: opciones.map((o) => (o.precio_cents != null && o.moneda ? formatMonto(o.precio_cents, o.moneda) : o.sin_precio ? 'Todavía sin precio' : 'Sin precio')),
       ...(mejor >= 0 ? { mejor } : {}),
     },
     ...ROTULOS[tipo].map((rotulo) => ({ rotulo, valores: opciones.map((o) => valor(rotulo, o)) })),

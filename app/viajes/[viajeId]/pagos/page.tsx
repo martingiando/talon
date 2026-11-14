@@ -27,10 +27,12 @@ export default async function Pagos({ params }: { params: Promise<{ viajeId: str
   const fallo = e1 ?? e2 ?? e3 ?? e4
   if (fallo) throw fallo
   const yo = (integrantes ?? []).find((i) => i.usuario_id === user?.id)?.id ?? ''
-  const { totales, compras, vencen, sinCosto, cobros } = armarPagos({
+  const { totales, compras, vencen, sinCosto: sinGasto, cobros } = armarPagos({
     gastos: gastos ?? [], reservas: reservas ?? [], integrantes: integrantes ?? [],
     yo, hoy: hoyISO(), monedaViaje: viaje?.moneda ?? 'USD',
   })
+  const sinPrecio = sinGasto.filter((r) => r.sin_precio)
+  const sinCosto = sinGasto.filter((r) => !r.sin_precio)
   const nuevo = `/viajes/${viajeId}/pagos/gasto/nuevo`
   const quienes = (integrantes ?? []).map((i) => ({ id: i.id, nombre: i.nombre, soyYo: i.id === yo })).sort((a, b) => Number(b.soyYo) - Number(a.soyYo))
 
@@ -53,6 +55,7 @@ export default async function Pagos({ params }: { params: Promise<{ viajeId: str
                 <p className="mute sm">
                   Ya pagaron {formatMonto(t.pagadoCents, t.moneda)}.
                   {i === 0 && sinCosto.length > 0 && ` No incluye ${sinCosto.length === 1 ? 'la reserva que todavía no tiene' : `las ${sinCosto.length} reservas que todavía no tienen`} costo cargado.`}
+                  {i === 0 && sinPrecio.length > 0 && ` No incluye ${sinPrecio.length === 1 ? 'la reserva que todavía no tiene' : `${sinPrecio.length} reservas que todavía no tienen`} precio.`}
                 </p>
               </div>
               <Talon variante="pagado" saldo={t} moneda={t.moneda} />
@@ -86,7 +89,7 @@ export default async function Pagos({ params }: { params: Promise<{ viajeId: str
               <div className="main">
                 <h3 className="title" id={`${c.id}-t`}><Link href={`/viajes/${viajeId}/pagos/gasto/${c.id}`}>{c.concepto}</Link></h3>
                 <span className="mute sm">{detalle}</span>
-                <span className={`sm${c.fechaLimite ? '' : ' mute'}`}>{c.fechaLimite ? `Vence el ${fechaNatural(c.fechaLimite, Number(viaje?.inicio.slice(0, 4)))}` : 'Sin fecha límite cargada'}</span>
+                <span className={`sm${c.fechaLimite ? '' : ' mute'}`}>{c.fechaLimite ? `Vence el ${fechaNatural(c.fechaLimite, Number(viaje?.inicio.slice(0, 4)))}` : <Link className="tap" href={`/viajes/${viajeId}/pagos/gasto/${c.id}`}>Agregá la fecha límite</Link>}</span>
                 {c.reserva && c.reserva.estado !== 'reservada' && (
                   <span className="sm mute">La reserva pasó a {c.reserva.estado === 'opcion' ? 'opción' : 'descartada'}.</span>
                 )}

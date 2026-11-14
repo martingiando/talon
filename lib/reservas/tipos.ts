@@ -58,6 +58,7 @@ export function aValores(r: Guardada, tipo: TipoReserva): Record<string, string>
   const v: Record<string, string> = {
     inicio: a.fecha, inicio_hora: a.hora, fin: z.fecha, fin_hora: z.hora, incluye: r.incluye.join('\n'),
     precio: r.precio_cents == null ? '' : String(r.precio_cents / 100).replace('.', ','),
+    sin_precio: r.sin_precio ? 'on' : '',
   }
   for (const k of ['titulo', 'estado', 'grupo', 'ciudad', 'proveedor', 'codigo', 'moneda', 'link', 'notas']) v[k] = String(r[k] ?? '')
   for (const [k, x] of Object.entries(d)) if (typeof x === 'string') v[k] = x

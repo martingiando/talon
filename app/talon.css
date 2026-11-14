@@ -156,6 +156,9 @@ form{min-width:0}
 .chip input:checked + span{border-color:var(--ink);background:var(--ink);color:var(--pass)}
 .chip input:focus-visible + span{outline:2px solid var(--ink);outline-offset:2px}
 
+/* Cómo se paga: los chips y, debajo, los campos de la forma elegida */
+.cobro{display:grid;gap:16px}
+
 /* Fecha: la caja de .field input con segmentos de React Aria, y el calendario en un popover */
 .fecha{display:flex;align-items:center;height:48px;border:1.5px solid var(--rule);border-radius:var(--r);background:#fff;padding-left:12px;font-size:16px;cursor:pointer}
 .fecha.hora{cursor:text} /* la hora no abre nada: es la caja de .fecha con cursor de texto */

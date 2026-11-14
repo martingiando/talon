@@ -6,7 +6,7 @@ import { diaORango, hoyISO, hora, juntas } from '@/lib/fechas'
 import { saldoDeGasto } from '@/lib/plata'
 import { agruparReservas, filasComparacion, type ReservaLista } from '@/lib/reservas/agrupar'
 import { nombreCorto, TIPOS } from '@/lib/reservas/tipos'
-import { crearClienteServidor } from '@/lib/supabase/server'
+import { crearClienteServidor, usuarioActual } from '@/lib/supabase/server'
 import { BotonesEstado } from './BotonesEstado'
 
 export async function generateMetadata({ params }: { params: Promise<{ viajeId: string }> }) {
@@ -16,14 +16,19 @@ export async function generateMetadata({ params }: { params: Promise<{ viajeId: 
 export default async function Reservas({ params }: { params: Promise<{ viajeId: string }> }) {
   const { viajeId } = await params
   const supabase = await crearClienteServidor()
-  const [{ data: reservas, error: e1 }, { data: gastos, error: e2 }] = await Promise.all([
+  const [user, { data: reservas, error: e1 }, { data: gastos, error: e2 }, { data: ints, error: e3 }] = await Promise.all([
+    usuarioActual(),
     supabase.from('reservas').select('*').eq('viaje_id', viajeId),
     supabase.from('gastos').select('*, pagos(*)').eq('viaje_id', viajeId),
+    supabase.from('integrantes').select('*').eq('viaje_id', viajeId),
   ])
-  if (e1 ?? e2) throw e1 ?? e2
+  if (e1 ?? e2 ?? e3) throw e1 ?? e2 ?? e3
   const { porDecidir, secciones } = agruparReservas(reservas ?? [], gastos ?? [])
   const base = `/viajes/${viajeId}/reservas`
   const hoy = hoyISO()
+  const quienes = (ints ?? []).map((i) => ({ id: i.id, nombre: i.nombre, soyYo: i.usuario_id === user?.id })).sort((a, b) => Number(b.soyYo) - Number(a.soyYo))
+  // una opción con precio pregunta cómo se paga al reservarla; sin precio reserva de una
+  const cobro = (r: ReservaLista) => (r.precio_cents != null && r.moneda && !r.incluida_en ? { tipo: r.tipo, integrantes: quienes, hoy, titulo: r.titulo } : undefined)
   const frase = (r: ReservaLista) => juntas([
     nombreCorto(r),
     r.inicio && diaORango(r.inicio, r.fin ?? r.inicio),
@@ -54,7 +59,7 @@ export default async function Reservas({ params }: { params: Promise<{ viajeId: 
               <div className="main">
                 <h3 className="title" id={id}><Link href={`${base}/${o[0].id}`}>{o[0].titulo}</Link></h3>
                 <span className="mute sm">{frase(o[0])}</span>
-                <BotonesEstado viajeId={viajeId} reservaId={o[0].id} botones={[{ estado: 'reservada', texto: 'Reservá', solido: true }]} />
+                <BotonesEstado viajeId={viajeId} reservaId={o[0].id} botones={[{ estado: 'reservada', texto: 'Reservá', solido: true }]} cobro={cobro(o[0])} />
                 <Link className="tap sm" href={nueva}>Agregá otra opción</Link>
               </div>
             </section>
@@ -77,7 +82,7 @@ export default async function Reservas({ params }: { params: Promise<{ viajeId: 
                 </tbody>
                 <tfoot><tr>{o.map((x) => (
                   <td key={x.id}><BotonesEstado viajeId={viajeId} reservaId={x.id}
-                    botones={[{ estado: 'reservada', texto: 'Reservá', label: `Reservá ${x.titulo}` }]} /></td>
+                    botones={[{ estado: 'reservada', texto: 'Reservá', label: `Reservá ${x.titulo}` }]} cobro={cobro(x)} /></td>
                 ))}</tr></tfoot>
               </table>
               <p className="sm mute">Al reservar una, las otras pasan a descartadas. Podés volver atrás.</p>
@@ -102,7 +107,9 @@ export default async function Reservas({ params }: { params: Promise<{ viajeId: 
                     {r.incluidas.map((i) => <li key={i.id}><Link href={`${base}/${i.id}`}>{i.titulo}</Link><span className="lbl">{TIPOS[i.tipo].etiqueta.toLowerCase()}</span></li>)}
                   </ul>
                 )}
-                {!r.gasto && (r.estado === 'reservada'
+                {!r.gasto && (r.sin_precio
+                  ? <span className="sm mute">Todavía sin precio</span>
+                  : r.estado === 'reservada'
                   ? <span className="sm mute">Sin costo cargado{' · '}<Link className="tap" href={`/viajes/${viajeId}/pagos/gasto/nuevo?reserva=${r.id}`}>Agregá el costo</Link></span>
                   : <span className="sm mute">Sin costo cargado</span>)}
               </div>

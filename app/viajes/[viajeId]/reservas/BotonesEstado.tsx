@@ -1,23 +1,34 @@
 'use client'
 
-import { useActionState } from 'react'
-import type { EstadoReserva } from '@/lib/supabase/filas'
+import { useActionState, useState } from 'react'
+import { Aviso } from '@/components/Aviso'
+import type { EstadoReserva, TipoReserva } from '@/lib/supabase/filas'
 import { cambiarEstadoForm } from './acciones'
+import { HojaReservar } from './HojaReservar'
 
 type Boton = { estado: EstadoReserva; texto: string; solido?: boolean; label?: string }
+type Cobro = { tipo: TipoReserva; integrantes: { id: string; nombre: string; soyYo: boolean }[]; hoy: string; titulo: string }
 
-export function BotonesEstado({ viajeId, reservaId, botones }: { viajeId: string; reservaId: string; botones: Boton[] }) {
+/** Con `cobro` (una opción con precio), "Reservá" abre la hoja de cómo se paga; sin JavaScript envía el form de siempre. */
+export function BotonesEstado({ viajeId, reservaId, botones, cobro }: { viajeId: string; reservaId: string; botones: Boton[]; cobro?: Cobro }) {
   const [res, accion, pendiente] = useActionState(cambiarEstadoForm, null)
+  const [hoja, setHoja] = useState(false)
+  const [aviso, setAviso] = useState('')
   return (
-    <form action={accion}>
-      <input type="hidden" name="viajeId" value={viajeId} />
-      <input type="hidden" name="reservaId" value={reservaId} />
-      <div className="actions">
-        {botones.map((b) => (
-          <button key={b.estado} name="estado" value={b.estado} className={`btn${b.solido ? ' solid' : ''}`} disabled={pendiente} aria-label={b.label}>{b.texto}</button>
-        ))}
-      </div>
-      <p role="status" className={res?.error ? 'err' : 'sm mute'}>{res?.error ?? res?.aviso}</p>
-    </form>
+    <>
+      <form action={accion}>
+        <input type="hidden" name="viajeId" value={viajeId} />
+        <input type="hidden" name="reservaId" value={reservaId} />
+        <div className="actions">
+          {botones.map((b) => (
+            <button key={b.estado} name="estado" value={b.estado} className={`btn${b.solido ? ' solid' : ''}`} disabled={pendiente} aria-label={b.label}
+              onClick={cobro && b.estado === 'reservada' ? (ev) => { ev.preventDefault(); setHoja(true) } : undefined}>{b.texto}</button>
+          ))}
+        </div>
+        <p role="status" className={res?.error ? 'err' : 'sm mute'}>{res?.error ?? res?.aviso}</p>
+      </form>
+      {cobro && <HojaReservar viajeId={viajeId} reservaId={reservaId} {...cobro} abierta={hoja} onCerrar={() => setHoja(false)} alAvisar={setAviso} />}
+      {aviso && <Aviso texto={aviso} onCerrar={() => setAviso('')} />}
+    </>
   )
 }

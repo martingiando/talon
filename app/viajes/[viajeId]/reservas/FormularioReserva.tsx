@@ -8,6 +8,7 @@ import { Filas } from '@/components/Filas'
 import { CampoHora } from '@/components/Hora'
 import { filasN } from '@/lib/formulario'
 import { formatNumero, MONEDAS, parseMonto } from '@/lib/plata'
+import { CamposCobro } from './CamposCobro'
 import { CamposTransporte } from './CamposTransporte'
 import { CAMPOS_TIPO, ETIQUETAS_FECHAS, HORAS, MEDIOS, TIPOS } from '@/lib/reservas/tipos'
 import type { TipoReserva } from '@/lib/supabase/filas'
@@ -23,7 +24,7 @@ const filasDe = (v: Record<string, string>, prefijo: string) => {
   return filasN(f, prefijo)
 }
 
-export function FormularioReserva({ accion, tipo, inicial, grupos, monedaViaje, incluida, incluidasExistentes, viajeId, viaje, boton, cancelar, editando, gastoId }: {
+export function FormularioReserva({ accion, tipo, inicial, grupos, monedaViaje, incluida, incluidasExistentes, viajeId, viaje, boton, cancelar, editando, gastoId, integrantes, hoy }: {
   accion: (prev: EstadoReservaForm, form: FormData) => Promise<EstadoReservaForm>
   tipo: TipoReserva
   inicial: Record<string, string>
@@ -37,8 +38,14 @@ export function FormularioReserva({ accion, tipo, inicial, grupos, monedaViaje, 
   cancelar: string
   editando?: boolean
   gastoId?: string
+  integrantes: { id: string; nombre: string; soyYo: boolean }[]
+  hoy: string
 }) {
   const [version, setVersion] = useState(0)
+  // "Cómo se paga" depende de lo que se está tecleando: estado, precio y la casilla
+  const [reservada, setReservada] = useState((inicial.estado ?? '') !== 'opcion')
+  const [precio, setPrecio] = useState(inicial.precio ?? '')
+  const [sinPrecio, setSinPrecio] = useState(!!inicial.sin_precio)
   const [estado, enviar, pendiente] = useActionState(async (p: EstadoReservaForm, f: FormData) => {
     setVersion((n) => n + 1) // remonta las filas: el reset del form las dejaría con sus valores viejos
     return accion(p, f)
@@ -72,8 +79,8 @@ export function FormularioReserva({ accion, tipo, inicial, grupos, monedaViaje, 
         {!incluida && !editando && <fieldset className="field">
           <legend>Estado</legend>
           <div className="chips">
-            <label className="chip"><input type="radio" name="estado" value="opcion" defaultChecked={v('estado') === 'opcion'} /><span>Es una opción</span></label>
-            <label className="chip"><input type="radio" name="estado" value="reservada" defaultChecked={v('estado') !== 'opcion'} /><span>Ya está reservada</span></label>
+            <label className="chip"><input type="radio" name="estado" value="opcion" defaultChecked={v('estado') === 'opcion'} onChange={() => setReservada(false)} /><span>Es una opción</span></label>
+            <label className="chip"><input type="radio" name="estado" value="reservada" defaultChecked={v('estado') !== 'opcion'} onChange={() => setReservada(true)} /><span>Ya está reservada</span></label>
           </div>
         </fieldset>}
         {!incluida && (
@@ -127,16 +134,23 @@ export function FormularioReserva({ accion, tipo, inicial, grupos, monedaViaje, 
               <Link className="tap" href={`/viajes/${viajeId}/pagos/gasto/${gastoId}`}>El monto vive en Pagos</Link>
             </div>
           ) : (
-            <div className="pair">
-              <Campo etiqueta="Precio" name="precio" inputMode="decimal" defaultValue={v('precio')} error={e.precio}
-                onBlur={(ev) => { const n = parseMonto(ev.currentTarget.value); if (n !== null) ev.currentTarget.value = formatNumero(n) }} />
-              <label className="field">
-                <span>Moneda</span>
-                <select name="moneda" defaultValue={v('moneda') || monedaViaje}>
-                  {MONEDAS.map((m) => <option key={m}>{m}</option>)}
-                </select>
-              </label>
-            </div>
+            <>
+              <label className="check"><input type="checkbox" name="sin_precio" checked={sinPrecio} onChange={(ev) => setSinPrecio(ev.target.checked)} /> Todavía no tiene precio</label>
+              {!sinPrecio && (
+                <div className="pair">
+                  <Campo etiqueta="Precio" name="precio" inputMode="decimal" defaultValue={v('precio')} error={e.precio}
+                    onChange={(ev) => setPrecio(ev.currentTarget.value)}
+                    onBlur={(ev) => { const n = parseMonto(ev.currentTarget.value); if (n !== null) ev.currentTarget.value = formatNumero(n) }} />
+                  <label className="field">
+                    <span>Moneda</span>
+                    <select name="moneda" defaultValue={v('moneda') || monedaViaje}>
+                      {MONEDAS.map((m) => <option key={m}>{m}</option>)}
+                    </select>
+                  </label>
+                </div>
+              )}
+              {reservada && !sinPrecio && (parseMonto(precio) ?? 0) > 0 && <CamposCobro tipo={tipo} integrantes={integrantes} hoy={hoy} valores={vals} errores={e} />}
+            </>
           )}
         </fieldset>
       )}

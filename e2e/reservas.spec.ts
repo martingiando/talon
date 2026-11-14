@@ -1,4 +1,4 @@
-import { expect, type Locator, test } from '@playwright/test'
+import { expect, type Locator, type Page, test } from '@playwright/test'
 import { entrar, mailNuevo, nuevoViaje, ponerFecha } from './ayudantes'
 
 test('alta y edición de reservas', async ({ page }) => {
@@ -16,7 +16,7 @@ test('alta y edición de reservas', async ({ page }) => {
   await page.getByRole('link', { name: 'Alojamiento' }).click()
   await page.getByLabel('Nombre').fill('Hotel RIU')
   await page.getByLabel('Ya está reservada').check()
-  await page.getByLabel('Precio').fill('920,23')
+  await page.getByLabel('Precio', { exact: true }).fill('920,23')
   await page.getByLabel('Ciudad').fill('Miami')
   await page.getByLabel('Código de reserva').fill('RZ51902')
   await ponerFecha(page, 'Check-in', '2027-09-14')
@@ -104,7 +104,7 @@ test('comparar opciones, reservar una y volver atrás', async ({ page }) => {
     await page.getByLabel('Nombre').fill(nombre)
     await page.getByLabel('Es una opción').check()
     await page.getByLabel('Grupo de opciones').fill('Auto Orlando → Miami')
-    await page.getByLabel('Precio').fill(precio)
+    await page.getByLabel('Precio', { exact: true }).fill(precio)
     await page.getByRole('button', { name: 'Guardá la reserva' }).click()
     await expect(page.getByRole('heading', { name: nombre })).toBeVisible()
     await expect(page.locator('.tag')).toHaveText('Opción')
@@ -115,6 +115,7 @@ test('comparar opciones, reservar una y volver atrás', async ({ page }) => {
   await expect(page.locator('.cmp thead th')).toHaveCount(3)
   await expect(page.locator('.cmp td', { hasText: 'la más barata' })).toContainText('USD 268,00')
   await page.getByRole('button', { name: 'Reservá Agencia B' }).click()
+  await page.getByRole('dialog').getByRole('button', { name: 'Reservá', exact: true }).click() // con precio pregunta cómo se paga
 
   await expect(page.getByRole('heading', { name: 'Alquiler de auto', level: 2 })).toBeVisible()
   const pase = page.getByRole('article', { name: 'Agencia B' })
@@ -232,4 +233,100 @@ test('vuelo de ida y vuelta', async ({ page }) => {
   await page.goto(`${viaje}/dias`)
   await expect(page.getByText('Salida a Miami')).toBeVisible()
   await expect(page.getByText('Salida a Buenos Aires')).toBeVisible()
+})
+
+/** Un viaje de Orlando + Miami y la URL base de sus reservas y de sus pagos. */
+async function viajeConReservas(page: Page) {
+  await entrar(page, mailNuevo())
+  const viaje = await nuevoViaje(page)
+  return { reservas: `${viaje}/reservas`, pagos: `${viaje}/pagos` }
+}
+
+test('alojamiento ya pago', async ({ page }) => {
+  const { reservas, pagos } = await viajeConReservas(page)
+  await page.goto(`${reservas}/nueva?tipo=alojamiento`)
+  await page.getByLabel('Nombre').fill('Hotel RIU')
+  await page.getByLabel('Ciudad').fill('Miami')
+  await page.getByLabel('Precio', { exact: true }).fill('920,23')
+  await page.getByLabel('Ya está pago').check()
+  await expect(page.getByRole('group', { name: 'Fecha del pago' })).toBeVisible()
+  await expect(page.getByLabel('Vos')).toBeChecked()
+  await page.getByRole('button', { name: 'Guardá la reserva' }).click()
+  await expect(page.getByRole('heading', { name: 'Hotel RIU' })).toBeVisible()
+  await page.goto(pagos)
+  await expect(page.getByRole('article', { name: 'Hotel RIU' })).toContainText('Pago completo')
+})
+
+test('se cobra solo', async ({ page }) => {
+  const { reservas, pagos } = await viajeConReservas(page)
+  await page.goto(`${reservas}/nueva?tipo=alojamiento`)
+  await page.getByLabel('Nombre').fill('Sunny Isles Beach')
+  await page.getByLabel('Ciudad').fill('Miami')
+  await page.getByLabel('Precio', { exact: true }).fill('594,75')
+  await page.getByLabel('Se cobra solo').check()
+  await ponerFecha(page, 'Fecha del cobro', '2027-08-22')
+  await page.getByRole('button', { name: 'Guardá la reserva' }).click()
+  await expect(page.getByRole('heading', { name: 'Sunny Isles Beach' })).toBeVisible()
+  await page.goto(pagos)
+  await expect(page.getByText('Se cobra solo el dom 22 de ago: USD 594,75')).toBeVisible()
+  await expect(page.getByText(/Vence/)).toHaveCount(0)
+})
+
+test('fecha límite al crear', async ({ page }) => {
+  const { reservas, pagos } = await viajeConReservas(page)
+  await page.goto(`${reservas}/nueva?tipo=alojamiento`)
+  await page.getByLabel('Nombre').fill('Hotel RIU')
+  await page.getByLabel('Ciudad').fill('Miami')
+  await page.getByLabel('Precio', { exact: true }).fill('920,23')
+  await expect(page.getByLabel('Lo pago yo')).toBeChecked()
+  await ponerFecha(page, 'Fecha límite de pago (opcional)', '2027-08-02')
+  await page.getByRole('button', { name: 'Guardá la reserva' }).click()
+  await expect(page.getByRole('heading', { name: 'Hotel RIU' })).toBeVisible()
+  await page.goto(pagos)
+  await expect(page.getByText(/Vence el lun 2 de ago/).first()).toBeVisible()
+})
+
+test('reservar una opción con precio pregunta cómo se paga', async ({ page }) => {
+  const { reservas, pagos } = await viajeConReservas(page)
+  for (const [nombre, precio] of [['Excursión con precio', '100'], ['Excursión sin precio', '']]) {
+    await page.goto(`${reservas}/nueva?tipo=excursion&estado=opcion`)
+    await page.getByLabel('Nombre').fill(nombre)
+    if (precio) await page.getByLabel('Precio', { exact: true }).fill(precio)
+    else await page.getByLabel('Todavía no tiene precio').check()
+    await page.getByRole('button', { name: 'Guardá la reserva' }).click()
+    await expect(page.getByRole('heading', { name: nombre })).toBeVisible()
+  }
+  await page.goto(reservas)
+  await page.getByRole('region', { name: 'Excursión sin precio' }).getByRole('button', { name: 'Reservá' }).click()
+  await expect(page.getByRole('dialog')).toHaveCount(0)
+  await expect(page.getByRole('article', { name: 'Excursión sin precio' })).toContainText('Todavía sin precio')
+
+  await page.getByRole('region', { name: 'Excursión con precio' }).getByRole('button', { name: 'Reservá' }).click()
+  const hoja = page.getByRole('dialog', { name: 'Reservá Excursión con precio' })
+  await expect(hoja).toBeVisible()
+  await hoja.getByLabel('Ya está pago').check()
+  await hoja.getByRole('button', { name: 'Reservá', exact: true }).click()
+  await expect(page.getByRole('dialog')).toHaveCount(0)
+  await page.goto(pagos)
+  await expect(page.getByRole('article', { name: 'Excursión con precio' })).toContainText('Pago completo')
+})
+
+test('todavía no tiene precio', async ({ page }) => {
+  const { reservas } = await viajeConReservas(page)
+  await page.goto(`${reservas}/nueva?tipo=excursion`)
+  await page.getByLabel('Nombre').fill('Express Pass')
+  await page.getByLabel('Todavía no tiene precio').check()
+  await expect(page.getByLabel('Precio', { exact: true })).toHaveCount(0)
+  await expect(page.getByText('Cómo se paga')).toHaveCount(0)
+  await page.getByRole('button', { name: 'Guardá la reserva' }).click()
+  await expect(page.getByRole('heading', { name: 'Express Pass' })).toBeVisible()
+  await page.goto(reservas)
+  await expect(page.getByRole('article', { name: 'Express Pass' })).toContainText('Todavía sin precio')
+  await page.getByRole('link', { name: 'Express Pass' }).click()
+  await page.getByRole('link', { name: 'Editá la reserva' }).click()
+  await page.getByLabel('Todavía no tiene precio').uncheck()
+  await page.getByLabel('Precio', { exact: true }).fill('50')
+  await expect(page.getByText('Cómo se paga')).toBeVisible()
+  await page.getByRole('button', { name: 'Guardá los cambios' }).click()
+  await expect(page.getByText('Falta')).toBeVisible()
 })

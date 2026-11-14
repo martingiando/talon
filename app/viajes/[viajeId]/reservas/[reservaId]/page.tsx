@@ -149,7 +149,7 @@ export default async function Detalle({ params }: { params: Promise<{ viajeId: s
               {compra ? (
                 <>
                   <p className="sm">
-                    <span className={compra.fechaLimite ? undefined : 'mute'}>{compra.fechaLimite ? `Vence el ${fechaNatural(compra.fechaLimite, Number(viaje?.inicio.slice(0, 4)))}` : 'Sin fecha límite cargada'}</span>
+                    <span className={compra.fechaLimite ? undefined : 'mute'}>{compra.fechaLimite ? `Vence el ${fechaNatural(compra.fechaLimite, Number(viaje?.inicio.slice(0, 4)))}` : <Link className="tap" href={`/viajes/${viajeId}/pagos/gasto/${compra.id}`}>Agregá la fecha límite</Link>}</span>
                     {' · '}<Link className="tap" href={`/viajes/${viajeId}/pagos/gasto/${compra.id}`}>Editá el gasto</Link>
                   </p>
                   {r.estado !== 'reservada' && <p className="sm mute">La reserva pasó a {r.estado === 'opcion' ? 'opción' : 'descartada'}, pero el gasto sigue en Pagos porque tiene pagos.</p>}
@@ -157,6 +157,8 @@ export default async function Detalle({ params }: { params: Promise<{ viajeId: s
                 </>
               ) : paquete ? (
                 <p>Incluida en <Link className="tap" href={`${base}/${paquete.id}`}>{paquete.titulo}</Link>. Sigue el estado del paquete.</p>
+              ) : r.sin_precio ? (
+                <p className="mute">Todavía sin precio</p>
               ) : r.estado === 'reservada' ? (
                 <p className="mute">Sin costo cargado{' · '}<Link className="tap" href={`/viajes/${viajeId}/pagos/gasto/nuevo?reserva=${r.id}`}>Agregá el costo</Link></p>
               ) : r.precio_cents != null && r.moneda ? (
@@ -252,7 +254,8 @@ export default async function Detalle({ params }: { params: Promise<{ viajeId: s
               ) : (
                 <BotonesEstado viajeId={viajeId} reservaId={r.id} botones={r.estado === 'opcion'
                   ? [{ estado: 'reservada', texto: 'Reservá' }, { estado: 'descartada', texto: 'Descartá' }]
-                  : [{ estado: 'opcion', texto: r.estado === 'reservada' ? 'Pasala a opción' : 'Volver a opción' }]} />
+                  : [{ estado: 'opcion', texto: r.estado === 'reservada' ? 'Pasala a opción' : 'Volver a opción' }]}
+                  cobro={r.estado === 'opcion' && r.precio_cents != null && r.moneda ? { tipo: r.tipo, integrantes: quienes, hoy: hoyISO(), titulo: r.titulo } : undefined} />
               )}
             </div>
             <Confirmar clase="linkbtn" titulo="Borrá la reserva" confirmar="Borrá" accion={borrarReserva.bind(null, viajeId, r.id)}
