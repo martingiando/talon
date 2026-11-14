@@ -1,7 +1,7 @@
 'use client'
 
 import { toCalendarDate, toCalendarDateTime, type DateValue } from '@internationalized/date'
-import { useMemo, useRef, useState, type SyntheticEvent } from 'react'
+import { useId, useMemo, useRef, useState, type SyntheticEvent } from 'react'
 import { DateField } from 'react-aria-components/DateField'
 import { Button, Calendar, CalendarCell, CalendarGrid, DateInput, DatePicker, DateSegment, Group, Label, Popover } from 'react-aria-components/DatePicker'
 import { Dialog, DialogTrigger } from 'react-aria-components/Dialog'
@@ -37,6 +37,7 @@ const Mes = () => (
   </>
 )
 
+/** Sin `value`, `defaultValue` se lee solo al montarse: para mostrar lo que devolvió el servidor, remontalo con `key`. */
 export function CampoFecha({ etiqueta, name, defaultValue = '', value, onChange, conHora = false, mesInicial = '', error }: {
   etiqueta: string
   name: string
@@ -48,6 +49,7 @@ export function CampoFecha({ etiqueta, name, defaultValue = '', value, onChange,
   error?: string
 }) {
   const [abierto, setAbierto] = useState(false)
+  const idError = useId()
   // memo: un objeto nuevo en cada render haría que React Aria rehaga los segmentos
   const valor = useMemo(() => (value === undefined ? undefined : aValorAria(value, conHora)), [value, conHora])
   return (
@@ -57,13 +59,13 @@ export function CampoFecha({ etiqueta, name, defaultValue = '', value, onChange,
         onChange={onChange && ((v) => onChange(aISO(v, conHora)))}
         // con el campo vacío, React Aria pasa placeholderValue al Calendar como defaultFocusedValue
         placeholderValue={aValorAria(mesInicial, conHora) ?? undefined}
-        isOpen={abierto} onOpenChange={setAbierto} isInvalid={!!error} validationBehavior="aria">
+        isOpen={abierto} onOpenChange={setAbierto} isInvalid={!!error} validationBehavior="aria" aria-describedby={error ? idError : undefined}>
         <Label>{etiqueta}</Label>
         <Group className="fecha" {...tocarAbre(() => setAbierto(true))}>
           <DateInput>{(s) => <DateSegment segment={s} />}</DateInput>
           <Button aria-label="Elegí en el calendario"><IconoCalendario /></Button>
         </Group>
-        {error && <small role="alert">{error}</small>}
+        {error && <small id={idError} role="alert">{error}</small>}
         <Popover className="cal">
           <Dialog><Calendar><Mes /></Calendar></Dialog>
         </Popover>
@@ -73,7 +75,8 @@ export function CampoFecha({ etiqueta, name, defaultValue = '', value, onChange,
 }
 
 /** Desde y Hasta son dos campos independientes (cada uno con su name, un rango a medio llenar se manda
- *  tal cual); el calendario de rango solo los llena juntos. */
+ *  tal cual); el calendario de rango solo los llena juntos.
+ *  `defaultValues` se lee solo al montarse: para mostrar lo que devolvió el servidor, remontalo con `key` (como FormularioViaje). */
 export function CampoRango({ etiquetas, names, defaultValues = ['', ''], conHora = false, mesInicial = '', errores = [] }: {
   etiquetas: [string, string]
   names: [string, string]
@@ -85,6 +88,7 @@ export function CampoRango({ etiquetas, names, defaultValues = ['', ''], conHora
   const [desde, setDesde] = useState(() => aValorAria(defaultValues[0], conHora))
   const [hasta, setHasta] = useState(() => aValorAria(defaultValues[1], conHora))
   const [abierto, setAbierto] = useState(false)
+  const idError = useId()
   const caja = useRef<HTMLDivElement>(null)
   const refDesde = useRef<HTMLDivElement>(null)
   // el calendario trae solo el día: cada extremo conserva su hora (00:00 si no tenía)
@@ -99,7 +103,8 @@ export function CampoRango({ etiquetas, names, defaultValues = ['', ''], conHora
   }
   const extremo = (i: 0 | 1, valor: typeof desde, cambiar: typeof setDesde) => (
     <DateField ref={i === 0 ? refDesde : undefined} className="extremo" name={names[i]} value={valor} onChange={cambiar}
-      granularity={conHora ? 'minute' : 'day'} hourCycle={24} shouldForceLeadingZeros isInvalid={!!errores[i]} validationBehavior="aria">
+      granularity={conHora ? 'minute' : 'day'} hourCycle={24} shouldForceLeadingZeros isInvalid={!!errores[i]} validationBehavior="aria"
+      aria-describedby={errores[i] ? `${idError}-${i}` : undefined}>
       <Label className="lbl">{etiquetas[i]}</Label>
       <DateInput>{(s) => <DateSegment segment={s} />}</DateInput>
     </DateField>
@@ -111,7 +116,7 @@ export function CampoRango({ etiquetas, names, defaultValues = ['', ''], conHora
           {extremo(0, desde, setDesde)}
           {extremo(1, hasta, setHasta)}
           <DialogTrigger isOpen={abierto} onOpenChange={setAbierto}>
-            <Button aria-label="Elegí en el calendario"><IconoCalendario /></Button>
+            <Button aria-label={`Elegí en el calendario ${etiquetas[0]} y ${etiquetas[1]}`}><IconoCalendario /></Button>
             <Popover className="cal" triggerRef={caja} placement="bottom start">
               <Dialog>
                 <RangeCalendar autoFocus value={desde && hasta ? { start: desde, end: hasta } : null} onChange={elegir}
@@ -122,7 +127,8 @@ export function CampoRango({ etiquetas, names, defaultValues = ['', ''], conHora
             </Popover>
           </DialogTrigger>
         </div>
-        {errores.map((m, i) => m && <small key={i} role="alert">{m}</small>)}
+        {/* con el extremo adelante: los dos pueden decir "Poné la fecha." */}
+        {errores.map((m, i) => m && <small key={i} role="alert">{etiquetas[i]}: <span id={`${idError}-${i}`}>{m}</span></small>)}
       </fieldset>
     </I18nProvider>
   )
