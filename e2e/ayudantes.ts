@@ -21,6 +21,21 @@ export async function linkDelMail(email: string): Promise<string> {
   throw new Error(`No llegó el mail a ${email}`)
 }
 
+/** Espera el mail en Mailpit y devuelve el código de 6 dígitos de "Escribí este código:". */
+export async function codigoDelMail(email: string): Promise<string> {
+  for (let i = 0; i < 40; i++) {
+    const busqueda = await fetch(`${MAILPIT}/api/v1/search?query=${encodeURIComponent(`to:"${email}"`)}`)
+    const { messages } = (await busqueda.json()) as { messages: { ID: string }[] }
+    if (messages?.length) {
+      const msg = (await (await fetch(`${MAILPIT}/api/v1/message/${messages[0].ID}`)).json()) as { HTML: string; Text: string }
+      const codigo = /Escribí este código:\s*(?:<b>)?(\d{6})/.exec(msg.HTML || msg.Text)?.[1]
+      if (codigo) return codigo
+    }
+    await new Promise((r) => setTimeout(r, 250))
+  }
+  throw new Error(`No llegó el mail a ${email}`)
+}
+
 /** Escribe una fecha ISO en un campo de fecha de React Aria: los dígitos van en el orden de es-AR
  *  (día, mes, año y, si hay, hora y minutos). '2027-09-04T08:10' se escribe 040920270810. */
 export async function ponerFecha(page: Page, etiqueta: string, valor: string, opciones: { exact?: boolean } = {}): Promise<void> {

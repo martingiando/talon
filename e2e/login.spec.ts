@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test'
-import { entrar, linkDelMail, mailNuevo } from './ayudantes'
+import { codigoDelMail, entrar, linkDelMail, mailNuevo } from './ayudantes'
 
 test('un mail nuevo entra y termina en /', async ({ page }) => {
   await page.goto('/login')
@@ -39,4 +39,25 @@ test('Salí vuelve a /login y / ya no deja pasar', async ({ page }) => {
   await expect(page).toHaveURL(/\/login$/)
   await page.goto('/')
   await expect(page).toHaveURL(/\/login/)
+})
+
+test('con el código del mail entra y va al next', async ({ page }) => {
+  const email = mailNuevo()
+  await page.goto('/login?next=%2Fviajes%2Fnuevo')
+  await page.getByLabel('Tu mail').fill(email)
+  await page.getByRole('button', { name: 'Mandame el link' }).click()
+  await page.getByLabel('Código del mail').fill(await codigoDelMail(email))
+  await page.getByRole('button', { name: 'Entrá con el código' }).click()
+  await expect(page).toHaveURL(/\/viajes\/nuevo$/)
+})
+
+test('un código equivocado dice que no anda', async ({ page }) => {
+  const email = mailNuevo()
+  await page.goto('/login')
+  await page.getByLabel('Tu mail').fill(email)
+  await page.getByRole('button', { name: 'Mandame el link' }).click()
+  const c = await codigoDelMail(email)
+  await page.getByLabel('Código del mail').fill(c.slice(0, 5) + ((Number(c[5]) + 1) % 10))
+  await page.getByRole('button', { name: 'Entrá con el código' }).click()
+  await expect(page.locator('form').getByRole('alert')).toHaveText('Ese código no anda. Pedí otro link.')
 })
