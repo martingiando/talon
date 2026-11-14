@@ -133,10 +133,10 @@ Lo que las revisiones encontraron y se dejó para después en el Plan 1 (base, r
 ## Correcciones (2026-11-14)
 
 Pantallas (quedaron así en la revisión visual):
+- Una hora de rango escrita sin su fecha se descarta en silencio (`juntar('', '15:00')` devuelve `''`).
 
 - Un cobro programado futuro lleva el concepto en un segundo renglón; un pago común lo lleva al lado del monto ("USD 100,00 · Equipaje"). Se dejó la frase del spec ("Se cobra solo el dom 22 de ago: USD 594,75").
 - Después de "Reservá" en la lista, la tarjeta se desmonta y el foco cae en `<body>`.
-- "Se paga en el alojamiento" se ve en Pagos y en la ficha como "Vence el sáb 4 de sep". El spec decía "Se paga en el alojamiento, al llegar el sáb 4 de sep".
 - Ficha de un transporte: un tramo que llega el mismo día y sin hora dice "Sale el sáb 18 de sep y llega el sáb 18 de sep" (el día de llegada se completa solo).
 - En la compu, el formulario de reserva ocupa todo el ancho: cada hora de un rango mide unos 560px para cinco caracteres.
 - "Próximo cobro automático" va siempre en el pase del primer total, aunque el cobro sea en otra moneda.
@@ -149,7 +149,6 @@ Datos y validación:
 - `reservar` con "Lo pago yo" y sin fecha límite pisa `gastos.fecha_limite` con null (un `coalesce` lo evitaría). Hoy no pasa: la hoja y la edición solo lo ofrecen sin gasto.
 - `crearReserva`: si falla `reservar`, el borrado de la reserva que queda suelta no se revisa ni se loguea, y no es atómico si el proceso muere entre el insert y la RPC.
 - `crearReserva`: un `23505` en `pago_id` (respuesta perdida y reintento) se muestra como error aunque se guardó.
-- `g.pagos.length` cuenta un cobro programado futuro como "tiene pagos" (bloqueo de moneda y mensaje al borrar) en `reservas/acciones.ts:107` y `pagos/acciones.ts:48`. Sin decidir.
 - `totalDe` (`lib/plata.ts`) suma los extras sin mirar la moneda. Lo frena el trigger de la base, y la hoja ya no ofrece un extra en otra moneda.
 - `FormularioReserva`: al marcar y desmarcar "Todavía no tiene precio", el campo vuelve con su valor inicial, pero "Cómo se paga" se decide con el último precio tecleado.
 - `CamposCobro`: `nuevoId()` en `useState` corre también en el servidor, así que el id del HTML no es el del cliente (posible aviso de hidratación). Se manda el del HTML, que no cambia entre reintentos.

@@ -102,11 +102,11 @@ export default async function Resumen({ params }: { params: Promise<{ viajeId: s
                   {t.completo
                     ? <p className="say">Ya pagaron los <span className="hero">{formatMonto(t.totalCents, t.moneda)}</span> cargados.</p>
                     : <p className="say">Les falta pagar <span className="hero">{formatMonto(t.faltaCents, t.moneda)}</span> de {formatMonto(t.totalCents, t.moneda)} cargados.</p>}
-                  {i === 0 && porPagar && !enTira && (
+                  {i === 0 && porPagar && !enTira && (proxVence || !r.cobros.length) && (
                     <p className="next-due mute">
                       {proxVence
                         ? <>Lo próximo que vence: <b>{proxVence.concepto}</b>, el {fechaNatural(proxVence.fechaLimite!, Number(viaje.inicio.slice(0, 4)))}. Faltan {formatMonto(proxVence.faltaCents, proxVence.moneda)}.</>
-                        : !r.cobros.length && 'Ninguna compra por pagar tiene fecha límite cargada.'}
+                        : 'Ninguna compra por pagar tiene fecha límite cargada.'}
                     </p>
                   )}
                   {i === 0 && r.cobros[0] && (

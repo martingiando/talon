@@ -41,7 +41,7 @@ const sumar = (items: GastoViajeRow[], clave: (x: GastoViajeRow) => string) => {
   return m
 }
 
-export function armarGastosViaje(filas: GastoViajeRow[], integrantes: IntegranteRow[], yo: string) {
+export function armarGastosViaje(filas: GastoViajeRow[], integrantes: IntegranteRow[], yo: string, monedaViaje?: string) {
   const nombres = new Map(integrantes.map((i) => [i.id, i.nombre]))
   const quien = (id: string | null) => (id === yo ? 'Vos' : (id && nombres.get(id)) || 'Alguien que ya no está en el viaje')
   const porDia = new Map<string, GastoViajeRow[]>()
@@ -53,7 +53,7 @@ export function armarGastosViaje(filas: GastoViajeRow[], integrantes: Integrante
       categoria: f.categoria ? CATEGORIAS_VIAJE[f.categoria] : null,
     })),
   }))
-  const monedas = [...new Set(filas.map((f) => f.moneda))]
+  const monedas = [...new Set(filas.map((f) => f.moneda))].sort((a, b) => Number(b === monedaViaje) - Number(a === monedaViaje) || a.localeCompare(b))
   const orden = Object.values(CATEGORIAS_VIAJE)
   return {
     dias,

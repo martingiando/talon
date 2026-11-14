@@ -21,8 +21,10 @@ describe('armarGastosViaje', () => {
     expect(r.porCategoria).toEqual([{ moneda: 'USD', partes: [{ categoria: 'Comida', cents: 9000 }, { categoria: 'Salidas', cents: 12000 }] }])
   })
   it('un gasto en ARS va en su propio total', () => {
-    const r = armarGastosViaje([...filas, fila({ id: 'z', moneda: 'ARS', monto_cents: 500000, categoria: null })], gente, 'yo')
+    const r = armarGastosViaje([...filas, fila({ id: 'z', moneda: 'ARS', monto_cents: 500000, categoria: null })], gente, 'yo', 'USD')
     expect(r.totales).toEqual([{ moneda: 'USD', cents: 21000 }, { moneda: 'ARS', cents: 500000 }])
+    // la moneda del viaje va primero aunque la fila de ARS venga antes
+    expect(armarGastosViaje([fila({ id: 'z', moneda: 'ARS' }), ...filas], gente, 'yo', 'USD').totales.map((t) => t.moneda)).toEqual(['USD', 'ARS'])
   })
 })
 

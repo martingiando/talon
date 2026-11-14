@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import type { GastoRow, IntegranteRow, PagoRow, ReservaRow } from '@/lib/supabase/filas'
-import { armarPagos } from './armar'
+import { armarPagos, textoVence } from './armar'
 
 const gasto = (id: string, concepto: string, total: number, extra: Partial<GastoRow> = {}): GastoRow => ({
   id, concepto, total_cents: total, moneda: 'USD', categoria: 'otros', fecha_limite: null, reserva_id: null,
@@ -93,5 +93,6 @@ describe('armarPagos', () => {
     const r = reserva('a', 'Airbnb Sunny Isles Beach', { inicio: '2027-09-04T15:00:00' })
     const c = armarPagos({ ...base, reservas: [r], gastos: [{ ...gasto('g', 'Airbnb', 59475, { en_alojamiento: true, reserva_id: 'a', fecha_limite: '2027-01-01' }), pagos: [] }] }).compras[0]
     expect(c).toMatchObject({ fechaLimite: '2027-09-04', enAlojamiento: true })
+    expect(textoVence(c, 2027)).toBe('Se paga en el alojamiento, al llegar el sáb 4 de sep')
   })
 })

@@ -1,5 +1,5 @@
 begin;
-select plan(20);
+select plan(23);
 
 select tests.crear_usuario('a@x.com', 'Ana') as a \gset
 select tests.crear_usuario('b@x.com', 'Beto') as b \gset
@@ -48,6 +48,9 @@ select throws_ok(format($q$update public.reservas set sin_precio = true where id
 select lives_ok(format($q$select public.reservar('%s', '{"forma":"yo","fecha_limite":"2027-02-01"}', 7000, 'USD')$q$, :'vu'), 'Reservar con precio sobre una reserva sin gasto');
 select is((select total_cents from public.gastos where reserva_id = :'vu'), 7000::bigint, 'Se crea el gasto con ese total');
 select is((select sin_precio from public.reservas where id = :'vu'), false, 'Y la reserva deja de estar sin precio');
+select lives_ok(format($q$select public.reservar('%s', '{"forma":"yo"}')$q$, :'vu'), 'Reservar de nuevo con yo y sin fecha');
+select is((select fecha_limite from public.gastos where reserva_id = :'vu'), '2027-02-01'::date, 'No borra la fecha límite que ya tenía');
+select throws_ok(format($q$select public.reservar('%s', '{"forma":"pagado","fecha":"2026-11-15","pago_id":"%s"}')$q$, :'r1', gen_random_uuid()), 'P0001', 'ya_tiene_pagos', 'No paga dos veces un gasto con pagos');
 reset role;
 
 select tests.como(:'b');

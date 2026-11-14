@@ -369,7 +369,7 @@ Es una columna de grupos con rótulo de sección ("LO BÁSICO", "CUÁNDO", "PLAT
   - **Lo pago yo** (arranca elegido): "Fecha límite de pago (opcional)".
   - **Ya está pago:** "Fecha del pago" (arranca en hoy) y los chips "Pagó". Guarda un pago por el total.
   - **Se cobra solo:** "Fecha del cobro", que tiene que ser después de hoy. Guarda un cobro programado por el total.
-  - **Se paga en el alojamiento:** solo en un alojamiento. No pide fecha: vence el día del check-in, que se calcula al leer (si cambia el check-in, cambia el vencimiento). En Pagos se ve como "Vence el …", entra en la tira a 30 días o menos y se marca o desmarca al editar el gasto ("Se paga en el alojamiento: vence el día de llegada").
+  - **Se paga en el alojamiento:** solo en un alojamiento. No pide fecha: vence el día del check-in, que se calcula al leer (si cambia el check-in, cambia el vencimiento). En Pagos y en la ficha se ve como "Se paga en el alojamiento, al llegar el sáb 4 de sep", entra en la tira a 30 días o menos y se marca o desmarca al editar el gasto ("Se paga en el alojamiento: vence el día de llegada").
 
   La reserva y su pago se guardan todo junto o nada. Una reserva que ya tiene gasto muestra el precio de solo lectura y "El monto vive en Pagos".
 - **Hoja de Reservá:** "Reservá" en una opción con precio y sin gasto (en Opciones sueltas, en la tabla de comparación y en la ficha) abre una hoja "Reservá {nombre}" con "Cuesta USD 920,23.", "Cómo se paga" y el botón sólido "Reservá". El foco arranca en el chip elegido. Sin precio, "Reservá" reserva con un toque. Sin JavaScript, el formulario de siempre reserva con "Lo pago yo" y sin fecha límite.

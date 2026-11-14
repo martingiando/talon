@@ -6,8 +6,8 @@ import { PagosCompra } from '@/components/HojaPago'
 import { SubirArchivo } from '@/components/SubirArchivo'
 import { Talon } from '@/components/Talon'
 import { Volver } from '@/components/Volver'
-import { diaCorto, diaORango as dias, fechaNatural, hora, hoyISO, juntas } from '@/lib/fechas'
-import { armarPagos, cubierta } from '@/lib/pagos/armar'
+import { diaCorto, diaORango as dias, hora, hoyISO, juntas } from '@/lib/fechas'
+import { armarPagos, cubierta, textoVence } from '@/lib/pagos/armar'
 import { formatMonto } from '@/lib/plata'
 import { CAMPOS_TIPO, MEDIOS, TIPOS } from '@/lib/reservas/tipos'
 import type { TipoReserva } from '@/lib/supabase/filas'
@@ -150,7 +150,7 @@ export default async function Detalle({ params }: { params: Promise<{ viajeId: s
                 <>
                   {/* un solo enlace al gasto: "Agregá la fecha límite" si falta, si no "Editá el gasto" */}
                   <p className="sm">
-                    {compra.fechaLimite && `Vence el ${fechaNatural(compra.fechaLimite, Number(viaje?.inicio.slice(0, 4)))} · `}
+                    {compra.fechaLimite && `${textoVence(compra, Number(viaje?.inicio.slice(0, 4)))} · `}
                     <Link className="tap" href={`/viajes/${viajeId}/pagos/gasto/${compra.id}`}>
                       {!compra.fechaLimite && !compra.completo && !cubierta(compra) ? 'Agregá la fecha límite' : 'Editá el gasto'}
                     </Link>

@@ -149,7 +149,7 @@ export function FormularioReserva({ accion, tipo, inicial, grupos, monedaViaje, 
                   </label>
                 </div>
               )}
-              {reservada && !sinPrecio && (parseMonto(precio) ?? 0) > 0 && <CamposCobro tipo={tipo} integrantes={integrantes} hoy={hoy} valores={vals} errores={e} />}
+              {reservada && !(editando && inicial.precio) && !sinPrecio && (parseMonto(precio) ?? 0) > 0 && <CamposCobro tipo={tipo} integrantes={integrantes} hoy={hoy} valores={vals} errores={e} />}
             </>
           )}
         </fieldset>

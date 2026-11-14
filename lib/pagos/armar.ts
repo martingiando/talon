@@ -1,4 +1,4 @@
-import { diasEntre, plazo } from '@/lib/fechas'
+import { diaCorto, diasEntre, fechaNatural, plazo } from '@/lib/fechas'
 import { saldoDeGasto, totalesPorMoneda, type Saldo, type TotalMoneda } from '@/lib/plata'
 import type { CategoriaGasto, EstadoReserva, GastoRow, IntegranteRow, PagoRow, ReservaRow } from '@/lib/supabase/filas'
 
@@ -18,6 +18,12 @@ export type Compra = Saldo & {
 }
 
 /** Lo que falta ya lo cubren cobros programados: no hay nada que hacer. */
+/** "Vence el …", o "Se paga en el alojamiento, al llegar el …" si el gasto vence con el check-in. */
+export const textoVence = (c: Pick<Compra, 'enAlojamiento' | 'fechaLimite' | 'reserva'>, anio: number) =>
+  c.enAlojamiento && c.reserva?.inicio
+    ? `Se paga en el alojamiento, al llegar el ${diaCorto(c.fechaLimite!)}`
+    : `Vence el ${fechaNatural(c.fechaLimite!, anio)}`
+
 export const cubierta = (c: Pick<Compra, 'faltaCents' | 'programados'>) =>
   c.faltaCents <= c.programados.reduce((s, p) => s + (p.cubreCents ?? 0), 0)
 

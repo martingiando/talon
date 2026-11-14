@@ -4,9 +4,9 @@ import { PagosCompra } from '@/components/HojaPago'
 import { tituloViaje } from '@/lib/titulo'
 import { Talon } from '@/components/Talon'
 import { TiraVence } from '@/components/TiraVence'
-import { diaCorto, fechaNatural, hoyISO, rangoCorto } from '@/lib/fechas'
+import { diaCorto, hoyISO, rangoCorto } from '@/lib/fechas'
 import { armarGastosViaje } from '@/lib/gastosViaje'
-import { armarPagos, CATEGORIAS, cubierta } from '@/lib/pagos/armar'
+import { armarPagos, CATEGORIAS, cubierta, textoVence } from '@/lib/pagos/armar'
 import { formatMonto, montoJunto } from '@/lib/plata'
 import { crearClienteServidor, usuarioActual } from '@/lib/supabase/server'
 
@@ -93,7 +93,7 @@ export default async function Pagos({ params }: { params: Promise<{ viajeId: str
               <div className="main">
                 <h3 className="title" id={`${c.id}-t`}><Link href={`/viajes/${viajeId}/pagos/gasto/${c.id}`}>{c.concepto}</Link></h3>
                 <span className="mute sm">{detalle}</span>
-                <span className={`sm${c.fechaLimite ? '' : ' mute'}`}>{c.fechaLimite ? `Vence el ${fechaNatural(c.fechaLimite, Number(viaje?.inicio.slice(0, 4)))}` : !c.completo && !cubierta(c) && <Link className="tap" href={`/viajes/${viajeId}/pagos/gasto/${c.id}`}>Agregá la fecha límite</Link>}</span>
+                <span className={`sm${c.fechaLimite ? '' : ' mute'}`}>{c.fechaLimite ? textoVence(c, Number(viaje?.inicio.slice(0, 4))) : !c.completo && !cubierta(c) && <Link className="tap" href={`/viajes/${viajeId}/pagos/gasto/${c.id}`}>Agregá la fecha límite</Link>}</span>
                 {c.reserva && c.reserva.estado !== 'reservada' && (
                   <span className="sm mute">La reserva pasó a {c.reserva.estado === 'opcion' ? 'opción' : 'descartada'}.</span>
                 )}
@@ -105,7 +105,7 @@ export default async function Pagos({ params }: { params: Promise<{ viajeId: str
         })}
       </div>
 
-      {viaje && <GastosViaje filas={gastosViaje ?? []} vista={armarGastosViaje(gastosViaje ?? [], integrantes ?? [], yo)}
+      {viaje && <GastosViaje filas={gastosViaje ?? []} vista={armarGastosViaje(gastosViaje ?? [], integrantes ?? [], yo, viaje.moneda)}
         integrantes={quienes} moneda={viaje.moneda} viaje={{ inicio: viaje.inicio, fin: viaje.fin }} />}
     </div>
   )
