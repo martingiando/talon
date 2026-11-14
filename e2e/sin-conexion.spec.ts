@@ -1,0 +1,83 @@
+import { expect, test, type Page } from '@playwright/test'
+import { entrar, mailNuevo, nuevoViaje, ponerFecha } from './ayudantes'
+
+/** Viaje del 4 al 18 de sep con el Riu Miami Beach reservado (14 al 18), su voucher y una imagen, y un plan el mar 14.
+ *  Deja el reloj el 14/9 a las 10:00 de Miami. Devuelve los pathname del viaje, del detalle y de los dos adjuntos. */
+async function viajeConRiu(page: Page) {
+  await entrar(page, mailNuevo())
+  const viaje = new URL(await nuevoViaje(page)).pathname
+
+  await page.goto(`${viaje}/reservas/nueva?tipo=alojamiento`)
+  await page.getByLabel('Nombre').fill('Riu Miami Beach')
+  await page.getByLabel('Ya está reservada').check()
+  await page.getByLabel('Ciudad').fill('Miami')
+  await page.getByLabel('Código de reserva').fill('PRUEBA5')
+  await ponerFecha(page, 'Check-in', '2027-09-14')
+  await ponerFecha(page, 'Checkout', '2027-09-18')
+  await ponerFecha(page, 'Hora de check-in (opcional)', '1400')
+  await ponerFecha(page, 'Hora de checkout (opcional)', '1000')
+  await page.getByText('Más datos (opcional)').click()
+  await page.getByLabel('Dirección').fill('3101 Collins Ave')
+  await page.getByRole('button', { name: 'Guardá la reserva' }).click()
+  await expect(page.getByRole('heading', { name: 'Riu Miami Beach' })).toBeVisible()
+  const reserva = new URL(page.url()).pathname
+
+  await page.getByLabel('Subí un voucher o QR').setInputFiles('e2e/fixtures/voucher.pdf')
+  await expect(page.getByRole('link', { name: 'voucher.pdf' })).toBeVisible()
+  await page.getByLabel('Subí un voucher o QR').setInputFiles('e2e/fixtures/portada.png')
+  await expect(page.getByRole('link', { name: 'portada.png' })).toBeVisible()
+  const pdf = (await page.getByRole('link', { name: 'voucher.pdf' }).getAttribute('href'))!
+  const png = (await page.getByRole('link', { name: 'portada.png' }).getAttribute('href'))!
+
+  await page.goto(`${viaje}/dias`)
+  await page.getByRole('button', { name: 'Agregá un plan el mar 14 de sep' }).click()
+  await page.keyboard.type('Viaje a Miami')
+  await page.keyboard.press('Enter')
+  await expect(page.locator('[aria-busy]')).toHaveCount(0)
+  await page.keyboard.press('Escape')
+
+  await page.clock.setFixedTime(new Date('2027-09-14T10:00:00-04:00'))
+  return { viaje, reserva, pdf, png }
+}
+
+test('Hoy, Días, el detalle y un adjunto se abren sin conexión', async ({ page, context }) => {
+  const v = await viajeConRiu(page)
+  // context.route y no page.route: el pedido del archivo puede salir del service worker
+  await context.route(`**${v.png}/archivo`, (r) => r.abort()) // un adjunto que no baja (Review Focus 4)
+  await page.evaluate((k) => localStorage.removeItem(k), 'talon-guardado') // que guarde ya, sin esperar 10 minutos
+  await page.goto(`${v.viaje}/hoy`)
+  await expect(page.getByText(/^Guardado en este teléfono: hoy a las/)).toBeVisible({ timeout: 30_000 })
+  await expect(page.getByText('Este archivo necesita conexión')).toHaveCount(1)
+  await expect(page.getByText('Guardado en el teléfono: se abre sin conexión')).toBeVisible()
+  await context.unrouteAll()
+  await page.evaluate(() => navigator.serviceWorker.ready)
+  if (!(await page.evaluate(() => !!navigator.serviceWorker.controller))) await page.reload()
+
+  await context.setOffline(true)
+  await page.reload()
+  await expect(page.getByText('Martes 14 de septiembre')).toBeVisible()
+  await expect(page.getByText('PRUEBA5').first()).toBeVisible() // va dos veces: a mano y en Esta noche
+  await page.getByRole('navigation', { name: 'Secciones del viaje' }).getByRole('link', { name: 'Días' }).click() // navegación suave (Review Focus 3)
+  await expect(page).toHaveURL(`${v.viaje}/dias`)
+  await expect(page.getByText('Viaje a Miami')).toBeVisible()
+  await page.goto(v.reserva)
+  await expect(page.getByRole('heading', { name: 'Riu Miami Beach' })).toBeVisible()
+  await page.getByRole('link', { name: 'voucher.pdf' }).click()
+  await expect(page.locator('iframe[title="voucher.pdf"]')).toBeVisible()
+  expect(await page.evaluate((u) => fetch(u).then((r) => r.status), `${v.pdf}/archivo`)).toBe(200)
+  await page.goto(`${v.viaje}/pagos`)
+  await expect(page.getByRole('heading', { name: 'Esto necesita conexión' })).toBeVisible()
+  await expect(page.getByRole('link', { name: 'Hoy' })).toBeVisible()
+})
+
+test('Salí de tu cuenta borra lo guardado', async ({ page }) => {
+  const v = await viajeConRiu(page)
+  await page.evaluate((k) => localStorage.removeItem(k), 'talon-guardado')
+  await page.goto(`${v.viaje}/hoy`)
+  await expect(page.getByText(/^Guardado en este teléfono: hoy a las/)).toBeVisible({ timeout: 30_000 })
+  await page.goto('/')
+  await page.getByRole('button', { name: 'Salí de tu cuenta' }).click()
+  await expect(page).toHaveURL(/\/login$/)
+  expect(await page.evaluate(async () => (await (await caches.open('talon-viaje')).keys()).length)).toBe(0)
+  expect(await page.evaluate(() => localStorage.getItem('talon-guardado'))).toBeNull()
+})

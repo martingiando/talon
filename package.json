@@ -25,9 +25,12 @@
   },
   "devDependencies": {
     "@playwright/test": "^1.65.0",
+    "@serwist/turbopack": "9.5.13",
     "@types/node": "^22",
     "@types/react": "^19",
     "@types/react-dom": "^19",
+    "esbuild": "^0.28.2",
+    "serwist": "9.5.13",
     "typescript": "~5.9.3",
     "vitest": "^5.1.0"
   }

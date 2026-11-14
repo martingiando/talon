@@ -1,8 +1,9 @@
 'use client'
 
-import { useActionState, useState } from 'react'
+import { useActionState, useEffect, useState } from 'react'
 import { crearClienteNavegador } from '@/lib/supabase/client'
 import { Campo } from '@/components/Campo'
+import { borrarGuardado } from '@/components/Guardado'
 import { entrarConCodigo, pedirLink } from './acciones'
 
 const ERRORES: Record<string, string> = {
@@ -15,6 +16,8 @@ export function FormularioLogin({ next, error }: { next: string; error?: string 
   const [estadoCodigo, accionCodigo, pendienteCodigo] = useActionState(entrarConCodigo, {})
   const [errorGoogle, setErrorGoogle] = useState<string>()
   const mensaje = errorGoogle ?? estado.error ?? (error ? ERRORES[error] : undefined)
+  // a /login solo se llega sin sesión: lo guardado en el teléfono ya no es de nadie
+  useEffect(() => { void borrarGuardado() }, [])
 
   async function conGoogle() {
     const { error } = await crearClienteNavegador().auth.signInWithOAuth({

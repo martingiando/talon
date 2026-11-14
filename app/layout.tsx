@@ -1,5 +1,7 @@
 import type { Metadata } from 'next'
 import { Barlow, Barlow_Condensed, Red_Hat_Mono } from 'next/font/google'
+import { SerwistProvider } from '@serwist/turbopack/react'
+import { Guardado } from '@/components/Guardado'
 import './talon.css'
 
 const body = Barlow({ subsets: ['latin'], weight: ['400', '500', '600', '700'], variable: '--font-body' })
@@ -14,7 +16,13 @@ export const metadata: Metadata = {
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
     <html lang="es" className={`${body.variable} ${cond.variable} ${mono.variable}`}>
-      <body>{children}</body>
+      <body>
+        {/* reloadOnOnline recargaría y perdería lo que se está escribiendo; cacheOnNavigation guardaría páginas que no van sin conexión */}
+        <SerwistProvider swUrl="/serwist/sw.js" disable={process.env.NODE_ENV === 'development'} cacheOnNavigation={false} reloadOnOnline={false}>
+          {children}
+          <Guardado />
+        </SerwistProvider>
+      </body>
     </html>
   )
 }

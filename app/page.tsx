@@ -1,6 +1,7 @@
 import type { Metadata } from 'next'
 import Link from 'next/link'
 import { Barra } from '@/components/Barra'
+import { Salir } from '@/components/Salir'
 import { cuentaRegresiva, hoyISO, rango } from '@/lib/fechas'
 import { crearClienteServidor } from '@/lib/supabase/server'
 import { clasificarViajes } from '@/lib/viajes'
@@ -65,9 +66,7 @@ export default async function MisViajes({ searchParams }: { searchParams: Promis
             <div className="actions" style={{ marginTop: 24 }}><Link className="btn" href="/viajes/nuevo">Creá un viaje</Link></div>
           </>
         )}
-        <form action="/salir" method="post" style={{ marginTop: 32, textAlign: 'center' }}>
-          <button className="linkbtn">Salí de tu cuenta</button>
-        </form>
+        <Salir />
       </main>
     </>
   )

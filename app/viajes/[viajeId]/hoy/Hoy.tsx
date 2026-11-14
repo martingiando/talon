@@ -2,11 +2,13 @@
 
 import Link from 'next/link'
 import type { CSSProperties } from 'react'
+import { useGuardados, useRegistro } from '@/components/Guardado'
 import { TiraVence } from '@/components/TiraVence'
 import { useHoy } from '@/components/useHoy'
 import { archivoDe, paginaAdjunto } from '@/lib/archivos'
 import { diaCorto, diaLargo } from '@/lib/fechas'
 import { linkMaps, type AMano, type DiaHoy, type ItemHoy } from '@/lib/hoy'
+import { cuandoSeGuardo } from '@/lib/sinConexion'
 
 /** Un lugar con su link a Google Maps, que se abre aparte. */
 function Mapa({ donde }: { donde: string }) {
@@ -20,16 +22,32 @@ function Mapa({ donde }: { donde: string }) {
 
 /** Lo que hay que mostrar en la puerta: el código bien grande, a nombre de quién y los vouchers. */
 function BloqueAMano({ aMano, viajeId }: { aMano: AMano; viajeId: string }) {
+  const archivos = aMano.adjuntos.map((a) => archivoDe(viajeId, a.id))
+  const guardados = useGuardados(archivos) // null mientras mira la caché: no se dice nada
   return (
     <div className="amano">
       {aMano.codigo && <p className="conf"><span className="lbl">Confirmación</span><span className="code">{aMano.codigo}</span></p>}
       {aMano.titulares && <p>A nombre de {aMano.titulares}</p>}
-      {aMano.adjuntos.map((a) => (a.imagen
-        // eslint-disable-next-line @next/next/no-img-element
-        ? <img key={a.id} src={archivoDe(viajeId, a.id)} alt={a.nombre} />
-        : <Link key={a.id} className="btn" href={paginaAdjunto(viajeId, a.id)}>Abrí {a.nombre}</Link>))}
+      {aMano.adjuntos.map((a, i) => (
+        <div key={a.id} className="amano-adj">
+          {a.imagen
+            // eslint-disable-next-line @next/next/no-img-element
+            ? <img src={archivos[i]} alt={a.nombre} />
+            : <Link className="btn" href={paginaAdjunto(viajeId, a.id)}>Abrí {a.nombre}</Link>}
+          {guardados && !guardados.has(archivos[i]) && <span className="sm mute">Este archivo necesita conexión</span>}
+        </div>
+      ))}
+      {guardados && archivos.some((u) => guardados.has(u)) && <p className="sm mute">Guardado en el teléfono: se abre sin conexión</p>}
     </div>
   )
+}
+
+/** Al pie: cuándo se guardó este viaje en el teléfono, para saber antes de quedarse sin señal. Hidratando, nada. */
+function PieGuardado({ viajeId }: { viajeId: string }) {
+  const reg = useRegistro()
+  if (reg === undefined) return null
+  // si lo guardado es otro viaje, este no está en el teléfono
+  return <p className="sm mute">{reg?.viajeId === viajeId ? `Guardado en este teléfono: ${cuandoSeGuardo(reg.en)}` : 'Todavía no se guardó en este teléfono.'}</p>
 }
 
 function Item({ it, base, viajeId }: { it: ItemHoy; base: string; viajeId: string }) {
@@ -113,6 +131,7 @@ export function Hoy({ viajeId, viaje, dias, colores }: {
         </section>
       )}
       <footer className="hoy-pie">
+        <PieGuardado viajeId={viajeId} />
         <Link className="tap" href={base}>Ver el resumen del viaje</Link>
       </footer>
     </div>
