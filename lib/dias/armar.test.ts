@@ -103,8 +103,8 @@ describe('armarDias', () => {
   const textos = (r: ReturnType<typeof armarDias>, f: string) => dia(r, f).items.map((i) => (i.tipo === 'evento' ? i.evento.texto : i.plan.titulo))
   it('sin horas, la salida va antes que el check-in', () => {
     const reservas = [
-      res('Sunny Isles Beach', { ciudad: 'Miami', inicio: '2027-09-04T00:00:00', fin: '2027-09-10T00:00:00' }),
-      vuelo([tr('Buenos Aires (EZE)', 'Miami (MIA)', '2027-09-04T00:00:00', '2027-09-04T00:00:00')]),
+      res('a-hotel', { titulo: 'Sunny Isles Beach', ciudad: 'Miami', inicio: '2027-09-04T00:00:00', fin: '2027-09-10T00:00:00' }),
+      { ...vuelo([tr('Buenos Aires (EZE)', 'Miami (MIA)', '2027-09-04T00:00:00', '2027-09-04T00:00:00')]), inicio: '2027-09-04T00:00:00' }, // mismo inicio y el id del hotel va antes: solo el momento los ordena
     ]
     expect(textos(armarDias({ viaje, reservas, planes: [] }), '2027-09-04')).toEqual(['Salida a Miami', 'Llegada a Miami', 'Check-in Sunny Isles Beach'])
   })

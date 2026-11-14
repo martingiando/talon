@@ -56,8 +56,8 @@ describe('proximo', () => {
   })
   it('lo próximo del día de salida es el vuelo', () => {
     const reservas = [
-      res('Sunny Isles Beach', { ciudad: 'Miami', inicio: '2027-09-04T00:00:00', fin: '2027-09-10T00:00:00' }),
-      res('vuelo', { tipo: 'transporte', detalles: { tramos: [{ origen: 'Buenos Aires (EZE)', destino: 'Miami (MIA)', salida: '2027-09-04T00:00:00', llegada: '2027-09-04T00:00:00' }] } }),
+      res('a-hotel', { titulo: 'Sunny Isles Beach', ciudad: 'Miami', inicio: '2027-09-04T00:00:00', fin: '2027-09-10T00:00:00' }),
+      res('z-vuelo', { tipo: 'transporte', inicio: '2027-09-04T00:00:00', detalles: { tramos: [{ origen: 'Buenos Aires (EZE)', destino: 'Miami (MIA)', salida: '2027-09-04T00:00:00', llegada: '2027-09-04T00:00:00' }] } }),
     ]
     const r = armarDias({ viaje: { inicio: '2027-09-04', fin: '2027-09-18' }, reservas, planes: [] })
     expect(proximo(r.dias, r.fuera, { fecha: '2027-09-04', hora: '00:00' })).toMatchObject({ texto: 'Salida a Miami' })
