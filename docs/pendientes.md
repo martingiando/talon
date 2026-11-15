@@ -180,13 +180,10 @@ Tests:
 
 - Si el reloj del celu está más de 30 s adelantado respecto del server, la primera página de cada carga cuenta como copia guardada (`esCopia`, margen de 30 s): dice "Sin conexión." aunque haya señal y la edición queda oculta hasta que se toca una pestaña. Es poco probable con la hora automática. Salidas: un margen mayor, o medir el desfase del reloj con el header `Date` de los pedidos de guardado.
 
-## Antes del deploy (además de la Task 12 del Plan 1)
+## Después del deploy (https://talon-sigma.vercel.app)
 
-- Volver `site_url` en `supabase/config.toml` a la URL real. Hoy apunta a la IP de la red local.
-- Cargar en Supabase la Site URL y las Redirect URLs de cada origen.
-- Poner la plantilla del mail en "magic link" y también en "confirm signup".
-- `CRON_SECRET` y `SITE_URL` en Vercel.
-- Configurar un SMTP propio.
+La config de Auth de la nube está en `[remotes.produccion]` de `supabase/config.toml` y se sube con `supabase config push`. El SMTP de Gmail vive en el panel.
+
 - Correr el e2e contra `build` + `start`, no contra `dev`.
 - Nunca correr `supabase test db` contra el proyecto en la nube.
 - Mis viajes guardado antes del viaje lleva la tarjeta al Resumen, que no se guarda: el "En curso" sale de `hoyISO()` del servidor. Idea: elegir el href en el cliente con `useHoy`, como `Barra`.
