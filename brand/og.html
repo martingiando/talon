@@ -1,0 +1,53 @@
+<!doctype html>
+<!-- La imagen para compartir el link (app/opengraph-image.png, 1200×630). Para regenerarla:
+     pnpm exec playwright screenshot --viewport-size "1200,630" --wait-for-timeout 1500 "file:///<ruta del repo>/brand/og.html" app/opengraph-image.png -->
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;700&family=Barlow+Condensed:wght@600;700&display=block">
+<style>
+  :root{--ground:#E3E6E4;--pass:#FBFBF9;--ink:#161616;--ink2:#4A4F4C;--rule:#C9CDCA;--dash:#747A76;--band:#5BA4D9}
+  *{box-sizing:border-box;margin:0;padding:0}
+  html,body{width:1200px;height:630px;overflow:hidden}
+  body{background:var(--ground);color:var(--ink);font-family:Barlow,sans-serif;font-variant-numeric:tabular-nums;display:grid;place-items:center}
+  /* el pase de entrada de /login, en grande: banda celeste arriba, el talón separado por la perforación */
+  .pase{width:1072px;height:494px;display:grid;grid-template-columns:1fr 316px;border-radius:12px;
+    background:linear-gradient(var(--band),var(--band)) top/100% 10px no-repeat var(--pass);
+    box-shadow:0 2px 4px rgba(22,22,22,.12),0 18px 40px -20px rgba(22,22,22,.35)}
+  .main{padding:44px 56px 46px;display:grid;grid-template-rows:auto 1fr auto;min-width:0}
+  .marca{display:flex;align-items:center;justify-content:space-between}
+  .marca span{display:flex;align-items:center;gap:14px;font:700 36px/1 "Barlow Condensed";text-transform:uppercase;letter-spacing:.02em}
+  .marca img{width:52px;height:52px}
+  .clase{font:700 19px/1 "Barlow Condensed";text-transform:uppercase;letter-spacing:.08em;color:var(--ink2)}
+  h1{align-self:center;font:700 68px/1.02 "Barlow Condensed";letter-spacing:-.01em}
+  h1 span{display:block}
+  p{font-size:25px;line-height:1.35;color:var(--ink2)}
+  .stub{position:relative;border-left:3px dashed var(--rule);padding:0 30px 0 36px;display:flex;flex-direction:column;justify-content:center;gap:4px}
+  .stub::before,.stub::after{content:"";position:absolute;left:-16px;width:29px;height:29px;border-radius:50%;background:var(--ground)}
+  .stub::before{top:-15px}.stub::after{bottom:-15px}
+  .lbl{font:600 23px/1.2 "Barlow Condensed";letter-spacing:.03em;color:var(--ink2)}
+  .amt{font:700 34px/1.2 Barlow;white-space:nowrap}
+  .holes{display:flex;gap:4px;margin:12px 0 8px}
+  .holes i{position:relative;width:17px;height:17px;border-radius:50%;border:2px dashed var(--dash)}
+  .holes i.p{border:3px solid var(--ink)}
+  .holes i.p::after{content:"";position:absolute;inset:0;border-radius:50%;background:var(--ground);box-shadow:inset 0 1px 2px rgba(22,22,22,.45)}
+  .de{font-size:21px;color:var(--ink2)}
+</style>
+</head>
+<body>
+  <div class="pase">
+    <div class="main">
+      <div class="marca"><span><img src="../public/talon-mark.svg" alt="">Talón</span><span class="clase">Pase de entrada</span></div>
+      <h1><span>Tus viajes,</span> <span>con lo que falta pagar</span> <span>y lo que toca hoy</span></h1>
+      <p>Reservas, pagos y el día a día, en un lugar.</p>
+    </div>
+    <!-- el talón del total del viaje de Orlando + Miami: 34% pagado, tres décimos perforados -->
+    <div class="stub">
+      <span class="lbl">Falta</span>
+      <b class="amt">USD 3.420,03</b>
+      <span class="holes"><i class="p"></i><i class="p"></i><i class="p"></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span>
+      <span class="de">de USD 5.168,19</span>
+    </div>
+  </div>
+</body>
+</html>

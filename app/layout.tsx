@@ -8,8 +8,14 @@ const body = Barlow({ subsets: ['latin'], weight: ['400', '500', '600', '700'], 
 const cond = Barlow_Condensed({ subsets: ['latin'], weight: ['600', '700'], variable: '--font-cond' })
 const mono = Red_Hat_Mono({ subsets: ['latin'], weight: ['500'], variable: '--font-mono' })
 
+const DESCRIPCION = 'Reservas, pagos y el día a día, en un lugar. También sin conexión.'
+
 export const metadata: Metadata = {
   title: { template: '%s · Talón', default: 'Talón' },
+  description: DESCRIPCION,
+  // al compartir un link (WhatsApp, iMessage): "Talón", la frase y app/opengraph-image.png (se arma desde brand/og.html)
+  metadataBase: process.env.SITE_URL ? new URL(process.env.SITE_URL) : undefined,
+  openGraph: { title: 'Talón', description: DESCRIPCION, siteName: 'Talón', locale: 'es_AR', type: 'website' },
   appleWebApp: { capable: true, title: 'Talón', statusBarStyle: 'default' },
 }
 
