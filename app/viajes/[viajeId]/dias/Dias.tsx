@@ -160,12 +160,13 @@ function VistaDia({ dia, color, pendientes, base, rearme, sinRed, onAbrir, onNue
   )
 }
 
-export function Dias({ viajeId, viaje, dias, fuera, ciudades, colores, reservas, armadoEn }: {
+export function Dias({ viajeId, viaje, dias, fuera, ciudades, sinCiudad, colores, reservas, armadoEn }: {
   viajeId: string
   viaje: { inicio: string; fin: string }
   dias: Dia[]
   fuera: Dia[]
   ciudades: { ciudad: string; dias: number }[]
+  sinCiudad: number
   colores: Record<string, string>
   reservas: ReservaOpcion[]
   armadoEn: number
@@ -290,7 +291,7 @@ export function Dias({ viajeId, viaje, dias, fuera, ciudades, colores, reservas,
 
   const n = dias.length === 1 ? '1 día' : `${dias.length} días`
   const cabecera = ciudades.length
-    ? `${n}: ${enLista(ciudades.map((c) => `${c.dias} en ${c.ciudad}`))}. La ciudad de cada día sale de dónde duermen esa noche.`
+    ? `${n}: ${enLista([...ciudades.map((c) => `${c.dias} en ${c.ciudad}`), ...(sinCiudad ? [`${sinCiudad} sin alojamiento`] : [])])}. La ciudad de cada día sale de dónde duermen esa noche; si esa noche no tiene alojamiento, de la anterior.`
     : `${n}. La ciudad de cada día sale de dónde duermen esa noche: cuando carguen los alojamientos, aparece sola.`
   // grilla semanal: columna del primer día (lunes = 1); el encabezado ocupa las de antes, o la fila entera si arranca un lunes
   const col = dias.length ? ((new Date(`${dias[0].fecha}T00:00:00Z`).getUTCDay() + 6) % 7) + 1 : 1

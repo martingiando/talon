@@ -16,8 +16,12 @@ export async function generateMetadata({ params }: { params: Promise<{ viajeId: 
   return tituloViaje((await params).viajeId, 'Pagos')
 }
 
-export default async function Pagos({ params }: { params: Promise<{ viajeId: string }> }) {
+export default async function Pagos({ params, searchParams }: {
+  params: Promise<{ viajeId: string }>
+  searchParams: Promise<{ pagar?: string }> // la compra cuya hoja se abre al llegar ("Cargá un pago" del Resumen)
+}) {
   const { viajeId } = await params
+  const { pagar } = await searchParams
   const supabase = await crearClienteServidor()
   const [user, { data: viaje, error: e1 }, { data: gastos, error: e2 }, { data: reservas, error: e3 }, { data: integrantes, error: e4 }, { data: gastosViaje, error: e5 }] = await Promise.all([
     usuarioActual(),
@@ -55,7 +59,7 @@ export default async function Pagos({ params }: { params: Promise<{ viajeId: str
                 <span className="lbl">{ROTULO[t.moneda] ?? t.moneda}</span>
                 <p className="say">Falta pagar <span className="hero">{formatMonto(t.faltaCents, t.moneda)}</span> de {formatMonto(t.totalCents, t.moneda)}.</p>
                 <p className="mute sm">
-                  Ya pagaron {formatMonto(t.pagadoCents, t.moneda)}.
+                  {integrantes?.length === 1 ? 'Ya pagaste' : 'Ya pagaron'} {formatMonto(t.pagadoCents, t.moneda)}.
                   {i === 0 && sinCosto.length > 0 && ` No incluye ${sinCosto.length === 1 ? 'la reserva que todavía no tiene' : `las ${sinCosto.length} reservas que todavía no tienen`} costo cargado.`}
                   {i === 0 && sinPrecio.length > 0 && ` No incluye ${sinPrecio.length === 1 ? 'la reserva que todavía no tiene' : `${sinPrecio.length} reservas que todavía no tienen`} precio.`}
                 </p>
@@ -84,29 +88,34 @@ export default async function Pagos({ params }: { params: Promise<{ viajeId: str
         </div>
       </div>
 
-      {compras.length > 0 && <div className="sec"><h2>Compras</h2><span className="lbl">Por fecha de vencimiento</span></div>}
-      <div className="grid2">
-        {compras.map((c) => {
-          const detalle = [CATEGORIAS[c.categoria], c.reserva?.inicio && rangoCorto(c.reserva.inicio, c.reserva.fin ?? c.reserva.inicio)].filter(Boolean).join(' · ')
-          return (
-            <article key={c.id} className="pass buy" id={c.id} aria-labelledby={`${c.id}-t`}>
-              <div className="main">
-                <h3 className="title" id={`${c.id}-t`}><Link href={`/viajes/${viajeId}/pagos/gasto/${c.id}`}>{c.concepto}</Link></h3>
-                <span className="mute sm">{detalle}</span>
-                <span className={`sm${c.fechaLimite ? '' : ' mute'}`}>{c.fechaLimite ? textoVence(c, Number(viaje?.inicio.slice(0, 4))) : !c.completo && !cubierta(c) && <Link className="tap" href={`/viajes/${viajeId}/pagos/gasto/${c.id}`}>Agregá la fecha límite</Link>}</span>
-                {c.reserva && c.reserva.estado !== 'reservada' && (
-                  <span className="sm mute">La reserva pasó a {c.reserva.estado === 'opcion' ? 'opción' : 'descartada'}.</span>
-                )}
-                <PagosCompra compra={c} integrantes={quienes} />
-              </div>
-              <Talon variante="falta" saldo={c} moneda={c.moneda} gastoId={c.id} />
-            </article>
-          )
-        })}
-      </div>
+      {/* en la compu, las compras a la izquierda y los gastos del viaje a la derecha, cada uno en una columna */}
+      <div className="pagos-cuerpo">
+        {compras.length > 0 && <div>
+          <div className="sec"><h2>Compras</h2><span className="lbl">Por fecha de vencimiento</span></div>
+          <div className="grid2">
+            {compras.map((c) => {
+              const detalle = [CATEGORIAS[c.categoria], c.reserva?.inicio && rangoCorto(c.reserva.inicio, c.reserva.fin ?? c.reserva.inicio)].filter(Boolean).join(' · ')
+              return (
+                <article key={c.id} className="pass buy" id={c.id} aria-labelledby={`${c.id}-t`}>
+                  <div className="main">
+                    <h3 className="title" id={`${c.id}-t`}><Link href={`/viajes/${viajeId}/pagos/gasto/${c.id}`}>{c.concepto}</Link></h3>
+                    <span className="mute sm">{detalle}</span>
+                    <span className={`sm${c.fechaLimite ? '' : ' mute'}`}>{c.fechaLimite ? textoVence(c, Number(viaje?.inicio.slice(0, 4))) : !c.completo && !cubierta(c) && <Link className="tap" href={`/viajes/${viajeId}/pagos/gasto/${c.id}`}>Agregá la fecha límite</Link>}</span>
+                    {c.reserva && c.reserva.estado !== 'reservada' && (
+                      <span className="sm mute">La reserva pasó a {c.reserva.estado === 'opcion' ? 'opción' : 'descartada'}.</span>
+                    )}
+                    <PagosCompra compra={c} integrantes={quienes} abrir={pagar === c.id} />
+                  </div>
+                  <Talon variante="falta" saldo={c} moneda={c.moneda} gastoId={c.id} />
+                </article>
+              )
+            })}
+          </div>
+        </div>}
 
-      {viaje && <GastosViaje filas={gastosViaje ?? []} vista={armarGastosViaje(gastosViaje ?? [], integrantes ?? [], yo, viaje.moneda)}
-        integrantes={quienes} moneda={viaje.moneda} viaje={{ inicio: viaje.inicio, fin: viaje.fin }} />}
+        {viaje && <div><GastosViaje filas={gastosViaje ?? []} vista={armarGastosViaje(gastosViaje ?? [], integrantes ?? [], yo, viaje.moneda)}
+          integrantes={quienes} moneda={viaje.moneda} viaje={{ inicio: viaje.inicio, fin: viaje.fin }} antes={hoyISO() < viaje.inicio} /></div>}
+      </div>
     </div>
   )
 }

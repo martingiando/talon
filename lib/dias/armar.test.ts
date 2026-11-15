@@ -140,6 +140,11 @@ describe('armarDias', () => {
     const r = armarDias({ viaje, reservas: [res('h', { ciudad: 'Orlando', inicio: '2027-09-04T15:00:00', fin: '2027-09-18T10:00:00' })], planes: [] })
     expect(r.ciudades).toEqual([{ ciudad: 'Orlando', dias: 15 }])
   })
+  it('cuenta también los días sin alojamiento', () => {
+    const r = armarDias({ viaje, reservas: [res('h', { ciudad: 'Miami', inicio: '2027-09-14T15:00:00', fin: '2027-09-18T10:00:00' })], planes: [] })
+    expect(r.ciudades).toEqual([{ ciudad: 'Miami', dias: 5 }])
+    expect(r.sinCiudad).toBe(10)
+  })
   it('un plan fuera del viaje va en fuera', () => {
     const r = armarDias({ viaje, reservas: [], planes: [plan('x', { dia: '2027-09-20' })] })
     expect(r.fuera.map((d) => [d.fecha, d.dentro])).toEqual([['2027-09-20', false]])

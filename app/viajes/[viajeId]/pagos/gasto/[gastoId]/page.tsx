@@ -22,7 +22,7 @@ export default async function Editar({ params }: { params: Promise<{ viajeId: st
   if (!g) notFound()
   const { data: res } = g.reserva_id ? await supabase.from('reservas').select('tipo').eq('id', g.reserva_id).maybeSingle() : { data: null }
   return (
-    <div style={{ display: 'grid', gap: 16, paddingTop: 16 }}>
+    <div className="angosto" style={{ display: 'grid', gap: 16, paddingTop: 16 }}>
       <Volver href={`/viajes/${viajeId}/pagos`} texto="Pagos" />
       <div className="sec" style={{ padding: 0 }}><h1>Editá el gasto</h1></div>
       <FormularioGasto inicioViaje={viaje?.inicio ?? ''} cancelar={`/viajes/${viajeId}/pagos`} monedaFija={g.pagos.length > 0} alojamiento={res?.tipo === 'alojamiento'} boton="Guardá los cambios" accion={editarGasto.bind(null, viajeId, gastoId)}

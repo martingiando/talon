@@ -44,6 +44,7 @@ export default async function Resumen({ params }: { params: Promise<{ viajeId: s
     `${t.noches}${k === 0 ? (t.noches === 1 ? ' noche' : ' noches') : ''} ${t.ciudad ? `en ${t.ciudad}` : 'sin alojamiento'}`
 
   const porPagar = r.totales.some((t) => !t.completo)
+  const solo = integrantes?.length === 1
   const proxVence = r.proximoVence
   const enTira = proxVence && r.vencen.some((c) => c.id === proxVence.id)
   // noches seguidas van juntas: "15 al 17 de sep"
@@ -64,7 +65,7 @@ export default async function Resumen({ params }: { params: Promise<{ viajeId: s
             {r.faltanDias && <span className="count">{r.faltanDias}</span>}
           </div>
           <span className="mute">
-            {integrantes?.length === 1
+            {solo
               ? <>{r.viajan} · <Link className="tap" href={`${base}/integrantes`}>Invitá a quien viaja con vos</Link></>
               : <Link className="tap" href={`${base}/integrantes`}>{r.viajan}</Link>}
           </span>
@@ -100,8 +101,8 @@ export default async function Resumen({ params }: { params: Promise<{ viajeId: s
               <section key={t.moneda} className="pass owed" aria-label={`Lo que falta pagar en ${t.moneda}`}>
                 <div className="main">
                   {t.completo
-                    ? <p className="say">Ya pagaron los <span className="hero">{formatMonto(t.totalCents, t.moneda)}</span> cargados.</p>
-                    : <p className="say">Les falta pagar <span className="hero">{formatMonto(t.faltaCents, t.moneda)}</span> de {formatMonto(t.totalCents, t.moneda)} cargados.</p>}
+                    ? <p className="say">{solo ? 'Ya pagaste' : 'Ya pagaron'} los <span className="hero">{formatMonto(t.totalCents, t.moneda)}</span> cargados.</p>
+                    : <p className="say">{solo ? 'Te falta' : 'Les falta'} pagar <span className="hero">{formatMonto(t.faltaCents, t.moneda)}</span> de {formatMonto(t.totalCents, t.moneda)} cargados.</p>}
                   {i === 0 && porPagar && !enTira && (proxVence || !r.cobros.length) && (
                     <p className="next-due mute">
                       {proxVence
@@ -115,7 +116,7 @@ export default async function Resumen({ params }: { params: Promise<{ viajeId: s
                   {i === 0 && r.sinPrecio > 0 && (
                     <p className="next-due mute">No incluye {r.sinPrecio === 1 ? 'la reserva que todavía no tiene' : `${r.sinPrecio} reservas que todavía no tienen`} precio.</p>
                   )}
-                  {i === 0 && porPagar && <Link className="btn solid wide" href={`${base}/pagos`}>Cargá un pago</Link>}
+                  {i === 0 && porPagar && <Link className="btn solid wide" href={`${base}/pagos${r.pagar ? `?pagar=${r.pagar}` : ''}`}>Cargá un pago</Link>}
                 </div>
                 <Talon variante="pagado" saldo={t} moneda={t.moneda} />
               </section>

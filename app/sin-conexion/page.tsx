@@ -12,7 +12,7 @@ export default function SinConexion() {
       <main className="wrap">
         <div className="pass"><div className="main">
           <h1 className="title">Esto necesita conexión</h1>
-          <p className="mute">Esta página no está guardada en el teléfono.</p>
+          <p className="mute">Esta página no está guardada en este dispositivo.</p>
           <LoGuardado />
         </div></div>
       </main>

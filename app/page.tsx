@@ -16,21 +16,23 @@ function Seccion({ titulo, viajes, hoy, ruta = '' }: { titulo: string; viajes: V
   return (
     <>
       <div className="sec"><h2>{titulo}</h2></div>
-      {viajes.map((v) => {
-        const cuenta = cuentaRegresiva(hoy, v.inicio, v.fin)
-        return (
-          <Link key={v.id} className={v.portada ? 'pass cover' : 'pass banded'} href={`/viajes/${v.id}${ruta}`}>
-            {v.portada && <img className="portada" src={v.portada} alt="" />}
-            <div className="main">
-              <span className="row">
-                <span className="title">{v.nombre}</span>
-                {cuenta && <span style={{ font: '700 var(--t-m)/1.1 var(--font-cond)', whiteSpace: 'nowrap' }}>{cuenta}</span>}
-              </span>
-              <span className="mute">{rango(v.inicio, v.fin)} · {v.destino}</span>
-            </div>
-          </Link>
-        )
-      })}
+      <div className="viajes">
+        {viajes.map((v) => {
+          const cuenta = cuentaRegresiva(hoy, v.inicio, v.fin)
+          return (
+            <Link key={v.id} className={v.portada ? 'pass cover' : 'pass banded'} href={`/viajes/${v.id}${ruta}`}>
+              {v.portada && <img className="portada" src={v.portada} alt="" />}
+              <div className="main">
+                <span className="row">
+                  <span className="title">{v.nombre}</span>
+                  {cuenta && <span style={{ font: '700 var(--t-m)/1.1 var(--font-cond)', whiteSpace: 'nowrap' }}>{cuenta}</span>}
+                </span>
+                <span className="mute">{rango(v.inicio, v.fin)} · {v.destino}</span>
+              </div>
+            </Link>
+          )
+        })}
+      </div>
     </>
   )
 }

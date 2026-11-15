@@ -54,12 +54,18 @@ legend{padding:0}
 body:has(.tabs){padding-bottom:calc(96px + env(safe-area-inset-bottom))}
 @media (min-width:768px){
   body,body:has(.tabs){padding-bottom:48px}
-  .bar{padding:14px 24px;border-bottom:1px solid var(--rule)}
+  /* la barra va a todo el ancho, pero su contenido se alinea con el de .wrap (1180px) */
+  .bar{padding:14px max(24px,calc((100% - 1180px)/2 + 24px));border-bottom:1px solid var(--rule)}
   .brand span{display:inline}
   .trip{flex:none;padding-left:14px;border-left:1px solid var(--rule)}
   .tabs{position:static;background:none;border:0;padding:0;margin-left:auto;gap:4px}
   .tabs a{flex:none;padding:0 12px;min-height:44px}
   .wrap{padding:0 24px}
+}
+@media (min-width:1024px){
+  /* Días es un calendario: más ancho que el resto, con la barra alineada */
+  .wrap:has(.days){max-width:1440px}
+  body:has(.days) .bar{padding-inline:max(24px,calc((100% - 1440px)/2 + 24px))}
 }
 
 /* Secciones */
@@ -67,6 +73,11 @@ body:has(.tabs){padding-bottom:calc(96px + env(safe-area-inset-bottom))}
 .sec h1,.sec h2{font:700 14px/1.1 var(--font-cond);text-transform:uppercase;letter-spacing:.08em}
 .sec a{font:600 var(--t-s)/1.2 var(--font-body);color:var(--ink2)}
 .wrap > .sec:first-child{padding-top:16px}
+@media (min-width:1024px){
+  .sec h1{font:600 var(--t-m)/1.2 var(--font-body);text-transform:none;letter-spacing:-.005em}
+  .viajes{display:grid;grid-template-columns:repeat(auto-fill,minmax(340px,1fr));gap:12px;align-items:start}
+  .viajes .pass + .pass{margin-top:0}
+}
 .wrap > .pass:first-child{margin-top:16px}
 .cols{display:grid;gap:0 24px;align-items:start}
 @media (min-width:768px){ .cols{grid-template-columns:1.2fr 1fr} }
@@ -294,6 +305,14 @@ fieldset.tramo .pair.hd{grid-template-columns:subgrid}
   /* cobro programado todavía futuro: fila punteada en dash, porque marca algo que no pasó */
   .hist li.prog{border:1.5px dashed var(--dash);border-radius:6px;padding:0 10px}
   .hist + .linkbtn{justify-self:start;padding:0} /* "Ver los N pagos anteriores", alineado con la lista */
+  /* en el celu los pagos anteriores se pliegan; en la compu sobra lugar y se ven todos, sin el botón */
+  @media (max-width:1023px){ .hist:not([data-ver]) > li[data-ant]{display:none} }
+  @media (min-width:1024px){
+    .hist + .linkbtn[aria-controls]{display:none}
+    .pagos-cuerpo{display:grid;grid-template-columns:1.4fr 1fr;gap:0 24px;align-items:start}
+    .pagos-cuerpo .grid2{grid-template-columns:minmax(0,1fr)}
+    .owed .btn.wide{width:auto;justify-self:start}
+  }
   .hist li.nuevo{margin:0 -8px;padding:0 8px;border-radius:4px;background:rgba(91,164,217,.18)}
   .buy .btn{justify-self:start;margin-top:6px}
   .top2{display:grid;gap:12px 24px;align-items:start}
@@ -331,7 +350,9 @@ li.tramo > span.sm:not(.mute){grid-column:1/-1}
 .adjunto .linkbtn{margin-right:-12px}
 @media (min-width:768px){
   .det-cols{grid-template-columns:1.4fr 1fr}
-  .det-col:last-child > section:first-child > .sec{padding-top:8px}
+  /* arriba de la columna derecha, a la altura del pase; sin red no están y Datos sube a su lugar */
+  .det-col:last-child > .det-acciones:first-child{padding-top:8px}
+  [data-sin-red] .det-acciones + section > .sec{padding-top:8px}
   .det-pase .main{padding:22px 24px 24px}
   .det-pase .stub{width:172px;padding:22px 14px 22px 16px}
   .det-pase .stub .amt{font-size:var(--t-m)}
@@ -352,6 +373,17 @@ label.btn{position:relative}
 .volver:hover{color:var(--ink)}
 .form-actions{display:flex;gap:8px}
 .form-actions .solid{flex:1}
+/* páginas de formulario: una columna de lectura, no el ancho de la pantalla */
+.angosto{max-width:720px;margin-inline:auto}
+.fila3{display:grid;gap:16px}
+@media (min-width:768px){
+  .fila3{grid-template-columns:repeat(3,minmax(0,1fr))}
+  .form-actions .solid{flex:none}
+  .angosto .btn.wide{width:auto;justify-self:start}
+}
+.invitar{display:grid;gap:12px;margin:24px 0}
+.invitar .linkbtn{justify-self:start;padding:0}
+@media (min-width:768px){ .invitar{justify-items:start} }
 .linkbtn{min-height:44px;padding:0 12px;background:none;border:0;font:500 15px/1 var(--font-body);color:var(--ink2);text-decoration:underline;text-underline-offset:3px;cursor:pointer}
 /* el pie de Mis viajes: con qué nombre entrás y "Salí de tu cuenta", juntos */
 .cuenta{margin-top:32px;text-align:center;overflow-wrap:anywhere}

@@ -34,12 +34,16 @@ test('el viaje abre en el Resumen: vacío con frases, después lo que falta paga
   await page.setViewportSize({ width: 390, height: 844 })
   await page.goto(viaje)
   await expect(pestanas.getByRole('link', { name: 'Pagos' })).not.toHaveAttribute('aria-current', 'page')
-  await expect(page.getByText('Les falta pagar USD 920,23 de USD 920,23 cargados.')).toBeVisible()
-  await expect(page.getByText('Les falta pagar ARS 1.400.000,00 de ARS 1.400.000,00 cargados.')).toBeVisible()
+  await expect(page.getByText('Te falta pagar USD 920,23 de USD 920,23 cargados.')).toBeVisible() // viaja solo: Te, no Les
+  await expect(page.getByText('Te falta pagar ARS 1.400.000,00 de ARS 1.400.000,00 cargados.')).toBeVisible()
   await expect(page.locator('.stub')).toHaveCount(2)
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(390)
+  // "Cargá un pago" abre la hoja de la primera compra sin pagar (sin fechas límite, por nombre) y no deja el ?pagar en la URL
   await page.getByRole('link', { name: 'Cargá un pago' }).click()
+  await expect(page.getByRole('dialog', { name: 'Cargá un pago · Hotel RIU' })).toBeVisible()
   await expect(page).toHaveURL(`${viaje}/pagos`)
+  await page.getByRole('dialog').getByRole('button', { name: 'Cancelar' }).click()
+  await expect(page.getByRole('button', { name: 'Cargá un pago a Hotel RIU' })).toBeFocused()
   await expect(pestanas.getByRole('link', { name: 'Resumen' })).not.toHaveAttribute('aria-current', 'page')
 })
 

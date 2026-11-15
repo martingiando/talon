@@ -170,12 +170,16 @@ function Cuerpo({ compra, integrantes, pago, onCerrar, alAvisar }: {
 }
 
 /** El historial de una compra, su botón "Cargá un pago", la hoja y el aviso. */
-export function PagosCompra({ compra, integrantes }: { compra: Compra; integrantes: Integrante[] }) {
+export function PagosCompra({ compra, integrantes, abrir: abrirAlLlegar = false }: {
+  compra: Compra; integrantes: Integrante[]
+  abrir?: boolean // llega con ?pagar=<esta compra>: la hoja se abre sola, como si hubieran tocado "Cargá un pago"
+}) {
   const { recien } = useRecien()
   const [hoja, setHoja] = useState<{ pago?: PagoVista } | null>(null)
   const [aviso, setAviso] = useState<{ texto: string; deshacer?: () => Promise<void> } | null>(null)
   const abridor = useRef<HTMLElement | null>(null)
   const nuevo = useRef<HTMLLIElement>(null)
+  const cargar = useRef<HTMLButtonElement>(null)
   const idNuevo = recien?.gastoId === compra.id ? recien.pagoId : null
   const [ver, setVer] = useState(false)
   const ultimo = compra.pagos.at(-1)
@@ -184,6 +188,17 @@ export function PagosCompra({ compra, integrantes }: { compra: Compra; integrant
   const nuevoOculto = anteriores.some((p) => p.id === idNuevo)
   useEffect(() => { if (nuevoOculto) setVer(true) }, [nuevoOculto, idNuevo])
   useEffect(() => { if (hayNuevo) nuevo.current?.scrollIntoView({ block: 'nearest' }) }, [hayNuevo, idNuevo, ver])
+  useEffect(() => {
+    const b = cargar.current
+    if (!abrirAlLlegar || !b) return
+    b.closest('article')?.scrollIntoView({ block: 'start' })
+    b.focus({ preventScroll: true }) // al cerrar, el dialog devuelve el foco a lo que lo tenía: este botón
+    abridor.current = b
+    setHoja({})
+    const u = new URL(location.href)
+    u.searchParams.delete('pagar') // recargar o volver no la abre otra vez
+    history.replaceState(null, '', u)
+  }, [abrirAlLlegar])
 
   const abrir = (ev: React.MouseEvent<HTMLElement>, pago?: PagoVista) => { abridor.current = ev.currentTarget; setHoja({ pago }) }
   const avisar: Avisar = (texto, deshacer) => setAviso({
@@ -191,11 +206,12 @@ export function PagosCompra({ compra, integrantes }: { compra: Compra; integrant
     deshacer: deshacer && (async () => { await deshacer(); abridor.current?.focus() }),
   })
 
-  const fila = (p: PagoVista, futuro = false) => {
+  const fila = (p: PagoVista, futuro = false, anterior = false) => {
     // en el futuro la fecha ya está en la frase; un cobro automático puede no tener quién pagó
     const pie = [!futuro && fechaCorta(p.fecha), p.quien].filter(Boolean).join(' · ')
     return (
-    <li key={p.id} className={[p.id === idNuevo && 'nuevo', futuro && 'prog'].filter(Boolean).join(' ') || undefined} ref={p.id === idNuevo ? nuevo : undefined}>
+    <li key={p.id} className={[p.id === idNuevo && 'nuevo', futuro && 'prog'].filter(Boolean).join(' ') || undefined} ref={p.id === idNuevo ? nuevo : undefined}
+      data-ant={anterior || undefined}>
       <button type="button" className="pay" onClick={(ev) => abrir(ev, p)}>
         <b>
           {p.id === idNuevo && <span className="vh">Nuevo: </span>}
@@ -218,11 +234,12 @@ export function PagosCompra({ compra, integrantes }: { compra: Compra; integrant
       {compra.extras.length > 0 && (
         <span className="sm">{montoJunto(compra.baseCents, compra.moneda)}{compra.extras.map((x) => ` + ${x.concepto} ${montoJunto(x.montoCents, compra.moneda)}`)}</span>
       )}
-      <ul className="hist" id={`ant-${compra.id}`} aria-label={`Pagos de ${compra.concepto}`}>
+      {/* los anteriores van siempre: en el celu se pliegan (data-ver los muestra) y en la compu se ven todos */}
+      <ul className="hist" id={`ant-${compra.id}`} aria-label={`Pagos de ${compra.concepto}`} data-ver={ver || undefined}>
         {!compra.pagos.length && !compra.programados.length && <li className="vacio">Todavía no hay pagos.</li>}
         {compra.programados.map((p) => fila(p, true))}
         {ultimo && fila(ultimo)}
-        {ver && anteriores.map((p) => fila(p))}
+        {anteriores.map((p) => fila(p, false, true))}
       </ul>
       {anteriores.length > 0 && (
         <button type="button" className="linkbtn" aria-expanded={ver} aria-controls={`ant-${compra.id}`} onClick={() => setVer(!ver)}>
@@ -231,7 +248,7 @@ export function PagosCompra({ compra, integrantes }: { compra: Compra; integrant
         </button>
       )}
       {compra.demasCents > 0 && <span className="sm">Pagado de más: {formatMonto(compra.demasCents, compra.moneda)}</span>}
-      <button type="button" className="btn" onClick={(ev) => abrir(ev)}>Cargá un pago</button>
+      <button type="button" className="btn" ref={cargar} aria-label={`Cargá un pago a ${compra.concepto}`} onClick={(ev) => abrir(ev)}>Cargá un pago</button>
       <HojaPago compra={compra} integrantes={integrantes} pago={hoja?.pago}
         abierta={!!hoja} onCerrar={() => setHoja(null)} alAvisar={avisar} />
       {aviso && <Aviso texto={aviso.texto} deshacer={aviso.deshacer} onCerrar={() => setAviso((a) => (a === aviso ? null : a))} />}

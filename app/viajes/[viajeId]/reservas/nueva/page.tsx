@@ -42,7 +42,7 @@ export default async function Nueva({ params, searchParams }: {
     if (estado === 'opcion') resto.set('estado', 'opcion')
     if (incluidaEn) resto.set('incluida_en', incluidaEn)
     return (
-      <div style={{ paddingTop: 16 }}>
+      <div className="angosto" style={{ paddingTop: 16 }}>
         <Volver href={`/viajes/${viajeId}/reservas`} texto="Reservas" />
         <div className="sec"><h1>¿Qué querés agregar?</h1></div>
         {PASOS.map((p) => {
@@ -77,7 +77,7 @@ export default async function Nueva({ params, searchParams }: {
   const grupos = [...new Set((gs ?? []).map((g) => g.grupo as string))]
   const integrantes = (ints ?? []).map((i) => ({ id: i.id, nombre: i.nombre, soyYo: i.usuario_id === user?.id })).sort((a, b) => Number(b.soyYo) - Number(a.soyYo))
   return (
-    <div style={{ display: 'grid', gap: 16, paddingTop: 16 }}>
+    <div className="angosto" style={{ display: 'grid', gap: 16, paddingTop: 16 }}>
       <Volver href={`/viajes/${viajeId}/reservas`} texto="Reservas" />
       <div className="sec" style={{ padding: 0 }}><h1>Agregá una reserva</h1></div>
       <p className="mute" style={{ marginTop: -8 }}>{TIPOS[elegido].etiqueta}</p>

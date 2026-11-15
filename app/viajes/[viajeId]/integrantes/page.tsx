@@ -30,7 +30,7 @@ export default async function Integrantes({ params }: { params: Promise<{ viajeI
   }
 
   return (
-    <>
+    <div className="angosto">
       <Volver href={`/viajes/${viajeId}/editar`} texto="Ajustes del viaje" />
       <div className="sec"><h1>Integrantes</h1></div>
       <ul style={{ listStyle: 'none', padding: 0, display: 'grid', gap: 12 }}>
@@ -52,11 +52,12 @@ export default async function Integrantes({ params }: { params: Promise<{ viajeI
         ))}
       </ul>
       {organiza && link && (
-        <div style={{ display: 'grid', gap: 12, margin: '24px 0' }}>
+        <div className="invitar">
           <p className="link-code">{link}</p>
           <CopiarLink link={link} />
           <p className="mute sm">Mandáselo a quien viaja con vos. Entra con su cuenta y queda en el viaje.</p>
           <Confirmar
+            clase="linkbtn"
             titulo="Generá un link nuevo"
             texto="¿Generamos un link nuevo? El link anterior deja de funcionar."
             confirmar="Generá un link nuevo"
@@ -66,6 +67,6 @@ export default async function Integrantes({ params }: { params: Promise<{ viajeI
         </div>
       )}
       {yo && <FormularioNombre viajeId={viajeId} nombre={yo.nombre} />}
-    </>
+    </div>
   )
 }

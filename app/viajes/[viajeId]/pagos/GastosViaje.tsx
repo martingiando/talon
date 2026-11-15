@@ -9,9 +9,10 @@ import { formatMonto, montoJunto } from '@/lib/plata'
 import type { GastoViajeRow } from '@/lib/supabase/filas'
 
 /** Los gastos de todos los días: no suman a lo que falta pagar, así que no llevan talón. */
-export function GastosViaje({ filas, vista, integrantes, moneda, viaje }: {
+export function GastosViaje({ filas, vista, integrantes, moneda, viaje, antes }: {
   filas: GastoViajeRow[]; vista: ReturnType<typeof armarGastosViaje>
   integrantes: { id: string; nombre: string; soyYo: boolean }[]; moneda: string; viaje: { inicio: string; fin: string }
+  antes: boolean // todavía no empezó el viaje: anotar un gasto del día no es lo principal de la página
 }) {
   const [hoja, setHoja] = useState<{ gasto?: GastoViajeRow } | null>(null)
   const [aviso, setAviso] = useState<{ texto: string; deshacer?: () => Promise<void> } | null>(null)
@@ -19,6 +20,7 @@ export function GastosViaje({ filas, vista, integrantes, moneda, viaje }: {
   const abrir = (ev: React.MouseEvent<HTMLElement>, gasto?: GastoViajeRow) => { abridor.current = ev.currentTarget; setHoja({ gasto }) }
   const anotar = (ev: React.MouseEvent<HTMLElement>) => abrir(ev)
   const anotarBoton = useRef<HTMLButtonElement>(null)
+  const clase = antes ? 'btn' : 'btn solid'
   // al anotar el primero o al borrar, quien abrió la hoja se desmonta: el foco va a "Anotá un gasto del día" y no al cuerpo
   useEffect(() => {
     if (hoja || !abridor.current || abridor.current.isConnected || document.activeElement !== document.body) return
@@ -32,7 +34,7 @@ export function GastosViaje({ filas, vista, integrantes, moneda, viaje }: {
       {!vista.dias.length ? (
         <div className="free">
           <span>Todavía no anotaron gastos del viaje.</span>
-          <button type="button" className="btn solid" ref={anotarBoton} onClick={anotar}>Anotá un gasto del día</button>
+          <button type="button" className={clase} ref={anotarBoton} onClick={anotar}>Anotá un gasto del día</button>
         </div>
       ) : (
         <>
@@ -60,7 +62,7 @@ export function GastosViaje({ filas, vista, integrantes, moneda, viaje }: {
               <p key={c.moneda} className="mute">{c.partes.map((p) => `${p.categoria} ${formatMonto(p.cents, c.moneda)}`).join(' · ')}</p>
             ))}
           </div>
-          <div className="actions"><button type="button" className="btn solid" ref={anotarBoton} onClick={anotar}>Anotá un gasto del día</button></div>
+          <div className="actions"><button type="button" className={clase} ref={anotarBoton} onClick={anotar}>Anotá un gasto del día</button></div>
         </>
       )}
       <HojaGastoViaje gasto={hoja?.gasto} integrantes={integrantes} moneda={moneda} viaje={viaje}

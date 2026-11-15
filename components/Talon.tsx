@@ -61,7 +61,8 @@ export function Talon({ variante, saldo, moneda, gastoId }: { variante: 'falta' 
       <span className="holes" aria-hidden="true" ref={agujeros}>
         {Array.from({ length: 10 }, (_, i) => <i key={i} className={i < saldo.decimos ? 'p' : undefined} />)}
       </span>
-      {!saldo.completo && <span className="sm mute">de {formatMonto(saldo.totalCents, moneda)}</span>}
+      {/* "Falta X de X" sin pagos repite el monto: el "de" va cuando ya se pagó algo */}
+      {!saldo.completo && !(variante === 'falta' && saldo.faltaCents === saldo.totalCents) && <span className="sm mute">de {formatMonto(saldo.totalCents, moneda)}</span>}
     </div>
   )
 }

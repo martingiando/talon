@@ -29,7 +29,7 @@ export default async function Editar({ params }: { params: Promise<{ viajeId: st
     : undefined
   const integrantes = (ints ?? []).map((i) => ({ id: i.id, nombre: i.nombre, soyYo: i.usuario_id === user?.id })).sort((a, b) => Number(b.soyYo) - Number(a.soyYo))
   return (
-    <div style={{ display: 'grid', gap: 16, paddingTop: 16 }}>
+    <div className="angosto" style={{ display: 'grid', gap: 16, paddingTop: 16 }}>
       <Volver href={`/viajes/${viajeId}/reservas/${reservaId}`} texto={r.titulo} />
       <div className="sec" style={{ padding: 0 }}><h1>Editá la reserva</h1></div>
       <FormularioReserva

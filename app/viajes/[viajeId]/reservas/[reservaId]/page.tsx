@@ -221,6 +221,23 @@ export default async function Detalle({ params }: { params: Promise<{ viajeId: s
         </div>
 
         <div className="det-col">
+          {/* las acciones arriba de la columna: en la compu, al lado del título; en el celu, después de Qué incluye */}
+          <div className="det-acciones solo-red">
+            <div className="actions">
+              <Link className="btn solid" href={`${base}/${r.id}/editar`}>Editá la reserva</Link>
+              {r.incluida_en ? null : avisoOpcion && r.estado === 'reservada' ? (
+                <Confirmar clase="linkbtn" titulo="Pasala a opción" confirmar="Pasala a opción" texto={avisoOpcion} accion={pasarAOpcion.bind(null, viajeId, r.id)} />
+              ) : (
+                <BotonesEstado viajeId={viajeId} reservaId={r.id} botones={r.estado === 'opcion'
+                  ? [{ estado: 'reservada', texto: 'Reservá' }, { estado: 'descartada', texto: 'Descartá' }]
+                  : [r.estado === 'reservada' ? { estado: 'opcion', texto: 'Pasala a opción', link: true } : { estado: 'opcion', texto: 'Volver a opción' }]}
+                  cobro={r.estado === 'opcion' && !compra && r.precio_cents != null && r.moneda ? { tipo: r.tipo, integrantes: quienes, hoy: hoyISO(), titulo: r.titulo, monto: formatMonto(r.precio_cents, r.moneda) } : undefined} />
+              )}
+            </div>
+            <Confirmar clase="linkbtn" titulo="Borrá la reserva" confirmar="Borrá" accion={borrarReserva.bind(null, viajeId, r.id)}
+              texto={`¿Borrás ${r.titulo}? ${avisoBorrar}`.trim()} />
+          </div>
+
           {hayDatos && (
             <Bloque titulo="Datos">
               <ul className="det-lista">
@@ -255,22 +272,6 @@ export default async function Detalle({ params }: { params: Promise<{ viajeId: s
           </Bloque>
 
           {r.notas && <Bloque titulo="Notas"><p className="det-notas">{r.notas}</p></Bloque>}
-
-          <div className="det-acciones solo-red">
-            <div className="actions">
-              <Link className="btn solid" href={`${base}/${r.id}/editar`}>Editá la reserva</Link>
-              {r.incluida_en ? null : avisoOpcion && r.estado === 'reservada' ? (
-                <Confirmar titulo="Pasala a opción" confirmar="Pasala a opción" texto={avisoOpcion} accion={pasarAOpcion.bind(null, viajeId, r.id)} />
-              ) : (
-                <BotonesEstado viajeId={viajeId} reservaId={r.id} botones={r.estado === 'opcion'
-                  ? [{ estado: 'reservada', texto: 'Reservá' }, { estado: 'descartada', texto: 'Descartá' }]
-                  : [{ estado: 'opcion', texto: r.estado === 'reservada' ? 'Pasala a opción' : 'Volver a opción' }]}
-                  cobro={r.estado === 'opcion' && !compra && r.precio_cents != null && r.moneda ? { tipo: r.tipo, integrantes: quienes, hoy: hoyISO(), titulo: r.titulo, monto: formatMonto(r.precio_cents, r.moneda) } : undefined} />
-              )}
-            </div>
-            <Confirmar clase="linkbtn" titulo="Borrá la reserva" confirmar="Borrá" accion={borrarReserva.bind(null, viajeId, r.id)}
-              texto={`¿Borrás ${r.titulo}? ${avisoBorrar}`.trim()} />
-          </div>
         </div>
       </div>
     </div>

@@ -107,7 +107,7 @@ export function armarDias({ viaje, reservas, planes }: {
     if (c) c.dias++
     else ciudades.push({ ciudad, dias: 1 })
   }
-  return { dias, fuera, ciudades }
+  return { dias, fuera, ciudades, sinCiudad: dias.filter((d) => !d.ciudad).length }
 }
 
 export const ordenEntre = (antes: number | null, despues: number | null) =>

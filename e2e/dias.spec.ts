@@ -73,7 +73,7 @@ test('carga rápida: tres renglones seguidos quedan guardados una sola vez', asy
   await expect(d14).toContainText('Check-in Hotel RIU')
   await expect(d14).toContainText('Miami')
   // el encabezado cuenta los días por ciudad; la noche sin hotel dice "Sin alojamiento" en la banda
-  await expect(page.getByText('15 días: 5 en Miami. La ciudad de cada día sale de dónde duermen esa noche.', { exact: true })).toBeVisible()
+  await expect(page.getByText('15 días: 5 en Miami y 10 sin alojamiento. La ciudad de cada día sale de dónde duermen esa noche; si esa noche no tiene alojamiento, de la anterior.', { exact: true })).toBeVisible()
   await expect(d14.locator('.city')).toHaveText('Miami')
   await expect(page.locator('#d-2027-09-04 .city')).toHaveText('Sin alojamiento')
   // el nombre de la fila es todo lo que se ve, con el aviso oculto de que sale de una reserva

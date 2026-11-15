@@ -48,9 +48,9 @@ test('Hoy, Días, el detalle y un adjunto se abren sin conexión', async ({ page
   await context.route(`**${v.png}/archivo`, (r) => r.abort()) // un adjunto que no baja (Review Focus 4)
   await page.evaluate((k) => localStorage.removeItem(k), 'talon-guardado') // que guarde ya, sin esperar 10 minutos
   await page.goto(`${v.viaje}/hoy`)
-  await expect(page.getByText(/^Guardado en este teléfono: hoy a las/)).toBeVisible({ timeout: 30_000 })
+  await expect(page.getByText(/^Guardado en este dispositivo: hoy a las/)).toBeVisible({ timeout: 30_000 })
   await expect(page.getByText('Este archivo necesita conexión')).toHaveCount(1)
-  await expect(page.getByText('Guardado en el teléfono: se abre sin conexión')).toBeVisible()
+  await expect(page.getByText('Guardado en este dispositivo: se abre sin conexión')).toBeVisible()
   await context.unrouteAll()
   await page.evaluate(() => navigator.serviceWorker.ready)
   if (!(await page.evaluate(() => !!navigator.serviceWorker.controller))) await page.reload()
@@ -134,7 +134,7 @@ test('con señal que no contesta, tocar una pestaña abre la copia en un tiempo 
   const v = await viajeConRiu(page)
   await page.evaluate((k) => localStorage.removeItem(k), 'talon-guardado')
   await page.goto(`${v.viaje}/hoy`)
-  await expect(page.getByText(/^Guardado en este teléfono: hoy a las/)).toBeVisible({ timeout: 30_000 })
+  await expect(page.getByText(/^Guardado en este dispositivo: hoy a las/)).toBeVisible({ timeout: 30_000 })
   await page.evaluate(() => navigator.serviceWorker.ready)
   if (!(await page.evaluate(() => !!navigator.serviceWorker.controller))) await page.reload()
 
@@ -151,8 +151,8 @@ test('si una página no se pudo guardar, no dice que está guardado', async ({ p
   await page.evaluate((k) => localStorage.removeItem(k), 'talon-guardado')
   await page.goto(`${v.viaje}/hoy`)
   // los archivos son lo último de la lista: cuando aparece esto, el guardado terminó
-  await expect(page.getByText('Guardado en el teléfono: se abre sin conexión')).toBeVisible({ timeout: 30_000 })
-  await expect(page.getByText('Todavía no se guardó en este teléfono.')).toBeVisible()
+  await expect(page.getByText('Guardado en este dispositivo: se abre sin conexión')).toBeVisible({ timeout: 30_000 })
+  await expect(page.getByText('Todavía no se guardó en este dispositivo.')).toBeVisible()
   expect(await page.evaluate(() => localStorage.getItem('talon-guardado'))).toBeNull()
 })
 
@@ -163,7 +163,7 @@ test('un guardado incompleto no se repite en cada pestaña', async ({ page, cont
   let pedidos = 0
   page.on('request', (r) => { if (new URL(r.url()).pathname === '/api/guardar') pedidos++ })
   await page.goto(`${v.viaje}/hoy`)
-  await expect(page.getByText('Guardado en el teléfono: se abre sin conexión')).toBeVisible({ timeout: 30_000 })
+  await expect(page.getByText('Guardado en este dispositivo: se abre sin conexión')).toBeVisible({ timeout: 30_000 })
   const barra = page.getByRole('navigation', { name: 'Secciones del viaje' })
   await barra.getByRole('link', { name: 'Días' }).click()
   await expect(page).toHaveURL(`${v.viaje}/dias`)
@@ -177,7 +177,7 @@ test('Salí de tu cuenta borra lo guardado', async ({ page }) => {
   const v = await viajeConRiu(page)
   await page.evaluate((k) => localStorage.removeItem(k), 'talon-guardado')
   await page.goto(`${v.viaje}/hoy`)
-  await expect(page.getByText(/^Guardado en este teléfono: hoy a las/)).toBeVisible({ timeout: 30_000 })
+  await expect(page.getByText(/^Guardado en este dispositivo: hoy a las/)).toBeVisible({ timeout: 30_000 })
   await page.goto('/')
   await page.getByRole('button', { name: 'Salí de tu cuenta' }).click()
   await expect(page).toHaveURL(/\/login$/)

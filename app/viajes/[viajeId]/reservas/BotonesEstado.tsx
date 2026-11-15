@@ -6,7 +6,7 @@ import type { EstadoReserva, TipoReserva } from '@/lib/supabase/filas'
 import { cambiarEstadoForm } from './acciones'
 import { HojaReservar } from './HojaReservar'
 
-type Boton = { estado: EstadoReserva; texto: string; solido?: boolean; label?: string }
+type Boton = { estado: EstadoReserva; texto: string; solido?: boolean; link?: boolean; label?: string } // link: una acción secundaria, como "Pasala a opción"
 type Cobro = { tipo: TipoReserva; integrantes: { id: string; nombre: string; soyYo: boolean }[]; hoy: string; titulo: string; monto: string }
 
 /** Con `cobro` (una opción con precio), "Reservá" abre la hoja de cómo se paga; sin JavaScript envía el form de siempre. */
@@ -21,7 +21,7 @@ export function BotonesEstado({ viajeId, reservaId, botones, cobro }: { viajeId:
         <input type="hidden" name="reservaId" value={reservaId} />
         <div className="actions">
           {botones.map((b) => (
-            <button key={b.estado} name="estado" value={b.estado} className={`btn${b.solido ? ' solid' : ''}`} disabled={pendiente} aria-label={b.label}
+            <button key={b.estado} name="estado" value={b.estado} className={b.link ? 'linkbtn' : `btn${b.solido ? ' solid' : ''}`} disabled={pendiente} aria-label={b.label}
               onClick={cobro && b.estado === 'reservada' ? (ev) => { ev.preventDefault(); setHoja(true) } : undefined}>{b.texto}</button>
           ))}
         </div>

@@ -1,16 +1,31 @@
 import { notFound } from 'next/navigation'
+import { cache } from 'react'
 import { Volver } from '@/components/Volver'
 import { UUID } from '@/lib/dias/leer'
 import { archivoDe } from '@/lib/archivos'
+import { tituloViaje } from '@/lib/titulo'
 import { crearClienteServidor } from '@/lib/supabase/server'
 
-export default async function Adjunto({ params }: { params: Promise<{ viajeId: string; adjuntoId: string }> }) {
-  const { viajeId, adjuntoId } = await params
-  if (!UUID.test(adjuntoId)) notFound()
+type Params = { params: Promise<{ viajeId: string; adjuntoId: string }> }
+
+// una sola consulta para el título y la página
+const adjuntoDe = cache(async (viajeId: string, adjuntoId: string) => {
+  if (!UUID.test(adjuntoId)) return null
   const supabase = await crearClienteServidor()
-  const { data: a, error } = await supabase.from('adjuntos').select('nombre, tipo_mime, reserva_id, reservas(titulo)')
+  const { data, error } = await supabase.from('adjuntos').select('nombre, tipo_mime, reserva_id, reservas(titulo)')
     .eq('id', adjuntoId).eq('viaje_id', viajeId).maybeSingle()
   if (error) throw error
+  return data
+})
+
+export async function generateMetadata({ params }: Params) {
+  const { viajeId, adjuntoId } = await params
+  return tituloViaje(viajeId, (await adjuntoDe(viajeId, adjuntoId))?.nombre ?? 'Voucher')
+}
+
+export default async function Adjunto({ params }: Params) {
+  const { viajeId, adjuntoId } = await params
+  const a = await adjuntoDe(viajeId, adjuntoId)
   if (!a) notFound()
   const src = archivoDe(viajeId, adjuntoId)
   return (

@@ -83,16 +83,19 @@ export function FormularioReserva({ accion, tipo, inicial, grupos, monedaViaje, 
             <label className="chip"><input type="radio" name="estado" value="reservada" defaultChecked={v('estado') !== 'opcion'} onChange={() => setReservada(true)} /><span>Ya está reservada</span></label>
           </div>
         </fieldset>}
-        {!incluida && (
+        {/* el grupo es cosa de opciones: en una reservada no se muestra, pero se manda igual para no borrarlo */}
+        {!incluida && (reservada ? <input type="hidden" name="grupo" value={v('grupo')} /> : (
           <div className="field">
             <Campo etiqueta="Grupo de opciones (opcional)" name="grupo" list="grupos" defaultValue={v('grupo')} error={e.grupo} />
             <datalist id="grupos">{grupos.map((g) => <option key={g} value={g} />)}</datalist>
             <small className="mute">Las opciones del mismo grupo compiten entre sí: al reservar una, las otras se descartan.</small>
           </div>
-        )}
-        {c('ciudad', 'Ciudad')}
-        {c('proveedor', tipo === 'transporte' ? 'Empresa' : 'Proveedor')}
-        {c('codigo', 'Código de reserva')}
+        ))}
+        <div className="fila3">
+          {c('ciudad', 'Ciudad')}
+          {c('proveedor', tipo === 'transporte' ? 'Empresa' : 'Proveedor')}
+          {c('codigo', 'Código de reserva')}
+        </div>
       </fieldset>
       <fieldset className="grupo">
         <legend>Cuándo</legend>
@@ -161,7 +164,7 @@ export function FormularioReserva({ accion, tipo, inicial, grupos, monedaViaje, 
           <div className="grupo">
             {Object.entries(CAMPOS_TIPO[tipo]).map(([k, et]) => c(k, et))}
             <label className="field">
-              <span>Qué incluye (uno por línea)</span>
+              <span>{tipo === 'paquete' ? 'Qué más incluye (uno por línea)' : 'Qué incluye (uno por línea)'}</span>
               <textarea name="incluye" rows={3} defaultValue={v('incluye')} />
             </label>
             {c('link', 'Link')}

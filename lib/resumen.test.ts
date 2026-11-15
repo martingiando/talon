@@ -67,6 +67,11 @@ describe('armarResumen', () => {
     expect(r.proximoVence?.concepto).toBe('Hotel RIU Plaza Miami Beach')
     expect(r.cobros[0]).toMatchObject({ concepto: 'Paquete Disney', fecha: '2027-08-20' })
   })
+  it('"Cargá un pago" va a la compra que vence primero; sin fechas límite, a la primera sin pagar', () => {
+    expect(armarResumen(muestra).pagar).toBe('g-d')
+    expect(armarResumen({ ...muestra, gastos: [gastos[0]] }).pagar).toBe('g-u') // Universal no tiene fecha límite
+    expect(armarResumen({ ...muestra, reservas: [], gastos: [] }).pagar).toBeNull()
+  })
   it('faltan días, totales por moneda y lo que hay por decidir', () => {
     const r = armarResumen(muestra)
     expect(r.faltanDias).toBe('Faltan 295 días')

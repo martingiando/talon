@@ -49,7 +49,7 @@ test('compras, totales y costo agregado a una reserva', async ({ page }) => {
   const riu = page.locator('article', { hasText: 'Hotel RIU' })
   await expect(riu.getByText('Falta', { exact: true })).toBeVisible()
   await expect(riu.getByText('USD 920,23').first()).toBeVisible()
-  await expect(riu.getByText('de USD 920,23')).toBeVisible()
+  await expect(riu.getByText('de USD 920,23')).toHaveCount(0) // sin pagos, el talón no repite el total
   await expect(page.getByRole('region', { name: 'Total en USD' })).toContainText('USD 920,23')
   await expect(page.getByText('Sin costo cargado (1)')).toBeVisible()
 
@@ -135,9 +135,9 @@ test('compras, totales y costo agregado a una reserva', async ({ page }) => {
   await expect(riu.getByText('sin equivalencia: no resta todavía')).toBeVisible()
   await expect(stub).toContainText('USD 620,23')
 
-  // editar el de 300 a 400 (queda entre los anteriores: solo se ve el último)
-  await expect(riu.locator('button.pay')).toHaveCount(1)
-  await riu.getByRole('button', { name: 'Ver el pago anterior' }).click()
+  // editar el de 300 a 400 (queda entre los anteriores, pero en la compu se ven todos los pagos)
+  await expect(riu.locator('button.pay')).toHaveCount(2)
+  await expect(riu.getByRole('button', { name: 'Ver el pago anterior' })).toBeHidden()
   await riu.getByRole('button', { name: /USD 300,00/ }).click()
   await expect(hoja.getByRole('heading', { name: /Editá el pago/ })).toBeVisible()
   await hoja.getByLabel('Monto').fill('400')
@@ -269,8 +269,9 @@ test('un cobro programado no cuenta hasta su fecha', async ({ page }) => {
   await expect(compra.locator('.stub')).not.toContainText('Falta')
 })
 
-test('se ve el último pago y Ver los anteriores', async ({ page }) => {
+test('en el celu se ve el último pago y Ver los anteriores; en la compu, todos', async ({ page }) => {
   await viajeConGasto(page, 'Parques', '500')
+  await page.setViewportSize({ width: 390, height: 844 })
   const compra = page.locator('article', { hasText: 'Parques' })
   const hoja = page.getByRole('dialog')
   for (const monto of ['10', '20', '30']) {
@@ -279,7 +280,7 @@ test('se ve el último pago y Ver los anteriores', async ({ page }) => {
     await hoja.getByRole('button', { name: 'Cargá el pago' }).click()
     await expect(hoja).toHaveCount(0)
   }
-  const pagos = compra.locator('button.pay')
+  const pagos = compra.locator('button.pay:visible')
   await expect(pagos).toHaveCount(1)
   await expect(pagos).toContainText('USD 30,00')
   const ver = compra.getByRole('button', { name: 'Ver los 2 pagos anteriores' })
@@ -289,6 +290,10 @@ test('se ve el último pago y Ver los anteriores', async ({ page }) => {
   await expect(pagos).toHaveCount(3)
   await expect(pagos.nth(1)).toContainText('USD 20,00')
   await expect(pagos.nth(2)).toContainText('USD 10,00')
+  await page.reload()
+  await page.setViewportSize({ width: 1280, height: 800 })
+  await expect(pagos).toHaveCount(3)
+  await expect(compra.getByRole('button', { name: 'Ver los 2 pagos anteriores' })).toBeHidden()
 })
 
 test('la nota de totales separa las reservas sin precio y la fecha límite es un enlace', async ({ page }) => {

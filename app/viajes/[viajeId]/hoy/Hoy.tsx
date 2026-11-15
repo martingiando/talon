@@ -43,7 +43,7 @@ function BloqueAMano({ aMano, viajeId }: { aMano: AMano; viajeId: string }) {
           {guardados && !guardado[i] && <span className="sm mute">Este archivo necesita conexión</span>}
         </div>
       ))}
-      {guardado.some(Boolean) && <p className="sm mute">Guardado en el teléfono: se abre sin conexión</p>}
+      {guardado.some(Boolean) && <p className="sm mute">Guardado en este dispositivo: se abre sin conexión</p>}
     </div>
   )
 }
@@ -53,7 +53,7 @@ function PieGuardado({ viajeId }: { viajeId: string }) {
   const reg = useRegistro()
   if (reg === undefined) return null
   // si lo guardado es otro viaje, este no está en el teléfono
-  return <p className="sm mute">{reg?.viajeId === viajeId ? `Guardado en este teléfono: ${cuandoSeGuardo(reg.en)}` : 'Todavía no se guardó en este teléfono.'}</p>
+  return <p className="sm mute">{reg?.viajeId === viajeId ? `Guardado en este dispositivo: ${cuandoSeGuardo(reg.en)}` : 'Todavía no se guardó en este dispositivo.'}</p>
 }
 
 function Item({ it, base, viajeId, sinRed }: { it: ItemHoy; base: string; viajeId: string; sinRed: boolean }) {

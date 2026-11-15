@@ -21,7 +21,7 @@ export default async function PaginaDias({ params }: { params: Promise<{ viajeId
   const fallo = e1 ?? e2 ?? e3
   if (fallo) throw fallo
   if (!viaje) notFound()
-  const { dias, fuera, ciudades } = armarDias({ viaje, reservas: reservas ?? [], planes: planes ?? [] })
+  const { dias, fuera, ciudades, sinCiudad } = armarDias({ viaje, reservas: reservas ?? [], planes: planes ?? [] })
   // mismo orden que el Resumen (las noches en orden), así cada ciudad tiene el mismo color en las dos pantallas
   const colores = Object.fromEntries(coloresDeCiudad(nochesDelViaje(viaje, reservas ?? []).map((n) => n.ciudad)))
 
@@ -38,7 +38,7 @@ export default async function PaginaDias({ params }: { params: Promise<{ viajeId
       <h1 className="vh">Días</h1>
       <AvisoSinRed armadoEn={armadoEn} />
       <Dias viajeId={viajeId} viaje={{ inicio: viaje.inicio, fin: viaje.fin }} dias={dias} fuera={fuera}
-        ciudades={ciudades} colores={colores} reservas={opciones} armadoEn={armadoEn} />
+        ciudades={ciudades} sinCiudad={sinCiudad} colores={colores} reservas={opciones} armadoEn={armadoEn} />
     </>
   )
 }

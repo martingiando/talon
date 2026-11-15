@@ -27,7 +27,7 @@ export default async function EditarViaje({ params }: { params: Promise<{ viajeI
   const nombres = (gente ?? []).map((i) => i.nombre)
   const quienes = nombres.length > 1 ? `${nombres.slice(0, -1).join(', ')} y ${nombres.at(-1)}` : nombres[0]
   return (
-    <>
+    <div className="angosto">
       <Volver href={`/viajes/${viajeId}`} texto={viaje.nombre} />
       <div className="sec"><h1>Editá el viaje</h1></div>
       <Link className="fila" href={`/viajes/${viajeId}/integrantes`} style={{ marginBottom: 16 }}>
@@ -46,6 +46,6 @@ export default async function EditarViaje({ params }: { params: Promise<{ viajeI
           />
         </div>
       )}
-    </>
+    </div>
   )
 }
