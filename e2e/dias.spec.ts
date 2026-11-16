@@ -296,11 +296,23 @@ test('planes fuera de las fechas', async ({ page }) => {
   await page.keyboard.type('Vuelo de vuelta')
   await page.keyboard.press('Enter')
   await expect(page.locator('[aria-busy]')).toHaveCount(0)
-  // el plan va al 18 desde la hoja
+  // el plan va al 18 desde la hoja, con el calendario a 390px: el Día va en la segunda columna y su calendario no se sale de la hoja
+  await page.setViewportSize({ width: 390, height: 844 })
   await page.getByRole('row', { name: 'Vuelo de vuelta', exact: true }).click()
-  await ponerFecha(page, 'Día', '2027-09-18')
+  const hoja = page.getByRole('dialog', { name: 'Editá el plan' })
+  await page.locator('dialog.sheet[open]').evaluate((d) => Promise.all(d.getAnimations().map((a) => a.finished))) // la hoja sube al abrirse
+  await hoja.getByRole('button', { name: 'Elegí en el calendario' }).click()
+  await expect(hoja.getByRole('grid')).toBeVisible()
+  const cal = (await hoja.locator('.cal').boundingBox())!
+  // adentro del margen de la hoja, no solo del borde de la pantalla
+  const caja = await hoja.evaluate((d) => { const r = d.getBoundingClientRect(), s = getComputedStyle(d); return { izq: r.left + parseFloat(s.paddingLeft), der: r.right - parseFloat(s.paddingRight) } })
+  expect(cal.x).toBeGreaterThanOrEqual(caja.izq - 0.5)
+  expect(cal.x + cal.width).toBeLessThanOrEqual(caja.der + 0.5)
+  await hoja.getByRole('button', { name: / 18 de / }).click()
+  await expect(hoja.getByRole('group', { name: 'Día', exact: true })).toHaveText('18/09/2027')
   await page.getByRole('button', { name: 'Guardá los cambios' }).click()
   await expect(page.locator('#d-2027-09-18')).toContainText('Vuelo de vuelta')
+  await page.setViewportSize({ width: 1280, height: 720 })
 
   await page.goto(`${viaje}/editar`)
   await ponerFecha(page, 'Hasta', '2027-09-16')
@@ -311,7 +323,7 @@ test('planes fuera de las fechas', async ({ page }) => {
   const fuera = page.locator('#d-2027-09-18')
   await expect(fuera).toContainText('Vuelo de vuelta')
 
-  await fuera.getByRole('row', { name: 'Vuelo de vuelta', exact: true }).click()
+  await abrirHoja(page, fuera.getByRole('row', { name: 'Vuelo de vuelta', exact: true })) // recién cargada: el click puede llegar antes de hidratar
   await ponerFecha(page, 'Día', '2027-09-16')
   await page.getByRole('button', { name: 'Guardá los cambios' }).click()
   await expect(page.getByRole('heading', { name: 'Fuera de las fechas del viaje' })).toHaveCount(0)

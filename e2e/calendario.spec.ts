@@ -234,9 +234,10 @@ for (const [ancho, alto] of [[1280, 800], [390, 844]]) {
     expect(Math.abs((await titulo.boundingBox())!.y - antes.y)).toBeLessThanOrEqual(cal.height)
 
     // y se usa: toBeVisible no mira la opacidad ni el recorte con que React Aria esconde un popover sin ubicar
-    const hoy = new Date() // la fecha del pago arranca en hoy: el calendario abre en este mes
+    // la fecha del pago arranca en hoy y el calendario abre en su mes: el mes sale del campo, no del reloj de Node
+    const fecha = dialog.getByRole('group', { name: 'Fecha', exact: true })
+    const mesAnio = /\d{2}(\/\d{2}\/\d{4})/.exec((await fecha.textContent()) ?? '')![1]
     await dialog.getByRole('button', { name: / 1 de / }).click()
-    await expect(dialog.getByRole('group', { name: 'Fecha', exact: true }))
-      .toHaveText(`01/${String(hoy.getMonth() + 1).padStart(2, '0')}/${hoy.getFullYear()}`)
+    await expect(fecha).toHaveText(`01${mesAnio}`)
   })
 }
