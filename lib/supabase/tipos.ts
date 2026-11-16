@@ -45,14 +45,14 @@ isOneToOne: false
                   ]
                 },"gastos": {
                   Row: {
-                    "categoria": Database["public"]['Enums']["categoria_gasto"],"concepto": string,"creado_en": string,"en_alojamiento": boolean,"fecha_limite": string | null,"id": string,"moneda": string,"reserva_id": string | null,"total_cents": number,"viaje_id": string
+                    "categoria": Database["public"]['Enums']["categoria_gasto"],"concepto": string,"creado_en": string,"en_alojamiento": boolean,"fecha_limite": string | null,"id": string,"moneda": string,"reserva_id": string | null,"total_cents": number | null,"viaje_id": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "categoria"?: Database["public"]['Enums']["categoria_gasto"],"concepto": string,"creado_en"?: string,"en_alojamiento"?: boolean,"fecha_limite"?: string | null,"id"?: string,"moneda": string,"reserva_id"?: string | null,"total_cents": number,"viaje_id": string
+                    "categoria"?: Database["public"]['Enums']["categoria_gasto"],"concepto": string,"creado_en"?: string,"en_alojamiento"?: boolean,"fecha_limite"?: string | null,"id"?: string,"moneda": string,"reserva_id"?: string | null,"total_cents"?: number | null,"viaje_id": string
                   }
                   Update: {
-                    "categoria"?: Database["public"]['Enums']["categoria_gasto"],"concepto"?: string,"creado_en"?: string,"en_alojamiento"?: boolean,"fecha_limite"?: string | null,"id"?: string,"moneda"?: string,"reserva_id"?: string | null,"total_cents"?: number,"viaje_id"?: string
+                    "categoria"?: Database["public"]['Enums']["categoria_gasto"],"concepto"?: string,"creado_en"?: string,"en_alojamiento"?: boolean,"fecha_limite"?: string | null,"id"?: string,"moneda"?: string,"reserva_id"?: string | null,"total_cents"?: number | null,"viaje_id"?: string
                   }
                   Relationships: [
                     {
@@ -250,7 +250,7 @@ isOneToOne: false
                            }
           }
           Enums: {
-            "categoria_gasto": "alojamiento"|"transporte"|"paquete"|"alquiler_auto"|"parques"|"actividades"|"otros","categoria_gasto_viaje": "comida"|"salidas"|"compras"|"transporte"|"otros","estado_reserva": "opcion"|"reservada"|"descartada","rol_integrante": "organizador"|"integrante","tipo_reserva": "transporte"|"alojamiento"|"paquete"|"alquiler_auto"|"parque"|"excursion"
+            "categoria_gasto": "alojamiento"|"transporte"|"paquete"|"alquiler_auto"|"parques"|"actividades"|"otros","categoria_gasto_viaje": "comida"|"salidas"|"compras"|"transporte"|"otros","estado_reserva": "opcion"|"reservada"|"descartada","rol_integrante": "organizador"|"integrante","tipo_reserva": "transporte"|"alojamiento"|"paquete"|"alquiler_auto"|"parque"|"excursion"|"extra"
           }
           CompositeTypes: {
             [_ in never]: never
@@ -370,7 +370,7 @@ export const Constants = {
           }
         },"public": {
           Enums: {
-            "categoria_gasto": ["alojamiento", "transporte", "paquete", "alquiler_auto", "parques", "actividades", "otros"],"categoria_gasto_viaje": ["comida", "salidas", "compras", "transporte", "otros"],"estado_reserva": ["opcion", "reservada", "descartada"],"rol_integrante": ["organizador", "integrante"],"tipo_reserva": ["transporte", "alojamiento", "paquete", "alquiler_auto", "parque", "excursion"]
+            "categoria_gasto": ["alojamiento", "transporte", "paquete", "alquiler_auto", "parques", "actividades", "otros"],"categoria_gasto_viaje": ["comida", "salidas", "compras", "transporte", "otros"],"estado_reserva": ["opcion", "reservada", "descartada"],"rol_integrante": ["organizador", "integrante"],"tipo_reserva": ["transporte", "alojamiento", "paquete", "alquiler_auto", "parque", "excursion", "extra"]
           }
         }
 } as const
