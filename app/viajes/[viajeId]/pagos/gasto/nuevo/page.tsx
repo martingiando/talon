@@ -37,7 +37,7 @@ export default async function Nuevo({ params, searchParams }: {
     <div className="angosto" style={{ display: 'grid', gap: 16, paddingTop: 16 }}>
       <Volver href={`/viajes/${viajeId}/pagos`} texto="Pagos" />
       <div className="sec" style={{ padding: 0 }}><h1>{r ? 'Agregá el costo' : 'Agregá algo por pagar'}</h1></div>
-      <FormularioGasto inicioViaje={viaje.inicio} alojamiento={r?.tipo === 'alojamiento'} para={r?.titulo} cancelar={`/viajes/${viajeId}/pagos`} inicial={inicial} boton="Guardá el gasto" accion={crearGasto.bind(null, viajeId, r?.id ?? null)} />
+      <FormularioGasto conSinPrecio={!r} inicioViaje={viaje.inicio} alojamiento={r?.tipo === 'alojamiento'} para={r?.titulo} cancelar={`/viajes/${viajeId}/pagos`} inicial={inicial} boton="Guardá el gasto" accion={crearGasto.bind(null, viajeId, r?.id ?? null)} />
     </div>
   )
 }

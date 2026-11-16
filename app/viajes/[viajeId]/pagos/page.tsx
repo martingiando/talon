@@ -82,6 +82,23 @@ export default async function Pagos({ params, searchParams }: {
               </ul>
             </details>
           )}
+          {sinPrecio.length > 0 && (
+            <details className="nocost">
+              <summary>Todavía sin precio ({sinPrecio.length})</summary>
+              <ul>
+                {sinPrecio.map((s) => (
+                  <li key={s.id}>
+                    <span><b>{s.titulo}</b>
+                      {s.tipo === 'reserva'
+                        ? s.inicio && <span className="mute sm"> · {rangoCorto(s.inicio, s.fin ?? s.inicio)}</span>
+                        : s.fechaLimite && <span className="mute sm"> · vence el {diaCorto(s.fechaLimite)}</span>}
+                    </span>
+                    <Link className="tap" href={s.tipo === 'reserva' ? `/viajes/${viajeId}/reservas/${s.id}/editar` : `/viajes/${viajeId}/pagos/gasto/${s.id}`}>Agregá el precio</Link>
+                  </li>
+                ))}
+              </ul>
+            </details>
+          )}
           <div className="actions"><Link className="btn" href={nuevo}>Agregá algo por pagar</Link></div>
         </div>
       </div>

@@ -25,8 +25,8 @@ export default async function Editar({ params }: { params: Promise<{ viajeId: st
     <div className="angosto" style={{ display: 'grid', gap: 16, paddingTop: 16 }}>
       <Volver href={`/viajes/${viajeId}/pagos`} texto="Pagos" />
       <div className="sec" style={{ padding: 0 }}><h1>Editá el gasto</h1></div>
-      <FormularioGasto inicioViaje={viaje?.inicio ?? ''} cancelar={`/viajes/${viajeId}/pagos`} monedaFija={g.pagos.length > 0} alojamiento={res?.tipo === 'alojamiento'} boton="Guardá los cambios" accion={editarGasto.bind(null, viajeId, gastoId)}
-        inicial={{ concepto: g.concepto, categoria: g.categoria, total: g.total_cents == null ? '' : formatNumero(g.total_cents), moneda: g.moneda, fecha_limite: g.fecha_limite ?? '', ...(g.en_alojamiento && { en_alojamiento: 'on' }) }} />
+      <FormularioGasto conSinPrecio={!g.reserva_id} inicioViaje={viaje?.inicio ?? ''} cancelar={`/viajes/${viajeId}/pagos`} monedaFija={g.pagos.length > 0} alojamiento={res?.tipo === 'alojamiento'} boton="Guardá los cambios" accion={editarGasto.bind(null, viajeId, gastoId)}
+        inicial={{ concepto: g.concepto, categoria: g.categoria, total: g.total_cents == null ? '' : formatNumero(g.total_cents), moneda: g.moneda, sin_precio: g.total_cents == null ? 'on' : '', fecha_limite: g.fecha_limite ?? '', ...(g.en_alojamiento && { en_alojamiento: 'on' }) }} />
       <Confirmar clase="linkbtn" titulo="Borrá el gasto" texto={`¿Borrar "${g.concepto}"?`} confirmar="Borrá el gasto" accion={borrarGasto.bind(null, viajeId, gastoId)} />
     </div>
   )

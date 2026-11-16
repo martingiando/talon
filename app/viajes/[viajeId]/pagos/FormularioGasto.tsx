@@ -8,7 +8,7 @@ import { CATEGORIAS } from '@/lib/pagos/leer'
 import { formatNumero, MONEDAS, parseMonto } from '@/lib/plata'
 import type { EstadoGastoForm } from './acciones'
 
-export function FormularioGasto({ accion, inicial, boton, cancelar, monedaFija, para, inicioViaje, alojamiento }: {
+export function FormularioGasto({ accion, inicial, boton, cancelar, monedaFija, para, inicioViaje, alojamiento, conSinPrecio }: {
   accion: (prev: EstadoGastoForm, form: FormData) => Promise<EstadoGastoForm>
   inicial: Record<string, string>
   boton: string
@@ -17,7 +17,9 @@ export function FormularioGasto({ accion, inicial, boton, cancelar, monedaFija, 
   para?: string
   inicioViaje: string
   alojamiento?: boolean
+  conSinPrecio?: boolean
 }) {
+  const [sinPrecio, setSinPrecio] = useState(!!inicial.sin_precio)
   const [version, setVersion] = useState(0)
   const [estado, enviar, pendiente] = useActionState(async (p: EstadoGastoForm, f: FormData) => {
     setVersion((n) => n + 1) // remonta la fecha con lo que devuelva el servidor
@@ -37,7 +39,13 @@ export function FormularioGasto({ accion, inicial, boton, cancelar, monedaFija, 
           {Object.entries(CATEGORIAS).map(([k, t]) => <option key={k} value={k}>{t}</option>)}
         </select>
       </label>
-      <div className="pair">
+      {conSinPrecio && (
+        <>
+          <label className="check"><input type="checkbox" name="sin_precio" checked={sinPrecio} onChange={(ev) => setSinPrecio(ev.target.checked)} /> Todavía no tiene precio</label>
+          {e.sin_precio && <small role="alert">{e.sin_precio}</small>}
+        </>
+      )}
+      {!(conSinPrecio && sinPrecio) && <div className="pair">
         <Campo etiqueta="Total" name="total" inputMode="decimal" defaultValue={v('total')} error={e.total}
           onBlur={(ev) => { const n = parseMonto(ev.currentTarget.value); if (n !== null) ev.currentTarget.value = formatNumero(n) }} />
         {monedaFija ? (
@@ -56,7 +64,7 @@ export function FormularioGasto({ accion, inicial, boton, cancelar, monedaFija, 
             {e.moneda && <small role="alert">{e.moneda}</small>}
           </label>
         )}
-      </div>
+      </div>}
       <div className="field">
         <CampoFecha key={version} etiqueta="Fecha límite de pago (opcional)" name="fecha_limite" defaultValue={v('fecha_limite')} mesInicial={inicioViaje} error={e.fecha_limite} />
         <small className="mute">Si se paga unos días antes, poné la fecha que da.</small>

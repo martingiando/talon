@@ -43,10 +43,12 @@ export async function editarGasto(
   const supabase = await crearClienteServidor()
   const { data: viaje } = await supabase.from('viajes').select('moneda').eq('id', viajeId).maybeSingle()
   if (!viaje) return { ok: false, errores: { general: 'No encontramos el viaje.' } }
+  const { data: actual } = await supabase.from('gastos').select('moneda, reserva_id, pagos(id)').eq('id', gastoId).eq('viaje_id', viajeId).maybeSingle()
+  if (!actual) return { ok: false, errores: { general: 'No encontramos el gasto.' }, valores: valoresDe(form) }
+  // un gasto de una reserva siempre tiene total: se lee como si sin_precio no estuviera marcado
+  if (actual.reserva_id) form.delete('sin_precio')
   const r = leerGasto(form, viaje.moneda)
   if (!r.ok) return { ...r, valores: valoresDe(form) }
-  const { data: actual } = await supabase.from('gastos').select('moneda, pagos(id)').eq('id', gastoId).eq('viaje_id', viajeId).maybeSingle()
-  if (!actual) return { ok: false, errores: { general: 'No encontramos el gasto.' }, valores: valoresDe(form) }
   if (r.fila.total_cents === null && actual.pagos.length > 0)
     return { ok: false, errores: { sin_precio: 'Tiene pagos cargados: eliminalos primero o dejale el precio.' }, valores: valoresDe(form) }
   const bloqueo = errorMoneda(actual.pagos.length > 0, actual.moneda, r.fila.moneda)
