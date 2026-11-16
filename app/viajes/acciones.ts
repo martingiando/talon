@@ -35,12 +35,12 @@ export async function borrarViaje(viajeId: string): Promise<EstadoViaje> {
   const supabase = await crearClienteServidor()
   const usuario = await usuarioActual()
   const { data: viaje } = await supabase.from('viajes').select('creado_por, portada_ruta').eq('id', viajeId).maybeSingle()
-  const error = { ok: false as const, errores: { general: 'Solo quien organiza el viaje puede borrarlo.' } }
+  const error = { ok: false as const, errores: { general: 'Solo quien organiza el viaje puede eliminarlo.' } }
   if (!viaje || viaje.creado_por !== usuario?.id) return error
   // Storage antes del delete: al borrar el viaje se van sus integrantes y RLS ya no deja tocar los objetos
   const { data: adj } = await supabase.from('adjuntos').select('ruta').eq('viaje_id', viajeId)
   // RLS que niega un remove devuelve error null y menos entradas: se compara la cantidad
-  const falla = { ok: false as const, errores: { general: 'No pudimos borrar los archivos del viaje. Probá de nuevo.' } }
+  const falla = { ok: false as const, errores: { general: 'No pudimos eliminar los archivos del viaje. Probá de nuevo.' } }
   for (const [bucket, rutas] of [['adjuntos', (adj ?? []).map((x) => x.ruta)], ['portadas', viaje.portada_ruta ? [viaje.portada_ruta] : []]] as const) {
     if (!rutas.length) continue
     const r = await supabase.storage.from(bucket).remove([...rutas])

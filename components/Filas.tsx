@@ -11,7 +11,7 @@ export function Filas({ prefijo, campos, inicial, agregar, quitar, errores = {},
   campos: CampoFila[]
   inicial: [number, Record<string, string>][]
   agregar: string
-  quitar: string // 'el tramo' → "Borrá el tramo 2"
+  quitar: string // 'el tramo' → "Eliminá el tramo 2"
   errores?: Record<string, string>
   viaje?: { inicio: string; fin: string }
 }) {
@@ -50,7 +50,7 @@ export function Filas({ prefijo, campos, inicial, agregar, quitar, errores = {},
             })
             return grupo.length > 1 ? <div key={grupo[0].nombre} className="pair dos">{campos}</div> : campos
           })}
-          <button type="button" className="btn" aria-label={`Borrá ${quitar} ${i + 1}`} onClick={() => setIds(ids.filter((x) => x !== id))}>Borrá</button>
+          <button type="button" className="btn" aria-label={`Eliminá ${quitar} ${i + 1}`} onClick={() => setIds(ids.filter((x) => x !== id))}>Eliminá</button>
         </fieldset>
       ))}
       <button type="button" className="todo" onClick={() => setIds([...ids, sig.current++])}>{agregar}</button>

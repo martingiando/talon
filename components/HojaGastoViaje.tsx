@@ -125,7 +125,7 @@ function Cuerpo({ gasto, integrantes, moneda: monedaViaje, viaje, onCerrar, alAv
       {error && <p className="err" role="alert">{error}</p>}
       <div className="foot">
         <button type="button" className="btn" onClick={onCerrar}>Cancelar</button>
-        {gasto && <button type="button" className="btn" disabled={borrando || pending} onClick={borrar}>Borrá el gasto</button>}
+        {gasto && <button type="button" className="btn" disabled={borrando || pending} onClick={borrar}>Eliminá el gasto</button>}
         <button type="submit" className="btn solid" disabled={pending || borrando}>{gasto ? 'Guardá los cambios' : 'Anotá el gasto'}</button>
       </div>
     </form>

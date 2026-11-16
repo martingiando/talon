@@ -121,16 +121,16 @@ export default async function Detalle({ params }: { params: Promise<{ viajeId: s
   const hayDatos = !!(r.codigo || r.proveedor || datos.length || r.link)
 
   const avisoBorrar = [
-    incluidas?.length ? `También se borran las ${incluidas.length} reservas incluidas.` : null,
+    incluidas?.length ? `También se eliminan las ${incluidas.length} reservas incluidas.` : null,
     compra?.pagos.length ? 'Su gasto tiene pagos: queda en Pagos como gasto sin reserva.' : null,
-    vinculados === 1 ? 'Su plan en Días no se borra: queda sin vínculo.' : vinculados ? `Sus ${vinculados} planes en Días no se borran: quedan sin vínculo.` : null,
+    vinculados === 1 ? 'Su plan en Días no se elimina: queda sin vínculo.' : vinculados ? `Sus ${vinculados} planes en Días no se eliminan: quedan sin vínculo.` : null,
   ].filter(Boolean).join(' ')
   // reserva_cambio: al dejar de estar reservada, el gasto sin pagos se borra y el que tiene pagos se queda
   const avisoOpcion = compra && [
     `¿Pasás ${r.titulo} a opción?`,
     compra.pagos.length
       ? `Su gasto tiene ${compra.pagos.length === 1 ? 'un pago' : `${compra.pagos.length} pagos`}: queda en Pagos tal cual, con lo que ya pagaron.`
-      : `Su gasto de ${formatMonto(compra.totalCents, compra.moneda)} se borra de Pagos.${r.precio_cents != null && r.moneda
+      : `Su gasto de ${formatMonto(compra.totalCents, compra.moneda)} se elimina de Pagos.${r.precio_cents != null && r.moneda
         ? ` Si la volvés a reservar, el gasto vuelve con el precio de la reserva: ${formatMonto(r.precio_cents, r.moneda)}.`
         : ' Si la volvés a reservar, vas a tener que agregar el costo de nuevo.'}`,
     incluidas?.length ? 'Lo que incluye también pasa a opción.' : null,
@@ -236,8 +236,8 @@ export default async function Detalle({ params }: { params: Promise<{ viajeId: s
                   cobro={r.estado === 'opcion' && !compra && r.precio_cents != null && r.moneda ? { tipo: r.tipo, integrantes: quienes, hoy: hoyISO(), titulo: r.titulo, monto: formatMonto(r.precio_cents, r.moneda) } : undefined} />
               )}
             </div>
-            <Confirmar clase="linkbtn" titulo="Borrá la reserva" confirmar="Borrá" accion={borrarReserva.bind(null, viajeId, r.id)}
-              texto={`¿Borrás ${r.titulo}? ${avisoBorrar}`.trim()} />
+            <Confirmar clase="linkbtn" titulo="Eliminá la reserva" confirmar="Eliminá" accion={borrarReserva.bind(null, viajeId, r.id)}
+              texto={`¿Eliminás ${r.titulo}? ${avisoBorrar}`.trim()} />
           </div>
 
           {hayDatos && (

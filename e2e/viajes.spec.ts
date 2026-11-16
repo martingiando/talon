@@ -25,8 +25,8 @@ test('crear, editar y borrar un viaje', async ({ page }) => {
   await expect(page.locator('.trip')).toHaveText('Orlando y Miami')
 
   await page.getByRole('link', { name: 'Ajustes' }).click()
-  await page.getByRole('button', { name: 'Borrá el viaje' }).click()
-  await page.getByRole('dialog').getByRole('button', { name: 'Borrá el viaje' }).click()
+  await page.getByRole('button', { name: 'Eliminá el viaje' }).click()
+  await page.getByRole('dialog').getByRole('button', { name: 'Eliminá el viaje' }).click()
   await expect(page).toHaveURL(/\/$/)
   await expect(page.getByText('Orlando y Miami')).toHaveCount(0)
 })

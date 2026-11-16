@@ -63,8 +63,8 @@ export async function borrarGasto(viajeId: string, gastoId: string): Promise<Est
   const supabase = await crearClienteServidor()
   const { error, count } = await supabase.from('gastos').delete({ count: 'exact' }).eq('id', gastoId).eq('viaje_id', viajeId)
   if (error?.code === '23503')
-    return { ok: false, errores: { general: 'Tiene pagos cargados. Borralos primero si querés borrar el gasto.' } }
-  if (error || !count) return { ok: false, errores: { general: 'No pudimos borrar el gasto. Probá de nuevo.' } }
+    return { ok: false, errores: { general: 'Tiene pagos cargados. Eliminalos primero si querés eliminar el gasto.' } }
+  if (error || !count) return { ok: false, errores: { general: 'No pudimos eliminar el gasto. Probá de nuevo.' } }
   revalidatePath(`/viajes/${viajeId}`, 'layout')
   redirect(`/viajes/${viajeId}/pagos`)
 }
@@ -117,8 +117,8 @@ export async function borrarPago(viajeId: string, pagoId: string):
   if (!pago) return { ok: false, error: 'No encontramos el pago.' }
   const { gastos, ...fila } = pago
   const { error, count } = await supabase.from('pagos').delete({ count: 'exact' }).eq('id', pagoId).eq('viaje_id', viajeId)
-  if (error || !count) return { ok: false, error: 'No pudimos borrar el pago. Probá de nuevo.' }
-  return { ok: true, pago: fila, aviso: `Pago borrado de ${gastos?.concepto ?? 'la compra'}: ${formatMonto(fila.monto_cents, fila.moneda)}.` }
+  if (error || !count) return { ok: false, error: 'No pudimos eliminar el pago. Probá de nuevo.' }
+  return { ok: true, pago: fila, aviso: `Pago eliminado de ${gastos?.concepto ?? 'la compra'}: ${formatMonto(fila.monto_cents, fila.moneda)}.` }
 }
 
 /** Recibe una fila entera del cliente: se copian solo los campos conocidos y viaje_id sale de la ruta. */
@@ -168,8 +168,8 @@ export async function borrarGastoViaje(viajeId: string, gastoId: string):
   const { data: gasto } = await supabase.from('gastos_viaje').select('*').eq('id', gastoId).eq('viaje_id', viajeId).maybeSingle()
   if (!gasto) return { ok: false, error: 'No encontramos el gasto.' }
   const { error, count } = await supabase.from('gastos_viaje').delete({ count: 'exact' }).eq('id', gastoId).eq('viaje_id', viajeId)
-  if (error || !count) { if (error) console.error(error); return { ok: false, error: 'No pudimos borrar el gasto. Probá de nuevo.' } }
-  return { ok: true, gasto, aviso: `Gasto borrado: ${gasto.concepto}, ${formatMonto(gasto.monto_cents, gasto.moneda)}.` }
+  if (error || !count) { if (error) console.error(error); return { ok: false, error: 'No pudimos eliminar el gasto. Probá de nuevo.' } }
+  return { ok: true, gasto, aviso: `Gasto eliminado: ${gasto.concepto}, ${formatMonto(gasto.monto_cents, gasto.moneda)}.` }
 }
 
 /** Recibe una fila entera del cliente: se copian solo los campos conocidos y viaje_id sale de la ruta. */

@@ -146,13 +146,13 @@ test('si falla el guardado, el renglón queda con Reintentá', async ({ page }) 
   await expect(dia.locator('[aria-busy]')).toHaveCount(0)
   await expect(cena).toBeFocused()
 
-  // Borralo quita el renglón que no se guardó y el foco va al pie del día
+  // Eliminalo quita el renglón que no se guardó y el foco va al pie del día
   await cortarProxima(page)
   await page.getByRole('button', { name: 'Agregá un plan el sáb 4 de sep' }).click()
   await page.keyboard.type('Playa')
   await page.keyboard.press('Enter')
   await expect(dia.getByRole('row', { name: 'No se guardó: Playa', exact: true })).toBeVisible()
-  await dia.getByRole('button', { name: 'Borralo' }).click()
+  await dia.getByRole('button', { name: 'Eliminalo' }).click()
   await expect(dia.getByRole('row')).toHaveText(['10:00 Cena'])
   await expect(page.getByRole('button', { name: 'Agregá un plan el sáb 4 de sep' })).toBeFocused()
 
@@ -275,8 +275,8 @@ test('la hoja edita, vincula, mueve y borra con deshacer', async ({ page }) => {
 
   // borrar y deshacer
   await fila.click()
-  await hoja.getByRole('button', { name: 'Borrá el plan' }).click()
-  await expect(page.getByRole('status')).toHaveText('Plan borrado: Hollywood Studios.Deshacer')
+  await hoja.getByRole('button', { name: 'Eliminá el plan' }).click()
+  await expect(page.getByRole('status')).toHaveText('Plan eliminado: Hollywood Studios.Deshacer')
   await expect(d8.getByRole('row', { name: /Hollywood/ })).toHaveCount(0)
   await expect(d8.getByRole('button', { name: 'Agregá un plan el mié 8 de sep' })).toBeFocused()
   await page.getByRole('status').getByRole('button', { name: 'Deshacer' }).click()
@@ -322,7 +322,7 @@ test('planes fuera de las fechas', async ({ page }) => {
   await ponerFecha(page, 'Día', '2027-09-18')
   await page.getByRole('button', { name: 'Guardá los cambios' }).click()
   await fuera.getByRole('row', { name: 'Vuelo de vuelta', exact: true }).click()
-  await page.getByRole('button', { name: 'Borrá el plan' }).click()
+  await page.getByRole('button', { name: 'Eliminá el plan' }).click()
   await expect(page.getByRole('heading', { name: 'Fuera de las fechas del viaje' })).toHaveCount(0)
   await expect(page.getByRole('heading', { level: 2 }).first()).toBeFocused()
 })
@@ -361,8 +361,8 @@ test('si falla Deshacer se avisa, y el select pone primero las reservas del día
   await expect(opciones.filter({ hasText: '3-Day Ticket' })).toHaveText('3-Day Ticket (en Universal)')
   await expect(opciones.filter({ hasText: /^Universal/ })).toHaveText('Universal (Paquete)')
 
-  await hoja.getByRole('button', { name: 'Borrá el plan' }).click()
-  await expect(page.getByRole('status')).toContainText('Plan borrado: Parque.')
+  await hoja.getByRole('button', { name: 'Eliminá el plan' }).click()
+  await expect(page.getByRole('status')).toContainText('Plan eliminado: Parque.')
   await cortarProxima(page)
   await page.getByRole('status').getByRole('button', { name: 'Deshacer' }).click()
   await expect(page.getByRole('status')).toContainText('No pudimos deshacerlo. Probá de nuevo.')
@@ -493,8 +493,8 @@ test('si Deshacer ya no encuentra el plan, se avisa y el foco no se pierde', asy
     await otra.getByRole('row', { name: 'Shopping', exact: true }).click({ timeout: 1000 })
     await expect(hoja).toBeVisible({ timeout: 1000 })
   }).toPass()
-  await hoja.getByRole('button', { name: 'Borrá el plan' }).click()
-  await expect(otra.getByRole('status')).toContainText('Plan borrado: Shopping.')
+  await hoja.getByRole('button', { name: 'Eliminá el plan' }).click()
+  await expect(otra.getByRole('status')).toContainText('Plan eliminado: Shopping.')
 
   // reintentar no serviría: se dice que ya no está, sin Deshacer, y el foco pasa al mensaje
   await page.getByRole('status').getByRole('button', { name: 'Deshacer' }).click()
@@ -511,8 +511,8 @@ test('si la otra persona borró el plan, guardarlo o moverlo dice que ya no est�
   await otra.goto(`${viaje}/dias`)
   const borrar = async (titulo: string) => {
     const hoja = await abrirHoja(otra, otra.getByRole('row', { name: titulo, exact: true }))
-    await hoja.getByRole('button', { name: 'Borrá el plan' }).click()
-    await expect(otra.getByRole('status')).toContainText(`Plan borrado: ${titulo}.`)
+    await hoja.getByRole('button', { name: 'Eliminá el plan' }).click()
+    await expect(otra.getByRole('status')).toContainText(`Plan eliminado: ${titulo}.`)
   }
 
   // guardarlo: la hoja lo dice y queda abierta, la fila se va de atrás y al cerrar el foco va al pie del día
@@ -553,17 +553,17 @@ test('si mientras tanto borraron la reserva, Deshacer devuelve el plan sin vínc
   await otra.goto(reserva)
   const confirmar = otra.getByRole('dialog')
   await expect(async () => {
-    await otra.getByRole('button', { name: 'Borrá la reserva' }).click({ timeout: 1000 })
+    await otra.getByRole('button', { name: 'Eliminá la reserva' }).click({ timeout: 1000 })
     await expect(confirmar).toBeVisible({ timeout: 1000 })
   }).toPass()
-  await expect(confirmar).toContainText('¿Borrás Disney? Su plan en Días no se borra: queda sin vínculo.')
+  await expect(confirmar).toContainText('¿Eliminás Disney? Su plan en Días no se elimina: queda sin vínculo.')
 
   // se borra el plan y, con su aviso abierto, la reserva
   await vinculado.click()
-  await hoja.getByRole('button', { name: 'Borrá el plan' }).click()
-  await expect(page.getByRole('status')).toHaveText('Plan borrado: Magic Kingdom.Deshacer')
+  await hoja.getByRole('button', { name: 'Eliminá el plan' }).click()
+  await expect(page.getByRole('status')).toHaveText('Plan eliminado: Magic Kingdom.Deshacer')
   await page.getByRole('status').hover() // que el aviso no se vaya mientras tanto
-  await confirmar.getByRole('button', { name: 'Borrá', exact: true }).click()
+  await confirmar.getByRole('button', { name: 'Eliminá', exact: true }).click()
   await expect(otra).toHaveURL(`${viaje}/reservas`)
 
   await page.getByRole('status').getByRole('button', { name: 'Deshacer' }).click()

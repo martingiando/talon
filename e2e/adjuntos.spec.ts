@@ -46,7 +46,7 @@ test('adjuntos, portada y borrados limpian Storage', async ({ page, request }) =
   await expect(page.getByRole('link', { name: 'Hotel RIU' })).toBeVisible()
   await expect(page.locator('iframe[title="voucher.pdf"]')).toBeVisible()
   await page.goBack()
-  await page.getByRole('button', { name: 'Borrá voucher.pdf' }).click()
+  await page.getByRole('button', { name: 'Eliminá voucher.pdf' }).click()
   await expect(page.getByRole('link', { name: 'voucher.pdf' })).toHaveCount(0)
   expect(objetosEnStorage(`${idViaje}/`)).toBe(0)
 
@@ -55,7 +55,7 @@ test('adjuntos, portada y borrados limpian Storage', async ({ page, request }) =
   await page.getByRole('link', { name: 'portada.png' }).click()
   await expect(page.getByRole('img', { name: 'portada.png' })).toBeVisible()
   await page.goBack()
-  await page.getByRole('button', { name: 'Borrá portada.png' }).click()
+  await page.getByRole('button', { name: 'Eliminá portada.png' }).click()
   await expect(page.getByRole('link', { name: 'portada.png' })).toHaveCount(0)
 
   await page.goto(`${viaje}/editar`)
@@ -69,8 +69,8 @@ test('adjuntos, portada y borrados limpian Storage', async ({ page, request }) =
   await page.goto(reserva)
   await subir(page)
   expect(objetosEnStorage(`${idViaje}/`)).toBe(1) // la portada vive en otro bucket
-  await page.getByRole('button', { name: 'Borrá la reserva', exact: true }).click()
-  await page.getByRole('button', { name: 'Borrá', exact: true }).last().click()
+  await page.getByRole('button', { name: 'Eliminá la reserva', exact: true }).click()
+  await page.getByRole('button', { name: 'Eliminá', exact: true }).last().click()
   await expect(page).toHaveURL(/\/reservas$/)
   expect(objetosEnStorage(`${idViaje}/`)).toBe(0)
 
@@ -84,8 +84,8 @@ test('adjuntos, portada y borrados limpian Storage', async ({ page, request }) =
   await subir(page)
   expect(objetosEnStorage(`${idViaje}/`)).toBe(1)
   await page.goto(`${viaje}/editar`)
-  await page.getByRole('button', { name: 'Borrá el viaje', exact: true }).click()
-  await page.getByRole('button', { name: 'Borrá el viaje', exact: true }).last().click()
+  await page.getByRole('button', { name: 'Eliminá el viaje', exact: true }).click()
+  await page.getByRole('button', { name: 'Eliminá el viaje', exact: true }).last().click()
   await expect(page).toHaveURL('/')
   expect(objetosEnStorage(`${idViaje}/`)).toBe(0)
   expect((await request.get(portada)).status()).not.toBe(200)

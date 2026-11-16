@@ -30,7 +30,7 @@ test('compras, totales y costo agregado a una reserva', async ({ page }) => {
   await page.getByRole('dialog').getByRole('button', { name: 'Cancelar' }).click()
   await expect(page.getByRole('dialog')).toHaveCount(0)
   await page.getByRole('button', { name: 'Pasala a opción' }).click()
-  await expect(page.getByRole('dialog')).toContainText('Su gasto de USD 920,23 se borra de Pagos.')
+  await expect(page.getByRole('dialog')).toContainText('Su gasto de USD 920,23 se elimina de Pagos.')
   await page.getByRole('dialog').getByRole('button', { name: 'Cancelar' }).click()
   await expect(page.getByRole('dialog')).toHaveCount(0)
 
@@ -146,9 +146,9 @@ test('compras, totales y costo agregado a una reserva', async ({ page }) => {
 
   // borrar el de pesos y restaurarlo
   await riu.getByRole('button', { name: /ARS 1\.400\.000,00/ }).click()
-  await hoja.getByRole('button', { name: 'Borrá el pago' }).click()
+  await hoja.getByRole('button', { name: 'Eliminá el pago' }).click()
   await expect(riu.locator('button.pay')).toHaveCount(1)
-  await expect(page.getByRole('status')).toContainText('Pago borrado de Hotel RIU: ARS 1.400.000,00.')
+  await expect(page.getByRole('status')).toContainText('Pago eliminado de Hotel RIU: ARS 1.400.000,00.')
   await page.getByRole('status').getByRole('button', { name: 'Deshacer' }).click()
   await expect(riu.locator('button.pay')).toHaveCount(2)
 
@@ -346,7 +346,7 @@ test('anotar, editar y borrar un gasto del viaje', async ({ page }) => {
   await expect(page.getByText('Gastaron USD 150,00 en el viaje')).toBeVisible()
 
   await page.getByRole('button', { name: /Top Golf/ }).click()
-  await hoja.getByRole('button', { name: 'Borrá el gasto' }).click()
+  await hoja.getByRole('button', { name: 'Eliminá el gasto' }).click()
   await expect(page.getByText('Todavía no anotaron gastos del viaje.')).toBeVisible()
   await expect(page.getByRole('button', { name: 'Anotá un gasto del día' })).toBeFocused()
   await page.getByRole('button', { name: 'Deshacer' }).click()

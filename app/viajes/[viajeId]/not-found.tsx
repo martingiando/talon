@@ -8,7 +8,7 @@ export default function NoEncontrado() {
   return (
     <div className="pass" style={{ marginTop: 16 }}><div className="main">
       <h1 className="title">No encontramos esto.</h1>
-      <p className="mute">Puede que lo hayan borrado o que el link esté mal.</p>
+      <p className="mute">Puede que lo hayan eliminado o que el link esté mal.</p>
       <Link className="btn solid" href={`/viajes/${viajeId}`}>Volvé al viaje</Link>
     </div></div>
   )

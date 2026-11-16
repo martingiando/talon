@@ -162,7 +162,7 @@ function Cuerpo({ compra, integrantes, pago, onCerrar, alAvisar }: {
       {error && <p className="err" role="alert">{error}</p>}
       <div className="foot">
         <button type="button" className="btn" onClick={onCerrar}>Cancelar</button>
-        {pago && <button type="button" className="btn" disabled={borrando || pending} onClick={borrar}>Borrá el pago</button>}
+        {pago && <button type="button" className="btn" disabled={borrando || pending} onClick={borrar}>Eliminá el pago</button>}
         <button type="submit" className="btn solid" disabled={pending || borrando}>{pago ? 'Guardá los cambios' : 'Cargá el pago'}</button>
       </div>
     </form>

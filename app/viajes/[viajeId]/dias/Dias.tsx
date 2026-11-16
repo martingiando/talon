@@ -147,7 +147,7 @@ function VistaDia({ dia, color, pendientes, base, rearme, sinRed, onAbrir, onNue
                     <Button className="linkbtn" onPress={(e) => {
                       (e.target as HTMLElement).closest('article')?.querySelector<HTMLElement>('.carga input, .add')?.focus()
                       onSacar(p.id)
-                    }}>Borralo</Button>
+                    }}>Eliminalo</Button>
                   </>
                 ) : <span><Hora h={p.hora} />{p.titulo}</span>}
               </GridListItem>

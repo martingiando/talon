@@ -112,7 +112,7 @@ function Cuerpo({ plan, dias, fuera, reservas, viaje, onCerrar, alAvisar }: {
       {error && <p className="err" role="alert">{error}</p>}
       <div className="foot">
         <button type="button" className="btn" onClick={() => onCerrar()}>Cancelar</button>
-        <button type="button" className="btn" disabled={borrando || pending} onClick={borrar}>Borrá el plan</button>
+        <button type="button" className="btn" disabled={borrando || pending} onClick={borrar}>Eliminá el plan</button>
         <button type="submit" className="btn solid" disabled={pending || borrando}>Guardá los cambios</button>
       </div>
     </form>

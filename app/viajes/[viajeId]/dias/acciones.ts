@@ -52,7 +52,7 @@ export async function moverPlan(viajeId: string, planId: string, dia: string, or
 }
 
 export async function borrarPlan(viajeId: string, planId: string): Promise<{ ok: true; plan: PlanRow; aviso: string } | { ok: false; error: string }> {
-  const BORRAR = 'No pudimos borrar el plan. Probá de nuevo.'
+  const BORRAR = 'No pudimos eliminar el plan. Probá de nuevo.'
   if (!UUID.test(planId)) return { ok: false, error: BORRAR }
   const supabase = await crearClienteServidor()
   const { data: plan } = await supabase.from('planes').select('*').eq('id', planId).eq('viaje_id', viajeId).maybeSingle()
@@ -60,7 +60,7 @@ export async function borrarPlan(viajeId: string, planId: string): Promise<{ ok:
   const { error, count } = await supabase.from('planes').delete({ count: 'exact' }).eq('id', planId).eq('viaje_id', viajeId)
   if (error || !count) return { ok: false, error: BORRAR }
   listo(viajeId)
-  return { ok: true, plan, aviso: `Plan borrado: ${plan.titulo}.` }
+  return { ok: true, plan, aviso: `Plan eliminado: ${plan.titulo}.` }
 }
 
 /** Recibe una fila entera del cliente: se copian solo los campos conocidos y viaje_id sale de la ruta. */

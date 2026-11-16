@@ -8,7 +8,7 @@ export default function NoEncontrado() {
       <main className="wrap">
         <div className="pass"><div className="main">
           <h1 className="title">No encontramos esto.</h1>
-          <p className="mute">Puede que lo hayan borrado o que el link esté mal.</p>
+          <p className="mute">Puede que lo hayan eliminado o que el link esté mal.</p>
           <Link className="btn solid" href="/">Volvé a Mis viajes</Link>
         </div></div>
       </main>
