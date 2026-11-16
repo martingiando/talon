@@ -2,9 +2,9 @@ import { headers } from 'next/headers'
 import { Volver } from '@/components/Volver'
 import { tituloViaje } from '@/lib/titulo'
 import { Confirmar } from '@/components/Confirmar'
-import { CopiarLink } from '@/components/CopiarLink'
+import { CompartirLink } from '@/components/CompartirLink'
 import { urlBase } from '@/lib/sitio'
-import { crearClienteServidor, usuarioActual } from '@/lib/supabase/server'
+import { crearClienteServidor, usuarioActual, viajeDe } from '@/lib/supabase/server'
 import { regenerarLink, sacarIntegrante } from './acciones'
 import { FormularioNombre } from './FormularioNombre'
 
@@ -23,39 +23,30 @@ export default async function Integrantes({ params }: { params: Promise<{ viajeI
   const organiza = yo?.rol === 'organizador'
 
   let link = ''
+  let viaje = ''
   if (organiza) {
     const { data } = await supabase.from('invitaciones').select('token').eq('viaje_id', viajeId).maybeSingle()
     const h = await headers()
     if (data) link = `${urlBase(h)}/invitacion/${data.token}`
+    viaje = (await viajeDe(viajeId)).data?.nombre ?? ''
   }
 
-  return (
-    <div className="angosto">
-      <Volver href={`/viajes/${viajeId}/editar`} texto="Ajustes del viaje" />
-      <div className="sec"><h1>Integrantes</h1></div>
-      <ul style={{ listStyle: 'none', padding: 0, display: 'grid', gap: 12 }}>
-        {integrantes.map((i) => (
-          <li key={i.id} style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 12 }}>
-            <span style={{ overflowWrap: 'anywhere' }}>
-              {i.nombre}{i.usuario_id === usuario?.id && ' (vos)'}
-              {i.rol === 'organizador' && <span className="mute sm"> organiza</span>}
-            </span>
-            {organiza && i.rol !== 'organizador' && (
-              <Confirmar
-                titulo="Eliminá del viaje"
-                texto={`¿Eliminamos a ${i.nombre} del viaje?`}
-                confirmar="Eliminá del viaje"
-                accion={sacarIntegrante.bind(null, viajeId, i.id)}
-              />
-            )}
-          </li>
-        ))}
-      </ul>
-      {organiza && link && (
-        <div className="invitar">
-          <p className="link-code">{link}</p>
-          <CopiarLink link={link} />
-          <p className="mute sm">Mandáselo a quien viaja con vos. Entra con su cuenta y queda en el viaje.</p>
+  const pase = organiza && link && (
+    <section className="pase-entrada invitacion" aria-labelledby="invita">
+      <header className="pase-cabeza">
+        <div className="pase-marca">
+          <span className="pase-viaje">{viaje}</span>
+          <span className="pase-clase">Pase de invitación</span>
+        </div>
+        <h2 id="invita"><span>Sumá a quien</span> <span>viaja con vos</span></h2>
+        <p>Le mandás este link: entra con su mail y queda en el viaje.</p>
+      </header>
+      <div className="pasos">
+        <div className="copia">
+          <input readOnly aria-label="Link de invitación" value={link.replace(/^https?:\/\//, '')} />
+          <CompartirLink link={link} titulo={viaje} />
+        </div>
+        <div className="otra sm">
           <Confirmar
             clase="linkbtn"
             titulo="Generá un link nuevo"
@@ -63,10 +54,48 @@ export default async function Integrantes({ params }: { params: Promise<{ viajeI
             confirmar="Generá un link nuevo"
             accion={regenerarLink.bind(null, viajeId)}
           />
-          <p className="mute sm">El link anterior deja de funcionar.</p>
+          <span className="mute">(el anterior deja de andar)</span>
         </div>
-      )}
-      {yo && <FormularioNombre viajeId={viajeId} nombre={yo.nombre} />}
+      </div>
+    </section>
+  )
+
+  const viajan = (
+    <section aria-labelledby="viajan">
+      <div className="sec"><h2 id="viajan">Viajan</h2></div>
+      <ul className="pass viajan">
+        {integrantes.map((i) => {
+          const soyYo = i.usuario_id === usuario?.id
+          const quien = [soyYo && 'vos', i.rol === 'organizador' && 'organiza'].filter(Boolean).join(' · ')
+          return (
+            <li key={i.id}>
+              <p className="quien">
+                <span className="title">{i.nombre}</span>{' '}
+                {quien && <span className="mute sm">{quien}</span>}
+              </p>
+              {soyYo && <FormularioNombre viajeId={viajeId} nombre={i.nombre} />}
+              {organiza && i.rol !== 'organizador' && (
+                <Confirmar
+                  clase="linkbtn"
+                  titulo="Eliminá del viaje"
+                  texto={`¿Eliminamos a ${i.nombre} del viaje?`}
+                  confirmar="Eliminá del viaje"
+                  accion={sacarIntegrante.bind(null, viajeId, i.id)}
+                />
+              )}
+            </li>
+          )
+        })}
+      </ul>
+    </section>
+  )
+
+  return (
+    <div className="angosto">
+      <Volver href={`/viajes/${viajeId}/editar`} texto="Ajustes del viaje" />
+      <div className="sec"><h1>Integrantes</h1></div>
+      {/* solo en el viaje, lo primero es invitar; con alguien más, primero quienes viajan */}
+      {integrantes.length === 1 ? <>{pase}{viajan}</> : <>{viajan}{pase}</>}
     </div>
   )
 }

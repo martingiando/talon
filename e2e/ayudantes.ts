@@ -86,3 +86,8 @@ export function objetosEnStorage(prefijo: string): number {
   const sql = `select count(*) from storage.objects where bucket_id='adjuntos' and name like '${prefijo}%'`
   return Number(execFileSync('docker', ['exec', 'supabase_db_TravelApp', 'psql', '-U', 'postgres', '-d', 'postgres', '-Atc', sql]).toString().trim())
 }
+
+/** La fila de alguien en "Viajan" (Integrantes): su nombre y, en tinta suave, "vos", "organiza" o "vos · organiza". */
+export function fila(page: Page, nombre: string): Locator {
+  return page.getByRole('listitem').filter({ has: page.getByText(nombre, { exact: true }) })
+}

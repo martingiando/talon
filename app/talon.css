@@ -156,11 +156,11 @@ details[open] > summary::before{transform:rotate(45deg)}
 form{min-width:0}
 .field > span,.field > legend{font:600 var(--t-s)/1.2 var(--font-cond);letter-spacing:.03em;color:var(--ink2)}
 .field > legend{margin-bottom:6px} /* el legend no es hijo de la grilla: el gap de .field no lo separa de los chips */
-.field input,.field select,.field textarea{width:100%;height:48px;border:1.5px solid var(--rule);border-radius:var(--r);background:#fff;padding:0 12px;font-size:16px}
+.field input,.field select,.field textarea,.copia input{width:100%;height:48px;border:1.5px solid var(--rule);border-radius:var(--r);background:#fff;padding:0 12px;font-size:16px}
 .field textarea{height:auto;min-height:96px;padding:10px 12px;line-height:1.45;resize:vertical}
 .field select{appearance:none;background:#fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 8'%3E%3Cpath d='M1 1.5l5 5 5-5' fill='none' stroke='%23161616' stroke-width='1.8'/%3E%3C/svg%3E") no-repeat right 12px center/12px 8px;padding-right:34px;cursor:pointer}
 .field input::-webkit-calendar-picker-indicator{opacity:.65;cursor:pointer}
-.field input:focus,.field select:focus,.field textarea:focus{outline:none;border-color:var(--ink);box-shadow:0 0 0 3px rgba(91,164,217,.4)}
+.field input:focus,.field select:focus,.field textarea:focus,.copia input:focus{outline:none;border-color:var(--ink);box-shadow:0 0 0 3px rgba(91,164,217,.4)}
 .field input:disabled{background:var(--ground);color:var(--ink2)}
 .check{display:flex;align-items:center;gap:10px;min-height:44px;cursor:pointer}
 .check input{width:20px;height:20px;accent-color:var(--ink)}
@@ -273,7 +273,6 @@ fieldset.tramo .pair.hd{grid-template-columns:subgrid}
 .inc li{display:grid;grid-template-columns:1fr auto;gap:2px 10px;align-items:baseline}
 .inc a{display:inline-flex;align-items:center;min-height:44px}
 .inc li:has(a){align-items:center}
-.link-code{margin:0;overflow-wrap:anywhere;font:400 15px/1.4 var(--font-body)}
 .cmp{scroll-margin-top:84px;grid-template-columns:1fr}
 .cmp .main{gap:12px}
 .cmp table{width:100%;border-collapse:collapse;table-layout:fixed;font-size:14px;line-height:1.35}
@@ -395,9 +394,6 @@ label.btn{position:relative}
   .form-actions .solid{flex:none}
   .angosto .btn.wide{width:auto;justify-self:start}
 }
-.invitar{display:grid;gap:12px;margin:24px 0}
-.invitar .linkbtn{justify-self:start;padding:0}
-@media (min-width:768px){ .invitar{justify-items:start} }
 .linkbtn{min-height:44px;padding:0 12px;background:none;border:0;font:500 15px/1 var(--font-body);color:var(--ink2);text-decoration:underline;text-underline-offset:3px;cursor:pointer}
 /* el pie de Mis viajes: con qué nombre entrás y "Salí de tu cuenta", juntos */
 .cuenta{margin-top:32px;text-align:center;overflow-wrap:anywhere}
@@ -590,4 +586,40 @@ body:has(.entrada){padding-bottom:0}
   .bienvenida .pase-cabeza,.bienvenida .pasos{padding:22px 24px 24px}
   .bienvenida .pase-cabeza p{max-width:40ch}
   .bienvenida h2 span:nth-last-child(-n+2){display:inline} /* "Armá tu primer viaje" en un renglón, con o sin "Hola" */
+}
+
+/* Integrantes (maqueta B): el pase de la entrada con el link para invitar, y "Viajan" con una fila por persona */
+.invitacion{max-width:none;margin-top:0}
+section + .invitacion{margin-top:28px} /* con dos o más, el pase va debajo de "Viajan" */
+.invitacion .pase-marca{align-items:baseline}
+.invitacion .pase-clase{flex:none}
+.pase-viaje{min-width:0;font:700 var(--t-m)/1.1 var(--font-cond);overflow-wrap:anywhere}
+.invitacion h2{margin-top:22px;font:700 34px/1.02 var(--font-cond);letter-spacing:-.01em;text-wrap:balance}
+.invitacion h2 span{display:block}
+.invitacion .pasos{gap:10px;padding:20px 18px 16px}
+.copia{display:grid;gap:10px}
+.copia input{color:var(--ink2);text-overflow:ellipsis} /* la caja de .field input: se lee y se selecciona, no se escribe */
+.otra{display:flex;flex-wrap:wrap;align-items:baseline;column-gap:6px}
+.otra .linkbtn,.viajan .linkbtn{padding:0}
+.viajan{display:block;padding:0 16px}
+.viajan li{display:grid;justify-items:start;padding:12px 0}
+.viajan li + li{border-top:1px dashed var(--rule)}
+.viajan li:has(> .linkbtn,> details){padding-bottom:0} /* el enlace de 44px ya trae su aire */
+.quien{justify-self:stretch;display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;column-gap:12px;overflow-wrap:anywhere}
+.quien .title{min-width:0}
+.mi-nombre{justify-self:stretch}
+.mi-nombre summary{width:fit-content}
+.mi-nombre summary::before{content:none} /* es un enlace en línea, no un desplegable de sección */
+.mi-nombre form{display:grid;gap:16px;padding:4px 0 16px}
+.mi-nombre .field + p{margin-top:-10px}
+@media (min-width:768px){
+  .invitacion .pase-cabeza{padding:20px 24px 22px}
+  .invitacion .pasos{padding:22px 24px 18px}
+  .invitacion h2{font-size:40px}
+  .invitacion h2 span{display:inline}
+  .invitacion .pase-cabeza p{max-width:44ch}
+  .copia{grid-auto-flow:column;grid-template-columns:minmax(0,1fr)} /* el link y sus botones en una fila */
+  .copia .btn{min-height:48px;white-space:nowrap}
+  .viajan{padding:0 24px}
+  .quien{justify-content:start;column-gap:10px}
 }

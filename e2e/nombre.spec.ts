@@ -1,6 +1,6 @@
 import { execFileSync } from 'node:child_process'
 import { expect, test } from '@playwright/test'
-import { codigoDelMail, entrar, mailNuevo, nuevoViaje } from './ayudantes'
+import { codigoDelMail, entrar, fila, mailNuevo, nuevoViaje } from './ayudantes'
 
 test('un mail nuevo pone su nombre una vez y sigue a donde iba', async ({ page }) => {
   const email = mailNuevo()
@@ -40,7 +40,7 @@ test('quien ya estaba adentro con el pedazo del mail lo cambia en sus viajes al 
   await otra.getByRole('button', { name: 'Seguí' }).click()
   await otra.waitForURL((u) => u.pathname !== '/nombre')
   await otra.goto(`${new URL(viaje).pathname}/integrantes`)
-  await expect(otra.getByText('Chiara (vos)')).toBeVisible()
+  await expect(fila(otra, 'Chiara')).toContainText('vos · organiza')
   await ctx.close()
 })
 
@@ -48,7 +48,7 @@ test('con una invitación y el código, pone el nombre y queda en el viaje', asy
   await entrar(page, mailNuevo())
   const viajeId = new URL(await nuevoViaje(page)).pathname.split('/')[2]
   await page.goto(`/viajes/${viajeId}/integrantes`)
-  const link = new URL((await page.locator('.link-code').innerText()).trim()).pathname
+  const link = new URL(`http://${await page.getByLabel('Link de invitación').inputValue()}`).pathname // se ve sin http://
   const ctx = await browser.newContext({ baseURL: 'http://localhost:3000' })
   const b = await ctx.newPage()
   await b.goto(link)
@@ -61,7 +61,7 @@ test('con una invitación y el código, pone el nombre y queda en el viaje', asy
   await b.getByRole('button', { name: 'Seguí' }).click()
   await expect(b).toHaveURL(new RegExp(`/viajes/${viajeId}$`))
   await b.goto(`/viajes/${viajeId}/integrantes`)
-  await expect(b.getByText('Dani (vos)')).toBeVisible()
+  await expect(fila(b, 'Dani')).toContainText('vos')
   await ctx.close()
 })
 
@@ -70,10 +70,11 @@ test('el apodo de un viaje no lo pisa el nombre general', async ({ page }) => {
   const familia = await nuevoViaje(page, { nombre: 'Con la familia' })
   const amigos = await nuevoViaje(page, { nombre: 'Con amigos' })
   await page.goto(`${amigos}/integrantes`)
+  await page.getByText('Cambiá tu nombre en este viaje').click()
   await page.getByLabel('Tu nombre en este viaje').fill('Tincho')
   await expect(page.getByText('Solo cambia en este viaje.')).toBeVisible()
   await page.getByRole('button', { name: 'Guardá' }).click()
-  await expect(page.getByText('Tincho (vos)')).toBeVisible()
+  await expect(fila(page, 'Tincho')).toContainText('vos · organiza')
   await page.goto('/')
   await expect(page.getByText('Entrás como Caro')).toBeVisible()
   await page.getByRole('link', { name: 'Cambiá tu nombre' }).click()
@@ -84,9 +85,9 @@ test('el apodo de un viaje no lo pisa el nombre general', async ({ page }) => {
   await expect(page).toHaveURL(/\/$/)
   await expect(page.getByText('Entrás como Carolina')).toBeVisible()
   await page.goto(`${familia}/integrantes`)
-  await expect(page.getByText('Carolina (vos)')).toBeVisible()
+  await expect(fila(page, 'Carolina')).toContainText('vos · organiza')
   await page.goto(`${amigos}/integrantes`)
-  await expect(page.getByText('Tincho (vos)')).toBeVisible()
+  await expect(fila(page, 'Tincho')).toContainText('vos · organiza')
 })
 
 test('un toque justo debajo de "Cambiá tu nombre" no te saca de la cuenta', async ({ page }) => {
@@ -121,7 +122,7 @@ test('si otra sesión ya puso el nombre, el que se escribe acá igual llega a lo
   await page.getByRole('button', { name: 'Seguí' }).click()
   await page.waitForURL((u) => u.pathname === '/')
   await page.goto(`${new URL(viaje).pathname}/integrantes`)
-  await expect(page.getByText('Chiara M. (vos)')).toBeVisible()
+  await expect(fila(page, 'Chiara M.')).toContainText('vos · organiza')
 })
 
 async function entrarDeNuevo(p: import('@playwright/test').Page, email: string, viejo: string) {
