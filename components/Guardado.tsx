@@ -33,10 +33,10 @@ async function guardar(): Promise<void> {
   const urls = new Set(lista.urls)
   for (const req of await cache.keys()) if (!urls.has(new URL(req.url).pathname)) await cache.delete(req)
   let completo = true // todas las páginas de esta vuelta: si no, el pie diría "Guardado" sin estarlo
-  for (const url of lista.urls) {
+  const bajar = async (url: string) => {
     const archivo = url.endsWith('/archivo') // un archivo que falla lo dice su adjunto, no el pie
     try {
-      if (archivo && (await cache.match(url, { ignoreVary: true }))) continue // un archivo no cambia
+      if (archivo && (await cache.match(url, { ignoreVary: true }))) return // un archivo no cambia
       const r = await fetch(url)
       if (guardable(r)) await cache.put(url, r)
       else if (!archivo) completo = false
@@ -45,6 +45,10 @@ async function guardar(): Promise<void> {
       if (!archivo) completo = false
     }
   }
+  // de a 3 a la vez: de a uno, cada pedido esperaba la ida y vuelta del anterior
+  const cola = [...lista.urls]
+  const hilo = async () => { while (cola.length) await bajar(cola.shift()!) }
+  await Promise.all([hilo(), hilo(), hilo()])
   if (completo) {
     const registro: Registro = { usuarioId: lista.usuarioId, viajeId: lista.viajeId, en: Date.now() }
     localStorage.setItem(CLAVE_REGISTRO, JSON.stringify(registro))
