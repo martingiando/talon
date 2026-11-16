@@ -122,6 +122,7 @@ export function FormularioReserva({ accion, tipo, inicial, grupos, monedaViaje, 
                 { nombre: 'numero', etiqueta: 'Número de vuelo o servicio' },
               ]} />
             {e.tramos && <small role="alert">{e.tramos}</small>}
+            {e.fin && <small role="alert">{e.fin}</small>}
           </>
         )}
       </fieldset>
