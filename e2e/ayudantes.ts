@@ -89,5 +89,5 @@ export function objetosEnStorage(prefijo: string): number {
 
 /** La fila de alguien en "Viajan" (Integrantes): su nombre y, en tinta suave, "vos", "organiza" o "vos · organiza". */
 export function fila(page: Page, nombre: string): Locator {
-  return page.getByRole('listitem').filter({ has: page.getByText(nombre, { exact: true }) })
+  return page.getByRole('region', { name: 'Viajan', exact: true }).getByRole('listitem').filter({ has: page.getByText(nombre, { exact: true }) })
 }

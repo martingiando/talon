@@ -34,6 +34,14 @@ test('invitar, unirse, regenerar el link y sacar a alguien', async ({ page, brow
 
   await page.getByText('Cambiá tu nombre en este viaje').click()
   await expect(page.getByLabel('Tu nombre en este viaje')).toBeFocused()
+  // Cancelar también saca el error: al volver a abrir no aparece uno viejo
+  await page.getByLabel('Tu nombre en este viaje').fill('')
+  await page.getByRole('button', { name: 'Guardá' }).click()
+  await expect(page.locator('form').getByRole('alert')).toHaveText('Poné tu nombre.')
+  await page.getByRole('button', { name: 'Cancelar' }).click()
+  await page.getByText('Cambiá tu nombre en este viaje').click()
+  await expect(page.getByLabel('Tu nombre en este viaje')).toHaveValue('Caro')
+  await expect(page.locator('form').getByRole('alert')).toHaveCount(0)
   await page.getByLabel('Tu nombre en este viaje').fill('Chiari')
   await page.getByRole('button', { name: 'Guardá' }).click()
   await expect(page.getByLabel('Tu nombre en este viaje')).toBeHidden() // guardó y se plegó
@@ -47,7 +55,7 @@ test('invitar, unirse, regenerar el link y sacar a alguien', async ({ page, brow
   await expect(b).toHaveURL(new RegExp(`/viajes/${viajeId}$`))
   await b.goto(link) // unirse dos veces no duplica
   await b.goto(`/viajes/${viajeId}/integrantes`)
-  await expect(b.getByRole('listitem')).toHaveCount(2)
+  await expect(b.getByRole('region', { name: 'Viajan', exact: true }).getByRole('listitem')).toHaveCount(2)
   await expect(fila(b, 'Dani')).toContainText('vos') // se sumó con su nombre general
   await expect(fila(b, 'Dani')).not.toContainText('organiza')
   await expect(fila(b, 'Chiari')).toContainText('organiza')

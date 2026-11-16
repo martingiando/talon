@@ -1,6 +1,6 @@
 'use client'
 
-import { useActionState, useEffect, useRef } from 'react'
+import { useActionState, useEffect, useRef, useState } from 'react'
 import { Campo } from '@/components/Campo'
 import type { Estado } from './acciones'
 
@@ -9,6 +9,8 @@ import type { Estado } from './acciones'
  *  JavaScript, al volver del envío, React se suspende en ella una y otra vez y la respuesta nunca sale. */
 export function FormularioNombre({ accion, nombre }: { accion: (prev: Estado, form: FormData) => Promise<Estado>; nombre: string }) {
   const [estado, enviar, pendiente] = useActionState(accion, null)
+  const [descartado, setDescartado] = useState<Estado>(null) // el error que Cancelar ya sacó
+  const error = estado === descartado ? null : estado
   const desplegable = useRef<HTMLDetailsElement>(null)
   const guardando = useRef(false)
 
@@ -27,12 +29,12 @@ export function FormularioNombre({ accion, nombre }: { accion: (prev: Estado, fo
     <details ref={desplegable} className="mi-nombre" onToggle={(e) => { if (e.currentTarget.open) e.currentTarget.querySelector<HTMLInputElement>('[name=nombre]')!.focus() }}>
       <summary className="linkbtn">Cambiá tu nombre en este viaje</summary>
       <form action={enviar}>
-        {estado?.errores.general && <p className="err" role="alert">{estado.errores.general}</p>}
-        <Campo etiqueta="Tu nombre en este viaje" name="nombre" defaultValue={nombre} error={estado?.errores.nombre} aria-describedby="solo-este-viaje" />
+        {error?.errores.general && <p className="err" role="alert">{error.errores.general}</p>}
+        <Campo etiqueta="Tu nombre en este viaje" name="nombre" defaultValue={nombre} error={error?.errores.nombre} aria-describedby="solo-este-viaje" />
         <p id="solo-este-viaje" className="mute sm">Solo cambia en este viaje.</p>
         <div className="actions">
           <button className="btn solid" disabled={pendiente}>Guardá</button>
-          <button type="button" className="btn" onClick={(e) => { e.currentTarget.form!.reset(); plegar() }}>Cancelar</button>
+          <button type="button" className="btn" onClick={(e) => { e.currentTarget.form!.reset(); setDescartado(estado); plegar() }}>Cancelar</button>
         </div>
       </form>
     </details>
