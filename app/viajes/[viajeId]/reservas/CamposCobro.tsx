@@ -1,7 +1,7 @@
 'use client'
 
 import { useState } from 'react'
-import { CampoFecha } from '@/components/Fecha'
+import { CampoFecha } from '@/components/CamposDiferidos'
 import { nuevoId } from '@/lib/id'
 import type { TipoReserva } from '@/lib/supabase/filas'
 

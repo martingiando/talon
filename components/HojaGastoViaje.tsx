@@ -3,7 +3,7 @@
 import { useParams, useRouter } from 'next/navigation'
 import { startTransition, useActionState, useEffect, useRef, useState } from 'react'
 import { anotarGastoViaje, borrarGastoViaje, editarGastoViaje, restaurarGastoViaje, type EstadoGastoViaje } from '@/app/viajes/[viajeId]/pagos/acciones'
-import { CampoFecha } from '@/components/Fecha'
+import { CampoFecha } from '@/components/CamposDiferidos'
 import { hoyISO } from '@/lib/fechas'
 import { CATEGORIAS_VIAJE } from '@/lib/gastosViaje'
 import { nuevoId } from '@/lib/id'
