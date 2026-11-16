@@ -18,6 +18,16 @@ describe('leerGasto', () => {
   })
 })
 
+describe('leerGasto sin precio', () => {
+  it('sin_precio no pide total y lo deja en null', () => {
+    expect(leerGasto(fd({ concepto: 'Seguro de viaje', sin_precio: 'on', total: '' }), 'USD'))
+      .toEqual({ ok: true, fila: { concepto: 'Seguro de viaje', categoria: 'otros', total_cents: null, moneda: 'USD', fecha_limite: null, en_alojamiento: false } })
+  })
+  it('sin sin_precio y sin total sigue pidiendo el total', () => {
+    expect(errs({ concepto: 'Seguro de viaje', total: '' }).total).toBe('Poné el total.')
+  })
+})
+
 describe('categoriaDe', () => {
   it('espeja privado.categoria_de', () => {
     expect([categoriaDe('parque'), categoriaDe('excursion'), categoriaDe('paquete')]).toEqual(['parques', 'actividades', 'paquete'])

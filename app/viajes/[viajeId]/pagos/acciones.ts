@@ -24,6 +24,8 @@ export async function crearGasto(
     const { data: res } = await supabase.from('reservas').select('estado, incluida_en').eq('id', reservaId).eq('viaje_id', viajeId).maybeSingle()
     if (!res || !puedeTenerGasto(res)) return { ok: false, errores: { general: 'Solo una reserva ya reservada y que no está incluida en un paquete puede tener gasto.' }, valores: valoresDe(form) }
   }
+  // un gasto de una reserva siempre tiene total: se lee como si sin_precio no estuviera marcado
+  if (reservaId) form.delete('sin_precio')
   const r = leerGasto(form, viaje.moneda)
   if (!r.ok) return { ...r, valores: valoresDe(form) }
   const { error } = await supabase.from('gastos').insert({ ...r.fila, viaje_id: viajeId, reserva_id: reservaId })
@@ -45,6 +47,8 @@ export async function editarGasto(
   if (!r.ok) return { ...r, valores: valoresDe(form) }
   const { data: actual } = await supabase.from('gastos').select('moneda, pagos(id)').eq('id', gastoId).eq('viaje_id', viajeId).maybeSingle()
   if (!actual) return { ok: false, errores: { general: 'No encontramos el gasto.' }, valores: valoresDe(form) }
+  if (r.fila.total_cents === null && actual.pagos.length > 0)
+    return { ok: false, errores: { sin_precio: 'Tiene pagos cargados: eliminalos primero o dejale el precio.' }, valores: valoresDe(form) }
   const bloqueo = errorMoneda(actual.pagos.length > 0, actual.moneda, r.fila.moneda)
   if (bloqueo) return { ok: false, errores: { moneda: bloqueo }, valores: valoresDe(form) }
   const { error, count } = await supabase.from('gastos').update(r.fila, { count: 'exact' }).eq('id', gastoId).eq('viaje_id', viajeId)

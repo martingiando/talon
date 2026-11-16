@@ -17,6 +17,17 @@ export type Compra = Saldo & {
   baseCents: number; extras: { concepto: string; montoCents: number }[]; programados: PagoVista[]; enAlojamiento: boolean
 }
 
+export type SinPrecio = { tipo: 'gasto' | 'reserva'; id: string; titulo: string; inicio: string | null; fin: string | null; fechaLimite: string | null }
+
+/** "No incluye …" para lo que todavía no tiene precio: reservas y compras sin total. */
+export function notaSinPrecio(items: SinPrecio[]): string | null {
+  const n = items.length
+  if (!n) return null
+  const soloReservas = items.every((x) => x.tipo === 'reserva')
+  const cosa = soloReservas ? 'reserva' : 'compra'
+  return n === 1 ? `No incluye la ${cosa} que todavía no tiene precio.` : `No incluye ${n} ${cosa}s que todavía no tienen precio.`
+}
+
 /** Lo que falta ya lo cubren cobros programados: no hay nada que hacer. */
 /** "Vence el …", o "Se paga en el alojamiento, al llegar el …" si el gasto vence con el check-in. */
 export const textoVence = (c: Pick<Compra, 'enAlojamiento' | 'fechaLimite' | 'reserva'>, anio: number) =>
@@ -32,13 +43,15 @@ const SIN_PERSONA = 'Alguien que ya no está en el viaje'
 export function armarPagos({ gastos, reservas, integrantes, yo, hoy, monedaViaje }: {
   gastos: (GastoRow & { pagos: PagoRow[] })[]; reservas: ReservaRow[]; integrantes: IntegranteRow[]
   yo: string; hoy: string; monedaViaje: string
-}): { totales: TotalMoneda[]; compras: Compra[]; vencen: (Compra & { plazo: string })[]; sinCosto: ReservaRow[]
+}): { totales: TotalMoneda[]; compras: Compra[]; vencen: (Compra & { plazo: string })[]; sinCosto: ReservaRow[]; sinPrecio: SinPrecio[]
   cobros: { compraId: string; concepto: string; fecha: string; montoCents: number; moneda: string }[] } {
   const nombres = new Map(integrantes.map((i) => [i.id, i.nombre]))
   const porId = new Map(reservas.map((r) => [r.id, r]))
   const quien = (id: string | null) => (id === yo ? 'Vos' : (id && nombres.get(id)) || SIN_PERSONA)
 
-  const compras: Compra[] = gastos.map((g) => {
+  // un gasto sin total no tiene talón, no cuenta y no vence
+  const conTotal = gastos.filter((g): g is typeof g & { total_cents: number } => g.total_cents != null)
+  const compras: Compra[] = conTotal.map((g) => {
     const r = g.reserva_id ? porId.get(g.reserva_id) : undefined
     const todos = [...g.pagos].sort((a, b) => a.fecha.localeCompare(b.fecha) || a.creado_en.localeCompare(b.creado_en)).map((p): PagoVista => {
       const otra = p.moneda !== g.moneda
@@ -66,6 +79,7 @@ export function armarPagos({ gastos, reservas, integrantes, yo, hoy, monedaViaje
     (a.fechaLimite ?? '9999').localeCompare(b.fechaLimite ?? '9999') || a.concepto.localeCompare(b.concepto))
 
   const conGasto = new Set(gastos.map((g) => g.reserva_id))
+  const sinGasto = reservas.filter((r) => r.estado === 'reservada' && !r.incluida_en && !conGasto.has(r.id))
   return {
     totales: totalesPorMoneda(compras, monedaViaje),
     compras,
@@ -75,6 +89,10 @@ export function armarPagos({ gastos, reservas, integrantes, yo, hoy, monedaViaje
     cobros: compras
       .flatMap((c) => c.programados.map((p) => ({ compraId: c.id, concepto: c.concepto, fecha: p.fecha, montoCents: p.montoCents, moneda: p.moneda })))
       .sort((a, b) => a.fecha.localeCompare(b.fecha)),
-    sinCosto: reservas.filter((r) => r.estado === 'reservada' && !r.incluida_en && !conGasto.has(r.id)),
+    sinCosto: sinGasto.filter((r) => !r.sin_precio),
+    sinPrecio: [
+      ...sinGasto.filter((r) => r.sin_precio).map((r): SinPrecio => ({ tipo: 'reserva', id: r.id, titulo: r.titulo, inicio: r.inicio, fin: r.fin, fechaLimite: null })),
+      ...gastos.filter((g) => g.total_cents == null).map((g): SinPrecio => ({ tipo: 'gasto', id: g.id, titulo: g.concepto, inicio: null, fin: null, fechaLimite: g.fecha_limite })),
+    ].sort((a, b) => (a.inicio ?? '9999').localeCompare(b.inicio ?? '9999') || (a.fechaLimite ?? '9999').localeCompare(b.fechaLimite ?? '9999') || a.titulo.localeCompare(b.titulo)),
   }
 }

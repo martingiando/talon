@@ -15,7 +15,7 @@ export const categoriaDe = (t: TipoReserva): CategoriaGasto =>
 export const puedeTenerGasto = (r: { estado: string; incluida_en: string | null }) => r.estado === 'reservada' && !r.incluida_en
 
 export function leerGasto(form: FormData, monedaViaje: string): ResultadoFormulario<{
-  concepto: string; categoria: CategoriaGasto; total_cents: number; moneda: string; fecha_limite: string | null; en_alojamiento: boolean
+  concepto: string; categoria: CategoriaGasto; total_cents: number | null; moneda: string; fecha_limite: string | null; en_alojamiento: boolean
 }> {
   const t = (k: string) => String(form.get(k) ?? '').trim()
   const errores: Record<string, string> = {}
@@ -23,9 +23,11 @@ export function leerGasto(form: FormData, monedaViaje: string): ResultadoFormula
   if (!concepto) errores.concepto = 'Poné qué es.'
   const categoria = (t('categoria') || 'otros') as CategoriaGasto
   if (!(categoria in CATEGORIAS)) errores.categoria = 'Elegí una categoría de la lista.'
-  const total = t('total')
+  const sinPrecio = !!form.get('sin_precio')
+  const total = sinPrecio ? '' : t('total')
   const n = parseMonto(total)
-  if (!total) errores.total = 'Poné el total.'
+  if (sinPrecio) { /* sin precio: no hay total que validar */ }
+  else if (!total) errores.total = 'Poné el total.'
   else if (esDudoso(total)) errores.total = `¿Quisiste decir ${total.replace(',', '.')}? Acá la coma separa los centavos.`
   else if (n === null) errores.total = 'Escribí el monto con números, por ejemplo 1.545,60.'
   else if (n <= 0) errores.total = 'El total tiene que ser mayor que cero.'
@@ -34,7 +36,7 @@ export function leerGasto(form: FormData, monedaViaje: string): ResultadoFormula
   const fecha = t('fecha_limite')
   if (fecha && !/^\d{4}-\d{2}-\d{2}$/.test(fecha)) errores.fecha_limite = 'Poné una fecha válida.'
   if (Object.keys(errores).length) return { ok: false, errores }
-  return { ok: true, fila: { concepto, categoria, total_cents: n!, moneda, fecha_limite: fecha || null, en_alojamiento: !!form.get('en_alojamiento') } }
+  return { ok: true, fila: { concepto, categoria, total_cents: sinPrecio ? null : n!, moneda, fecha_limite: fecha || null, en_alojamiento: !!form.get('en_alojamiento') } }
 }
 
 /** Con pagos cargados la moneda no cambia: sus montos y equivalentes están en la moneda vieja. */

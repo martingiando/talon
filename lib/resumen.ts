@@ -1,6 +1,6 @@
 import { nochesDelViaje } from '@/lib/ciudades'
 import { cuentaRegresiva } from '@/lib/fechas'
-import { armarPagos, cubierta } from '@/lib/pagos/armar'
+import { armarPagos, cubierta, notaSinPrecio } from '@/lib/pagos/armar'
 import { agruparReservas } from '@/lib/reservas/agrupar'
 import type { GastoRow, IntegranteRow, PagoRow, ReservaRow, ViajeRow } from '@/lib/supabase/filas'
 
@@ -22,7 +22,7 @@ export function armarResumen({ viaje, reservas, gastos, integrantes, yo, hoy }: 
     else recorrido.push({ ciudad, noches: 1 })
   }
 
-  const { totales, compras, vencen, cobros, sinCosto } = armarPagos({ gastos, reservas, integrantes, yo, hoy, monedaViaje: viaje.moneda })
+  const { totales, compras, vencen, cobros, sinPrecio } = armarPagos({ gastos, reservas, integrantes, yo, hoy, monedaViaje: viaje.moneda })
   const { porDecidir } = agruparReservas(reservas, gastos)
   const otros = integrantes.filter((i) => i.id !== yo).map((i) => i.nombre).sort((a, b) => a.localeCompare(b, 'es'))
   const quienes = [...(integrantes.some((i) => i.id === yo) ? ['vos'] : []), ...otros]
@@ -37,7 +37,7 @@ export function armarResumen({ viaje, reservas, gastos, integrantes, yo, hoy }: 
     totales,
     vencen,
     cobros,
-    sinPrecio: sinCosto.filter((x) => x.sin_precio).length,
+    notaSinPrecio: notaSinPrecio(sinPrecio),
     proximoVence,
     // la compra cuya hoja abre "Cargá un pago"
     pagar: (proximoVence ?? compras.find((c) => !c.completo))?.id ?? null,

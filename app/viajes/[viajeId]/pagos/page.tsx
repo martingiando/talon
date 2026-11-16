@@ -6,7 +6,7 @@ import { Talon } from '@/components/Talon'
 import { TiraVence } from '@/components/TiraVence'
 import { diaCorto, hoyISO, rangoCorto } from '@/lib/fechas'
 import { armarGastosViaje } from '@/lib/gastosViaje'
-import { armarPagos, CATEGORIAS, cubierta, textoVence } from '@/lib/pagos/armar'
+import { armarPagos, CATEGORIAS, cubierta, notaSinPrecio, textoVence } from '@/lib/pagos/armar'
 import { formatMonto, montoJunto } from '@/lib/plata'
 import { crearClienteServidor, usuarioActual } from '@/lib/supabase/server'
 
@@ -34,12 +34,10 @@ export default async function Pagos({ params, searchParams }: {
   const fallo = e1 ?? e2 ?? e3 ?? e4 ?? e5
   if (fallo) throw fallo
   const yo = (integrantes ?? []).find((i) => i.usuario_id === user?.id)?.id ?? ''
-  const { totales, compras, vencen, sinCosto: sinGasto, cobros } = armarPagos({
+  const { totales, compras, vencen, sinCosto, sinPrecio, cobros } = armarPagos({
     gastos: gastos ?? [], reservas: reservas ?? [], integrantes: integrantes ?? [],
     yo, hoy: hoyISO(), monedaViaje: viaje?.moneda ?? 'USD',
   })
-  const sinPrecio = sinGasto.filter((r) => r.sin_precio)
-  const sinCosto = sinGasto.filter((r) => !r.sin_precio)
   const nuevo = `/viajes/${viajeId}/pagos/gasto/nuevo`
   const quienes = (integrantes ?? []).map((i) => ({ id: i.id, nombre: i.nombre, soyYo: i.id === yo })).sort((a, b) => Number(b.soyYo) - Number(a.soyYo))
 
@@ -61,7 +59,7 @@ export default async function Pagos({ params, searchParams }: {
                 <p className="mute sm">
                   {integrantes?.length === 1 ? 'Ya pagaste' : 'Ya pagaron'} {formatMonto(t.pagadoCents, t.moneda)}.
                   {i === 0 && sinCosto.length > 0 && ` No incluye ${sinCosto.length === 1 ? 'la reserva que todavía no tiene' : `las ${sinCosto.length} reservas que todavía no tienen`} costo cargado.`}
-                  {i === 0 && sinPrecio.length > 0 && ` No incluye ${sinPrecio.length === 1 ? 'la reserva que todavía no tiene' : `${sinPrecio.length} reservas que todavía no tienen`} precio.`}
+                  {i === 0 && sinPrecio.length > 0 && ` ${notaSinPrecio(sinPrecio)}`}
                 </p>
                 {/* como en el Resumen: la frase va con el total, no suelta arriba de la página */}
                 {i === 0 && cobros[0] && <p className="next-due mute">Próximo cobro automático: {cobros[0].concepto}, {montoJunto(cobros[0].montoCents, cobros[0].moneda)} el {diaCorto(cobros[0].fecha)}.</p>}

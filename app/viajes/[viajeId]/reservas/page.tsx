@@ -113,7 +113,7 @@ export default async function Reservas({ params }: { params: Promise<{ viajeId: 
                   ? <span className="sm mute">Sin costo cargado{' · '}<Link className="tap" href={`/viajes/${viajeId}/pagos/gasto/nuevo?reserva=${r.id}`}>Agregá el costo</Link></span>
                   : <span className="sm mute">Sin costo cargado</span>)}
               </div>
-              {r.gasto && <Talon variante="falta" saldo={saldoDeGasto(r.gasto, hoy)} moneda={r.gasto.moneda} />}
+              {r.gasto?.total_cents != null && <Talon variante="falta" saldo={saldoDeGasto({ ...r.gasto, total_cents: r.gasto.total_cents }, hoy)} moneda={r.gasto.moneda} />}
             </article>
           ))}
           {s.descartadas.length > 0 && (

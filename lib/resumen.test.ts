@@ -78,6 +78,12 @@ describe('armarResumen', () => {
     expect(r.totales.map((t) => [t.moneda, t.faltaCents])).toEqual([['USD', 342003], ['ARS', 9250000]])
     expect(r.porDecidir.map((g) => [g.nombre, g.opciones.length])).toEqual([['Auto en Miami', 2], [null, 1]])
   })
+  it('un gasto sin total no vence y se cuenta en la nota', () => {
+    const sin = { ...gasto('g-n', 'Seguro de viaje', null as unknown as number, { fecha_limite: '2027-01-01' }), pagos: [] }
+    const r = armarResumen({ ...muestra, gastos: [...gastos, sin] })
+    expect(r.notaSinPrecio).toBe('No incluye la compra que todavía no tiene precio.')
+    expect(r.proximoVence?.id).not.toBe('g-n')
+  })
   it('quiénes viajan: vos primero', () => {
     expect(armarResumen(muestra).viajan).toBe('Viajan vos y Dani')
     expect(armarResumen({ ...muestra, integrantes: [...integrantes, { id: 'beto', nombre: 'Beto' } as IntegranteRow] }).viajan).toBe('Viajan vos, Beto y Dani')

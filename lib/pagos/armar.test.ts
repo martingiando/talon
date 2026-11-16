@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import type { GastoRow, IntegranteRow, PagoRow, ReservaRow } from '@/lib/supabase/filas'
-import { armarPagos, textoVence } from './armar'
+import { armarPagos, notaSinPrecio, textoVence, type SinPrecio } from './armar'
 
 const gasto = (id: string, concepto: string, total: number, extra: Partial<GastoRow> = {}): GastoRow => ({
   id, concepto, total_cents: total, moneda: 'USD', categoria: 'otros', fecha_limite: null, reserva_id: null,
@@ -94,5 +94,33 @@ describe('armarPagos', () => {
     const c = armarPagos({ ...base, reservas: [r], gastos: [{ ...gasto('g', 'Airbnb', 59475, { en_alojamiento: true, reserva_id: 'a', fecha_limite: '2027-01-01' }), pagos: [] }] }).compras[0]
     expect(c).toMatchObject({ fechaLimite: '2027-09-04', enAlojamiento: true })
     expect(textoVence(c, 2027)).toBe('Se paga en el alojamiento, al llegar el sáb 4 de sep')
+  })
+})
+
+describe('algo por pagar sin precio', () => {
+  const sinTotal = { ...gasto('g-s', 'Seguro de viaje', null as unknown as number, { fecha_limite: '2026-11-20' }), pagos: [] }
+  const conSin = { ...base, hoy: '2026-11-13', gastos: [...base.gastos, sinTotal],
+    reservas: [...base.reservas, reserva('r-x', 'Airboat', { tipo: 'excursion', sin_precio: true, inicio: '2027-09-08' })] }
+  it('no suma, no es compra y no vence', () => {
+    const r = armarPagos(conSin)
+    expect(r.totales).toEqual(armarPagos(base).totales)
+    expect(r.compras.map((c) => c.id)).not.toContain('g-s')
+    expect(r.vencen.map((c) => c.id)).not.toContain('g-s')
+  })
+  it('sinPrecio va por fecha y sinCosto no lo incluye', () => {
+    const r = armarPagos(conSin)
+    expect(r.sinPrecio.map((x) => [x.tipo, x.id])).toEqual([['reserva', 'r-x'], ['gasto', 'g-s']])
+    expect(r.sinCosto.map((x) => x.id)).not.toContain('r-x')
+  })
+})
+
+describe('notaSinPrecio', () => {
+  const it_ = (tipo: SinPrecio['tipo']): SinPrecio => ({ tipo, id: tipo, titulo: 'x', inicio: null, fin: null, fechaLimite: null })
+  it('arma la frase según cantidad y tipo', () => {
+    expect(notaSinPrecio([])).toBeNull()
+    expect(notaSinPrecio([it_('reserva')])).toBe('No incluye la reserva que todavía no tiene precio.')
+    expect(notaSinPrecio([it_('reserva'), it_('reserva')])).toBe('No incluye 2 reservas que todavía no tienen precio.')
+    expect(notaSinPrecio([it_('gasto')])).toBe('No incluye la compra que todavía no tiene precio.')
+    expect(notaSinPrecio([it_('reserva'), it_('gasto')])).toBe('No incluye 2 compras que todavía no tienen precio.')
   })
 })
