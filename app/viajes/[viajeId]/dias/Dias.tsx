@@ -1,7 +1,7 @@
 'use client'
 
 import { useRouter } from 'next/navigation'
-import { startTransition, useEffect, useId, useOptimistic, useRef, useState, type CSSProperties } from 'react'
+import { startTransition, useEffect, useId, useMemo, useOptimistic, useRef, useState, type CSSProperties } from 'react'
 import { flushSync } from 'react-dom'
 import { RouterProvider } from 'react-aria-components'
 import { Button, GridList, GridListItem } from 'react-aria-components/GridList'
@@ -33,6 +33,18 @@ const Hora = ({ h }: { h: string | null }) => (h ? <><span className="t">{h}</sp
 /** El nombre de la fila: React Aria usa textValue como aria-label, así que lleva todo lo que se ve. */
 const frase = (...xs: (string | null | false | undefined)[]) => xs.filter(Boolean).join(' ')
 const claveDe = (p: { hora: string | null; orden: number }) => (p.hora ? minutos(p.hora) : p.orden)
+// Fuera del componente, así el React Compiler memoiza los días: un [] nuevo en cada render los volvería a armar a todos.
+const SIN_MOVER: Mov[] = []
+type Planes = Map<string, PlanVista>
+const ahoraDe = (planes: Planes, movidos: Mov[], id: string) => { const p = planes.get(id); return p && { ...p, ...movidos.find((m) => m.id === id) } }
+/** Los días con cada plan soltado ya en su día nuevo, mientras dura moverPlan. */
+const enVista = (ds: Dia[], planes: Planes, movidos: Mov[]) => ds.map((d) => ({
+  ...d,
+  items: [
+    ...d.items.filter((i) => i.tipo !== 'plan' || !movidos.some((m) => m.id === i.plan.id)),
+    ...movidos.flatMap((m) => { const plan = ahoraDe(planes, movidos, m.id); return plan?.dia === d.fecha ? [{ tipo: 'plan' as const, plan, clave: claveDe(plan) }] : [] }),
+  ].sort((a, b) => a.clave - b.clave),
+}))
 /** El orden para quedar último en el día, contando los renglones de la carga rápida que todavía no volvieron. */
 const alFinal = (dia: Dia, pendientes: Pendiente[], sin?: string) => Math.max(ordenAlFinal(dia, sin), ...pendientes.map((x) => claveDe(x) + 1))
 
@@ -183,23 +195,17 @@ export function Dias({ viajeId, viaje, dias, fuera, ciudades, sinCiudad, colores
   const [volver, setVolver] = useState<{ id: string; desde: string; hacia: string | null } | null>(null)
   const ultimo = useRef<PlanVista | null>(null)
   // el plan soltado se ve donde cayó mientras dura la transición de moverPlan; al terminar mandan las props del servidor
-  const [movidos, mover] = useOptimistic<Mov[], Mov>([], (ms, m) => [...ms.filter((x) => x.id !== m.id), m])
+  const [movidos, mover] = useOptimistic<Mov[], Mov>(SIN_MOVER, (ms, m) => [...ms.filter((x) => x.id !== m.id), m])
   // si el movimiento falla, las listas de los dos días se rearman: React Aria le daría el foco a la fila vecina de donde cayó el plan
   const [rearme, setRearme] = useState<Record<string, number>>({})
-  const planes = new Map([...dias, ...fuera].flatMap((d) => d.items.flatMap((i) => (i.tipo === 'plan' ? [[i.plan.id, i.plan] as const] : []))))
+  // useMemo: el React Compiler no sabe que .get/.has no cambian un Map y, sin esto, abrir una hoja vuelve a armar todos los días
+  const planes = useMemo(() => new Map([...dias, ...fuera].flatMap((d) => d.items.flatMap((i) => (i.tipo === 'plan' ? [[i.plan.id, i.plan] as const] : [])))), [dias, fuera])
   // un pendiente se va cuando su id llega en los planes del servidor (si se fuera antes, parpadearía)
   const vivos = pendientes.filter((p) => !planes.has(p.id))
   if (vivos.length < pendientes.length) setPendientes(vivos)
-  const ahora = (id: string) => { const p = planes.get(id); return p && { ...p, ...movidos.find((m) => m.id === id) } }
-  const enVista = (ds: Dia[]) => ds.map((d) => ({
-    ...d,
-    items: [
-      ...d.items.filter((i) => i.tipo !== 'plan' || !movidos.some((m) => m.id === i.plan.id)),
-      ...movidos.flatMap((m) => { const plan = ahora(m.id); return plan?.dia === d.fecha ? [{ tipo: 'plan' as const, plan, clave: claveDe(plan) }] : [] }),
-    ].sort((a, b) => a.clave - b.clave),
-  }))
-  const verDias = enVista(dias)
-  const verFuera = enVista(fuera).filter((d) => d.items.length)
+  const ahora = (id: string) => ahoraDe(planes, movidos, id)
+  const verDias = useMemo(() => enVista(dias, planes, movidos), [dias, planes, movidos])
+  const verFuera = useMemo(() => enVista(fuera, planes, movidos).filter((d) => d.items.length), [fuera, planes, movidos])
 
   const marcar = (id: string, fallo: boolean) => setPendientes((ps) => ps.map((x) => (x.id === id ? { ...x, fallo } : x)))
   const guardar = async (p: Nuevo) => {
