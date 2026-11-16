@@ -139,7 +139,8 @@ export function FormularioReserva({ accion, tipo, inicial, grupos, monedaViaje, 
             </div>
           ) : (
             <>
-              <label className="check"><input type="checkbox" name="sin_precio" checked={sinPrecio} onChange={(ev) => setSinPrecio(ev.target.checked)} /> Todavía no tiene precio</label>
+              {/* controlada: el reset del form la vuelve a como se montó; con la key se remonta con lo que dice sinPrecio */}
+              <label className="check"><input key={`sp${version}`} type="checkbox" name="sin_precio" checked={sinPrecio} onChange={(ev) => setSinPrecio(ev.target.checked)} /> Todavía no tiene precio</label>
               {!sinPrecio && (
                 <div className="pair">
                   <Campo etiqueta="Precio" name="precio" inputMode="decimal" defaultValue={v('precio')} error={e.precio}
@@ -153,7 +154,7 @@ export function FormularioReserva({ accion, tipo, inicial, grupos, monedaViaje, 
                   </label>
                 </div>
               )}
-              {reservada && !(editando && inicial.precio) && !sinPrecio && (parseMonto(precio) ?? 0) > 0 && <CamposCobro tipo={tipo} integrantes={integrantes} hoy={hoy} valores={vals} errores={e} />}
+              {reservada && !(editando && inicial.precio) && !sinPrecio && (parseMonto(precio) ?? 0) > 0 && <CamposCobro key={`co${version}`} tipo={tipo} integrantes={integrantes} hoy={hoy} valores={vals} errores={e} />}
             </>
           )}
         </fieldset>

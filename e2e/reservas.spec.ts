@@ -246,12 +246,16 @@ async function viajeConReservas(page: Page) {
 test('alojamiento ya pago', async ({ page }) => {
   const { reservas, pagos } = await viajeConReservas(page)
   await page.goto(`${reservas}/nueva?tipo=alojamiento`)
-  await page.getByLabel('Nombre').fill('Hotel RIU')
   await page.getByLabel('Ciudad').fill('Miami')
   await page.getByLabel('Precio', { exact: true }).fill('920,23')
   await page.getByLabel('Ya está pago').check()
   await expect(page.getByRole('group', { name: 'Fecha del pago' })).toBeVisible()
   await expect(page.getByLabel('Vos')).toBeChecked()
+  // con un error, "Cómo se paga" no vuelve a "Lo pago yo": se guardaría como no pagada
+  await page.getByRole('button', { name: 'Guardá la reserva' }).click()
+  await expect(page.locator('form').getByRole('alert')).toContainText('Poné un nombre.')
+  await expect(page.getByLabel('Ya está pago')).toBeChecked()
+  await page.getByLabel('Nombre').fill('Hotel RIU')
   await page.getByRole('button', { name: 'Guardá la reserva' }).click()
   await expect(page.getByRole('heading', { name: 'Hotel RIU' })).toBeVisible()
   await page.goto(pagos)

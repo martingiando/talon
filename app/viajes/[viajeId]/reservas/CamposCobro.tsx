@@ -11,7 +11,7 @@ type Integrante = { id: string; nombre: string; soyYo: boolean }
 export function CamposCobro({ tipo, integrantes, hoy, valores, errores }: {
   tipo: TipoReserva; integrantes: Integrante[]; hoy: string; valores: Record<string, string>; errores: Record<string, string>
 }) {
-  const [pagoId] = useState(nuevoId)
+  const [pagoId] = useState(() => valores.cobro_pago_id ?? nuevoId()) // el form lo remonta tras cada envío: reintentar sigue con el mismo id
   const [forma, setForma] = useState(valores.cobro || 'yo')
   const [limite, setLimite] = useState(valores.cobro_fecha_limite ?? '')
   const [pago, setPago] = useState(valores.cobro === 'pagado' ? valores.cobro_fecha ?? hoy : hoy)

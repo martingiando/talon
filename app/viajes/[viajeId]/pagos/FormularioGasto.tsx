@@ -41,7 +41,8 @@ export function FormularioGasto({ accion, inicial, boton, cancelar, monedaFija, 
       </label>
       {conSinPrecio && (
         <>
-          <label className="check"><input type="checkbox" name="sin_precio" checked={sinPrecio} onChange={(ev) => setSinPrecio(ev.target.checked)} /> Todavía no tiene precio</label>
+          {/* controlada: el reset del form la vuelve a como se montó; con la key se remonta con lo que dice sinPrecio */}
+          <label className="check"><input key={`sp${version}`} type="checkbox" name="sin_precio" checked={sinPrecio} onChange={(ev) => setSinPrecio(ev.target.checked)} /> Todavía no tiene precio</label>
           {e.sin_precio && <small role="alert">{e.sin_precio}</small>}
         </>
       )}
@@ -70,7 +71,8 @@ export function FormularioGasto({ accion, inicial, boton, cancelar, monedaFija, 
         <small className="mute">Si se paga unos días antes, poné la fecha que da.</small>
       </div>
       {alojamiento && (
-        <label className="check"><input type="checkbox" name="en_alojamiento" defaultChecked={!!v('en_alojamiento')} /> Se paga en el alojamiento: vence el día de llegada</label>
+        // sin marcar no viene en valores: v() la volvería a marcar con lo de inicial
+        <label className="check"><input type="checkbox" name="en_alojamiento" defaultChecked={!!(estado?.valores ?? inicial).en_alojamiento} /> Se paga en el alojamiento: vence el día de llegada</label>
       )}
       <div className="form-actions">
         <button className="btn solid" disabled={pendiente}>{boton}</button>
