@@ -63,7 +63,11 @@ export function leerReserva(
   if (!titulo) errores.titulo = 'Poné un nombre.'
   const ciudad = t('ciudad')
   if (tipo === 'alojamiento' && !ciudad) errores.ciudad = 'Poné la ciudad: con ella se arma el itinerario.'
-  if (inicio && fin && fueraDeOrden(inicio, fin)) errores.fin = 'Termina antes de empezar. Revisá las fechas.'
+  if (inicio && fin && fueraDeOrden(inicio, fin)) {
+    errores.fin = 'Termina antes de empezar. Revisá las fechas.'
+    // un transporte no tiene campo "fin": se marca en la vuelta (en solo ida ya lo marca la llegada de la ida)
+    if (tipo === 'transporte' && t('sentido') === 'ida_y_vuelta') errores['vuelta.salida_fecha'] ??= 'La vuelta es antes que la ida. Revisá el día y la hora.'
+  }
 
   const { link, error } = leerLink(t('link'))
   if (error) errores.link = error

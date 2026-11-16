@@ -69,6 +69,15 @@ describe('leerReserva', () => {
     expect((t.detalles as { tramos: unknown[] }).tramos).toHaveLength(2)
     expect(errs('transporte', fd({ medio: 'micro', titulo: 'X' }), base).tramos).toBe('Agregá al menos un tramo.')
   })
+  it('transporte: una vuelta antes de la ida se marca en su día de salida, que es donde se ve', () => {
+    const tramos = { 'ida.origen': 'Buenos Aires', 'ida.destino': 'Miami', 'ida.salida_fecha': '2027-09-18',
+      'vuelta.origen': 'Miami', 'vuelta.destino': 'Buenos Aires', 'vuelta.salida_fecha': '2027-09-04' }
+    expect(errs('transporte', fd({ medio: 'avion', sentido: 'ida_y_vuelta', ...tramos }), base)['vuelta.salida_fecha'])
+      .toBe('La vuelta es antes que la ida. Revisá el día y la hora.')
+    const parte = Object.fromEntries(Object.entries({ tipo: 'transporte', medio: 'avion', sentido: 'ida_y_vuelta', ...tramos }).map(([k, v]) => [`incluidas.0.${k}`, v]))
+    expect(errs('paquete', fd({ titulo: 'Disney', ...parte }), base)['incluidas.0.vuelta.salida_fecha'])
+      .toBe('La vuelta es antes que la ida. Revisá el día y la hora.')
+  })
   it('parque: fechas sin hora', () => {
     expect(fila('parque', fd({ titulo: '3-Day Ticket', inicio: '2027-09-06', fin: '2027-09-10' }), base).inicio).toBe('2027-09-06T00:00:00')
   })

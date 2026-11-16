@@ -70,7 +70,10 @@ export function FormularioReserva({ accion, tipo, inicial, grupos, monedaViaje, 
               </select>
               {e.medio && <small role="alert">{e.medio}</small>}
             </label>
-            {c('titulo', 'Nombre (opcional: sale de los tramos)')}
+            <div className="field">
+              <Campo etiqueta="Nombre (opcional)" name="titulo" defaultValue={v('titulo')} error={e.titulo} aria-describedby="nombre-ayuda" />
+              <small id="nombre-ayuda" className="mute sm">Si lo dejás vacío, se arma con el recorrido: Buenos Aires → Miami.</small>
+            </div>
           </>
         )}
         {!incluida && !editando && <fieldset className="field">

@@ -36,7 +36,7 @@ test('compras, totales y costo agregado a una reserva', async ({ page }) => {
 
   await page.goto(`${base}/nueva?tipo=transporte`)
   await page.getByLabel('Medio').selectOption({ index: 1 })
-  await page.getByLabel('Nombre (opcional: sale de los tramos)').fill('Vuelo ida')
+  await page.getByLabel('Nombre (opcional)').fill('Vuelo ida')
   await page.getByLabel('Ya está reservada').check()
   await page.getByLabel('Sale de', { exact: true }).fill('Buenos Aires')
   await page.getByLabel('Llega a', { exact: true }).fill('Miami')
