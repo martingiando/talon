@@ -84,8 +84,9 @@ async function quienValido(supabase: Awaited<ReturnType<typeof crearClienteServi
 
 export async function cargarPago(viajeId: string, gastoId: string, _prev: EstadoPago, form: FormData): Promise<EstadoPago> {
   const supabase = await crearClienteServidor()
-  const { data: gasto } = await supabase.from('gastos').select('moneda, concepto').eq('id', gastoId).eq('viaje_id', viajeId).maybeSingle()
+  const { data: gasto } = await supabase.from('gastos').select('moneda, concepto, total_cents').eq('id', gastoId).eq('viaje_id', viajeId).maybeSingle()
   if (!gasto) return { ok: false, error: 'No encontramos la compra.' }
+  if (gasto.total_cents === null) return { ok: false, error: 'Esta compra todavía no tiene precio.' }
   const r = leerPago(form, gasto.moneda)
   if (!r.ok) return { ok: false, error: primero(r.errores) }
   if (!(await quienValido(supabase, viajeId, r.fila.pagado_por))) return { ok: false, error: 'Elegí quién pagó de la lista.' }
@@ -125,6 +126,9 @@ export async function borrarPago(viajeId: string, pagoId: string):
 export async function restaurarPago(viajeId: string, pago: PagoRow): Promise<{ ok: true } | { ok: false; error: string }> {
   const supabase = await crearClienteServidor()
   if (!(await quienValido(supabase, viajeId, pago.pagado_por))) return { ok: false, error: 'No pudimos restaurar el pago.' }
+  // mientras estaba el Deshacer, alguien pudo pasar la compra a "Todavía no tiene precio"
+  const { data: gasto } = await supabase.from('gastos').select('total_cents').eq('id', pago.gasto_id).eq('viaje_id', viajeId).maybeSingle()
+  if (gasto?.total_cents === null) return { ok: false, error: 'Esta compra todavía no tiene precio.' }
   const { error } = await supabase.from('pagos').insert({
     id: pago.id, gasto_id: pago.gasto_id, viaje_id: viajeId, monto_cents: pago.monto_cents, moneda: pago.moneda,
     equivalente_cents: pago.equivalente_cents, fecha: pago.fecha, pagado_por: pago.pagado_por,
