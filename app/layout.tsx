@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from 'next'
 import { Barlow, Barlow_Condensed, Red_Hat_Mono } from 'next/font/google'
 import { SerwistProvider } from '@serwist/turbopack/react'
 import { Guardado } from '@/components/Guardado'
+import { SubirGastos } from '@/components/SubirGastos'
 import './talon.css'
 
 const body = Barlow({ subsets: ['latin'], weight: ['400', '500', '600', '700'], variable: '--font-body' })
@@ -35,6 +36,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <SerwistProvider swUrl="/serwist/sw.js" disable={process.env.NODE_ENV === 'development'} cacheOnNavigation={false} reloadOnOnline={false}>
           {children}
           <Guardado />
+          <SubirGastos />
         </SerwistProvider>
       </body>
     </html>

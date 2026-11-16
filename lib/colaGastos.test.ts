@@ -1,0 +1,75 @@
+import { describe, expect, it } from 'vitest'
+import { limpiarSubidos, motivoDe, subirUno, type ApiSubida } from '@/lib/colaGastos'
+import type { Pendiente } from '@/lib/gastosViaje'
+
+const foto = new Blob(['x'], { type: 'image/jpeg' })
+const pend = (o: Partial<Pendiente> = {}): Pendiente => ({
+  id: 'g1', usuarioId: 'u', viajeId: 'v', foto, error: null, subidoEn: null, creadoEn: 1,
+  fila: { id: 'g1', dia: '2027-09-14', concepto: 'Café', monto_cents: 500, moneda: 'USD', pagado_por: null, categoria: 'comida', ticket_ruta: 'v/gastos/g1/f.jpg' }, ...o,
+})
+type Resp = { foto?: { statusCode?: string; message: string }; insertar?: { code?: string; message: string } }
+// una respuesta por vuelta de subirUno; la vuelta avanza al llamar a insertar
+const falsa = (vueltas: Resp[] = [{}]) => {
+  const llamadas: string[] = []
+  let n = 0
+  const r = () => vueltas[Math.min(n, vueltas.length - 1)]
+  const api: ApiSubida = {
+    subirFoto: async (ruta, f) => { llamadas.push(`foto:${ruta}:${f === foto}`); return { error: r().foto ?? null } },
+    insertar: async (f) => { llamadas.push(`insertar:${f.viaje_id}`); const e = r().insertar ?? null; n++; return { error: e } },
+    actualizar: async (f) => { llamadas.push(`actualizar:${f.viaje_id}:${f.id}`); return { error: null } },
+  }
+  return { api, llamadas }
+}
+
+describe('subirUno', () => {
+  it('sube la foto y después inserta', async () => {
+    const { api, llamadas } = falsa()
+    expect(await subirUno(pend(), api)).toEqual({ tipo: 'subido' })
+    expect(llamadas).toEqual(['foto:v/gastos/g1/f.jpg:true', 'insertar:v'])
+  })
+  it('foto que ya existe (409) sigue con insertar', async () => {
+    const { api, llamadas } = falsa([{ foto: { statusCode: '409', message: 'The resource already exists' } }])
+    expect(await subirUno(pend(), api)).toEqual({ tipo: 'subido' })
+    expect(llamadas[1]).toBe('insertar:v')
+  })
+  it('23505 en insertar actualiza con la misma fila', async () => {
+    const { api, llamadas } = falsa([{ insertar: { code: '23505', message: 'dup' } }])
+    expect(await subirUno(pend(), api)).toEqual({ tipo: 'subido' })
+    expect(llamadas).toEqual(['foto:v/gastos/g1/f.jpg:true', 'insertar:v', 'actualizar:v:g1'])
+  })
+  it('dos veces seguidas da subido las dos', async () => {
+    const { api } = falsa([{}, { foto: { statusCode: '409', message: 'x' }, insertar: { code: '23505', message: 'dup' } }])
+    expect(await subirUno(pend(), api)).toEqual({ tipo: 'subido' })
+    expect(await subirUno(pend(), api)).toEqual({ tipo: 'subido' })
+  })
+  it('sin red reintenta', async () => {
+    const { api } = falsa([{ insertar: { message: 'TypeError: Failed to fetch' } }])
+    expect(await subirUno(pend(), api)).toEqual({ tipo: 'reintentar' })
+  })
+  it('un rechazo trae el motivo', async () => {
+    const { api } = falsa([{ insertar: { code: '23503', message: 'fk' } }])
+    expect(await subirUno(pend(), api)).toEqual({ tipo: 'rechazado', motivo: 'Quien pagó ya no está en el viaje.' })
+  })
+})
+
+describe('motivoDe', () => {
+  it('traduce', () => {
+    expect(motivoDe({ code: '42501', message: '' })).toBe('Ya no tenés permiso en este viaje.')
+    expect(motivoDe({ statusCode: '403', message: '' })).toBe('Ya no tenés permiso en este viaje.')
+    expect(motivoDe({ code: '23503', message: '' })).toBe('Quien pagó ya no está en el viaje.')
+    expect(motivoDe({ code: '23514', message: '' })).toBe('Algún dato no es válido. Revisalo.')
+    expect(motivoDe({ code: '22P02', message: '' })).toBe('Algún dato no es válido. Revisalo.')
+    expect(motivoDe({ statusCode: '413', message: '' })).toBe('La foto es muy pesada.')
+    expect(motivoDe({ code: 'PGRST301', message: '' })).toBeNull()
+    expect(motivoDe({ message: 'Failed to fetch' })).toBeNull()
+  })
+})
+
+describe('limpiarSubidos', () => {
+  it('quita lo subido antes de la última copia', () => {
+    expect(limpiarSubidos([pend({ subidoEn: 100 })], 200)).toEqual(['g1'])
+    expect(limpiarSubidos([pend({ subidoEn: 300 })], 200)).toEqual([])
+    expect(limpiarSubidos([pend({ subidoEn: 100 })], null)).toEqual([])
+    expect(limpiarSubidos([pend()], 200)).toEqual([])
+  })
+})
