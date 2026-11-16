@@ -361,3 +361,31 @@ test('una descartada no pregunta cómo se paga y una opción con gasto reserva s
   await expect(page.locator('.tag')).toHaveCount(0)
   await expect(page.getByRole('dialog')).toHaveCount(0)
 })
+
+test('un extra con "Ya está pago" queda pago y uno sin precio dice "Todavía sin precio"', async ({ page }) => {
+  await entrar(page, mailNuevo())
+  const viaje = await nuevoViaje(page)
+
+  await page.goto(`${viaje}/reservas/nueva`)
+  await page.getByRole('link', { name: 'Extra' }).click()
+  await page.getByLabel('Nombre').fill('Seguro de viaje')
+  await page.getByLabel('Ya está reservada').check()
+  await page.getByLabel('Precio', { exact: true }).fill('300')
+  await page.getByLabel('Ya está pago').check()
+  await page.getByRole('button', { name: 'Guardá la reserva' }).click()
+  await expect(page.getByRole('heading', { name: 'Seguro de viaje' })).toBeVisible()
+
+  await page.goto(`${viaje}/pagos`)
+  await expect(page.locator('article', { hasText: 'Seguro de viaje' })).toContainText('Pago completo')
+  await page.goto(`${viaje}/reservas`)
+  await expect(page.getByRole('heading', { name: 'Extras' })).toBeVisible()
+
+  await page.goto(`${viaje}/reservas/nueva?tipo=extra`)
+  await page.getByLabel('Nombre').fill('Cochecito')
+  await page.getByLabel('Ya está reservada').check()
+  await page.getByLabel('Todavía no tiene precio').check()
+  await page.getByRole('button', { name: 'Guardá la reserva' }).click()
+  await expect(page.getByRole('heading', { name: 'Cochecito' })).toBeVisible()
+  await page.goto(`${viaje}/reservas`)
+  await expect(page.locator('li, article, .fila', { hasText: 'Cochecito' }).first()).toContainText('Todavía sin precio')
+})

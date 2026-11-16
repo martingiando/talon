@@ -25,6 +25,12 @@ describe('agruparReservas', () => {
     const { porDecidir } = agruparReservas([res({ titulo: 'A' }), res({ titulo: 'B' })], [])
     expect(porDecidir.map((g) => g.nombre)).toEqual([null, null])
   })
+  it('Extras va al final', () => {
+    const { secciones } = agruparReservas([
+      res({ titulo: 'E', tipo: 'extra', estado: 'reservada' }), res({ titulo: 'P', tipo: 'parque', estado: 'reservada' }),
+    ], [])
+    expect(secciones.map((s) => s.titulo).at(-1)).toBe('Extras')
+  })
   it('secciones en orden, sin vacías, ordenadas por inicio y título; une el gasto', () => {
     const { secciones } = agruparReservas([
       res({ titulo: 'Z', tipo: 'parque', estado: 'reservada' }),
@@ -63,6 +69,10 @@ describe('filasComparacion', () => {
     const f = filasComparacion('alquiler_auto', [autos[0], res({ precio_cents: 100, moneda: 'ARS' }), res({})])[0]
     expect(f.mejor).toBeUndefined()
     expect(f.valores[2]).toBe('Sin precio')
+  })
+  it('un extra compara precio y fechas', () => {
+    const f = filasComparacion('extra', [res({ titulo: 'A', tipo: 'extra', inicio: '2027-09-04', fin: '2027-09-18' }), res({ titulo: 'B', tipo: 'extra' })])
+    expect(f.map((x) => x.rotulo)).toEqual(['Precio total', 'Fechas'])
   })
   it('rótulos por tipo (con datos en cada uno)', () => {
     const lleno = res({

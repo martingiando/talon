@@ -5,7 +5,7 @@ import { TIPOS } from './tipos'
 
 export type ReservaLista = ReservaRow & { gasto: (GastoRow & { pagos: PagoRow[] }) | null; incluidas: ReservaRow[] }
 
-const ORDEN: TipoReserva[] = ['paquete', 'transporte', 'alojamiento', 'alquiler_auto', 'parque', 'excursion']
+const ORDEN: TipoReserva[] = ['paquete', 'transporte', 'alojamiento', 'alquiler_auto', 'parque', 'excursion', 'extra']
 
 // nulos al final
 const porNulo = <T,>(a: T | null, b: T | null, cmp: (x: T, y: T) => number) =>
@@ -48,6 +48,7 @@ const ROTULOS: Record<TipoReserva, string[]> = {
   parque: ['Entrada', 'Validez'],
   excursion: ['Encuentro', 'Duración'],
   paquete: ['Fechas'],
+  extra: ['Fechas'],
 }
 
 const VACIO = '—'

@@ -9,6 +9,7 @@ export const TIPOS: Record<TipoReserva, { etiqueta: string; seccion: string; fec
   alquiler_auto: { etiqueta: 'Alquiler de auto', seccion: 'Alquiler de auto', fechas: 'fechahora' },
   parque: { etiqueta: 'Entradas a parque', seccion: 'Parques', fechas: 'fecha' },
   excursion: { etiqueta: 'Excursión', seccion: 'Excursiones', fechas: 'fechahora' },
+  extra: { etiqueta: 'Extra', seccion: 'Extras', fechas: 'fecha' },
 }
 
 /** Rótulos del rango de fechas de cada tipo. */
@@ -19,6 +20,7 @@ export const ETIQUETAS_FECHAS: Record<TipoReserva, [string, string]> = {
   alquiler_auto: ['Retiro', 'Devolución'],
   parque: ['Válida desde', 'Válida hasta'],
   excursion: ['Encuentro', 'Hasta'],
+  extra: ['Desde', 'Hasta'],
 }
 
 /** Rótulos de las horas, para los tipos que las tienen (el paquete y el parque no). */
@@ -44,6 +46,7 @@ export const CAMPOS_TIPO: Record<TipoReserva, Record<string, string>> = {
   alquiler_auto: { retiro_lugar: 'Lugar de retiro', devolucion_lugar: 'Lugar de devolución', seguro: 'Seguro', deposito: 'Depósito' },
   parque: { tipo_entrada: 'Tipo de entrada', titulares: 'Titulares' },
   excursion: { punto_encuentro: 'Punto de encuentro', duracion: 'Duración' },
+  extra: {},
 }
 
 type Guardada = {

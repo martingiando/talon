@@ -35,6 +35,7 @@ const EXTREMOS: Record<TipoReserva, [string, string]> = {
   alquiler_auto: ['Retiro', 'Devolución'],
   parque: ['Válida desde', 'Válida hasta'],
   excursion: ['Empieza', 'Termina'],
+  extra: ['Desde', 'Hasta'],
 }
 
 /** Los campos propios del tipo, dichos como frase. La dirección va en "Dónde". */

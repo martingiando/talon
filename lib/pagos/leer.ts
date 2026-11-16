@@ -9,7 +9,7 @@ export const CATEGORIAS: Record<CategoriaGasto, string> = {
 
 /** Espeja privado.categoria_de, que no se expone al Data API. */
 export const categoriaDe = (t: TipoReserva): CategoriaGasto =>
-  t === 'parque' ? 'parques' : t === 'excursion' ? 'actividades' : t
+  t === 'parque' ? 'parques' : t === 'excursion' ? 'actividades' : t === 'extra' ? 'otros' : t
 
 /** Solo una reserva reservada y que no es incluida tiene gasto propio. */
 export const puedeTenerGasto = (r: { estado: string; incluida_en: string | null }) => r.estado === 'reservada' && !r.incluida_en

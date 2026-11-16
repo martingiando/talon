@@ -17,6 +17,9 @@ const vuelo = (tramos: ReturnType<typeof tr>[]) => res('vuelo', { tipo: 'transpo
 const dia = (r: ReturnType<typeof armarDias>, f: string) => [...r.dias, ...r.fuera].find((d) => d.fecha === f)!
 
 describe('eventosDe', () => {
+  it('un extra no arma eventos', () => {
+    expect(eventosDe([res('seguro', { tipo: 'extra', inicio: '2027-09-04T00:00:00', fin: '2027-09-18T00:00:00' })])).toEqual([])
+  })
   it('escala el mismo día: salida y llegada finales', () => {
     const ev = eventosDe([vuelo([
       tr('Buenos Aires (EZE)', 'Miami (MIA)', '2027-09-04T08:10:00', '2027-09-04T16:05:00'),

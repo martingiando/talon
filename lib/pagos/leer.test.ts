@@ -21,6 +21,7 @@ describe('leerGasto', () => {
 describe('categoriaDe', () => {
   it('espeja privado.categoria_de', () => {
     expect([categoriaDe('parque'), categoriaDe('excursion'), categoriaDe('paquete')]).toEqual(['parques', 'actividades', 'paquete'])
+    expect(categoriaDe('extra')).toBe('otros')
   })
 })
 

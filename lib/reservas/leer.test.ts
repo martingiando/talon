@@ -13,6 +13,10 @@ describe('leerReserva', () => {
     expect(leerReserva('excursion', fd({ titulo: 'X', precio: '100', moneda: 'USD', sin_precio: 'on' }), base))
       .toMatchObject({ ok: true, fila: { precio_cents: null, moneda: null, sin_precio: true } })
   })
+  it('extra sin fechas ni precio', () => {
+    expect(fila('extra', fd({ titulo: 'Seguro de viaje', estado: 'reservada', sin_precio: 'on' }), base))
+      .toMatchObject({ tipo: 'extra', inicio: null, fin: null, precio_cents: null, sin_precio: true, estado: 'reservada' })
+  })
   it('alojamiento reservado', () => {
     expect(leerReserva('alojamiento', fd({ titulo: 'Hotel RIU', estado: 'reservada', ciudad: 'Miami',
       inicio: '2027-09-14', inicio_hora: '15:00', fin: '2027-09-18', fin_hora: '11:00', precio: '920,23', moneda: 'USD', codigo: 'RZ51902',

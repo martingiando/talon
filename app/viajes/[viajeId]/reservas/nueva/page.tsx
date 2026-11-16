@@ -13,6 +13,7 @@ const PASOS: { titulo: string; tipos: TipoReserva[] }[] = [
   { titulo: 'Viajar y dormir', tipos: ['transporte', 'alojamiento', 'alquiler_auto'] },
   { titulo: 'Para hacer', tipos: ['parque', 'excursion'] },
   { titulo: 'Todo junto', tipos: ['paquete'] },
+  { titulo: 'Otros', tipos: ['extra'] },
 ]
 const LINEA: Record<TipoReserva, string> = {
   transporte: 'Vuelos, micros, trenes o barcos, con sus tramos.',
@@ -21,6 +22,7 @@ const LINEA: Record<TipoReserva, string> = {
   parque: 'Válidas por días o por fechas, para uno o varios parques.',
   excursion: 'Una salida o actividad con punto de encuentro.',
   paquete: 'Una compra que incluye varias cosas, como vuelo y hotel.',
+  extra: 'Seguro de viaje, cochecito o lo que quieras tener anotado.',
 }
 
 export async function generateMetadata({ params }: { params: Promise<{ viajeId: string }> }) {
