@@ -17,7 +17,7 @@ export async function regenerarLink(viajeId: string): Promise<Estado> {
 export async function sacarIntegrante(viajeId: string, integranteId: string): Promise<Estado> {
   const supabase = await crearClienteServidor()
   const { error, count } = await supabase.from('integrantes').delete({ count: 'exact' }).eq('id', integranteId).eq('viaje_id', viajeId)
-  if (error || !count) return { ok: false, errores: { general: 'No pudimos sacar a esta persona.' } }
+  if (error || !count) return { ok: false, errores: { general: 'No pudimos eliminar a esta persona del viaje.' } }
   revalidatePath(`/viajes/${viajeId}/integrantes`)
   return null
 }
