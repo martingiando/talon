@@ -60,9 +60,23 @@ export default async function MisViajes({ searchParams }: { searchParams: Promis
           <p className="free">Ese link de invitación ya no sirve. Pedile uno nuevo a quien organiza el viaje.</p>
         )}
         {viajes.length === 0 ? (
-          <div style={{ display: 'grid', gap: 16, paddingTop: 16 }}>
-            <p className="mute">Todavía no hay viajes. Creá el primero y sumá a quien viaja con vos.</p>
-            <Link className="btn solid solo-red" href="/viajes/nuevo">Creá un viaje</Link>
+          <div className="bienvenida">
+            <section className="pase-entrada" aria-labelledby="hola">
+              <div className="pase-cabeza">
+                <h2 id="hola">{nombre && <><span>Hola, {nombre}.</span> </>}<span>Armá tu</span> <span>primer viaje</span></h2>
+                <p>Cargás las reservas y los pagos, y Talón te dice qué falta pagar y qué toca cada día.</p>
+              </div>
+              <ol className="pasos">
+                <li>
+                  <b>1. Creá el viaje</b>
+                  <span className="mute sm">Nombre, fechas y adónde van.</span>
+                  <Link className="btn solid alto wide solo-red" href="/viajes/nuevo">Creá un viaje</Link>
+                </li>
+                <li><b>2. Sumá a quien viaja con vos</b><span className="sm">Le mandás un link y entra con su mail.</span></li>
+                <li><b>3. Cargá reservas y pagos</b><span className="sm">Cada compra lleva su talón con lo que falta pagar.</span></li>
+              </ol>
+            </section>
+            <p className="free sm"><b>¿Te invitaron a un viaje?</b> Abrí el link que te mandaron: entrás directo y el viaje aparece acá.</p>
           </div>
         ) : (
           <>

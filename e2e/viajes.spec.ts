@@ -2,6 +2,15 @@ import { expect, test } from '@playwright/test'
 import { diasEntre, hoyISO } from '../lib/fechas'
 import { entrar, mailNuevo, ponerFecha } from './ayudantes'
 
+test('Mis viajes sin viajes muestra el pase de bienvenida', async ({ page }) => {
+  await entrar(page, mailNuevo())
+  await expect(page.getByRole('heading', { name: /Armá tu primer viaje/ })).toContainText('Hola, Caro.')
+  await expect(page.getByRole('list').getByRole('listitem')).toHaveText([/Creá el viaje/, /Sumá a quien viaja con vos/, /Cargá reservas y pagos/])
+  await expect(page.getByText('¿Te invitaron a un viaje?')).toBeVisible()
+  await page.getByRole('link', { name: 'Creá un viaje' }).click()
+  await expect(page).toHaveURL(/\/viajes\/nuevo$/)
+})
+
 test('crear, editar y borrar un viaje', async ({ page }) => {
   await entrar(page, mailNuevo())
   await page.getByRole('link', { name: 'Creá un viaje' }).first().click()

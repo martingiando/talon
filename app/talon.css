@@ -573,3 +573,21 @@ body:has(.entrada){padding-bottom:0}
 .pie-pase{margin-top:14px;text-align:center}
 .pie-pase .linkbtn{display:inline-flex;align-items:center}
 @media (min-width:768px) and (min-height:760px){ .entrada{align-content:center} .pase-entrada{margin-top:0} }
+
+/* Mis viajes sin viajes (maqueta A): el mismo pase, con tres pasos y solo el primero con botón */
+.bienvenida{max-width:520px;margin:16px auto 0}
+.bienvenida .pase-entrada{max-width:none;margin-top:0}
+.bienvenida h2{font:700 40px/1.02 var(--font-cond);letter-spacing:-.01em;text-wrap:balance;overflow-wrap:anywhere}
+.bienvenida h2 span{display:block}
+.bienvenida b{font-weight:600}
+.bienvenida .pasos{gap:0;list-style:none}
+.bienvenida li{display:grid;gap:2px}
+.bienvenida li + li{margin-top:14px;padding-top:14px;border-top:1px dashed var(--rule);color:var(--ink2)} /* lo que viene: texto, sin botón */
+.bienvenida li .btn{margin-top:10px}
+.bienvenida > .free{display:block;margin-top:16px}
+@media (min-width:768px){
+  .bienvenida{margin-top:40px}
+  .bienvenida .pase-cabeza,.bienvenida .pasos{padding:22px 24px 24px}
+  .bienvenida .pase-cabeza p{max-width:40ch}
+  .bienvenida h2 span:nth-last-child(-n+2){display:inline} /* "Armá tu primer viaje" en un renglón, con o sin "Hola" */
+}
