@@ -67,7 +67,21 @@ test('adjuntos, portada y borrados limpian Storage', async ({ page, request }) =
   await expect(page.getByRole('img', { name: 'Portada del viaje' })).toBeVisible()
   const portada = (await page.getByRole('img', { name: 'Portada del viaje' }).getAttribute('src'))!
   expect((await request.get(portada)).status()).toBe(200)
-
+
+  // una foto grande se achica antes de subir: este PNG de ruido pesa más que los 5 MB del bucket y entra igual
+  const grande = await page.evaluate(async () => {
+    const lienzo = Object.assign(document.createElement('canvas'), { width: 2000, height: 1000 })
+    const ctx = lienzo.getContext('2d')!
+    const pixeles = ctx.createImageData(2000, 1000)
+    for (let i = 0; i < pixeles.data.length; i++) pixeles.data[i] = i % 4 === 3 ? 255 : Math.random() * 256
+    ctx.putImageData(pixeles, 0, 0)
+    const png = await new Promise<Blob>((listo) => lienzo.toBlob((b) => listo(b!), 'image/png'))
+    return new Promise<string>((listo) => { const f = new FileReader(); f.onload = () => listo((f.result as string).split(',')[1]); f.readAsDataURL(png) })
+  })
+  expect(Buffer.from(grande, 'base64').length).toBeGreaterThan(5 * 1024 * 1024)
+  await page.getByLabel('Subí una portada').setInputFiles({ name: 'grande.png', mimeType: 'image/png', buffer: Buffer.from(grande, 'base64') })
+  await expect(page.getByRole('img', { name: 'Portada del viaje' })).not.toHaveAttribute('src', portada)
+  await expect.poll(() => page.getByRole('img', { name: 'Portada del viaje' }).evaluate((i: HTMLImageElement) => i.complete && i.naturalWidth)).toBe(1600)
   await page.goto('/')
   await expect(page.locator('a.pass img')).toBeVisible()
 
