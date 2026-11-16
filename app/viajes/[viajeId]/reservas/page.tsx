@@ -102,11 +102,6 @@ export default async function Reservas({ params }: { params: Promise<{ viajeId: 
                 <h3 className="title" id={`r-${r.id}`}><Link href={`${base}/${r.id}`}>{r.titulo}</Link></h3>
                 <span className="mute sm">{frase(r)}</span>
                 {r.codigo && <span className="sm mute">Código <span className="code">{r.codigo}</span></span>}
-                {r.tipo === 'paquete' && r.incluidas.length > 0 && (
-                  <ul className="inc">
-                    {r.incluidas.map((i) => <li key={i.id}><Link href={`${base}/${i.id}`}>{i.titulo}</Link><span className="lbl">{TIPOS[i.tipo].etiqueta.toLowerCase()}</span></li>)}
-                  </ul>
-                )}
                 {!r.gasto && (r.sin_precio
                   ? <span className="sm mute">Todavía sin precio</span>
                   : r.estado === 'reservada'
@@ -114,6 +109,11 @@ export default async function Reservas({ params }: { params: Promise<{ viajeId: 
                   : <span className="sm mute">Sin costo cargado</span>)}
               </div>
               {r.gasto?.total_cents != null && <Talon variante="falta" saldo={saldoDeGasto({ ...r.gasto, total_cents: r.gasto.total_cents }, hoy)} moneda={r.gasto.moneda} />}
+              {r.tipo === 'paquete' && r.incluidas.length > 0 && (
+                <ul className="inc">
+                  {r.incluidas.map((i) => <li key={i.id}><Link href={`${base}/${i.id}`}>{i.titulo}</Link><span className="lbl">{TIPOS[i.tipo].etiqueta.toLowerCase()}</span></li>)}
+                </ul>
+              )}
             </article>
           ))}
           {s.descartadas.length > 0 && (
