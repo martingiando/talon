@@ -49,7 +49,11 @@ export function PartesPaquete({ inicial, errores, viaje }: {
               </label>
             )}
             {/* Nombre y Ciudad quedan montados al cambiar el tipo: conservan lo escrito */}
-            <Campo key="titulo" etiqueta={tipo === 'transporte' ? 'Nombre (opcional)' : 'Nombre'} name={k('titulo')} defaultValue={x.titulo ?? ''} error={errores[k('titulo')]} />
+            <div key="titulo" className="field">
+              <Campo etiqueta={tipo === 'transporte' ? 'Nombre (opcional)' : 'Nombre'} name={k('titulo')} defaultValue={x.titulo ?? ''} error={errores[k('titulo')]}
+                aria-describedby={tipo === 'transporte' ? k('ayuda') : undefined} />
+              {tipo === 'transporte' && <small id={k('ayuda')} className="mute sm">Si lo dejás vacío, se arma con el recorrido: Buenos Aires → Miami.</small>}
+            </div>
             <Campo key="ciudad" etiqueta="Ciudad" name={k('ciudad')} defaultValue={x.ciudad ?? ''} error={errores[k('ciudad')]} />
             {/* con la key del tipo, los campos del tipo anterior se desmontan y no se mandan */}
             <Fragment key={`cuando-${tipo}`}>

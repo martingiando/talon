@@ -581,14 +581,19 @@ body:has(.entrada){padding-bottom:0}
 .bienvenida li + li{margin-top:14px;padding-top:14px;border-top:1px dashed var(--rule);color:var(--ink2)} /* lo que viene: texto, sin botón */
 .bienvenida li .btn{margin-top:10px}
 .bienvenida > .free{display:block;margin-top:16px}
+.wrap > .free:has(+ .bienvenida){margin-top:16px} /* "Ese link de invitación ya no sirve", separado de la barra */
 @media (min-width:768px){
   .bienvenida{margin-top:40px}
+  .wrap > .free:has(+ .bienvenida){max-width:520px;margin:40px auto 0} /* en la columna del pase, que queda a 16px */
+  .free + .bienvenida{margin-top:16px}
   .bienvenida .pase-cabeza,.bienvenida .pasos{padding:22px 24px 24px}
   .bienvenida .pase-cabeza p{max-width:40ch}
   .bienvenida h2 span:nth-last-child(-n+2){display:inline} /* "Armá tu primer viaje" en un renglón, con o sin "Hola" */
 }
 
 /* Integrantes (maqueta B): el pase de la entrada con el link para invitar, y "Viajan" con una fila por persona */
+/* el título encabeza la sección "Viajan": en Title en todos los anchos, para que no se lean como dos rótulos iguales */
+.integrantes > .sec h1{font:600 var(--t-m)/1.2 var(--font-body);text-transform:none;letter-spacing:-.005em}
 .invitacion{max-width:none;margin-top:0}
 section + .invitacion{margin-top:28px} /* con dos o más, el pase va debajo de "Viajan" */
 .invitacion .pase-marca{align-items:baseline}
@@ -622,4 +627,10 @@ section + .invitacion{margin-top:28px} /* con dos o más, el pase va debajo de "
   .copia .btn{min-height:48px;white-space:nowrap}
   .viajan{padding:0 24px}
   .quien{justify-content:start;column-gap:10px}
+  /* como la maqueta de la compu: el enlace de cada fila va a su derecha, a la altura del nombre, y el campo se abre debajo */
+  .viajan li,.viajan li:has(> .linkbtn,> details){position:relative;padding:16px 0}
+  .viajan li > .linkbtn,.mi-nombre > summary{position:absolute;top:6px;right:0}
+  .viajan li:has(> .linkbtn) > .quien{padding-right:7.75em} /* lo que mide "Eliminá del viaje", y 16px */
+  .viajan li:has(> details) > .quien{padding-right:13.75em} /* lo que mide "Cambiá tu nombre en este viaje", y 16px */
+  .mi-nombre form{padding:16px 0 0}
 }

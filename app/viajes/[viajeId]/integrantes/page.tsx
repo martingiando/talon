@@ -91,7 +91,7 @@ export default async function Integrantes({ params }: { params: Promise<{ viajeI
   )
 
   return (
-    <div className="angosto">
+    <div className="angosto integrantes">
       <Volver href={`/viajes/${viajeId}/editar`} texto="Ajustes del viaje" />
       <div className="sec"><h1>Integrantes</h1></div>
       {/* solo en el viaje, lo primero es invitar; con alguien más, primero quienes viajan */}

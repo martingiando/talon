@@ -5,10 +5,11 @@ import { CopiarLink } from './CopiarLink'
 
 const nada = () => () => {}
 
-/** "Compartí el link" abre el menú de compartir del teléfono, y solo aparece donde ese menú existe.
- *  Sin él, "Copiá el link" pasa a ser el botón sólido. En el servidor y al hidratar, no hay menú. */
+/** "Compartí el link" abre el menú de compartir del teléfono, y solo aparece donde ese menú existe y se toca con el dedo
+ *  (Chrome y Edge en Windows también tienen navigator.share). Sin él, "Copiá el link" pasa a ser el botón sólido.
+ *  En el servidor y al hidratar, no hay menú. */
 export function CompartirLink({ link, titulo }: { link: string; titulo: string }) {
-  const hay = useSyncExternalStore(nada, () => typeof navigator.share === 'function', () => false)
+  const hay = useSyncExternalStore(nada, () => typeof navigator.share === 'function' && matchMedia('(pointer: coarse)').matches, () => false)
   return (
     <>
       {hay && (
