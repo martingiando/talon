@@ -8,7 +8,7 @@ import { diaCorto, hoyISO, rangoCorto } from '@/lib/fechas'
 import { armarGastosViaje } from '@/lib/gastosViaje'
 import { armarPagos, CATEGORIAS, cubierta, notaSinPrecio, textoVence } from '@/lib/pagos/armar'
 import { formatMonto, montoJunto } from '@/lib/plata'
-import { crearClienteServidor, usuarioActual } from '@/lib/supabase/server'
+import { crearClienteServidor, usuarioActual, viajeDe } from '@/lib/supabase/server'
 
 const ROTULO: Record<string, string> = { USD: 'En dólares', ARS: 'En pesos', EUR: 'En euros' }
 
@@ -25,7 +25,7 @@ export default async function Pagos({ params, searchParams }: {
   const supabase = await crearClienteServidor()
   const [user, { data: viaje, error: e1 }, { data: gastos, error: e2 }, { data: reservas, error: e3 }, { data: integrantes, error: e4 }, { data: gastosViaje, error: e5 }] = await Promise.all([
     usuarioActual(),
-    supabase.from('viajes').select('moneda, inicio, fin').eq('id', viajeId).maybeSingle(),
+    viajeDe(viajeId),
     supabase.from('gastos').select('*, pagos(*)').eq('viaje_id', viajeId),
     supabase.from('reservas').select('*').eq('viaje_id', viajeId),
     supabase.from('integrantes').select('*').eq('viaje_id', viajeId),

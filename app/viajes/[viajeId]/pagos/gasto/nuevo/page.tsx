@@ -3,7 +3,7 @@ import { categoriaDe, puedeTenerGasto } from '@/lib/pagos/leer'
 import { formatNumero } from '@/lib/plata'
 import { Volver } from '@/components/Volver'
 import { tituloViaje } from '@/lib/titulo'
-import { crearClienteServidor } from '@/lib/supabase/server'
+import { crearClienteServidor, viajeDe } from '@/lib/supabase/server'
 import { crearGasto } from '../../acciones'
 import { FormularioGasto } from '../../FormularioGasto'
 
@@ -19,7 +19,7 @@ export default async function Nuevo({ params, searchParams }: {
   const { reserva } = await searchParams
   const supabase = await crearClienteServidor()
   const [{ data: viaje, error: e1 }, { data: r, error: e2 }, { data: g, error: e3 }] = await Promise.all([
-    supabase.from('viajes').select('moneda, inicio').eq('id', viajeId).maybeSingle(),
+    viajeDe(viajeId),
     reserva ? supabase.from('reservas').select('*').eq('id', reserva).eq('viaje_id', viajeId).maybeSingle() : { data: null, error: null },
     reserva ? supabase.from('gastos').select('id').eq('reserva_id', reserva).eq('viaje_id', viajeId).maybeSingle() : { data: null, error: null },
   ])

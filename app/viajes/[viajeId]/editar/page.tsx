@@ -3,7 +3,7 @@ import { notFound } from 'next/navigation'
 import { Volver } from '@/components/Volver'
 import { tituloViaje } from '@/lib/titulo'
 import { Confirmar } from '@/components/Confirmar'
-import { crearClienteServidor, usuarioActual } from '@/lib/supabase/server'
+import { crearClienteServidor, usuarioActual, viajeDe } from '@/lib/supabase/server'
 import { borrarViaje, editarViaje } from '../../acciones'
 import { FormularioViaje } from '../../FormularioViaje'
 
@@ -16,7 +16,7 @@ export default async function EditarViaje({ params }: { params: Promise<{ viajeI
   const supabase = await crearClienteServidor()
   const usuario = await usuarioActual()
   const [{ data: viaje, error: e1 }, { data: yo, error: e2 }, { data: gente, error: e3 }] = await Promise.all([
-    supabase.from('viajes').select('nombre, destino, inicio, fin, moneda, portada_ruta').eq('id', viajeId).maybeSingle(),
+    viajeDe(viajeId),
     supabase.from('integrantes').select('rol').eq('viaje_id', viajeId).eq('usuario_id', usuario?.id ?? '').maybeSingle(),
     supabase.from('integrantes').select('nombre').eq('viaje_id', viajeId).order('nombre'),
   ])

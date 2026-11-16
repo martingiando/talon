@@ -4,7 +4,7 @@ import { Volver } from '@/components/Volver'
 import { hoyISO } from '@/lib/fechas'
 import { tituloViaje } from '@/lib/titulo'
 import { TIPOS } from '@/lib/reservas/tipos'
-import { crearClienteServidor, usuarioActual } from '@/lib/supabase/server'
+import { crearClienteServidor, usuarioActual, viajeDe } from '@/lib/supabase/server'
 import type { TipoReserva } from '@/lib/supabase/filas'
 import { crearReserva } from '../acciones'
 import { FormularioReserva } from '../FormularioReserva'
@@ -70,7 +70,7 @@ export default async function Nueva({ params, searchParams }: {
   const supabase = await crearClienteServidor()
   const [user, { data: viaje, error: e1 }, { data: gs, error: e2 }, { data: ints, error: e3 }] = await Promise.all([
     usuarioActual(),
-    supabase.from('viajes').select('moneda, inicio, fin').eq('id', viajeId).maybeSingle(),
+    viajeDe(viajeId),
     supabase.from('reservas').select('grupo').eq('viaje_id', viajeId).not('grupo', 'is', null),
     supabase.from('integrantes').select('*').eq('viaje_id', viajeId),
   ])
@@ -85,7 +85,7 @@ export default async function Nueva({ params, searchParams }: {
       <p className="mute" style={{ marginTop: -8 }}>{TIPOS[elegido].etiqueta}</p>
       <FormularioReserva
         cancelar={`/viajes/${viajeId}/reservas`}
-        viajeId={viajeId} viaje={viaje} tipo={elegido} integrantes={integrantes} hoy={hoyISO()} grupos={grupos} monedaViaje={viaje.moneda} incluida={!!incluidaEn}
+        viajeId={viajeId} viaje={{ inicio: viaje.inicio, fin: viaje.fin }} tipo={elegido} integrantes={integrantes} hoy={hoyISO()} grupos={grupos} monedaViaje={viaje.moneda} incluida={!!incluidaEn}
         inicial={grupo || estado === 'opcion' ? { ...(grupo && { grupo }), estado: 'opcion' } : { estado: 'reservada' }} boton="Guardá la reserva"
         accion={crearReserva.bind(null, viajeId, elegido, incluidaEn)}
       />
