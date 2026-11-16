@@ -11,6 +11,7 @@ import { paginaAdjunto } from '@/lib/archivos'
 import { diaCorto, diaORango as dias, hora, hoyISO, juntas } from '@/lib/fechas'
 import { armarPagos, cubierta, textoVence } from '@/lib/pagos/armar'
 import { formatMonto } from '@/lib/plata'
+import { UUID } from '@/lib/dias/leer'
 import { porDiaYTipo } from '@/lib/reservas/agrupar'
 import { CAMPOS_TIPO, MEDIOS, TIPOS } from '@/lib/reservas/tipos'
 import type { TipoReserva } from '@/lib/supabase/filas'
@@ -63,23 +64,30 @@ const FRASES: Record<string, (v: string) => string> = {
 export default async function Detalle({ params }: { params: Promise<{ viajeId: string; reservaId: string }> }) {
   const { viajeId, reservaId } = await params
   const supabase = await crearClienteServidor()
-  const { data: r, error } = await reservaDe(viajeId, reservaId)
+  // lo que no depende de la fila sale junto con reservaDe: una ida a la base menos
+  const [{ data: r, error }, user, { data: gastos, error: e3 }, { data: adjuntos, error: e4 }, { data: integrantes, error: e5 }, { data: viaje, error: e6 }, { data: conPlanes, error: e7 }] = await Promise.all([
+    reservaDe(viajeId, reservaId),
+    usuarioActual(),
+    supabase.from('gastos').select('*, pagos(*)').eq('reserva_id', reservaId),
+    supabase.from('adjuntos').select('id, nombre').eq('reserva_id', reservaId).order('creado_en'),
+    supabase.from('integrantes').select('*').eq('viaje_id', viajeId),
+    viajeDe(viajeId),
+    // los planes de Días vinculados a ella o a sus incluidas, que se borran con ella. reservaId viene de la URL y va
+    // dentro del texto de .or(): solo si es un UUID (si no lo es, reservaDe falla igual)
+    UUID.test(reservaId)
+      ? supabase.from('reservas').select('planes(count)').or(`id.eq.${reservaId},incluida_en.eq.${reservaId}`)
+      : Promise.resolve({ data: [], error: null }),
+  ])
   if (error) throw error
   if (!r) notFound()
-  const [user, { data: paquete, error: e1 }, { data: incluidas, error: e2 }, { data: gastos, error: e3 }, { data: adjuntos, error: e4 }, { data: integrantes, error: e5 }, { data: viaje, error: e6 }, { data: conPlanes, error: e7 }] = await Promise.all([
-    usuarioActual(),
+  // solo las de un paquete necesitan otra ida
+  const [{ data: paquete, error: e1 }, { data: incluidas, error: e2 }] = await Promise.all([
     r.incluida_en
       ? supabase.from('reservas').select('id, titulo').eq('id', r.incluida_en).maybeSingle()
       : Promise.resolve({ data: null, error: null }),
     r.tipo === 'paquete'
       ? supabase.from('reservas').select('id, titulo, tipo, inicio, fin').eq('incluida_en', r.id)
       : Promise.resolve({ data: [], error: null }),
-    supabase.from('gastos').select('*, pagos(*)').eq('reserva_id', r.id),
-    supabase.from('adjuntos').select('id, nombre').eq('reserva_id', r.id).order('creado_en'),
-    supabase.from('integrantes').select('*').eq('viaje_id', viajeId),
-    viajeDe(viajeId),
-    // los planes de Días vinculados a ella o a sus incluidas, que se borran con ella
-    supabase.from('reservas').select('planes(count)').or(`id.eq.${r.id},incluida_en.eq.${r.id}`),
   ])
   const fallo = e1 ?? e2 ?? e3 ?? e4 ?? e5 ?? e6 ?? e7
   if (fallo) throw fallo

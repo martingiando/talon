@@ -14,15 +14,17 @@ export async function generateMetadata({ params }: { params: Promise<{ viajeId: 
 export default async function EditarViaje({ params }: { params: Promise<{ viajeId: string }> }) {
   const { viajeId } = await params
   const supabase = await crearClienteServidor()
-  const usuario = await usuarioActual()
-  const [{ data: viaje, error: e1 }, { data: yo, error: e2 }, { data: gente, error: e3 }] = await Promise.all([
+  const [usuario, { data: viaje, error: e1 }, { data: gente, error: e2 }] = await Promise.all([
+    usuarioActual(),
     viajeDe(viajeId),
-    supabase.from('integrantes').select('rol').eq('viaje_id', viajeId).eq('usuario_id', usuario?.id ?? '').maybeSingle(),
-    supabase.from('integrantes').select('nombre').eq('viaje_id', viajeId).order('nombre'),
+    supabase.from('integrantes').select('nombre, rol, usuario_id').eq('viaje_id', viajeId).order('nombre'),
   ])
-  if (e1 ?? e2 ?? e3) throw e1 ?? e2 ?? e3
+  if (e1 ?? e2) throw e1 ?? e2
   if (!viaje) notFound()
-  const { portada_ruta, ...inicial } = viaje
+  const yo = gente?.find((i) => i.usuario_id === usuario?.id)
+  // al formulario (cliente) van solo los campos que edita
+  const { portada_ruta, nombre, destino, inicio, fin, moneda } = viaje
+  const inicial = { nombre, destino, inicio, fin, moneda }
   const url = portada_ruta ? (await supabase.storage.from('portadas').createSignedUrl(portada_ruta, 3600)).data?.signedUrl ?? null : null
   const nombres = (gente ?? []).map((i) => i.nombre)
   const quienes = nombres.length > 1 ? `${nombres.slice(0, -1).join(', ')} y ${nombres.at(-1)}` : nombres[0]
