@@ -1,6 +1,6 @@
 'use client'
 
-import { useParams, useRouter } from 'next/navigation'
+import { useParams } from 'next/navigation'
 import { startTransition, useActionState, useEffect, useRef, useState } from 'react'
 import { Campo } from '@/components/Campo'
 import { CampoFecha, CampoHora } from '@/components/CamposDiferidos'
@@ -43,7 +43,6 @@ function Cuerpo({ plan, dias, fuera, reservas, viaje, onCerrar, alAvisar }: {
   onCerrar: (c?: Cierre) => void; alAvisar: Avisar
 }) {
   const { viajeId } = useParams<{ viajeId: string }>()
-  const router = useRouter()
   const [hora, setHora] = useState(plan.hora ?? '')
   const [dia, setDia] = useState(plan.dia)
   const [reserva, setReserva] = useState(plan.reservaId ?? '')
@@ -53,7 +52,6 @@ function Cuerpo({ plan, dias, fuera, reservas, viaje, onCerrar, alAvisar }: {
   const [estado, enviar, pending] = useActionState<EstadoPlan, FormData>(async (prev, form) => {
     const r = await editarPlan(viajeId, plan.id, prev, form).catch((): EstadoPlan => ({ ok: false, error: SIN_RED }))
     if (!r?.ok) return r
-    router.refresh()
     onCerrar({ hacia: String(form.get('dia')) })
     alAvisar(r.aviso)
     return r
@@ -64,13 +62,11 @@ function Cuerpo({ plan, dias, fuera, reservas, viaje, onCerrar, alAvisar }: {
     const r = await borrarPlan(viajeId, plan.id).catch(() => ({ ok: false as const, error: SIN_RED }))
     setBorrando(false)
     if (!r.ok) { setErrorBorrar(r.error); return }
-    router.refresh()
     onCerrar({ hacia: null })
     alAvisar(r.aviso, async () => {
       const b = await restaurarPlan(viajeId, r.plan)
       // al rechazar, el aviso conserva Deshacer y dice "No pudimos deshacerlo. Probá de nuevo."
       if (!b.ok) throw new Error(b.error)
-      router.refresh()
     })
   }
 

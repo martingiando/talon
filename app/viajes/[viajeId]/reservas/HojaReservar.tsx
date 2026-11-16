@@ -1,6 +1,5 @@
 'use client'
 
-import { useRouter } from 'next/navigation'
 import { startTransition, useActionState, useEffect, useRef } from 'react'
 import type { TipoReserva } from '@/lib/supabase/filas'
 import { CamposCobro } from './CamposCobro'
@@ -29,11 +28,9 @@ export function HojaReservar({ abierta, ...p }: Props & { abierta: boolean }) {
 }
 
 function Cuerpo({ viajeId, reservaId, titulo, monto, tipo, integrantes, hoy, onCerrar, alAvisar }: Props) {
-  const router = useRouter()
   const [estado, enviar, pending] = useActionState<RespuestaEstado, FormData>(async (prev, form) => {
     const r = await reservarConCobro(viajeId, reservaId, prev, form)
     if (r?.error) return r
-    router.refresh()
     onCerrar()
     if (r?.aviso) alAvisar(r.aviso)
     return r

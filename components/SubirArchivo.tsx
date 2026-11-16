@@ -1,6 +1,5 @@
 'use client'
 
-import { useRouter } from 'next/navigation'
 import { useRef, useState, useTransition } from 'react'
 import { rutaAdjunto, rutaPortada, revisarArchivo } from '@/lib/archivos'
 import { nuevoId } from '@/lib/id'
@@ -16,7 +15,6 @@ export function SubirArchivo({ tipo, viajeId, reservaId, etiqueta, accept, alSub
   accept: string
   alSubir: (d: Datos) => Promise<{ error?: string } | void>
 }) {
-  const router = useRouter()
   const entrada = useRef<HTMLInputElement>(null)
   const [error, setError] = useState<string | null>(null)
   const [pendiente, empezar] = useTransition()
@@ -37,7 +35,6 @@ export function SubirArchivo({ tipo, viajeId, reservaId, etiqueta, accept, alSub
       const r = await alSubir({ ruta, nombre: file.name, tipo_mime: file.type })
       if (r?.error) { setError(r.error); return }
       if (entrada.current) entrada.current.value = ''
-      router.refresh()
     })
   }
 

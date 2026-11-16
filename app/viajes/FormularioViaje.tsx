@@ -1,7 +1,6 @@
 'use client'
 
 import Link from 'next/link'
-import { useRouter } from 'next/navigation'
 import { useActionState, useState, useTransition } from 'react'
 import { SubirArchivo } from '@/components/SubirArchivo'
 import { Campo } from '@/components/Campo'
@@ -23,7 +22,6 @@ export function FormularioViaje({ accion, inicial, boton, cancelar, portada }: {
     setVersion((n) => n + 1) // remonta las fechas con lo que devuelva el servidor
     return accion(p, f)
   }, null)
-  const router = useRouter()
   const [quitando, quitar] = useTransition()
   const [errorPortada, setErrorPortada] = useState<string | null>(null)
   const e = estado?.errores ?? {}
@@ -49,7 +47,7 @@ export function FormularioViaje({ accion, inicial, boton, cancelar, portada }: {
             alSubir={(d) => ponerPortada(portada.viajeId, d.ruta)} />
           {portada.url && (
             <button type="button" className="btn" disabled={quitando}
-              onClick={() => quitar(async () => { const r = await quitarPortada(portada.viajeId); setErrorPortada(r.error ?? null); router.refresh() })}>Quitá la portada</button>
+              onClick={() => quitar(async () => { const r = await quitarPortada(portada.viajeId); setErrorPortada(r.error ?? null) })}>Quitá la portada</button>
           )}
           {errorPortada && <small className="err" role="alert">{errorPortada}</small>}
         </div>
