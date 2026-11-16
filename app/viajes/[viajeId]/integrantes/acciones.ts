@@ -3,7 +3,7 @@
 import { revalidatePath } from 'next/cache'
 import { crearClienteServidor, usuarioActual } from '@/lib/supabase/server'
 
-type Estado = { ok: false; errores: Record<string, string> } | null
+export type Estado = { ok: false; errores: Record<string, string> } | null
 
 export async function regenerarLink(viajeId: string): Promise<Estado> {
   const supabase = await crearClienteServidor()

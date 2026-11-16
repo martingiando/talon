@@ -2,11 +2,13 @@
 
 import { useActionState, useEffect, useRef } from 'react'
 import { Campo } from '@/components/Campo'
-import { cambiarMiNombre } from './acciones'
+import type { Estado } from './acciones'
 
-/** En tu fila de "Viajan": un <details> que despliega el campo ahí mismo, y abre aunque no haya JavaScript. */
-export function FormularioNombre({ viajeId, nombre }: { viajeId: string; nombre: string }) {
-  const [estado, enviar, pendiente] = useActionState(cambiarMiNombre.bind(null, viajeId), null)
+/** En tu fila de "Viajan": un <details> que despliega el campo ahí mismo, y abre aunque no haya JavaScript.
+ *  La acción llega ya atada desde el servidor: un .bind() acá da una referencia nueva en cada render, y sin
+ *  JavaScript, al volver del envío, React se suspende en ella una y otra vez y la respuesta nunca sale. */
+export function FormularioNombre({ accion, nombre }: { accion: (prev: Estado, form: FormData) => Promise<Estado>; nombre: string }) {
+  const [estado, enviar, pendiente] = useActionState(accion, null)
   const desplegable = useRef<HTMLDetailsElement>(null)
   const guardando = useRef(false)
 

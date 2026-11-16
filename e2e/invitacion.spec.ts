@@ -1,5 +1,5 @@
 import { expect, test, type Locator } from '@playwright/test'
-import { entrar, fila, mailNuevo, ponerFecha } from './ayudantes'
+import { entrar, fila, mailNuevo, nuevoViaje, ponerFecha } from './ayudantes'
 
 /** Si `a` viene antes que `b` en el DOM. */
 async function antes(a: Locator, b: Locator): Promise<boolean> {
@@ -78,4 +78,24 @@ test('invitar, unirse, regenerar el link y sacar a alguien', async ({ page, brow
   await page.getByRole('dialog').getByRole('button', { name: 'Eliminá del viaje' }).click()
   await expect(page.getByText('Beto', { exact: true })).toHaveCount(0)
   expect((await b.goto(`/viajes/${viajeId}/pagos`))?.status()).toBe(404)
+})
+
+test.describe('sin JavaScript', () => {
+  test.use({ javaScriptEnabled: false })
+
+  test('el nombre en este viaje se guarda y queda en la fila', async ({ page, browser }) => {
+    const conJs = await browser.newContext({ javaScriptEnabled: true }) // el login y el alta del viaje van con JavaScript
+    const p = await conJs.newPage()
+    await entrar(p, mailNuevo())
+    const viaje = await nuevoViaje(p)
+    await page.context().addCookies(await conJs.cookies())
+    await conJs.close()
+
+    await page.goto(`${viaje}/integrantes`)
+    await page.getByText('Cambiá tu nombre en este viaje').click() // el <details> abre sin JavaScript
+    await page.getByLabel('Tu nombre en este viaje').fill('Chiari')
+    await page.getByRole('button', { name: 'Guardá' }).click()
+    await expect(fila(page, 'Chiari')).toContainText('vos · organiza')
+    await expect(page.getByLabel('Tu nombre en este viaje')).toBeHidden() // la respuesta vuelve con el campo plegado
+  })
 })

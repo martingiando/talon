@@ -5,7 +5,7 @@ import { Confirmar } from '@/components/Confirmar'
 import { CompartirLink } from '@/components/CompartirLink'
 import { urlBase } from '@/lib/sitio'
 import { crearClienteServidor, usuarioActual, viajeDe } from '@/lib/supabase/server'
-import { regenerarLink, sacarIntegrante } from './acciones'
+import { cambiarMiNombre, regenerarLink, sacarIntegrante } from './acciones'
 import { FormularioNombre } from './FormularioNombre'
 
 export async function generateMetadata({ params }: { params: Promise<{ viajeId: string }> }) {
@@ -73,7 +73,7 @@ export default async function Integrantes({ params }: { params: Promise<{ viajeI
                 <span className="title">{i.nombre}</span>{' '}
                 {quien && <span className="mute sm">{quien}</span>}
               </p>
-              {soyYo && <FormularioNombre viajeId={viajeId} nombre={i.nombre} />}
+              {soyYo && <FormularioNombre accion={cambiarMiNombre.bind(null, viajeId)} nombre={i.nombre} />}
               {organiza && i.rol !== 'organizador' && (
                 <Confirmar
                   clase="linkbtn"
