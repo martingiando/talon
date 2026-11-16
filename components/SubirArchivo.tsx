@@ -29,6 +29,8 @@ export function SubirArchivo({ tipo, viajeId, reservaId, etiqueta, accept, alSub
     empezar(async () => {
       const id = nuevoId()
       const ruta = reservaId ? rutaAdjunto(viajeId, reservaId, id, file.name) : rutaPortada(viajeId, id, file.name)
+      // supabase-js (67 KB gzip) se baja recién al subir: si no, viaja en cada página que muestra este botón
+      const { crearClienteNavegador } = await import('@/lib/supabase/client')
       const { error: e } = await crearClienteNavegador().storage.from(tipo === 'adjunto' ? 'adjuntos' : 'portadas').upload(ruta, file)
       if (e) { setError('No pudimos subir el archivo. Probá de nuevo.'); return }
       // shortcut: si la action falla queda el objeto huérfano en Storage; limpiar si molesta
