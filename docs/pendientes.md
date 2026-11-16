@@ -57,7 +57,6 @@ Lo que las revisiones encontraron y se dejó para después en el Plan 1 (base, r
 - "Portada (opcional)" es una etiqueta solo visual.
 - En `components/Fecha.tsx:70` el botón de `CampoFecha` se llama solo "Elegí en el calendario". No se verificó que React Aria le sume la etiqueta del campo.
 - `.stub .amt` con `overflow-wrap:anywhere` puede cortar "ARS 1.400.000,00" a la mitad en el talón chico.
-- En el celu, los títulos de las partes de un paquete quedan apretados en el pase.
 - A 390px, Huecos y Agregar quedan debajo del pliegue en el Resumen.
 - El título de "Creá un viaje" depende del template: falta un comentario o un test.
 - `form{min-width:0}` global podría ser más específico.
