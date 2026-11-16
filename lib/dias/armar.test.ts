@@ -61,6 +61,10 @@ describe('eventosDe', () => {
       ['Salida: Bus', '08:00'], ['Llegada: Bus', '10:30'], ['Salida', '08:00'], ['Llegada', '10:30'],
     ])
   })
+  it('un transporte sin tramos (dato viejo) arma la salida con inicio', () => {
+    expect(eventosDe([res('v', { tipo: 'transporte', titulo: 'Vuelo ida', inicio: '2027-09-04T00:00:00' })]))
+      .toEqual([expect.objectContaining({ texto: 'Salida: Vuelo ida', dia: '2027-09-04' })])
+  })
   it('auto y excursión con su detalle', () => {
     const ev = eventosDe([
       res('auto', { tipo: 'alquiler_auto', inicio: '2027-09-05T10:00:00', fin: '2027-09-07T10:00:00', detalles: { retiro_lugar: 'MIA', devolucion_lugar: 'Hotel' } }),

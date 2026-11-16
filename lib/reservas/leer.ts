@@ -22,7 +22,7 @@ function leerLink(texto: string): { link: string | null; error?: string } {
 export function leerReserva(
   tipo: TipoReserva,
   form: FormData,
-  opciones: { monedaViaje: string; incluida?: boolean; enLinea?: boolean },
+  opciones: { monedaViaje: string; incluida?: boolean },
 ): ResultadoFormulario<FilaReserva & { incluidas?: FilaReserva[] }> {
   const t = (k: string) => String(form.get(k) ?? '').trim()
   const errores: Record<string, string> = {}
@@ -39,9 +39,8 @@ export function leerReserva(
 
   if (tipo === 'transporte') {
     const medio = t('medio')
-    // en línea (fila de un paquete) solo valida sus campos; medio y tramos se completan al editar la incluida
     if (medio in MEDIOS) detalles.medio = medio
-    else if (!opciones.enLinea) errores.medio = 'Elegí el medio.'
+    else errores.medio = 'Elegí el medio.'
     if (form.has('sentido')) {
       const r = leerTramosForm(form)
       Object.assign(errores, r.errores)
@@ -51,7 +50,7 @@ export function leerReserva(
       inicio = dt(r.tramos[0].salida ?? '', false)
       const u = r.tramos.at(-1)!
       fin = dt(u.llegada || (r.idaYVuelta ? u.salida ?? '' : ''), false)
-    } else if (!filas(form, 'tramos').length) { if (!opciones.enLinea) errores.tramos = 'Agregá al menos un tramo.' }
+    } else if (!filas(form, 'tramos').length) errores.tramos = 'Agregá al menos un tramo.'
     else {
       const tramos = filas(form, 'tramos')
       detalles.tramos = tramos.map((x) => ({ ...x, salida: dt(x.salida ?? '', false) ?? '', llegada: dt(x.llegada ?? '', false) ?? '' }))
@@ -94,7 +93,7 @@ export function leerReserva(
       if (!(tipoI in TIPOS)) { errores[`incluidas.${i}.tipo`] = 'Elegí el tipo.'; return }
       const sub = new FormData()
       for (const [k, v] of Object.entries(x)) if (k !== 'tipo') sub.set(k, v)
-      const r = leerReserva(tipoI, sub, { ...opciones, incluida: true, enLinea: true })
+      const r = leerReserva(tipoI, sub, { ...opciones, incluida: true })
       if (!r.ok) for (const [k, v] of Object.entries(r.errores)) errores[`incluidas.${i}.${k}`] = v
       else incluidas.push({ ...r.fila, tipo: tipoI })
     })

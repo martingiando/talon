@@ -79,9 +79,26 @@ describe('leerReserva', () => {
     expect(p.incluidas).toEqual([expect.objectContaining({ tipo: 'alojamiento', titulo: 'Art of Animation', ciudad: 'Orlando', precio_cents: null })])
     expect(errs('paquete', fd({ titulo: 'X', 'incluidas.0.tipo': 'paquete', 'incluidas.0.titulo': 'Y' }), base)['incluidas.0.tipo']).toBe('Un paquete no puede ir dentro de otro.')
   })
-  it('paquete: incluida transporte en línea solo pide titulo', () => {
-    const p = fila('paquete', fd({ titulo: 'Disney', 'incluidas.0.tipo': 'transporte', 'incluidas.0.titulo': 'Vuelo ida' }), base)
-    expect(p.incluidas).toEqual([expect.objectContaining({ tipo: 'transporte', titulo: 'Vuelo ida' })])
+  it('paquete: un transporte incluido pide medio y tramos', () => {
+    expect(errs('paquete', fd({ titulo: 'Disney', 'incluidas.0.tipo': 'transporte', 'incluidas.0.titulo': 'Vuelo ida', 'incluidas.0.sentido': 'ida' }), base))
+      .toMatchObject({ 'incluidas.0.medio': 'Elegí el medio.', 'incluidas.0.ida.origen': 'Poné de dónde sale.' })
+  })
+  it('paquete: transporte incluido con tramos y horas', () => {
+    const p = fila('paquete', fd({ titulo: 'Disney',
+      'incluidas.0.tipo': 'transporte', 'incluidas.0.medio': 'avion', 'incluidas.0.sentido': 'ida_y_vuelta',
+      'incluidas.0.ida.origen': 'Buenos Aires', 'incluidas.0.ida.destino': 'Orlando', 'incluidas.0.ida.salida_fecha': '2027-09-04', 'incluidas.0.ida.salida_hora': '08:10',
+      'incluidas.0.vuelta.origen': 'Orlando', 'incluidas.0.vuelta.destino': 'Buenos Aires', 'incluidas.0.vuelta.salida_fecha': '2027-09-18' }), base)
+    expect(p.incluidas![0]).toMatchObject({ tipo: 'transporte', titulo: 'Buenos Aires ⇄ Orlando', inicio: '2027-09-04T08:10:00' })
+    expect(p.incluidas![0].detalles).toMatchObject({ ida_y_vuelta: true, tramos: [expect.anything(), expect.anything()] })
+  })
+  it('paquete: alojamiento incluido con hora de check-in', () => {
+    const p = fila('paquete', fd({ titulo: 'Disney', 'incluidas.0.tipo': 'alojamiento', 'incluidas.0.titulo': 'Art of Animation', 'incluidas.0.ciudad': 'Orlando',
+      'incluidas.0.inicio': '2027-09-06', 'incluidas.0.inicio_hora': '16:00', 'incluidas.0.fin': '2027-09-10' }), base)
+    expect(p.incluidas![0].inicio).toBe('2027-09-06T16:00:00')
+  })
+  it('paquete: un extra incluido sin fechas', () => {
+    expect(fila('paquete', fd({ titulo: 'Disney', 'incluidas.0.tipo': 'extra', 'incluidas.0.titulo': 'Express Pass' }), base).incluidas![0])
+      .toMatchObject({ tipo: 'extra', inicio: null })
   })
   it('paquete: el error usa el N de la fila aunque haya filas vacías antes', () => {
     expect(errs('paquete', fd({ titulo: 'X', 'incluidas.0.titulo': '', 'incluidas.1.tipo': 'alojamiento', 'incluidas.1.titulo': 'Y' }), base))

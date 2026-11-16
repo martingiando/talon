@@ -67,6 +67,7 @@ test('alta y edición de reservas', async ({ page }) => {
   await expect(filas).toHaveCount(1) // la fila vacía se descarta
   await expect(filas.getByRole('alert')).toHaveText('Poné la ciudad: con ella se arma el itinerario.')
   await expect(filas.getByLabel('Nombre')).toHaveValue('Surfside Inn')
+  await expect(filas.getByRole('combobox', { name: 'Tipo', exact: true })).toHaveValue('alojamiento') // el reset del form no lo vuelve a "Elegí"
 })
 
 test('alojamiento con hora de check-in y de checkout', async ({ page }) => {
@@ -388,4 +389,60 @@ test('un extra con "Ya está pago" queda pago y uno sin precio dice "Todavía si
   await expect(page.getByRole('heading', { name: 'Cochecito' })).toBeVisible()
   await page.goto(`${viaje}/reservas`)
   await expect(page.locator('li, article, .fila', { hasText: 'Cochecito' }).first()).toContainText('Todavía sin precio')
+})
+
+test('un paquete con hotel con hora, vuelo de ida y vuelta y un extra', async ({ page }) => {
+  await entrar(page, mailNuevo())
+  const viaje = await nuevoViaje(page)
+  await page.goto(`${viaje}/reservas/nueva?tipo=paquete`)
+  await page.getByLabel('Nombre', { exact: true }).fill('Disney')
+  await page.getByLabel('Ya está reservada').check()
+  const agregar = page.getByRole('button', { name: 'Agregá algo incluido' })
+  const escribir = async (en: Locator, etiqueta: string, texto: string) => { // los rótulos de fecha se repiten entre partes y tramos
+    await en.getByRole('group', { name: etiqueta, exact: true }).locator('[data-type]:not([data-type=literal])').first().click()
+    await page.keyboard.type(texto)
+  }
+
+  await agregar.click()
+  const hotel = page.getByRole('group', { name: 'Parte 1' })
+  await hotel.getByRole('combobox', { name: 'Tipo', exact: true }).selectOption('alojamiento')
+  await hotel.getByLabel('Nombre').fill('Art of Animation')
+  await hotel.getByLabel('Ciudad').fill('Orlando')
+  await escribir(hotel, 'Check-in', '06092027')
+  await escribir(hotel, 'Hora de check-in (opcional)', '1600')
+  await escribir(hotel, 'Checkout', '10092027')
+
+  // al cambiar el tipo, el nombre ya escrito queda
+  await agregar.click()
+  const vuelo = page.getByRole('group', { name: 'Parte 2' })
+  await vuelo.getByRole('combobox', { name: 'Tipo', exact: true }).selectOption('alojamiento')
+  await vuelo.getByLabel('Nombre').fill('Vuelo')
+  await vuelo.getByRole('combobox', { name: 'Tipo', exact: true }).selectOption('transporte')
+  await expect(vuelo.getByLabel('Nombre (opcional)')).toHaveValue('Vuelo')
+  await expect(vuelo.getByRole('group', { name: 'Check-in', exact: true })).toHaveCount(0)
+  await vuelo.getByLabel('Medio').selectOption('avion')
+  await vuelo.getByLabel('Ida y vuelta').check()
+  const ida = vuelo.getByRole('group', { name: 'Ida', exact: true })
+  await ida.getByLabel('Sale de').fill('Buenos Aires')
+  await ida.getByLabel('Llega a').fill('Orlando')
+  await escribir(ida, 'Día de salida', '04092027')
+  await escribir(ida, 'Hora de salida (opcional)', '0810')
+  const vuelta = vuelo.getByRole('group', { name: 'Vuelta', exact: true })
+  await vuelta.getByLabel('Sale de').fill('Orlando')
+  await vuelta.getByLabel('Llega a').fill('Buenos Aires')
+  await escribir(vuelta, 'Día de salida', '18092027')
+
+  await agregar.click()
+  const extra = page.getByRole('group', { name: 'Parte 3' })
+  await extra.getByRole('combobox', { name: 'Tipo', exact: true }).selectOption('extra')
+  await extra.getByLabel('Nombre').fill('Express Pass')
+
+  await page.getByRole('button', { name: 'Guardá la reserva' }).click()
+  await expect(page.getByRole('heading', { name: 'Disney' })).toBeVisible()
+  await expect(page.locator('li.parte a')).toHaveText(['Vuelo', 'Art of Animation', 'Express Pass'])
+
+  await page.goto(`${viaje}/dias`)
+  await expect(page.locator('#d-2027-09-04').getByRole('row', { name: '08:10 Salida a Orlando (de una reserva)', exact: true })).toBeVisible()
+  await expect(page.locator('#d-2027-09-06').getByRole('row', { name: '16:00 Check-in Art of Animation (de una reserva)', exact: true })).toBeVisible()
+  await expect(page.getByText('Express Pass')).toHaveCount(0)
 })

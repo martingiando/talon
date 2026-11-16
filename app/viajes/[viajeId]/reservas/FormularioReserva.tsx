@@ -10,13 +10,10 @@ import { filasN } from '@/lib/formulario'
 import { formatNumero, MONEDAS, parseMonto } from '@/lib/plata'
 import { CamposCobro } from './CamposCobro'
 import { CamposTransporte } from './CamposTransporte'
-import { CAMPOS_TIPO, ETIQUETAS_FECHAS, HORAS, MEDIOS, TIPOS } from '@/lib/reservas/tipos'
+import { PartesPaquete } from './PartesPaquete'
+import { CAMPOS_TIPO, ETIQUETAS_FECHAS, HORAS, MEDIOS } from '@/lib/reservas/tipos'
 import type { TipoReserva } from '@/lib/supabase/filas'
 import type { EstadoReservaForm } from './acciones'
-
-const TIPOS_INCLUIBLES = Object.fromEntries(
-  Object.entries(TIPOS).filter(([k]) => k !== 'paquete').map(([k, v]) => [k, v.etiqueta]),
-)
 
 const filasDe = (v: Record<string, string>, prefijo: string) => {
   const f = new FormData()
@@ -183,13 +180,7 @@ export function FormularioReserva({ accion, tipo, inicial, grupos, monedaViaje, 
           {incluidasExistentes.map((i) => <Link key={i.id} href={`/viajes/${viajeId}/reservas/${i.id}/editar`}>{i.titulo}</Link>)}
         </div>
       ) : (
-        <Filas key={`i${version}`} prefijo="incluidas" agregar="Agregá algo incluido" quitar="la parte" errores={e} viaje={viaje}
-          inicial={filasDe(vals, 'incluidas')}
-          campos={[
-            { nombre: 'tipo', etiqueta: 'Tipo', opciones: TIPOS_INCLUIBLES },
-            { nombre: 'titulo', etiqueta: 'Nombre' }, { nombre: 'ciudad', etiqueta: 'Ciudad' },
-            { nombre: 'inicio', etiqueta: 'Desde', rango: { nombre: 'fin', etiqueta: 'Hasta' }, conHora: false },
-          ]} />
+        <PartesPaquete key={`i${version}`} inicial={filasDe(vals, 'incluidas')} errores={e} viaje={viaje} />
       )}
       </fieldset>
       )}

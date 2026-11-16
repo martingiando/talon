@@ -7,24 +7,27 @@ import { CampoHora } from '@/components/Hora'
 
 const CLAVES = ['origen', 'destino', 'salida_fecha', 'salida_hora', 'llegada_fecha', 'llegada_hora', 'numero']
 
-/** Solo ida o ida y vuelta. Los campos se mandan como `ida.*` y `vuelta.*` (los lee `leerTramosForm`). */
-export function CamposTransporte({ valores, errores, viaje }: {
+/** Solo ida o ida y vuelta. Los campos se mandan como `ida.*` y `vuelta.*` (los lee `leerTramosForm`).
+ *  Con `prefijo` (una parte de un paquete: 'incluidas.0.'), los names y las claves de valores y errores lo llevan adelante. */
+export function CamposTransporte({ valores, errores, viaje, prefijo = '' }: {
   valores: Record<string, string>
   errores: Record<string, string>
   viaje: { inicio: string; fin: string }
+  prefijo?: string
 }) {
+  const n = (c: string) => prefijo + c
   const [v, setV] = useState(valores)
-  const [sentido, setSentido] = useState(valores.sentido === 'ida_y_vuelta' ? 'ida_y_vuelta' : 'ida')
+  const [sentido, setSentido] = useState(valores[n('sentido')] === 'ida_y_vuelta' ? 'ida_y_vuelta' : 'ida')
   const poner = (k: string, x: string) => setV((p) => ({ ...p, [k]: x }))
 
   const elegir = (s: string) => {
     setSentido(s)
     // la vuelta vacía arranca con la ida al revés
-    if (s === 'ida_y_vuelta' && !v['vuelta.origen'] && !v['vuelta.destino'])
-      setV((p) => ({ ...p, 'vuelta.origen': p['ida.destino'] ?? '', 'vuelta.destino': p['ida.origen'] ?? '' }))
+    if (s === 'ida_y_vuelta' && !v[n('vuelta.origen')] && !v[n('vuelta.destino')])
+      setV((p) => ({ ...p, [n('vuelta.origen')]: p[n('ida.destino')] ?? '', [n('vuelta.destino')]: p[n('ida.origen')] ?? '' }))
   }
   const lado = (l: 'ida' | 'vuelta') => {
-    const k = (c: string) => `${l}.${c}`
+    const k = (c: string) => n(`${l}.${c}`)
     return (
       <fieldset className="tramo">
         <legend>{l === 'ida' ? 'Ida' : 'Vuelta'}</legend>
@@ -53,8 +56,8 @@ export function CamposTransporte({ valores, errores, viaje }: {
       <fieldset className="field">
         <legend>Tipo de viaje</legend>
         <div className="chips">
-          <label className="chip"><input type="radio" name="sentido" value="ida" checked={sentido === 'ida'} onChange={() => elegir('ida')} /><span>Solo ida</span></label>
-          <label className="chip"><input type="radio" name="sentido" value="ida_y_vuelta" checked={sentido === 'ida_y_vuelta'} onChange={() => elegir('ida_y_vuelta')} /><span>Ida y vuelta</span></label>
+          <label className="chip"><input type="radio" name={n('sentido')} value="ida" checked={sentido === 'ida'} onChange={() => elegir('ida')} /><span>Solo ida</span></label>
+          <label className="chip"><input type="radio" name={n('sentido')} value="ida_y_vuelta" checked={sentido === 'ida_y_vuelta'} onChange={() => elegir('ida_y_vuelta')} /><span>Ida y vuelta</span></label>
         </div>
       </fieldset>
       {lado('ida')}
