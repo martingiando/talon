@@ -71,14 +71,14 @@ isOneToOne: false
                   ]
                 },"gastos_viaje": {
                   Row: {
-                    "categoria": Database["public"]['Enums']["categoria_gasto_viaje"] | null,"concepto": string,"creado_en": string,"dia": string,"id": string,"moneda": string,"monto_cents": number,"pagado_por": string | null,"viaje_id": string
+                    "categoria": Database["public"]['Enums']["categoria_gasto_viaje"] | null,"concepto": string,"creado_en": string,"dia": string,"id": string,"moneda": string,"monto_cents": number,"pagado_por": string | null,"ticket_ruta": string | null,"viaje_id": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "categoria"?: Database["public"]['Enums']["categoria_gasto_viaje"] | null,"concepto": string,"creado_en"?: string,"dia": string,"id"?: string,"moneda": string,"monto_cents": number,"pagado_por"?: string | null,"viaje_id": string
+                    "categoria"?: Database["public"]['Enums']["categoria_gasto_viaje"] | null,"concepto": string,"creado_en"?: string,"dia": string,"id"?: string,"moneda": string,"monto_cents": number,"pagado_por"?: string | null,"ticket_ruta"?: string | null,"viaje_id": string
                   }
                   Update: {
-                    "categoria"?: Database["public"]['Enums']["categoria_gasto_viaje"] | null,"concepto"?: string,"creado_en"?: string,"dia"?: string,"id"?: string,"moneda"?: string,"monto_cents"?: number,"pagado_por"?: string | null,"viaje_id"?: string
+                    "categoria"?: Database["public"]['Enums']["categoria_gasto_viaje"] | null,"concepto"?: string,"creado_en"?: string,"dia"?: string,"id"?: string,"moneda"?: string,"monto_cents"?: number,"pagado_por"?: string | null,"ticket_ruta"?: string | null,"viaje_id"?: string
                   }
                   Relationships: [
                     {

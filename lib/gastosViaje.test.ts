@@ -6,7 +6,7 @@ const ID = '11111111-1111-4111-8111-111111111111'
 const gente = [{ id: 'yo', nombre: 'Martín' }, { id: 'ch', nombre: 'Chiara' }] as IntegranteRow[]
 const fila = (o: Partial<GastoViajeRow>): GastoViajeRow => ({
   id: 'x', viaje_id: 'v', dia: '2027-09-11', concepto: 'Top Golf', monto_cents: 12000, moneda: 'USD', pagado_por: 'yo',
-  categoria: 'salidas', creado_en: '', ...o,
+  categoria: 'salidas', creado_en: '', ticket_ruta: null, ...o,
 })
 const form = (o: Record<string, string>) => { const f = new FormData(); for (const [k, v] of Object.entries({ id: ID, dia: '2027-09-11', concepto: 'Top Golf', monto: '120', moneda: 'USD', ...o })) f.set(k, v); return f }
 
