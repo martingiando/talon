@@ -65,9 +65,15 @@ test('compras, totales y costo agregado a una reserva', async ({ page }) => {
 
   // un gasto en pesos suma un segundo pase, cada uno con su rótulo
   await page.goto(`${pagos}/gasto/nuevo`)
-  await page.getByLabel('Qué es').fill('Taxi')
   await page.getByLabel('Total').fill('5.000')
   await page.getByLabel('Moneda').selectOption('ARS')
+  await page.getByLabel('Categoría').selectOption('transporte')
+  // un error no vuelve los desplegables a su primer valor: el gasto se guardaría en dólares
+  await page.getByRole('button', { name: 'Guardá el gasto' }).click()
+  await expect(page.locator('form').getByRole('alert')).toContainText('Poné qué es.')
+  await expect(page.getByLabel('Moneda')).toHaveValue('ARS')
+  await expect(page.getByLabel('Categoría')).toHaveValue('transporte')
+  await page.getByLabel('Qué es').fill('Taxi')
   await page.getByRole('button', { name: 'Guardá el gasto' }).click()
   await expect(page).toHaveURL(pagos)
   await expect(page.getByRole('region', { name: 'Total en USD' }).getByText('En dólares')).toBeVisible()

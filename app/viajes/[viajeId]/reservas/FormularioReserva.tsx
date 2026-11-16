@@ -64,7 +64,7 @@ export function FormularioReserva({ accion, tipo, inicial, grupos, monedaViaje, 
           <>
             <label className="field">
               <span>Medio</span>
-              <select name="medio" defaultValue={v('medio')}>
+              <select key={`me${version}`} name="medio" defaultValue={v('medio')}>
                 <option value="">Elegí</option>
                 {Object.entries(MEDIOS).map(([k, t]) => <option key={k} value={k}>{t}</option>)}
               </select>
@@ -146,7 +146,7 @@ export function FormularioReserva({ accion, tipo, inicial, grupos, monedaViaje, 
                     onBlur={(ev) => { const n = parseMonto(ev.currentTarget.value); if (n !== null) ev.currentTarget.value = formatNumero(n) }} />
                   <label className="field">
                     <span>Moneda</span>
-                    <select name="moneda" defaultValue={v('moneda') || monedaViaje}>
+                    <select key={`mo${version}`} name="moneda" defaultValue={v('moneda') || monedaViaje}>
                       {MONEDAS.map((m) => <option key={m}>{m}</option>)}
                     </select>
                   </label>

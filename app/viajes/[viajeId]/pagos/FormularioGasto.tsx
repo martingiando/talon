@@ -35,7 +35,7 @@ export function FormularioGasto({ accion, inicial, boton, cancelar, monedaFija, 
       <Campo etiqueta="Qué es" name="concepto" placeholder="Seguro de viaje" defaultValue={v('concepto')} error={e.concepto} />
       <label className="field">
         <span>Categoría</span>
-        <select name="categoria" defaultValue={v('categoria') || 'otros'}>
+        <select key={`c${version}`} name="categoria" defaultValue={v('categoria') || 'otros'}>
           {Object.entries(CATEGORIAS).map(([k, t]) => <option key={k} value={k}>{t}</option>)}
         </select>
       </label>
@@ -58,7 +58,7 @@ export function FormularioGasto({ accion, inicial, boton, cancelar, monedaFija, 
         ) : (
           <label className="field">
             <span>Moneda</span>
-            <select name="moneda" defaultValue={v('moneda')}>
+            <select key={`mo${version}`} name="moneda" defaultValue={v('moneda')}>
               {MONEDAS.map((m) => <option key={m}>{m}</option>)}
             </select>
             {e.moneda && <small role="alert">{e.moneda}</small>}

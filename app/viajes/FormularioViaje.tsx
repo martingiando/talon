@@ -36,7 +36,7 @@ export function FormularioViaje({ accion, inicial, boton, cancelar, portada }: {
       <CampoRango key={version} etiquetas={['Desde', 'Hasta']} names={['inicio', 'fin']} defaultValues={[v('inicio'), v('fin')]} errores={[e.inicio, e.fin]} />
       <label className="field">
         <span>Moneda</span>
-        <select name="moneda" defaultValue={v('moneda')}>
+        <select key={version} name="moneda" defaultValue={v('moneda')}>
           {MONEDAS.map((m) => <option key={m}>{m}</option>)}
         </select>
         {e.moneda && <small role="alert">{e.moneda}</small>}
