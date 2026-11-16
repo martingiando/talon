@@ -141,18 +141,6 @@ export async function restaurarPago(viajeId: string, pago: PagoRow): Promise<{ o
 // Gastos del viaje: lo que se gasta día a día. No tocan lo que falta pagar, así que no hay talón ni animación.
 export type EstadoGastoViaje = { ok: true; gastoId: string; aviso: string } | { ok: false; error: string } | null
 
-export async function anotarGastoViaje(viajeId: string, _prev: EstadoGastoViaje, form: FormData): Promise<EstadoGastoViaje> {
-  const supabase = await crearClienteServidor()
-  const { data: viaje } = await supabase.from('viajes').select('moneda').eq('id', viajeId).maybeSingle()
-  if (!viaje) return { ok: false, error: 'No encontramos el viaje.' }
-  const r = leerGastoViaje(form, viaje.moneda)
-  if (!r.ok) return { ok: false, error: primero(r.errores) }
-  if (!(await quienValido(supabase, viajeId, r.fila.pagado_por))) return { ok: false, error: 'Elegí quién pagó de la lista.' }
-  const { error } = await supabase.from('gastos_viaje').insert({ ...r.fila, viaje_id: viajeId })
-  if (error && error.code !== '23505') { console.error(error); return { ok: false, error: 'No pudimos guardar el gasto. Probá de nuevo.' } }
-  return { ok: true, gastoId: r.fila.id, aviso: `Gasto anotado: ${r.fila.concepto}, ${formatMonto(r.fila.monto_cents, r.fila.moneda)}.` }
-}
-
 export async function editarGastoViaje(viajeId: string, gastoId: string, _prev: EstadoGastoViaje, form: FormData): Promise<EstadoGastoViaje> {
   const supabase = await crearClienteServidor()
   const { data: viaje } = await supabase.from('viajes').select('moneda').eq('id', viajeId).maybeSingle()
@@ -161,8 +149,15 @@ export async function editarGastoViaje(viajeId: string, gastoId: string, _prev: 
   if (!r.ok) return { ok: false, error: primero(r.errores) }
   if (!(await quienValido(supabase, viajeId, r.fila.pagado_por))) return { ok: false, error: 'Elegí quién pagó de la lista.' }
   const { id: _id, ...campos } = r.fila
-  const { error, count } = await supabase.from('gastos_viaje').update(campos, { count: 'exact' }).eq('id', gastoId).eq('viaje_id', viajeId)
+  // la foto: sin el campo no se toca; '' la saca; una ruta tiene que ser de este gasto
+  const ruta = form.get('ticket_ruta')
+  const cambiaFoto = typeof ruta === 'string'
+  if (cambiaFoto && ruta !== '' && (!ruta.startsWith(`${viajeId}/gastos/${gastoId}/`) || ruta.includes('..')))
+    return { ok: false, error: 'No pudimos guardar los cambios. Probá de nuevo.' }
+  const { data: antes } = await supabase.from('gastos_viaje').select('ticket_ruta').eq('id', gastoId).eq('viaje_id', viajeId).maybeSingle()
+  const { error, count } = await supabase.from('gastos_viaje').update(cambiaFoto ? { ...campos, ticket_ruta: ruta || null } : campos, { count: 'exact' }).eq('id', gastoId).eq('viaje_id', viajeId)
   if (error || !count) { if (error) console.error(error); return { ok: false, error: 'No pudimos guardar los cambios. Probá de nuevo.' } }
+  if (cambiaFoto && antes?.ticket_ruta && antes.ticket_ruta !== (ruta || null)) await supabase.storage.from('adjuntos').remove([antes.ticket_ruta])
   return { ok: true, gastoId, aviso: `Gasto editado: ${r.fila.concepto}, ${formatMonto(r.fila.monto_cents, r.fila.moneda)}.` }
 }
 
@@ -181,7 +176,7 @@ export async function restaurarGastoViaje(viajeId: string, g: GastoViajeRow): Pr
   const supabase = await crearClienteServidor()
   if (!(await quienValido(supabase, viajeId, g.pagado_por))) return { ok: false, error: 'No pudimos restaurar el gasto.' }
   const { error } = await supabase.from('gastos_viaje').insert({
-    id: g.id, viaje_id: viajeId, dia: g.dia, concepto: g.concepto, monto_cents: g.monto_cents, moneda: g.moneda, pagado_por: g.pagado_por, categoria: g.categoria,
+    id: g.id, viaje_id: viajeId, dia: g.dia, concepto: g.concepto, monto_cents: g.monto_cents, moneda: g.moneda, pagado_por: g.pagado_por, categoria: g.categoria, ticket_ruta: g.ticket_ruta,
   })
   if (error && error.code !== '23505') { console.error(error); return { ok: false, error: 'No pudimos restaurar el gasto. Probá de nuevo.' } }
   return { ok: true }

@@ -1,5 +1,5 @@
 import { expect, test, type Page } from '@playwright/test'
-import { borrarAnio, entrar, mailNuevo, nuevoViaje, ponerFecha } from './ayudantes'
+import { borrarAnio, entrar, mailNuevo, nuevoViaje, objetosEnStorage, ponerFecha } from './ayudantes'
 
 test('compras, totales y costo agregado a una reserva', async ({ page }) => {
   await entrar(page, mailNuevo())
@@ -358,6 +358,55 @@ test('anotar, editar y borrar un gasto del viaje', async ({ page }) => {
   await page.getByRole('button', { name: 'Deshacer' }).click()
   await expect(page.getByText('Gastaron USD 150,00 en el viaje')).toBeVisible()
   await expect(falta).toContainText('USD 3.200,00')
+})
+
+test('la categoría es obligatoria, la foto del ticket y Anotá y seguí', async ({ page }) => {
+  await entrar(page, mailNuevo())
+  const viaje = await nuevoViaje(page)
+  const viajeId = viaje.match(/[0-9a-f-]{36}/)![0]
+  await page.goto(`${viaje}/pagos`)
+  const hoja = page.getByRole('dialog')
+  await page.getByRole('button', { name: 'Anotá un gasto del día' }).click()
+  await hoja.getByLabel('Qué fue').fill('Top Golf')
+  await hoja.getByLabel('Monto').fill('120')
+  await ponerFecha(page, 'Día', '2027-09-11')
+  await hoja.getByRole('button', { name: 'Anotá el gasto' }).click()
+  await expect(hoja.getByText('Elegí una categoría.')).toBeVisible()
+
+  await hoja.getByRole('radio', { name: 'Salidas' }).check()
+  await hoja.getByLabel('Sumá la foto del ticket').setInputFiles('e2e/fixtures/portada.png')
+  await expect(hoja.getByText('Se sube junto con el gasto.')).toBeVisible()
+  await hoja.getByRole('button', { name: 'Anotá y seguí' }).click()
+  await expect(hoja.getByRole('status')).toHaveText('Anotado: Top Golf, USD 120,00.')
+  await expect(hoja.getByLabel('Qué fue')).toHaveValue('')
+  await expect(hoja.getByLabel('Qué fue')).toBeFocused()
+  await expect(hoja.getByRole('group', { name: 'Día' })).toContainText(/11.*09.*2027/)
+
+  await hoja.getByLabel('Qué fue').fill('The Cheesecake Factory')
+  await hoja.getByLabel('Monto').fill('90')
+  await hoja.getByRole('radio', { name: 'Comida' }).check()
+  await hoja.getByRole('button', { name: 'Anotá el gasto' }).click()
+  await expect(page.getByText('Gasto anotado: The Cheesecake Factory, USD 90,00.')).toBeVisible()
+
+  const golf = page.getByRole('button', { name: /Top Golf/ })
+  await expect(golf.getByRole('img', { name: 'con foto del ticket' })).toBeVisible()
+  await expect.poll(() => objetosEnStorage(viajeId + '/')).toBe(1)
+  await expect(page.getByRole('button', { name: /Cheesecake/ })).toBeVisible()
+
+  await golf.click()
+  await expect(hoja.locator('.mini img')).toBeVisible()
+  await hoja.getByRole('button', { name: 'Sacala' }).click()
+  await hoja.getByRole('button', { name: 'Guardá los cambios' }).click()
+  await expect(golf.getByRole('img', { name: 'con foto del ticket' })).toHaveCount(0)
+  await expect.poll(() => objetosEnStorage(viajeId + '/')).toBe(0)
+
+  await page.getByRole('button', { name: 'Anotá un gasto del día' }).click()
+  await hoja.getByLabel('Qué fue').fill('Uber')
+  await hoja.getByLabel('Monto').fill('15')
+  await ponerFecha(page, 'Día', '2027-09-12')
+  await hoja.getByRole('radio', { name: 'Transporte' }).check()
+  await hoja.getByRole('button', { name: 'Anotá el gasto' }).dblclick()
+  await expect(page.getByRole('button', { name: /Uber/ })).toHaveCount(1)
 })
 
 test('algo por pagar sin precio y una reserva sin precio van en "Todavía sin precio"', async ({ page }) => {

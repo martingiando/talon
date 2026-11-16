@@ -5,7 +5,6 @@ import { tituloViaje } from '@/lib/titulo'
 import { Talon } from '@/components/Talon'
 import { TiraVence } from '@/components/TiraVence'
 import { diaCorto, hoyISO, rangoCorto } from '@/lib/fechas'
-import { armarGastosViaje, juntarGastos } from '@/lib/gastosViaje'
 import { armarPagos, CATEGORIAS, cubierta, notaSinPrecio, textoVence } from '@/lib/pagos/armar'
 import { formatMonto, montoJunto } from '@/lib/plata'
 import { crearClienteServidor, usuarioActual, viajeDe } from '@/lib/supabase/server'
@@ -128,7 +127,7 @@ export default async function Pagos({ params, searchParams }: {
           </div>
         </div>}
 
-        {viaje && <div><GastosViaje filas={gastosViaje ?? []} vista={armarGastosViaje(juntarGastos(gastosViaje ?? [], []), integrantes ?? [], yo, viaje.moneda)}
+        {viaje && <div><GastosViaje filas={gastosViaje ?? []} usuarioId={user?.id ?? ''}
           integrantes={quienes} moneda={viaje.moneda} viaje={{ inicio: viaje.inicio, fin: viaje.fin }} antes={hoyISO() < viaje.inicio} /></div>}
       </div>
     </div>

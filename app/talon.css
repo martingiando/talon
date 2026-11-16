@@ -256,6 +256,21 @@ fieldset.tramo .pair.hd{grid-template-columns:subgrid}
 .err{background:var(--ink);color:var(--pass);border-radius:var(--r);padding:10px 12px}
 .foot{display:flex;gap:8px;justify-content:flex-end}
 .foot .btn{flex:1}
+/* tres botones: en el celular Cancelar y el del medio arriba, y el sólido abajo a todo el ancho */
+.foot.tres{display:grid;grid-template-columns:1fr 1fr}
+.foot.tres .solid{grid-column:1/-1}
+@media (min-width:768px){ .foot.tres{display:flex} }
+/* foto del ticket: sin foto, un botón; con foto, la miniatura y qué hacer con ella */
+.field > .btn{justify-self:start}
+.foto{display:flex;flex-wrap:wrap;align-items:center;gap:12px}
+.mini{width:56px;height:72px;flex:none;padding:0;overflow:hidden;border:1px solid var(--rule);border-radius:4px;background:#fff;cursor:zoom-in}
+.mini img{display:block;width:100%;height:100%;object-fit:cover}
+.mini.grande{flex:1 0 100%;width:100%;height:auto;cursor:zoom-out}
+.mini.grande img{height:auto;max-height:60vh;object-fit:contain}
+.foto .que{display:grid;gap:2px}
+.foto .acc{display:flex;gap:16px}
+.foto .linkbtn{display:inline-flex;align-items:center;padding:0}
+.btn:has(input:focus-visible),.linkbtn:has(input:focus-visible){outline:2px solid var(--ink);outline-offset:2px}
 @media (min-width:768px){ .foot .btn{flex:none} }
 
 /* Aviso que se va solo */
@@ -495,6 +510,9 @@ label.btn{position:relative}
 /* Gastos del viaje: un pase por día, sin talón, y el total al pie */
 /* un renglón que se parte como texto corrido: en flex, el espacio después del <b> se perdería */
 .gv .pay{display:block;padding:10px 0;overflow-wrap:anywhere}
+.pay .sin{display:block;font-size:15px;color:var(--ink2)}
+.pay .tk{display:inline-block;vertical-align:-2px;margin-left:6px;color:var(--ink2)}
+.hist li.prog.falla{border-color:var(--ink)}
 .gv-total{display:grid;gap:4px;padding:16px 4px 12px}
 .free .btn{flex:none} /* "Anotá un gasto del día" no se parte en dos renglones */
 .gv-total .say b{font-weight:700}

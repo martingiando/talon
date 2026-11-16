@@ -1,13 +1,16 @@
 'use client'
 
 import { useParams, useRouter } from 'next/navigation'
-import { startTransition, useActionState, useEffect, useRef, useState } from 'react'
-import { anotarGastoViaje, borrarGastoViaje, editarGastoViaje, restaurarGastoViaje, type EstadoGastoViaje } from '@/app/viajes/[viajeId]/pagos/acciones'
+import { useEffect, useRef, useState } from 'react'
+import { borrarGastoViaje, editarGastoViaje, restaurarGastoViaje } from '@/app/viajes/[viajeId]/pagos/acciones'
 import { CampoFecha } from '@/components/CamposDiferidos'
-import { hoyISO } from '@/lib/fechas'
-import { CATEGORIAS_VIAJE } from '@/lib/gastosViaje'
+import { revisarArchivo } from '@/lib/archivos'
+import { conCandado, guardarPendiente, leerPendientes, quitarPendiente } from '@/lib/colaGastos'
+import { hoyDispositivo } from '@/lib/fechas'
+import { CATEGORIAS_VIAJE, leerGastoViaje, rutaTicket, type Pendiente } from '@/lib/gastosViaje'
 import { nuevoId } from '@/lib/id'
-import { esDudoso, formatNumero, MONEDAS, parseMonto } from '@/lib/plata'
+import { achicar } from '@/lib/imagen'
+import { esDudoso, formatMonto, formatNumero, MONEDAS, parseMonto } from '@/lib/plata'
 import type { CategoriaGastoViaje, GastoViajeRow } from '@/lib/supabase/filas'
 
 type Integrante = { id: string; nombre: string; soyYo: boolean }
@@ -16,8 +19,8 @@ type Avisar = (texto: string, deshacer?: () => Promise<void>) => void
 /** Al salir del campo, el monto se reescribe como se va a guardar. */
 const reescribir = (texto: string) => { const n = parseMonto(texto); return n && !esDudoso(texto) ? formatNumero(n) : texto }
 
-export function HojaGastoViaje({ gasto, integrantes, moneda, viaje, abierta, onCerrar, alAvisar }: {
-  gasto?: GastoViajeRow; integrantes: Integrante[]; moneda: string; viaje: { inicio: string; fin: string }
+export function HojaGastoViaje({ gasto, pendiente, usuarioId, integrantes, moneda, viaje, abierta, onCerrar, alAvisar }: {
+  gasto?: GastoViajeRow; pendiente?: Pendiente; usuarioId: string; integrantes: Integrante[]; moneda: string; viaje: { inicio: string; fin: string }
   abierta: boolean; onCerrar: () => void; alAvisar: Avisar
 }) {
   const dialogo = useRef<HTMLDialogElement>(null)
@@ -30,73 +33,184 @@ export function HojaGastoViaje({ gasto, integrantes, moneda, viaje, abierta, onC
   return (
     <dialog ref={dialogo} className="sheet" aria-labelledby="hoja-gasto-viaje" onClose={onCerrar}>
       {/* El cuerpo se monta al abrir: cada apertura arranca con estado e id nuevos. */}
-      {abierta && <Cuerpo key={gasto?.id ?? 'nuevo'} gasto={gasto} integrantes={integrantes} moneda={moneda} viaje={viaje} onCerrar={onCerrar} alAvisar={alAvisar} />}
+      {abierta && <Cuerpo key={gasto?.id ?? pendiente?.id ?? 'nuevo'} gasto={gasto} pendiente={pendiente} usuarioId={usuarioId} integrantes={integrantes} moneda={moneda} viaje={viaje} onCerrar={onCerrar} alAvisar={alAvisar} />}
     </dialog>
   )
 }
 
-function Cuerpo({ gasto, integrantes, moneda: monedaViaje, viaje, onCerrar, alAvisar }: {
-  gasto?: GastoViajeRow; integrantes: Integrante[]; moneda: string; viaje: { inicio: string; fin: string }; onCerrar: () => void; alAvisar: Avisar
+function Cuerpo({ gasto, pendiente, usuarioId, integrantes, moneda: monedaViaje, viaje, onCerrar, alAvisar }: {
+  gasto?: GastoViajeRow; pendiente?: Pendiente; usuarioId: string; integrantes: Integrante[]; moneda: string
+  viaje: { inicio: string; fin: string }; onCerrar: () => void; alAvisar: Avisar
 }) {
   const { viajeId } = useParams<{ viajeId: string }>()
   const router = useRouter()
-  const [id] = useState(() => gasto?.id ?? nuevoId())
-  const hoy = hoyISO()
-  const [dia, setDia] = useState(gasto?.dia ?? (hoy >= viaje.inicio && hoy <= viaje.fin ? hoy : ''))
-  const [monto, setMonto] = useState(gasto ? formatNumero(Number(gasto.monto_cents)) : '')
-  const [moneda, setMoneda] = useState(gasto?.moneda ?? monedaViaje)
-  const [quien, setQuien] = useState(gasto ? (gasto.pagado_por ?? '') : (integrantes.find((i) => i.soyYo)?.id ?? ''))
-  const [categoria, setCategoria] = useState<CategoriaGastoViaje | ''>(gasto?.categoria ?? '')
-  const [errorBorrar, setErrorBorrar] = useState('')
-  const [borrando, setBorrando] = useState(false)
+  const o = gasto ?? pendiente?.fila // lo que se edita, venga de la base o de la cola
+  const editando = !!o
+  const formulario = useRef<HTMLFormElement>(null)
+  const campoConcepto = useRef<HTMLInputElement>(null)
+  const ocupado = useRef(false)
+  const [id, setId] = useState(() => o?.id ?? nuevoId())
+  const hoy = hoyDispositivo()
+  const [concepto, setConcepto] = useState(o?.concepto ?? '')
+  const [dia, setDia] = useState(o?.dia ?? (hoy >= viaje.inicio && hoy <= viaje.fin ? hoy : ''))
+  const [monto, setMonto] = useState(o ? formatNumero(Number(o.monto_cents)) : '')
+  const [moneda, setMoneda] = useState(o?.moneda ?? monedaViaje)
+  const [quien, setQuien] = useState(o ? (o.pagado_por ?? '') : (integrantes.find((i) => i.soyYo)?.id ?? ''))
+  const [categoria, setCategoria] = useState<CategoriaGastoViaje | ''>(o?.categoria ?? '')
+  const [nueva, setNueva] = useState<File | null>(null) // la foto que se eligió en esta hoja
+  const [quitada, setQuitada] = useState(false)
+  const [mini, setMini] = useState<string | null>(null)
+  const [grande, setGrande] = useState(false)
+  const [error, setError] = useState('')
+  const [anotado, setAnotado] = useState('')
+  const [guardando, setGuardando] = useState(false)
 
-  const [estado, enviar, pending] = useActionState<EstadoGastoViaje, FormData>(async (prev, form) => {
-    const r = gasto ? await editarGastoViaje(viajeId, gasto.id, prev, form) : await anotarGastoViaje(viajeId, prev, form)
-    if (!r?.ok) return r
-    router.refresh()
-    onCerrar()
-    if (gasto) alAvisar(r.aviso)
-    else alAvisar(r.aviso, async () => {
-      const b = await borrarGastoViaje(viajeId, r.gastoId)
+  const rutaGuardada = nueva || quitada ? null : (o?.ticket_ruta ?? null)
+  const tieneFoto = !!nueva || !!rutaGuardada
+  const local = nueva ?? (quitada ? null : pendiente?.foto ?? null)
+  useEffect(() => {
+    let vigente = true
+    let url: string | null = null
+    if (local) { url = URL.createObjectURL(local); setMini(url) }
+    else if (rutaGuardada) {
+      import('@/lib/supabase/client').then(async ({ crearClienteNavegador }) => {
+        const { data } = await crearClienteNavegador().storage.from('adjuntos').createSignedUrl(rutaGuardada, 600)
+        if (vigente) setMini(data?.signedUrl ?? null)
+      }, () => {})
+    } else setMini(null)
+    return () => { vigente = false; if (url) URL.revokeObjectURL(url) }
+  }, [local, rutaGuardada])
+
+  async function guardar(seguir: boolean) {
+    if (ocupado.current) return
+    setError(''); setAnotado('')
+    const f = new FormData(formulario.current!)
+    const r = leerGastoViaje(f, monedaViaje)
+    if (!r.ok) { setError(Object.values(r.errores)[0]); return }
+    ocupado.current = true
+    setGuardando(true)
+    try {
+      let foto: Blob | null = null
+      if (nueva) {
+        const chica = await achicar(nueva)
+        const malo = revisarArchivo(chica, 'adjunto')
+        if (malo) { setError(malo); return }
+        foto = chica
+      }
+      const texto = `${r.fila.concepto}, ${formatMonto(r.fila.monto_cents, r.fila.moneda)}`
+      if (!editando) {
+        await guardarPendiente({
+          id, usuarioId, viajeId, fila: { ...r.fila, ticket_ruta: foto ? rutaTicket(viajeId, id, nuevoId()) : null },
+          foto, error: null, subidoEn: null, creadoEn: Date.now(),
+        })
+        if (seguir) {
+          setId(nuevoId()); setConcepto(''); setMonto(''); setCategoria(''); setNueva(null); setGrande(false)
+          setAnotado(`Anotado: ${texto}.`)
+          campoConcepto.current?.focus()
+          return
+        }
+        onCerrar()
+        alAvisar(`Gasto anotado: ${texto}.${navigator.onLine ? '' : ' Se sube cuando haya señal.'}`, deshacerAnotado(id))
+        return
+      }
+      const fallo = await conCandado(async () => {
+        const actual = (await leerPendientes()).find((p) => p.id === id)
+        if (actual && actual.subidoEn === null) {
+          const ticket_ruta = foto ? rutaTicket(viajeId, id, nuevoId()) : quitada ? null : actual.fila.ticket_ruta
+          await guardarPendiente({ ...actual, fila: { ...r.fila, ticket_ruta }, foto: foto ?? (quitada ? null : actual.foto), error: null })
+          return ''
+        }
+        // ya está en la base (o se subió mientras tanto): se edita allá
+        const envio = new FormData()
+        for (const [k, v] of f.entries()) if (typeof v === 'string') envio.set(k, v)
+        if (foto) {
+          const ruta = rutaTicket(viajeId, id, nuevoId())
+          const { crearClienteNavegador } = await import('@/lib/supabase/client')
+          const { error: e } = await crearClienteNavegador().storage.from('adjuntos').upload(ruta, foto, { contentType: foto.type })
+          if (e) return 'No pudimos subir la foto. Probá de nuevo.'
+          envio.set('ticket_ruta', ruta)
+        } else if (quitada) envio.set('ticket_ruta', '')
+        const res = await editarGastoViaje(viajeId, id, null, envio)
+        if (!res?.ok) return res?.error ?? 'No pudimos guardar los cambios. Probá de nuevo.'
+        if (actual) await quitarPendiente(id)
+        return ''
+      })
+      if (fallo) { setError(fallo); return }
       router.refresh()
-      if (!b.ok) alAvisar(b.error)
+      onCerrar()
+      alAvisar(`Gasto editado: ${texto}.`)
+    } finally {
+      ocupado.current = false
+      setGuardando(false)
+    }
+  }
+
+  /** Deshacer de "Gasto anotado": si ya se subió, se borra de la base; si no, se saca de la cola. */
+  const deshacerAnotado = (gastoId: string) => async () => {
+    const fallo = await conCandado(async () => {
+      const actual = (await leerPendientes()).find((p) => p.id === gastoId)
+      if (actual && actual.subidoEn === null) { await quitarPendiente(gastoId); return '' }
+      const b = await borrarGastoViaje(viajeId, gastoId)
+      if (actual) await quitarPendiente(gastoId)
+      return b.ok ? '' : b.error
     })
-    return r
-  }, null)
+    router.refresh()
+    if (fallo) alAvisar(fallo)
+  }
 
   async function borrar() {
-    if (!gasto) return
-    setBorrando(true)
-    const r = await borrarGastoViaje(viajeId, gasto.id)
-    setBorrando(false)
-    if (!r.ok) { setErrorBorrar(r.error); return }
+    if (!editando) return
+    ocupado.current = true
+    setGuardando(true)
+    const res = await conCandado(async () => {
+      const actual = (await leerPendientes()).find((p) => p.id === id)
+      if (actual && actual.subidoEn === null) {
+        await quitarPendiente(id)
+        return {
+          ok: true as const, texto: `${actual.fila.concepto}, ${formatMonto(actual.fila.monto_cents, actual.fila.moneda)}`,
+          restaurar: async () => { await guardarPendiente(actual); return '' },
+        }
+      }
+      const b = await borrarGastoViaje(viajeId, id)
+      if (!b.ok) return b
+      if (actual) await quitarPendiente(id)
+      return {
+        ok: true as const, texto: `${b.gasto.concepto}, ${formatMonto(b.gasto.monto_cents, b.gasto.moneda)}`,
+        restaurar: async () => { const x = await restaurarGastoViaje(viajeId, b.gasto); return x.ok ? '' : x.error },
+      }
+    })
+    ocupado.current = false
+    setGuardando(false)
+    if (!res.ok) { setError(res.error); return }
     router.refresh()
     onCerrar()
-    alAvisar(r.aviso, async () => {
-      const b = await restaurarGastoViaje(viajeId, r.gasto)
+    alAvisar(`Gasto eliminado: ${res.texto}.`, async () => {
+      const fallo = await conCandado(res.restaurar)
       router.refresh()
-      if (!b.ok) alAvisar(b.error)
+      if (fallo) alAvisar(fallo)
     })
   }
 
   const raro = esDudoso(monto) ? `¿Quisiste decir ${monto.trim().replace(',', '.')}? Acá la coma separa los centavos.` : ''
-  const error = errorBorrar || (estado && !estado.ok ? estado.error : '')
+  const yaSubida = !!o?.ticket_ruta && !pendiente && !nueva
+  const entrada = <input className="vh" type="file" accept="image/*" onChange={(ev) => { const f = ev.target.files?.[0]; ev.target.value = ''; if (f) { setNueva(f); setQuitada(false); setGrande(false) } }} />
 
   return (
-    <form className="panel" noValidate onSubmit={(ev) => { ev.preventDefault(); setErrorBorrar(''); const f = new FormData(ev.currentTarget); startTransition(() => enviar(f)) }}>
+    <form ref={formulario} className="panel" noValidate onSubmit={(ev) => { ev.preventDefault(); void guardar(false) }}>
       <div className="head">
-        <h2 className="title" id="hoja-gasto-viaje">{gasto ? 'Editá el gasto' : 'Anotá un gasto del día'}</h2>
+        <h2 className="title" id="hoja-gasto-viaje">{editando ? 'Editá el gasto' : 'Anotá un gasto del día'}</h2>
         <button type="button" className="x" aria-label="Cerrar" onClick={onCerrar}>
           <svg className="ico" viewBox="0 0 16 16" aria-hidden="true"><path d="M4 4l8 8M12 4l-8 8" /></svg>
         </button>
       </div>
       <input type="hidden" name="id" value={id} />
       <label className="field"><span>Qué fue</span>
-        <input name="concepto" autoComplete="off" maxLength={80} placeholder="Top Golf" defaultValue={gasto?.concepto ?? ''} /></label>
+        <input ref={campoConcepto} name="concepto" autoComplete="off" maxLength={80} placeholder="Top Golf" value={concepto}
+          onChange={(ev) => { setConcepto(ev.target.value); setAnotado('') }} /></label>
       <div className="pair">
         <label className="field"><span>Monto</span>
           <input name="monto" inputMode="decimal" autoComplete="off" value={monto}
-            onChange={(ev) => setMonto(ev.target.value)} onBlur={() => setMonto(reescribir(monto))} /></label>
+            onChange={(ev) => { setMonto(ev.target.value); setAnotado('') }} onBlur={() => setMonto(reescribir(monto))} /></label>
         <label className="field"><span>Moneda</span>
           <select name="moneda" value={moneda} onChange={(ev) => setMoneda(ev.target.value)}>
             {MONEDAS.map((x) => <option key={x}>{x}</option>)}
@@ -112,7 +226,7 @@ function Cuerpo({ gasto, integrantes, moneda: monedaViaje, viaje, onCerrar, alAv
             </label>
           ))}
         </div></fieldset>
-      <fieldset className="field"><legend>Categoría (opcional)</legend>
+      <fieldset className="field"><legend>Categoría</legend>
         <div className="chips">
           {(Object.entries(CATEGORIAS_VIAJE) as [CategoriaGastoViaje, string][]).map(([k, texto]) => (
             <label key={k} className="chip">
@@ -121,12 +235,32 @@ function Cuerpo({ gasto, integrantes, moneda: monedaViaje, viaje, onCerrar, alAv
             </label>
           ))}
         </div></fieldset>
-      <p className="after" aria-live="polite">{raro}</p>
+      <div className="field"><span>Foto del ticket (opcional)</span>
+        {tieneFoto ? (
+          <div className="foto">
+            <button type="button" className={`mini${grande ? ' grande' : ''}`} aria-label={grande ? 'Achicar la foto' : 'Agrandar la foto'} aria-pressed={grande} onClick={() => setGrande(!grande)}>
+              {mini && <img src={mini} alt="" />}
+            </button>
+            <span className="que">
+              <span className="sm mute">{yaSubida ? 'Ya está subida.' : 'Se sube junto con el gasto.'}</span>
+              <span className="acc">
+                <label className="linkbtn">{entrada}Cambiala</label>
+                <button type="button" className="linkbtn" onClick={() => { setNueva(null); setQuitada(true); setGrande(false) }}>Sacala</button>
+              </span>
+            </span>
+          </div>
+        ) : (
+          <label className="btn">{entrada}Sumá la foto del ticket</label>
+        )}
+      </div>
+      <p className="after" role="status">{anotado || raro}</p>
       {error && <p className="err" role="alert">{error}</p>}
-      <div className="foot">
+      <div className="foot tres">
         <button type="button" className="btn" onClick={onCerrar}>Cancelar</button>
-        {gasto && <button type="button" className="btn" disabled={borrando || pending} onClick={borrar}>Eliminá el gasto</button>}
-        <button type="submit" className="btn solid" disabled={pending || borrando}>{gasto ? 'Guardá los cambios' : 'Anotá el gasto'}</button>
+        {editando
+          ? <button type="button" className="btn" disabled={guardando} onClick={borrar}>Eliminá el gasto</button>
+          : <button type="button" className="btn" disabled={guardando} onClick={() => void guardar(true)}>Anotá y seguí</button>}
+        <button type="submit" className="btn solid" disabled={guardando}>{editando ? 'Guardá los cambios' : 'Anotá el gasto'}</button>
       </div>
     </form>
   )

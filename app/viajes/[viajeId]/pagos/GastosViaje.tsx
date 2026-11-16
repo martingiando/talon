@@ -1,32 +1,45 @@
 'use client'
 
-import { useEffect, useRef, useState } from 'react'
+import { useParams } from 'next/navigation'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import { Aviso } from '@/components/Aviso'
+import { FilaGasto } from '@/components/FilaGasto'
 import { HojaGastoViaje } from '@/components/HojaGastoViaje'
+import { useEnLinea } from '@/components/SinRed'
+import { usePendientes } from '@/components/SubirGastos'
 import { diaCorto } from '@/lib/fechas'
-import type { armarGastosViaje } from '@/lib/gastosViaje'
-import { formatMonto, montoJunto } from '@/lib/plata'
+import { armarGastosViaje, juntarGastos } from '@/lib/gastosViaje'
+import { formatMonto } from '@/lib/plata'
 import type { GastoViajeRow } from '@/lib/supabase/filas'
 
 /** Los gastos de todos los días: no suman a lo que falta pagar, así que no llevan talón. */
-export function GastosViaje({ filas, vista, integrantes, moneda, viaje, antes }: {
-  filas: GastoViajeRow[]; vista: ReturnType<typeof armarGastosViaje>
+export function GastosViaje({ filas, usuarioId, integrantes, moneda, viaje, antes }: {
+  filas: GastoViajeRow[]; usuarioId: string
   integrantes: { id: string; nombre: string; soyYo: boolean }[]; moneda: string; viaje: { inicio: string; fin: string }
   antes: boolean // todavía no empezó el viaje: anotar un gasto del día no es lo principal de la página
 }) {
-  const [hoja, setHoja] = useState<{ gasto?: GastoViajeRow } | null>(null)
+  const { viajeId } = useParams<{ viajeId: string }>()
+  const pendientes = usePendientes(viajeId, usuarioId)
+  const enLinea = useEnLinea()
+  // lo de la base y lo anotado en este teléfono que todavía no llegó
+  const vista = useMemo(
+    () => armarGastosViaje(juntarGastos(filas, pendientes ?? []), integrantes, integrantes.find((i) => i.soyYo)?.id ?? '', moneda),
+    [filas, pendientes, integrantes, moneda],
+  )
+  const [hoja, setHoja] = useState<{ id?: string } | null>(null)
   const [aviso, setAviso] = useState<{ texto: string; deshacer?: () => Promise<void> } | null>(null)
   const abridor = useRef<HTMLElement | null>(null)
-  const abrir = (ev: React.MouseEvent<HTMLElement>, gasto?: GastoViajeRow) => { abridor.current = ev.currentTarget; setHoja({ gasto }) }
+  const abrir = (ev: React.MouseEvent<HTMLElement>, id?: string) => { abridor.current = ev.currentTarget; setHoja({ id }) }
   const anotar = (ev: React.MouseEvent<HTMLElement>) => abrir(ev)
   const anotarBoton = useRef<HTMLButtonElement>(null)
+  const gasto = hoja?.id ? filas.find((f) => f.id === hoja.id) : undefined
   const clase = antes ? 'btn' : 'btn solid'
   // al anotar el primero o al borrar, quien abrió la hoja se desmonta: el foco va a "Anotá un gasto del día" y no al cuerpo
   useEffect(() => {
     if (hoja || !abridor.current || abridor.current.isConnected || document.activeElement !== document.body) return
     abridor.current = anotarBoton.current
     abridor.current?.focus()
-  }, [hoja, filas])
+  }, [hoja, vista])
 
   return (
     <>
@@ -45,11 +58,7 @@ export function GastosViaje({ filas, vista, integrantes, moneda, viaje, antes }:
                   <h3 className="title" id={`gv-${d.fecha}`}>{diaCorto(d.fecha)}</h3>
                   <ul className="hist">
                     {d.items.map((g) => (
-                      <li key={g.id}>
-                        <button type="button" className="pay" onClick={(ev) => abrir(ev, filas.find((f) => f.id === g.id))}>
-                          <b>{g.concepto}</b> · {montoJunto(g.montoCents, g.moneda)} · {g.quien}
-                        </button>
-                      </li>
+                      <FilaGasto key={g.id} g={g} onAbrir={(ev) => abrir(ev, g.id)} puedeAbrir={enLinea || g.estado !== 'subido'} />
                     ))}
                   </ul>
                 </div>
@@ -65,7 +74,7 @@ export function GastosViaje({ filas, vista, integrantes, moneda, viaje, antes }:
           <div className="actions"><button type="button" className={clase} ref={anotarBoton} onClick={anotar}>Anotá un gasto del día</button></div>
         </>
       )}
-      <HojaGastoViaje gasto={hoja?.gasto} integrantes={integrantes} moneda={moneda} viaje={viaje}
+      <HojaGastoViaje gasto={gasto} pendiente={gasto ? undefined : pendientes?.find((p) => p.id === hoja?.id)} usuarioId={usuarioId} integrantes={integrantes} moneda={moneda} viaje={viaje}
         abierta={!!hoja} onCerrar={() => setHoja(null)}
         alAvisar={(texto, deshacer) => setAviso({ texto, deshacer: deshacer && (async () => { await deshacer(); abridor.current?.focus() }) })} />
       {aviso && <Aviso texto={aviso.texto} deshacer={aviso.deshacer} onCerrar={() => setAviso((a) => (a === aviso ? null : a))} />}
