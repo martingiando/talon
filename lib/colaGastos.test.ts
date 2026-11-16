@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { limpiarSubidos, motivoDe, subirUno, type ApiSubida } from '@/lib/colaGastos'
+import { limpiarSubidos, motivoDe, resultadoAGuardar, subirUno, type ApiSubida } from '@/lib/colaGastos'
 import type { Pendiente } from '@/lib/gastosViaje'
 
 const foto = new Blob(['x'], { type: 'image/jpeg' })
@@ -71,5 +71,20 @@ describe('limpiarSubidos', () => {
     expect(limpiarSubidos([pend({ subidoEn: 300 })], 200)).toEqual([])
     expect(limpiarSubidos([pend({ subidoEn: 100 })], null)).toEqual([])
     expect(limpiarSubidos([pend()], 200)).toEqual([])
+  })
+})
+
+describe('resultadoAGuardar', () => {
+  const ok = { tipo: 'subido' } as const
+  it('si la borraron, no escribe', () => expect(resultadoAGuardar(pend(), undefined, ok)).toBeNull())
+  it('si la editaron mientras subía, no escribe', () => {
+    const editada = pend({ fila: { ...pend().fila, monto_cents: 999 } })
+    expect(resultadoAGuardar(pend(), editada, ok)).toBeNull()
+  })
+  it('sin cambios y subida, la marca', () => {
+    expect(resultadoAGuardar(pend(), pend(), ok)).toMatchObject({ foto: null, subidoEn: expect.any(Number) })
+  })
+  it('sin cambios y rechazada, guarda el error', () => {
+    expect(resultadoAGuardar(pend(), pend(), { tipo: 'rechazado', motivo: 'X' })).toMatchObject({ error: 'X', subidoEn: null })
   })
 })

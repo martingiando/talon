@@ -46,7 +46,7 @@ export function motivoDe(e: ErrorSubida): string | null {
   return null
 }
 
-type Resultado = { tipo: 'subido' } | { tipo: 'reintentar' } | { tipo: 'rechazado'; motivo: string }
+export type Resultado = { tipo: 'subido' } | { tipo: 'reintentar' } | { tipo: 'rechazado'; motivo: string }
 const falla = (e: ErrorSubida): Resultado => { const motivo = motivoDe(e); return motivo ? { tipo: 'rechazado', motivo } : { tipo: 'reintentar' } }
 
 /** Foto, después la fila. Se puede repetir sin romper nada: lo que ya está subido cuenta como hecho. */
@@ -81,31 +81,57 @@ const registro = (): Registro | null => {
   try { return JSON.parse(localStorage.getItem(CLAVE_REGISTRO) ?? 'null') } catch { return null }
 }
 
+/** Qué escribir al volver de subir `subida`: null si no hay que tocar nada (la borraron o la editaron mientras subía). */
+export function resultadoAGuardar(subida: Pendiente, guardada: Pendiente | undefined, r: Exclude<Resultado, { tipo: 'reintentar' }>): Pendiente | null {
+  if (!guardada || JSON.stringify(guardada.fila) !== JSON.stringify(subida.fila)) return null
+  return r.tipo === 'subido' ? { ...guardada, foto: null, subidoEn: Date.now() } : { ...guardada, error: r.motivo }
+}
+
 async function vuelta(usuarioId: string): Promise<boolean> {
   const api = await apiReal()
-  const todos = await leerPendientes()
+  const intentados = new Set<string>()
   let subio = false
-  const porSubir = todos.filter((p) => p.usuarioId === usuarioId && p.subidoEn === null && p.error === null)
-    .sort((a, b) => a.creadoEn - b.creadoEn)
-  for (const p of porSubir) {
-    const r = await subirUno(p, api)
-    if (r.tipo === 'reintentar') break
-    await guardarPendiente(r.tipo === 'subido' ? { ...p, foto: null, subidoEn: Date.now() } : { ...p, error: r.motivo })
-    subio ||= r.tipo === 'subido'
+  // se vuelve a leer la cola hasta que no aparezca nada nuevo: lo anotado durante la vuelta no se pierde
+  for (;;) {
+    const nuevos = (await leerPendientes()).filter((p) => p.usuarioId === usuarioId && p.subidoEn === null && p.error === null && !intentados.has(p.id))
+      .sort((a, b) => a.creadoEn - b.creadoEn)
+    if (!nuevos.length) break
+    for (const p of nuevos) {
+      intentados.add(p.id)
+      const r = await subirUno(p, api)
+      if (r.tipo === 'reintentar') return limpiar(subio)
+      const nueva = resultadoAGuardar(p, (await leerPendientes()).find((x) => x.id === p.id), r)
+      if (nueva) await guardarPendiente(nueva)
+      subio ||= r.tipo === 'subido'
+    }
   }
+  return limpiar(subio)
+}
+
+async function limpiar(subio: boolean): Promise<boolean> {
   for (const id of limpiarSubidos(await leerPendientes(), registro()?.en ?? null)) await quitarPendiente(id)
   return subio
 }
 
-let enMarcha: Promise<boolean> | null = null
+const NOMBRE_CANDADO = 'talon-subir-gastos'
+let cadena: Promise<unknown> = Promise.resolve()
+let ocupado = false
+
+/** Espera el candado de la cola y corre `fn` a solas. Editar o borrar un gasto en cola va acá adentro. */
+export function conCandado<T>(fn: () => Promise<T>): Promise<T> {
+  if (typeof navigator !== 'undefined' && navigator.locks) return navigator.locks.request(NOMBRE_CANDADO, fn) as Promise<T>
+  // sin navigator.locks se ordena solo dentro de la pestaña
+  const r = cadena.then(async () => { ocupado = true; try { return await fn() } finally { ocupado = false } })
+  cadena = r.catch(() => {})
+  return r
+}
 
 /** Sube lo que espera en la cola. Una sola vuelta a la vez, también entre pestañas. true si subió al menos uno. */
 export async function subirPendientes(usuarioId: string): Promise<boolean> {
   if (typeof navigator !== 'undefined' && navigator.locks) {
-    return (await navigator.locks.request('talon-subir-gastos', { ifAvailable: true }, async (lock) => (lock ? vuelta(usuarioId) : false))) as boolean
+    return (await navigator.locks.request(NOMBRE_CANDADO, { ifAvailable: true }, async (lock) => (lock ? vuelta(usuarioId) : false))) as boolean
   }
   // shortcut: sin navigator.locks solo se frena dentro de la pestaña; en iOS viejo dos pestañas podrían repetir un intento, que es inofensivo (23505/409)
-  if (enMarcha) return false
-  enMarcha = vuelta(usuarioId).finally(() => { enMarcha = null })
-  return enMarcha
+  if (ocupado) return false
+  return conCandado(() => vuelta(usuarioId))
 }

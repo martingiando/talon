@@ -22,6 +22,7 @@ let ultimoIntento = -Infinity
 async function guardar(): Promise<void> {
   if (typeof caches === 'undefined' || !navigator.onLine) return
   void navigator.storage?.persist?.()?.catch(() => {}) // que el navegador no la borre cuando le falta lugar
+  const inicio = Date.now() // solo una copia que empezó después de subir un gasto lo trae
   const res = await fetch(`/api/guardar?hoy=${hoyDispositivo()}`)
   // sesión vencida: /login (redirigido) o 401. No se toca nada de lo guardado
   if (!guardable(res) || !res.headers.get('content-type')?.includes('application/json')) return
@@ -50,7 +51,7 @@ async function guardar(): Promise<void> {
   const hilo = async () => { while (cola.length) await bajar(cola.shift()!) }
   await Promise.all([hilo(), hilo(), hilo()])
   if (completo) {
-    const registro: Registro = { usuarioId: lista.usuarioId, viajeId: lista.viajeId, en: Date.now() }
+    const registro: Registro = { usuarioId: lista.usuarioId, viajeId: lista.viajeId, en: inicio }
     localStorage.setItem(CLAVE_REGISTRO, JSON.stringify(registro))
   }
   avisar()
