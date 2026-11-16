@@ -11,9 +11,10 @@ export async function GET(request: Request) {
   if (!usuario) return new Response('No autorizado', { status: 401, headers: SIN_CACHE })
 
   const supabase = await crearClienteServidor()
-  const { data: viajes, error } = await supabase.from('viajes').select('id, inicio, fin')
+  // Desde integrantes, como Mis viajes: sin filtro, la regla de seguridad revisa cada viaje de la base.
+  const { data: filas, error } = await supabase.from('integrantes').select('viajes(id, inicio, fin)').eq('usuario_id', usuario.id)
   if (error) return new Response('Error', { status: 500, headers: SIN_CACHE })
-  const viajeId = viajeAGuardar(viajes, hoy)
+  const viajeId = viajeAGuardar(filas.map((f) => f.viajes), hoy)
 
   let reservas: { id: string; estado: string }[] = []
   let adjuntos: { id: string; reserva_id: string }[] = []

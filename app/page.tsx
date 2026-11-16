@@ -1,5 +1,6 @@
 import type { Metadata } from 'next'
 import Link from 'next/link'
+import { redirect } from 'next/navigation'
 import { Barra } from '@/components/Barra'
 import { Salir } from '@/components/Salir'
 import { AvisoSinRed } from '@/components/SinRed'
@@ -40,16 +41,20 @@ function Seccion({ titulo, viajes, hoy, ruta = '' }: { titulo: string; viajes: V
 export default async function MisViajes({ searchParams }: { searchParams: Promise<{ invitacion?: string }> }) {
   const { invitacion } = await searchParams
   const supabase = await crearClienteServidor()
-  const { data, error } = await supabase.from('viajes').select('id, nombre, destino, inicio, fin, portada_ruta')
+  const usuario = await usuarioActual()
+  if (!usuario) redirect('/login')
+  // Desde integrantes: pedir viajes sin filtro hace que la regla de seguridad revise cada viaje de la base.
+  const { data: filas, error } = await supabase.from('integrantes').select('viajes(id, nombre, destino, inicio, fin, portada_ruta)').eq('usuario_id', usuario.id)
   if (error) throw error
-  const rutas = (data ?? []).flatMap((v) => (v.portada_ruta ? [v.portada_ruta] : []))
+  const data = filas.map((f) => f.viajes)
+  const rutas = data.flatMap((v) => (v.portada_ruta ? [v.portada_ruta] : []))
   const { data: firmadas } = rutas.length ? await supabase.storage.from('portadas').createSignedUrls(rutas, 3600) : { data: [] }
   const urls = new Map((firmadas ?? []).map((f) => [f.path, f.signedUrl]))
-  const viajes: Viaje[] = (data ?? []).map(({ portada_ruta, ...v }) => ({ ...v, portada: (portada_ruta && urls.get(portada_ruta)) || undefined }))
+  const viajes: Viaje[] = data.map(({ portada_ruta, ...v }) => ({ ...v, portada: (portada_ruta && urls.get(portada_ruta)) || undefined }))
   const hoy = hoyISO()
   const { enCurso, proximos, pasados } = clasificarViajes(viajes, hoy)
   const armadoEn = Date.now()
-  const nombre = (await usuarioActual())?.nombre
+  const nombre = usuario.nombre
   return (
     <>
       <Barra />
