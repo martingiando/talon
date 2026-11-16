@@ -1,5 +1,5 @@
 import { expect, test, type Page } from '@playwright/test'
-import { borrarAnio, entrar, mailNuevo, ponerFecha } from './ayudantes'
+import { borrarAnio, entrar, mailNuevo, nuevoViaje, ponerFecha } from './ayudantes'
 
 test('el rango del viaje se elige en el calendario y las fechas sobreviven a los errores', async ({ page }) => {
   await entrar(page, mailNuevo())
@@ -196,3 +196,47 @@ test('una parte de un paquete se arma con su calendario de rango', async ({ page
   await expect(parte.getByRole('group', { name: 'Desde' })).toHaveText('04/09/2027')
   await expect(parte.getByRole('group', { name: 'Hasta' })).toHaveText('05/09/2027')
 })
+
+// En la compu la hoja está centrada: el calendario no puede caer corrido ni llevarse el contenido de la hoja.
+for (const [ancho, alto] of [[1280, 800], [390, 844]]) {
+  test(`a ${ancho}px el calendario de la hoja de pago abre pegado a su campo`, async ({ page }) => {
+    await page.setViewportSize({ width: ancho, height: alto })
+    await entrar(page, mailNuevo())
+    const pagos = `${await nuevoViaje(page)}/pagos`
+    await page.goto(pagos)
+    await page.getByRole('link', { name: 'Agregá algo por pagar' }).click()
+    await page.getByLabel('Qué es').fill('Hotel RIU')
+    await page.getByLabel('Total').fill('920,23')
+    await page.getByRole('button', { name: 'Guardá el gasto' }).click()
+    await expect(page).toHaveURL(pagos)
+    await page.locator('article', { hasText: 'Hotel RIU' }).getByRole('button', { name: 'Cargá un pago' }).click()
+    const dialog = page.getByRole('dialog')
+    const titulo = dialog.getByRole('heading').first()
+    await expect(titulo).toBeInViewport()
+    await page.locator('dialog.sheet[open]').evaluate((d) => Promise.all(d.getAnimations().map((a) => a.finished))) // la hoja sube al abrirse
+    const antes = (await titulo.boundingBox())!
+
+    await dialog.getByRole('button', { name: 'Elegí en el calendario' }).click()
+    await expect(dialog.getByRole('grid')).toBeVisible()
+    const cal = (await dialog.locator('.cal').boundingBox())!
+    const campo = (await dialog.getByRole('group', { name: 'Fecha', exact: true }).boundingBox())!
+    // debajo o arriba del campo, a 16px o menos, y empezando donde empieza el campo
+    const hueco = cal.y >= campo.y ? cal.y - (campo.y + campo.height) : campo.y - (cal.y + cal.height)
+    expect(hueco).toBeGreaterThanOrEqual(-1)
+    expect(hueco).toBeLessThanOrEqual(16)
+    expect(Math.abs(cal.x - campo.x)).toBeLessThanOrEqual(16)
+    expect(cal.x).toBeGreaterThanOrEqual(0)
+    expect(cal.y).toBeGreaterThanOrEqual(0)
+    expect(cal.x + cal.width).toBeLessThanOrEqual(ancho + 1) // +1: medio píxel de redondeo
+    expect(cal.y + cal.height).toBeLessThanOrEqual(alto + 1)
+    // la hoja no se vacía: el título se sigue viendo y se movió a lo sumo lo que mide el calendario
+    await expect(titulo).toBeInViewport()
+    expect(Math.abs((await titulo.boundingBox())!.y - antes.y)).toBeLessThanOrEqual(cal.height)
+
+    // y se usa: toBeVisible no mira la opacidad ni el recorte con que React Aria esconde un popover sin ubicar
+    const hoy = new Date() // la fecha del pago arranca en hoy: el calendario abre en este mes
+    await dialog.getByRole('button', { name: / 1 de / }).click()
+    await expect(dialog.getByRole('group', { name: 'Fecha', exact: true }))
+      .toHaveText(`01/${String(hoy.getMonth() + 1).padStart(2, '0')}/${hoy.getFullYear()}`)
+  })
+}

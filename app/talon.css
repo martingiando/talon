@@ -196,6 +196,10 @@ form{min-width:0}
 .cal{scroll-margin:8px;background:var(--pass);color:var(--ink);box-shadow:var(--shadow);border-radius:var(--r);padding:12px;max-width:calc(100vw - 24px);overflow:auto;transition:opacity .2s var(--ease),transform .2s var(--ease)}
 .cal[data-entering]{opacity:0;transform:translateY(-4px)}
 dialog .cal[data-entering]{transform:none} /* el desplazamiento de entrada cambia el scroll de la hoja y el calendario no queda entero a la vista */
+/* En una hoja el calendario va en el flujo, debajo de su campo, y la hoja crece (components/Fecha.tsx): se anula la ubicación
+   que React Aria escribe en style. relative y no static: su z-index lo deja sobre el velo de React Aria, que es fixed. */
+dialog .cal{position:relative!important;inset:auto!important;max-height:none!important;justify-self:start}
+dialog .pair > .field:not(:first-child) .cal{justify-self:end} /* en la segunda columna (el Día del plan) va contra el borde: no se sale de la hoja */
 .cal [role=dialog]{outline:none}
 .cal header{display:flex;align-items:center;justify-content:space-between}
 .cal h2{font:600 15px/1 var(--font-cond);text-transform:uppercase;letter-spacing:.06em}

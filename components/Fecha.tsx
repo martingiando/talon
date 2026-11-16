@@ -95,8 +95,10 @@ export function CampoFecha({ etiqueta, name, defaultValue = '', value, onChange,
           <Button aria-label="Elegí en el calendario"><IconoCalendario /></Button>
         </Group>
         {error && <small id={idError} role="alert">{error}</small>}
-        {/* en una hoja modal (<dialog> en la capa superior) el portal al body queda detrás: se monta dentro */}
-        <Popover className="cal" ref={traer} UNSTABLE_portalContainer={hoja} boundaryElement={hoja}>
+        {/* En una hoja modal (<dialog> en la capa superior) el portal al body queda detrás: se monta en el campo y va en el
+            flujo (dialog .cal), así la hoja crece. Ubicado por React Aria caía corrido: con el <dialog> de contenedor y de
+            borde, le suma a left lo que la hoja está corrida de la pantalla (centrada en la compu). */}
+        <Popover className="cal" ref={traer} UNSTABLE_portalContainer={hoja && (caja.current?.parentElement ?? undefined)}>
           <Dialog><Calendar><Mes /></Calendar></Dialog>
         </Popover>
       </DatePicker>
