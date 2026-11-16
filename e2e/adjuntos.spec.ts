@@ -41,6 +41,10 @@ test('adjuntos, portada y borrados limpian Storage', async ({ page, request }) =
   expect(conSesion.status()).toBe(200)
   expect(conSesion.headers()['content-type']).toContain('application/pdf')
   expect((await request.get(href + '/archivo')).headers()['content-type'] ?? '').not.toContain('application/pdf')
+  // si el navegador ya lo tiene, 304 sin bajarlo; sin sesión el ETag no abre nada
+  const etag = { 'If-None-Match': conSesion.headers()['etag'] }
+  expect((await page.request.get(href + '/archivo', { headers: etag })).status()).toBe(304)
+  expect((await request.get(href + '/archivo', { headers: etag })).status()).not.toBe(304)
   await page.getByRole('link', { name: 'voucher.pdf' }).click()
   await expect(page).toHaveURL(href)
   await expect(page.getByRole('link', { name: 'Hotel RIU' })).toBeVisible()
@@ -63,6 +67,7 @@ test('adjuntos, portada y borrados limpian Storage', async ({ page, request }) =
   await expect(page.getByRole('img', { name: 'Portada del viaje' })).toBeVisible()
   const portada = (await page.getByRole('img', { name: 'Portada del viaje' }).getAttribute('src'))!
   expect((await request.get(portada)).status()).toBe(200)
+
   await page.goto('/')
   await expect(page.locator('a.pass img')).toBeVisible()
 
