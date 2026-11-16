@@ -31,6 +31,9 @@ export function leerTramosForm(form: FormData): { tramos: Tramo[]; idaYVuelta: b
     else if (llegada && fueraDeOrden(salida, llegada)) errores[`${l}.llegada_fecha`] = 'Llega antes de salir. Revisá el día y la hora.'
     return { origen: t(`${l}.origen`), destino: t(`${l}.destino`), salida, llegada, numero: t(`${l}.numero`) }
   })
+  // las salidas se comparan entre sí: una vuelta que sale antes que la ida y llega después no la ve el chequeo de inicio y fin
+  const [ida, vuelta] = tramos
+  if (ida.salida && vuelta?.salida && fueraDeOrden(ida.salida, vuelta.salida)) errores['vuelta.salida_fecha'] = 'La vuelta es antes que la ida. Revisá el día y la hora.'
   return { tramos, idaYVuelta, errores }
 }
 
