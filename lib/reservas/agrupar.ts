@@ -12,12 +12,16 @@ const porNulo = <T,>(a: T | null, b: T | null, cmp: (x: T, y: T) => number) =>
   a == null ? (b == null ? 0 : 1) : b == null ? -1 : cmp(a, b)
 const porInicio = (a: ReservaRow, b: ReservaRow) =>
   porNulo(a.inicio, b.inicio, (x, y) => x.localeCompare(y)) || a.titulo.localeCompare(b.titulo)
+type Orden = Pick<ReservaRow, 'inicio' | 'tipo' | 'titulo'>
+export const porDiaYTipo = (a: Orden, b: Orden) =>
+  porNulo(a.inicio?.slice(0, 10) ?? null, b.inicio?.slice(0, 10) ?? null, (x, y) => x.localeCompare(y)) ||
+  ORDEN.indexOf(a.tipo) - ORDEN.indexOf(b.tipo) || a.titulo.localeCompare(b.titulo)
 const porPrecio = (a: ReservaRow, b: ReservaRow) => porNulo(a.precio_cents, b.precio_cents, (x, y) => x - y)
 
 export function agruparReservas(reservas: ReservaRow[], gastos: (GastoRow & { pagos: PagoRow[] })[]) {
   const gastoDe = new Map(gastos.filter((g) => g.reserva_id).map((g) => [g.reserva_id, g]))
   const incluidasDe = new Map<string, ReservaRow[]>()
-  for (const r of [...reservas].sort(porInicio))
+  for (const r of [...reservas].sort(porDiaYTipo))
     if (r.incluida_en) incluidasDe.set(r.incluida_en, [...(incluidasDe.get(r.incluida_en) ?? []), r])
   const lista = (r: ReservaRow): ReservaLista => ({ ...r, gasto: gastoDe.get(r.id) ?? null, incluidas: incluidasDe.get(r.id) ?? [] })
   const sueltas = reservas.filter((r) => !r.incluida_en)

@@ -11,6 +11,7 @@ import { paginaAdjunto } from '@/lib/archivos'
 import { diaCorto, diaORango as dias, hora, hoyISO, juntas } from '@/lib/fechas'
 import { armarPagos, cubierta, textoVence } from '@/lib/pagos/armar'
 import { formatMonto } from '@/lib/plata'
+import { porDiaYTipo } from '@/lib/reservas/agrupar'
 import { CAMPOS_TIPO, MEDIOS, TIPOS } from '@/lib/reservas/tipos'
 import type { TipoReserva } from '@/lib/supabase/filas'
 import { crearClienteServidor, reservaDe, usuarioActual, viajeDe } from '@/lib/supabase/server'
@@ -71,7 +72,7 @@ export default async function Detalle({ params }: { params: Promise<{ viajeId: s
       ? supabase.from('reservas').select('id, titulo').eq('id', r.incluida_en).maybeSingle()
       : Promise.resolve({ data: null, error: null }),
     r.tipo === 'paquete'
-      ? supabase.from('reservas').select('id, titulo, inicio, fin').eq('incluida_en', r.id).order('inicio')
+      ? supabase.from('reservas').select('id, titulo, tipo, inicio, fin').eq('incluida_en', r.id)
       : Promise.resolve({ data: [], error: null }),
     supabase.from('gastos').select('*, pagos(*)').eq('reserva_id', r.id),
     supabase.from('adjuntos').select('id, nombre').eq('reserva_id', r.id).order('creado_en'),
@@ -207,7 +208,7 @@ export default async function Detalle({ params }: { params: Promise<{ viajeId: s
             <Bloque titulo="Qué incluye">
               {(incluidas ?? []).length > 0 && (
                 <ul className="det-lista sep">
-                  {(incluidas ?? []).map((i) => (
+                  {[...(incluidas ?? [])].sort(porDiaYTipo).map((i) => (
                     <li key={i.id} className="parte">
                       <Link href={`${base}/${i.id}`}>{i.titulo}</Link>
                       {i.inicio && <span className="sm mute">{dias(i.inicio, i.fin ?? i.inicio)}</span>}

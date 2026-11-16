@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import type { GastoRow, PagoRow, ReservaRow } from '@/lib/supabase/filas'
-import { agruparReservas, filasComparacion } from './agrupar'
+import { agruparReservas, filasComparacion, porDiaYTipo } from './agrupar'
 
 const res = (o: Partial<ReservaRow>): ReservaRow => ({
   id: o.titulo ?? 'x', viaje_id: 'v', tipo: 'alquiler_auto', estado: 'opcion', titulo: 'T', grupo: null, incluida_en: null,
@@ -55,6 +55,25 @@ describe('agruparReservas', () => {
     expect(secciones[0].reservas[0].incluidas.map((i) => i.titulo)).toEqual(['Cena'])
     expect(secciones[1].reservas).toEqual([])
     expect(secciones[1].descartadas.map((d) => d.titulo)).toEqual(['Viejo'])
+  })
+})
+
+describe('porDiaYTipo', () => {
+  const r = [
+    res({ titulo: 'Universal Endless Summer', tipo: 'alojamiento', inicio: '2027-09-11T16:00:00' }),
+    res({ titulo: '2-Day Park-to-Park', tipo: 'parque', inicio: '2027-09-11T00:00:00' }),
+    res({ titulo: 'Vuelo', tipo: 'transporte', inicio: '2027-09-11T20:00:00' }),
+    res({ titulo: 'Seguro', tipo: 'extra', inicio: null }),
+    res({ titulo: 'Express Pass', tipo: 'parque', inicio: '2027-09-11T00:00:00' }),
+  ]
+  const esperado = ['Vuelo', 'Universal Endless Summer', '2-Day Park-to-Park', 'Express Pass', 'Seguro']
+  it('ordena por día, tipo y título, con los sin fecha al final', () => {
+    expect([...r].sort(porDiaYTipo).map((x) => x.titulo)).toEqual(esperado)
+  })
+  it('las incluidas de un paquete salen en ese orden', () => {
+    const p = res({ id: 'p', titulo: 'Paq', tipo: 'paquete', estado: 'reservada' })
+    const { secciones } = agruparReservas([p, ...r.map((x) => ({ ...x, estado: 'reservada' as const, incluida_en: 'p' }))], [])
+    expect(secciones[0].reservas[0].incluidas.map((i) => i.titulo)).toEqual(esperado)
   })
 })
 

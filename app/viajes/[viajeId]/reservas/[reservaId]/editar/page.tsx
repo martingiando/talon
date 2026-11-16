@@ -2,6 +2,7 @@ import { notFound } from 'next/navigation'
 import { Volver } from '@/components/Volver'
 import { hoyISO } from '@/lib/fechas'
 import { tituloViaje } from '@/lib/titulo'
+import { porDiaYTipo } from '@/lib/reservas/agrupar'
 import { aValores } from '@/lib/reservas/tipos'
 import { crearClienteServidor, usuarioActual } from '@/lib/supabase/server'
 import { editarReserva } from '../../acciones'
@@ -25,7 +26,7 @@ export default async function Editar({ params }: { params: Promise<{ viajeId: st
   if (e1 ?? e2 ?? e3 ?? e4 ?? e5) throw e1 ?? e2 ?? e3 ?? e4 ?? e5
   if (!viaje || !r) notFound()
   const incluidas = r.tipo === 'paquete'
-    ? (await supabase.from('reservas').select('id, titulo').eq('incluida_en', r.id).order('inicio')).data ?? []
+    ? ((await supabase.from('reservas').select('id, titulo, tipo, inicio').eq('incluida_en', r.id)).data ?? []).sort(porDiaYTipo)
     : undefined
   const integrantes = (ints ?? []).map((i) => ({ id: i.id, nombre: i.nombre, soyYo: i.usuario_id === user?.id })).sort((a, b) => Number(b.soyYo) - Number(a.soyYo))
   return (
