@@ -219,6 +219,32 @@ isOneToOne: false
       referencedColumns: ["id"]
     }
                   ]
+                },"valija": {
+                  Row: {
+                    "creado_en": string,"hecho": boolean,"id": string,"integrante_id": string,"texto": string,"viaje_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "creado_en"?: string,"hecho"?: boolean,"id"?: string,"integrante_id": string,"texto": string,"viaje_id": string
+                  }
+                  Update: {
+                    "creado_en"?: string,"hecho"?: boolean,"id"?: string,"integrante_id"?: string,"texto"?: string,"viaje_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "valija_integrante_id_viaje_id_fkey"
+      columns: ["integrante_id","viaje_id"]
+isOneToOne: false
+      referencedRelation: "integrantes"
+      referencedColumns: ["id","viaje_id"]
+    },{
+      foreignKeyName: "valija_viaje_id_fkey"
+      columns: ["viaje_id"]
+isOneToOne: false
+      referencedRelation: "viajes"
+      referencedColumns: ["id"]
+    }
+                  ]
                 },"viajes": {
                   Row: {
                     "creado_en": string,"creado_por": string,"destino": string,"fin": string,"id": string,"inicio": string,"moneda": string,"nombre": string,"portada_ruta": string | null
