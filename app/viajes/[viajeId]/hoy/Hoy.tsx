@@ -1,14 +1,21 @@
 'use client'
 
 import Link from 'next/link'
-import type { CSSProperties } from 'react'
+import { useMemo, useRef, useState, type CSSProperties } from 'react'
+import { Aviso } from '@/components/Aviso'
+import { FilaGasto } from '@/components/FilaGasto'
+import { HojaGastoViaje } from '@/components/HojaGastoViaje'
+import { usePendientes } from '@/components/SubirGastos'
 import { useGuardados, useRegistro } from '@/components/Guardado'
 import { useSinRed } from '@/components/SinRed'
 import { TiraVence } from '@/components/TiraVence'
 import { useHoy } from '@/components/useHoy'
 import { archivoDe, paginaAdjunto } from '@/lib/archivos'
 import { diaCorto, diaLargo } from '@/lib/fechas'
+import { armarGastosHoy, juntarGastos } from '@/lib/gastosViaje'
 import { linkMaps, type AMano, type DiaHoy, type ItemHoy } from '@/lib/hoy'
+import { formatMonto } from '@/lib/plata'
+import type { GastoViajeRow } from '@/lib/supabase/filas'
 import { cuandoSeGuardo } from '@/lib/sinConexion'
 
 /** Un lugar con su link a Google Maps, que se abre aparte. Sin red, avisa que el mapa no va a cargar. */
@@ -75,10 +82,42 @@ function Item({ it, base, viajeId, sinRed }: { it: ItemHoy; base: string; viajeI
   )
 }
 
-function DiaDeHoy({ dia, total, color, base, viajeId, sinRed }: {
-  dia: DiaHoy; total: number; color: string | undefined; base: string; viajeId: string; sinRed: boolean
+type VistaGastos = ReturnType<typeof armarGastosHoy>
+type Abrir = (ev: React.MouseEvent<HTMLElement>, id?: string) => void
+
+/** "Gastos de hoy" y "Por subir": las dos listas al pie, con el pase y la lista de Pagos. */
+function GastosDelDia({ vista, sinRed, abrir }: { vista: VistaGastos; sinRed: boolean; abrir: Abrir }) {
+  const items = vista.dia.dias[0]?.items ?? []
+  return (
+    <>
+      {items.length > 0 && (
+        <section className="hoy-gastos" aria-labelledby="gastos-hoy">
+          <div className="sec"><h2 id="gastos-hoy">Gastos de hoy</h2></div>
+          <div className="pass gv"><div className="main"><ul className="hist">
+            {items.map((g) => <FilaGasto key={g.id} g={g} onAbrir={(ev) => abrir(ev, g.id)} puedeAbrir={!sinRed || g.estado !== 'subido'} />)}
+          </ul></div></div>
+          {vista.dia.porCategoria.filter((c) => c.partes.length).map((c) => (
+            <p key={c.moneda} className="mute desglose">{c.partes.map((p) => `${p.categoria} ${formatMonto(p.cents, c.moneda)}`).join(' · ')}</p>
+          ))}
+        </section>
+      )}
+      {vista.porSubir.length > 0 && (
+        <section className="hoy-gastos" aria-labelledby="por-subir">
+          <div className="sec"><h2 id="por-subir">Por subir</h2></div>
+          <div className="pass gv"><div className="main"><ul className="hist">
+            {vista.porSubir.map((g) => <FilaGasto key={g.id} g={g} onAbrir={(ev) => abrir(ev, g.id)} puedeAbrir />)}
+          </ul></div></div>
+        </section>
+      )}
+    </>
+  )
+}
+
+function DiaDeHoy({ dia, total, color, base, viajeId, sinRed, vista, abrir }: {
+  dia: DiaHoy; total: number; color: string | undefined; base: string; viajeId: string; sinRed: boolean; vista: VistaGastos; abrir: Abrir
 }) {
   const { noche } = dia
+  const gastos = <GastosDelDia vista={vista} sinRed={sinRed} abrir={abrir} />
   return (
     <>
       {/* sin alojamiento esa noche, la banda es punteada como en Días: el celeste es del viaje */}
@@ -86,6 +125,14 @@ function DiaDeHoy({ dia, total, color, base, viajeId, sinRed }: {
         <div className="main">
           <h2 className="title">{diaLargo(dia.fecha)}</h2>
           <p className="mute">{dia.ciudad ?? 'Sin alojamiento'} · día {dia.numero} de {total}</p>
+        </div>
+        <div className="dia-gasto">
+          <span className="cuanto">
+            {vista.dia.totales.length
+              ? <><span className="lbl">Hoy gastaron</span>{vista.dia.totales.map((t) => <b key={t.moneda}>{formatMonto(t.cents, t.moneda)}</b>)}</>
+              : <span className="mute">Todavía no anotaron gastos hoy.</span>}
+          </span>
+          <button type="button" className="btn solid" onClick={(ev) => abrir(ev)}>Anotá un gasto</button>
         </div>
       </section>
       <div className="cols">
@@ -96,8 +143,9 @@ function DiaDeHoy({ dia, total, color, base, viajeId, sinRed }: {
           {dia.items.length
             ? dia.items.map((it) => <Item key={it.clave} it={it} base={base} viajeId={viajeId} sinRed={sinRed} />)
             : <p className="free">Día libre</p>}
+          {dia.ultimo && gastos}
         </div>
-        {!dia.ultimo && (
+        {!dia.ultimo && (<div>
           <section className="hoy-noche" aria-labelledby="esta-noche">
             <div className="sec"><h2 id="esta-noche">Esta noche</h2></div>
             {noche ? (
@@ -110,29 +158,45 @@ function DiaDeHoy({ dia, total, color, base, viajeId, sinRed }: {
               </article>
             ) : <p className="free falta">Sin alojamiento para esta noche</p>}
           </section>
-        )}
+          {gastos}
+        </div>)}
       </div>
     </>
   )
 }
 
-export function Hoy({ viajeId, viaje, dias, colores, armadoEn }: {
+export function Hoy({ viajeId, viaje, dias, colores, armadoEn, gastos, quienes, moneda, usuarioId }: {
   viajeId: string
   viaje: { inicio: string; fin: string }
   dias: DiaHoy[]
   colores: Record<string, string>
   armadoEn: number
+  gastos: GastoViajeRow[]
+  quienes: { id: string; nombre: string; soyYo: boolean }[]
+  moneda: string
+  usuarioId: string
 }) {
   // null hasta hidratar: el servidor no sabe qué día es en el teléfono, y un día equivocado es peor que ninguno
   const hoy = useHoy(null)
   const base = `/viajes/${viajeId}`
   const dia = hoy ? dias.find((d) => d.fecha === hoy) : undefined
   const sinRed = useSinRed(armadoEn)
+  const pendientes = usePendientes(viajeId, usuarioId)
+  // lo de la base y lo anotado en este teléfono que todavía no llegó
+  const vista = useMemo(
+    () => armarGastosHoy(juntarGastos(gastos, pendientes ?? []), quienes, quienes.find((i) => i.soyYo)?.id ?? '', hoy ?? '', moneda),
+    [gastos, pendientes, quienes, hoy, moneda],
+  )
+  const [hoja, setHoja] = useState<{ id?: string } | null>(null)
+  const [aviso, setAviso] = useState<{ texto: string; deshacer?: () => Promise<void> } | null>(null)
+  const abridor = useRef<HTMLElement | null>(null)
+  const abrir: Abrir = (ev, id) => { abridor.current = ev.currentTarget; setHoja({ id }) }
+  const gasto = hoja?.id ? gastos.find((f) => f.id === hoja.id) : undefined
 
   return (
     <div className="hoy">
       {!hoy ? <div className="hoy-espera" /> : dia ? (
-        <DiaDeHoy dia={dia} total={dias.length} color={dia.ciudad ? colores[dia.ciudad] : undefined} base={base} viajeId={viajeId} sinRed={sinRed} />
+        <DiaDeHoy dia={dia} total={dias.length} color={dia.ciudad ? colores[dia.ciudad] : undefined} base={base} viajeId={viajeId} sinRed={sinRed} vista={vista} abrir={abrir} />
       ) : (
         <section className="pass banded">
           <div className="main">
@@ -140,6 +204,12 @@ export function Hoy({ viajeId, viaje, dias, colores, armadoEn }: {
           </div>
         </section>
       )}
+      {dia && (
+        <HojaGastoViaje gasto={gasto} pendiente={gasto ? undefined : pendientes?.find((p) => p.id === hoja?.id)} usuarioId={usuarioId} integrantes={quienes} moneda={moneda} viaje={viaje}
+          abierta={!!hoja} onCerrar={() => setHoja(null)}
+          alAvisar={(texto, deshacer) => setAviso({ texto, deshacer: deshacer && (async () => { await deshacer(); abridor.current?.focus() }) })} />
+      )}
+      {aviso && <Aviso texto={aviso.texto} deshacer={aviso.deshacer} onCerrar={() => setAviso((a) => (a === aviso ? null : a))} />}
       <footer className="hoy-pie">
         <PieGuardado viajeId={viajeId} />
         <Link className="tap" href={base}>Ver el resumen del viaje</Link>

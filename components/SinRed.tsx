@@ -25,7 +25,7 @@ export function useSinRed(armadoEn: number): boolean {
 }
 
 /** "Sin conexión.": dice que lo que se ve es lo guardado, y con data-sin-red en <html> esconde lo que edita (.solo-red). */
-export function AvisoSinRed({ armadoEn }: { armadoEn: number }) {
+export function AvisoSinRed({ armadoEn, final = 'Para cargar o cambiar algo, necesitás conexión.' }: { armadoEn: number; final?: string }) {
   const sinRed = useSinRed(armadoEn)
   const router = useRouter()
   useEffect(() => {
@@ -47,7 +47,7 @@ export function AvisoSinRed({ armadoEn }: { armadoEn: number }) {
   return (
     <p className="offline" role="status">
       <svg className="ico" viewBox="0 0 16 16" aria-hidden="true"><path d="M2 2l12 12M5.5 5.6A4 4 0 0 0 4 13h7.5M9 4.2A4 4 0 0 1 12.9 8 2.6 2.6 0 0 1 14 12.6" /></svg>
-      <span><b>Sin conexión.</b> Ves lo que se guardó {cuandoSeGuardo(armadoEn)}. Para cargar o cambiar algo, necesitás conexión.</span>
+      <span><b>Sin conexión.</b> Ves lo que se guardó {cuandoSeGuardo(armadoEn)}. {final}</span>
     </p>
   )
 }

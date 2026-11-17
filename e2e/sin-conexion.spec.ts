@@ -184,3 +184,57 @@ test('Salí de tu cuenta borra lo guardado', async ({ page }) => {
   expect(await page.evaluate(async () => (await (await caches.open('talon-viaje')).keys()).length)).toBe(0)
   expect(await page.evaluate(() => localStorage.getItem('talon-guardado'))).toBeNull()
 })
+
+test('anotar sin conexión: Gastos de hoy, Por subir y se sube al volver', async ({ page, context }) => {
+  const v = await viajeConRiu(page)
+  await page.evaluate((k) => localStorage.removeItem(k), 'talon-guardado')
+  await page.goto(`${v.viaje}/hoy`)
+  await expect(page.getByText(/^Guardado en este dispositivo: hoy a las/)).toBeVisible({ timeout: 30_000 })
+  await page.evaluate(() => navigator.serviceWorker.ready)
+  if (!(await page.evaluate(() => !!navigator.serviceWorker.controller))) await page.reload()
+
+  await context.setOffline(true)
+  await page.reload()
+  await expect(page.getByText('Los gastos que anotes se suben cuando vuelva la señal.')).toBeVisible()
+  await expect(page.getByText('Todavía no anotaron gastos hoy.')).toBeVisible()
+  await page.getByRole('button', { name: 'Anotá un gasto' }).click()
+  const hoja = page.getByRole('dialog')
+  await hoja.getByLabel('Qué fue').fill('Top Golf')
+  await hoja.getByLabel('Monto').fill('120')
+  await hoja.getByRole('radio', { name: 'Salidas' }).check()
+  await hoja.getByRole('button', { name: 'Anotá y seguí' }).click()
+  await expect(hoja.getByRole('status')).toHaveText('Anotado: Top Golf, USD 120,00.')
+  await ponerFecha(page, 'Día', '2027-09-13')
+  await hoja.getByLabel('Qué fue').fill('The Cheesecake Factory')
+  await hoja.getByLabel('Monto').fill('90')
+  await hoja.getByRole('radio', { name: 'Comida' }).check()
+  await hoja.getByRole('button', { name: 'Anotá el gasto' }).click()
+  await expect(page.getByText('Se sube cuando haya señal.')).toBeVisible() // la cinta
+
+  const verTodo = async () => {
+    await expect(page.locator('.dia-gasto')).toContainText('USD 120,00')
+    await expect(page.getByRole('button', { name: /Top Golf/ })).toContainText('Se sube cuando haya señal')
+    await expect(page.getByRole('region', { name: 'Por subir' })).toContainText('lun 13 de sep · The Cheesecake Factory')
+  }
+  await verTodo()
+  await page.reload()
+  await verTodo()
+
+  await page.getByRole('region', { name: 'Por subir' }).getByRole('button').click()
+  await expect(hoja.getByLabel('Qué fue')).toHaveValue('The Cheesecake Factory')
+  await hoja.getByRole('button', { name: 'Cancelar' }).click()
+  await expect(hoja).toBeHidden()
+
+  await context.setOffline(false)
+  await expect(page.getByText('Se sube cuando haya señal')).toHaveCount(0, { timeout: 30_000 })
+  await expect(page.getByRole('region', { name: 'Por subir' })).toHaveCount(0)
+  await page.goto(`${v.viaje}/pagos`)
+  await expect(page.getByRole('button', { name: /Top Golf/ })).toBeVisible()
+  await expect(page.getByRole('button', { name: /The Cheesecake Factory/ })).toBeVisible()
+
+  // pasadas las 23 hs de Miami, Buenos Aires ya está en el día siguiente: el Día arranca en la fecha del teléfono
+  await page.clock.setFixedTime(new Date('2027-09-14T23:30:00-04:00'))
+  await page.goto(`${v.viaje}/hoy`)
+  await page.getByRole('button', { name: 'Anotá un gasto' }).click()
+  await expect(hoja.getByRole('group', { name: 'Día' })).toContainText(/14.*09.*2027/)
+})

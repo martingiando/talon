@@ -538,6 +538,13 @@ label.btn{position:relative}
 .amano-adj{justify-self:stretch;display:grid;gap:4px;justify-items:start} /* "Este archivo necesita conexión" pegado a su archivo */
 .hoy-pie{display:grid;gap:8px;justify-items:start;padding:28px 4px 0}
 .hoy-pie a{font-size:15px;color:var(--ink2)}
+/* el pase del día suma lo gastado hoy y el botón para anotar, bajo un filete punteado (sin muescas: no es un talón) */
+.dia-gasto{grid-column:1/-1;display:flex;align-items:center;justify-content:space-between;gap:12px;border-top:1px dashed var(--rule);padding:10px 16px 14px}
+.dia-gasto .cuanto{display:grid;gap:0}
+.dia-gasto .btn{flex:none;white-space:nowrap}
+.dia-gasto b{font:700 var(--t-m)/1.2 var(--font-body)}
+.hoy-gastos .desglose{padding:10px 4px 0}
+.hoy-gastos .hist{border-top:0;margin-top:0;padding-top:0} /* sin título arriba: el pase empieza con la lista */
 @media (min-width:768px){ .hoy-noche > .sec{padding-top:12px} } /* "Esta noche" arranca a la altura de lo del día */
 
 /* Adjunto: el archivo ocupa la pantalla; arriba, Volver y el nombre */
