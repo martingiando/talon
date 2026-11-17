@@ -1,5 +1,5 @@
-import { describe, expect, it } from 'vitest'
-import { limpiarSubidos, motivoDe, resultadoAGuardar, subirUno, type ApiSubida } from '@/lib/colaGastos'
+import { afterEach, describe, expect, it, vi } from 'vitest'
+import { conTope, limpiarSubidos, motivoDe, resultadoAGuardar, subirUno, type ApiSubida } from '@/lib/colaGastos'
 import type { Pendiente } from '@/lib/gastosViaje'
 
 const foto = new Blob(['x'], { type: 'image/jpeg' })
@@ -49,6 +49,26 @@ describe('subirUno', () => {
   it('un rechazo trae el motivo', async () => {
     const { api } = falsa([{ insertar: { code: '23503', message: 'fk' } }])
     expect(await subirUno(pend(), api)).toEqual({ tipo: 'rechazado', motivo: 'Quien pagó ya no está en el viaje.' })
+  })
+})
+
+describe('conTope', () => {
+  afterEach(() => vi.useRealTimers())
+  it('un pedido que no contesta se corta a los 20 s y se reintenta', async () => {
+    vi.useFakeTimers()
+    const nunca = () => new Promise<never>(() => {})
+    const r = subirUno(pend(), conTope({ subirFoto: nunca, insertar: nunca, actualizar: nunca }))
+    await vi.advanceTimersByTimeAsync(19_999)
+    expect(await Promise.race([r, Promise.resolve('esperando')])).toBe('esperando')
+    await vi.advanceTimersByTimeAsync(1)
+    expect(await r).toEqual({ tipo: 'reintentar' })
+    expect(vi.getTimerCount()).toBe(0)
+  })
+  it('si contesta antes, no deja el reloj andando', async () => {
+    vi.useFakeTimers()
+    const { api } = falsa()
+    expect(await subirUno(pend(), conTope(api))).toEqual({ tipo: 'subido' })
+    expect(vi.getTimerCount()).toBe(0)
   })
 })
 

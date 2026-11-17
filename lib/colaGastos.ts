@@ -67,14 +67,29 @@ export function limpiarSubidos(ps: Pendiente[], copiaEn: number | null): string[
   return ps.filter((p) => p.subidoEn !== null && copiaEn !== null && copiaEn > p.subidoEn).map((p) => p.id)
 }
 
+/** Cada pedido con tope de 20 s: con una rayita de señal colgaría el candado (y con él editar o deshacer) hasta que iOS corte, al minuto.
+ *  Cortarlo es seguro: el reintento repite pasos que ya cuentan como hechos (409, 23505). */
+export function conTope(api: ApiSubida): ApiSubida {
+  const tope = <R>(pedido: Promise<R>): Promise<R | { error: { message: string } }> => {
+    let reloj: ReturnType<typeof setTimeout> | undefined
+    const agotado = new Promise<{ error: { message: string } }>((ok) => { reloj = setTimeout(ok, 20_000, { error: { message: 'tiempo agotado' } }) })
+    return Promise.race([pedido, agotado]).finally(() => clearTimeout(reloj))
+  }
+  return {
+    subirFoto: (ruta, foto) => tope(api.subirFoto(ruta, foto)),
+    insertar: (fila) => tope(api.insertar(fila)),
+    actualizar: (fila) => tope(api.actualizar(fila)),
+  }
+}
+
 async function apiReal(): Promise<ApiSubida> {
   const { crearClienteNavegador } = await import('@/lib/supabase/client')
   const supabase = crearClienteNavegador()
-  return {
+  return conTope({
     subirFoto: async (ruta, foto) => ({ error: (await supabase.storage.from('adjuntos').upload(ruta, foto, { contentType: foto.type })).error as ErrorSubida | null }),
     insertar: async (fila) => ({ error: (await supabase.from('gastos_viaje').insert(fila)).error }),
     actualizar: async (fila) => ({ error: (await supabase.from('gastos_viaje').update(fila).eq('id', fila.id)).error }),
-  }
+  })
 }
 
 const registro = (): Registro | null => {
