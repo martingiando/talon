@@ -485,3 +485,40 @@ test('con un error, "Se paga en el alojamiento" no vuelve a marcarse', async ({ 
   await expect(page.locator('form').getByRole('alert')).toContainText('Escribí el monto con números')
   await expect(casilla).not.toBeChecked()
 })
+
+test('Salí de tu cuenta con gastos sin subir pregunta antes', async ({ page, context }) => {
+  await entrar(page, mailNuevo())
+  const viaje = await nuevoViaje(page)
+  await context.route('**/rest/v1/gastos_viaje*', (r) => (r.request().method() === 'POST' ? r.abort() : r.continue()))
+  await page.goto(`${viaje}/pagos`)
+  const hoja = page.getByRole('dialog')
+  await page.getByRole('button', { name: 'Anotá un gasto del día' }).click()
+  await hoja.getByLabel('Qué fue').fill('Top Golf')
+  await hoja.getByLabel('Monto').fill('120')
+  await ponerFecha(page, 'Día', '2027-09-11')
+  await hoja.getByRole('radio', { name: 'Salidas' }).check()
+  await hoja.getByRole('button', { name: 'Anotá el gasto' }).click()
+  await expect(page.getByText('Gasto anotado: Top Golf, USD 120,00.')).toBeVisible()
+
+  await page.goto('/')
+  const salir = page.getByRole('button', { name: 'Salí de tu cuenta' })
+  await salir.click()
+  await expect(hoja.getByText('Tenés 1 gasto que todavía no se subió. Si salís, se pierde.')).toBeVisible()
+  await hoja.getByRole('button', { name: 'Cancelar' }).click()
+  await expect(hoja).toHaveCount(0)
+  await expect(salir).toBeFocused()
+  await expect(page).toHaveURL('/')
+
+  await salir.click()
+  await hoja.getByRole('button', { name: 'Salí igual' }).click()
+  await expect(page).toHaveURL(/\/login/)
+  const cuenta = await page.evaluate(() => new Promise<number>((ok, no) => {
+    const o = indexedDB.open('talon')
+    o.onerror = () => no(o.error)
+    o.onsuccess = () => {
+      const t = o.result.transaction('gastos').objectStore('gastos').count()
+      t.onsuccess = () => ok(t.result)
+    }
+  }))
+  expect(cuenta).toBe(0)
+})
