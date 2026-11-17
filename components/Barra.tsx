@@ -30,11 +30,11 @@ function Pestanas({ viaje, hoy: servidor }: { viaje: Viaje; hoy?: string }) {
   )
 }
 
-/** La valija es de cada uno, no del viaje compartido: va arriba y no en las pestañas. Sin señal se lee, así que no es solo-red. */
+/** El equipaje es de cada uno, no del viaje compartido: va arriba y no en las pestañas. Sin señal se lee, así que no es solo-red. */
 function IconoValija({ viajeId }: { viajeId: string }) {
   const href = `/viajes/${viajeId}/valija`
   return (
-    <Link className="ajustes" href={href} aria-label="Tu valija" title="Tu valija" aria-current={usePathname() === href ? 'page' : undefined}>
+    <Link className="ajustes" href={href} aria-label="Tu equipaje" title="Tu equipaje" aria-current={usePathname() === href ? 'page' : undefined}>
       <svg className="ico" viewBox="0 0 24 24" aria-hidden="true">
         <path d="m3 7 2 2 4-4" /><path d="m3 17 2 2 4-4" /><path d="M13 6h8" /><path d="M13 12h8" /><path d="M13 18h8" />
       </svg>

@@ -1,26 +1,46 @@
 'use client'
 
-import { startTransition, useOptimistic, useState } from 'react'
+import { startTransition, useEffect, useId, useMemo, useOptimistic, useRef, useState } from 'react'
+import { Confirmar } from '@/components/Confirmar'
 import { refrescarCopia } from '@/components/Guardado'
 import { useSinRed } from '@/components/SinRed'
 import { nuevoId } from '@/lib/id'
-import type { ValijaRow } from '@/lib/supabase/filas'
-import { cuantoFalta, limpiarTexto } from '@/lib/valija'
-import { agregarCosa, borrarCosa, editarCosa, tildarCosa } from './acciones'
+import type { EquipajeRow, ValijaRow } from '@/lib/supabase/filas'
+import { cuantoFalta, faltaEnSeccion, limpiarNombre, limpiarTexto } from '@/lib/valija'
+import { agregarCosa, borrarCosa, borrarSeccion, editarCosa, renombrarSeccion, sumarSeccion, tildarCosa } from './acciones'
 
-type Cosa = Pick<ValijaRow, 'id' | 'texto' | 'hecho'>
-type Cambio = { tipo: 'agregar'; cosa: Cosa } | { tipo: 'tildar'; id: string; hecho: boolean } | { tipo: 'editar'; id: string; texto: string } | { tipo: 'borrar'; id: string }
+type Cosa = Pick<ValijaRow, 'id' | 'texto' | 'hecho' | 'seccion_id'>
+type Seccion = Pick<EquipajeRow, 'id' | 'nombre'>
+type Estado = { secciones: Seccion[]; cosas: Cosa[] }
+type Cambio =
+  | { tipo: 'agregar'; cosa: Cosa }
+  | { tipo: 'tildar'; id: string; hecho: boolean }
+  | { tipo: 'editar'; id: string; texto: string }
+  | { tipo: 'borrar'; id: string }
+  | { tipo: 'sumar'; seccion: Seccion }
+  | { tipo: 'renombrar'; id: string; nombre: string }
+  | { tipo: 'borrarSeccion'; id: string }
 type Resultado = { ok: true } | { ok: false; error: string }
 /** Corre la acción con su cambio a la vista; si falla, el cambio se deshace solo y `siFalla` recupera lo escrito. */
 type Hacer = (c: Cambio, accion: () => Promise<Resultado>, siFalla?: () => void) => void
 
 const GUARDAR = 'No pudimos guardar. Probá de nuevo.'
 
-function aplicar(cs: Cosa[], c: Cambio): Cosa[] {
-  if (c.tipo === 'agregar') return [...cs, c.cosa]
-  if (c.tipo === 'borrar') return cs.filter((x) => x.id !== c.id)
-  return cs.map((x) => (x.id !== c.id ? x : c.tipo === 'tildar' ? { ...x, hecho: c.hecho } : { ...x, texto: c.texto }))
+function aplicar(e: Estado, c: Cambio): Estado {
+  switch (c.tipo) {
+    case 'agregar': return { ...e, cosas: [...e.cosas, c.cosa] }
+    case 'borrar': return { ...e, cosas: e.cosas.filter((x) => x.id !== c.id) }
+    case 'tildar': return { ...e, cosas: e.cosas.map((x) => (x.id === c.id ? { ...x, hecho: c.hecho } : x)) }
+    case 'editar': return { ...e, cosas: e.cosas.map((x) => (x.id === c.id ? { ...x, texto: c.texto } : x)) }
+    case 'sumar': return { ...e, secciones: [...e.secciones, c.seccion] }
+    case 'renombrar': return { ...e, secciones: e.secciones.map((s) => (s.id === c.id ? { ...s, nombre: c.nombre } : s)) }
+    case 'borrarSeccion': return { secciones: e.secciones.filter((s) => s.id !== c.id), cosas: e.cosas.filter((x) => x.seccion_id !== c.id) }
+  }
 }
+
+/** Lo que va a tener el foco cuando se borre esta sección: la que sigue o, si no hay, "Sumar equipaje". */
+const queSigue = (d: Element | null) =>
+  d?.nextElementSibling?.querySelector<HTMLElement>('summary') ?? d?.closest('.valija')?.querySelector<HTMLElement>('.sumar')
 
 /** Un renglón, como en el Bloc de Notas: la caja tilda y el texto se corrige ahí mismo. */
 function Renglon({ viajeId, cosa, sinRed, hacer }: { viajeId: string; cosa: Cosa; sinRed: boolean; hacer: Hacer }) {
@@ -49,9 +69,9 @@ function Renglon({ viajeId, cosa, sinRed, hacer }: { viajeId: string; cosa: Cosa
         }} />
       <button type="button" className="borrar solo-red" aria-label={`Borrar ${cosa.texto}`}
         onClick={(e) => {
-          // el botón desaparece con el renglón: el foco pasa al que sigue o, si no hay, al campo para agregar
+          // el botón desaparece con el renglón: el foco pasa al que sigue o, si no hay, al campo para agregar de la sección
           const li = e.currentTarget.closest('li')
-          ;(li?.nextElementSibling?.querySelector('input') ?? li?.closest('.valija')?.querySelector<HTMLElement>('.carga input'))?.focus()
+          ;(li?.nextElementSibling?.querySelector('input') ?? li?.closest('details')?.querySelector<HTMLElement>('.carga input'))?.focus()
           hacer({ tipo: 'borrar', id: cosa.id }, () => borrarCosa(viajeId, cosa.id))
         }}>
         <svg className="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12" /></svg>
@@ -60,12 +80,96 @@ function Renglon({ viajeId, cosa, sinRed, hacer }: { viajeId: string; cosa: Cosa
   )
 }
 
-export function Valija({ viajeId, yo, items, armadoEn }: { viajeId: string; yo: string; items: Cosa[]; armadoEn: number }) {
-  const [lista, cambiar] = useOptimistic<Cosa[], Cambio>(items, aplicar)
+/** Una sección que se despliega. Abrir y cerrar lo maneja el navegador: anda sin red y no se pierde al volver a pintar. */
+function Bulto({ viajeId, yo, seccion, cosas, sinRed, hacer, recien }: {
+  viajeId: string; yo: string; seccion: Seccion; cosas: Cosa[]; sinRed: boolean; hacer: Hacer; recien: boolean
+}) {
+  const ref = useRef<HTMLDetailsElement>(null)
   const [texto, setTexto] = useState('')
+  // null: no la están renombrando
+  const [nombre, setNombre] = useState<string | null>(null)
+  const cuenta = faltaEnSeccion(cosas)
+
+  // la recién sumada aparece abierta y lista para anotar
+  useEffect(() => {
+    if (!recien || !ref.current) return
+    ref.current.open = true
+    ref.current.querySelector<HTMLElement>('.carga input')?.focus()
+  }, [recien])
+
+  const borrar = () => {
+    const sigue = queSigue(ref.current)
+    hacer({ tipo: 'borrarSeccion', id: seccion.id }, () => borrarSeccion(viajeId, seccion.id))
+    // después de que se cierre la hoja de Confirmar, que devuelve el foco al botón que ya no está
+    setTimeout(() => sigue?.focus(), 0)
+  }
+  const renombrar = () => {
+    if (nombre === null) return
+    const n = limpiarNombre(nombre)
+    setNombre(null)
+    if (!n || n === seccion.nombre) return
+    hacer({ tipo: 'renombrar', id: seccion.id, nombre: n }, () => renombrarSeccion(viajeId, seccion.id, n), () => setNombre(n))
+  }
+
+  return (
+    <details ref={ref} className="seccion">
+      <summary>
+        <span className="nombre">{seccion.nombre}</span>
+        {cuenta && <span className="lbl">{cuenta}</span>}
+      </summary>
+      {cosas.length > 0 ? (
+        <ul className="valija-lista">
+          {cosas.map((c) => <Renglon key={c.id} viajeId={viajeId} cosa={c} sinRed={sinRed} hacer={hacer} />)}
+        </ul>
+      ) : <p className="vacia">Anotá lo que va acá y tildalo cuando lo guardes.</p>}
+      {/* un form: Enter (y el "Ir" del teclado del celu) lo manda; el campo no se desmonta y sigue con el foco */}
+      <form className="field carga solo-red" onSubmit={(e) => {
+        e.preventDefault()
+        const t = limpiarTexto(texto)
+        if (!t) return
+        const id = nuevoId()
+        setTexto('')
+        hacer({ tipo: 'agregar', cosa: { id, texto: t, hecho: false, seccion_id: seccion.id } },
+          () => agregarCosa(viajeId, { id, integranteId: yo, seccionId: seccion.id, texto: t }), () => setTexto((x) => x || t))
+      }}>
+        <input aria-label={`Agregá algo para llevar en ${seccion.nombre}`} placeholder="Agregá algo para llevar" autoComplete="off" maxLength={80}
+          value={texto} onChange={(e) => setTexto(e.target.value)} />
+      </form>
+      {nombre === null ? (
+        <div className="solo-red">
+          <div className="acciones-seccion">
+            <button type="button" className="linkbtn" aria-label={`Cambiar el nombre de ${seccion.nombre}`} onClick={() => setNombre(seccion.nombre)}>Cambiar el nombre</button>
+            {cosas.length > 0 ? (
+              <Confirmar titulo={`Borrar ${seccion.nombre}`} confirmar="Borrar" clase="linkbtn"
+                texto={`¿Borrar ${seccion.nombre} con ${cosas.length === 1 ? 'la cosa que tiene' : `las ${cosas.length} cosas que tiene`}?`}
+                accion={async () => borrar()} />
+            ) : <button type="button" className="linkbtn" onClick={borrar}>Borrar {seccion.nombre}</button>}
+          </div>
+        </div>
+      ) : (
+        <form className="renombrar solo-red" onSubmit={(e) => { e.preventDefault(); renombrar() }}>
+          <input aria-label={`Nombre de ${seccion.nombre}`} autoComplete="off" maxLength={40} autoFocus
+            value={nombre} onChange={(e) => setNombre(e.target.value)} onKeyDown={(e) => { if (e.key === 'Escape') setNombre(null) }} />
+          <button className="btn solid">Guardar</button>
+          <button type="button" className="btn" onClick={() => setNombre(null)}>Cancelar</button>
+        </form>
+      )}
+    </details>
+  )
+}
+
+export function Valija({ viajeId, yo, secciones, items, armadoEn }: {
+  viajeId: string; yo: string; secciones: Seccion[]; items: Cosa[]; armadoEn: number
+}) {
+  const base = useMemo<Estado>(() => ({ secciones, cosas: items }), [secciones, items])
+  const [estado, cambiar] = useOptimistic<Estado, Cambio>(base, aplicar)
   const [error, setError] = useState('')
+  // null: el campo para sumar equipaje está cerrado
+  const [nuevo, setNuevo] = useState<string | null>(null)
+  const [recien, setRecien] = useState<string | null>(null)
   const sinRed = useSinRed(armadoEn)
-  const cuenta = cuantoFalta(lista)
+  const idNuevo = useId()
+  const cuenta = cuantoFalta(estado.cosas)
 
   const hacer: Hacer = (c, accion, siFalla) => {
     setError('')
@@ -79,28 +183,40 @@ export function Valija({ viajeId, yo, items, armadoEn }: { viajeId: string; yo: 
 
   return (
     <div className="valija">
-      <div className="sec"><h1>Valija</h1>{cuenta && <span className="lbl">{cuenta}</span>}</div>
-      <p className="mute sm">Solo la ves vos.</p>
-      {lista.length > 0 && (
-        <ul className="valija-lista">
-          {lista.map((c) => <Renglon key={c.id} viajeId={viajeId} cosa={c} sinRed={sinRed} hacer={hacer} />)}
-        </ul>
-      )}
-      {lista.length === 0 && <p className="vacia">Anotá lo que tenés que llevar y tildalo cuando lo guardes.</p>}
+      <div className="sec"><h1>Organizá tu equipaje</h1>{cuenta && <span className="lbl">{cuenta}</span>}</div>
+      <p className="mute sm">Solo lo ves vos.</p>
+      {estado.secciones.length > 0 ? (
+        <div className="secciones">
+          {estado.secciones.map((s) => (
+            <Bulto key={s.id} viajeId={viajeId} yo={yo} seccion={s} cosas={estado.cosas.filter((c) => c.seccion_id === s.id)}
+              sinRed={sinRed} hacer={hacer} recien={s.id === recien} />
+          ))}
+        </div>
+      ) : <p className="vacia">Sumá un equipaje para empezar a anotar.</p>}
       {error && <p className="err" role="alert">{error}</p>}
-      {/* un form: Enter (y el "Ir" del teclado del celu) lo manda; el campo no se desmonta y sigue con el foco */}
-      <form className="field carga solo-red" onSubmit={(e) => {
-        e.preventDefault()
-        const t = limpiarTexto(texto)
-        if (!t) return
-        const id = nuevoId()
-        setTexto('')
-        hacer({ tipo: 'agregar', cosa: { id, texto: t, hecho: false } }, () => agregarCosa(viajeId, { id, integranteId: yo, texto: t }),
-          () => setTexto((x) => x || t))
-      }}>
-        <input aria-label="Agregá algo para llevar" placeholder="Agregá algo para llevar" autoComplete="off" maxLength={80}
-          value={texto} onChange={(e) => setTexto(e.target.value)} />
-      </form>
+      {nuevo === null ? (
+        <button type="button" className="btn wide sumar solo-red" onClick={() => setNuevo('')}>
+          <svg className="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14" /></svg>Sumar equipaje
+        </button>
+      ) : (
+        <form className="field nuevo solo-red" onSubmit={(e) => {
+          e.preventDefault()
+          const n = limpiarNombre(nuevo)
+          if (!n) return
+          const id = nuevoId()
+          setNuevo(null)
+          setRecien(id)
+          hacer({ tipo: 'sumar', seccion: { id, nombre: n } }, () => sumarSeccion(viajeId, { id, integranteId: yo, nombre: n }), () => setNuevo((x) => x || n))
+        }}>
+          <label htmlFor={idNuevo} className="lbl">Nombre del equipaje</label>
+          <div className="nuevo-fila">
+            <input id={idNuevo} autoComplete="off" maxLength={40} placeholder="Por ejemplo, Valija 2" autoFocus
+              value={nuevo} onChange={(e) => setNuevo(e.target.value)} onKeyDown={(e) => { if (e.key === 'Escape') setNuevo(null) }} />
+            <button className="btn solid">Sumar</button>
+          </div>
+          <button type="button" className="linkbtn" onClick={() => setNuevo(null)}>Cancelar</button>
+        </form>
+      )}
     </div>
   )
 }

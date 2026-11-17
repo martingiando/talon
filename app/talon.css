@@ -687,3 +687,30 @@ section + .invitacion{margin-top:28px} /* con dos o más, el pase va debajo de "
 .valija .vacia{padding:4px 4px 0;color:var(--ink2);max-width:46ch}
 .valija .err{margin-top:12px}
 .valija .carga{margin-top:12px}
+
+/* Equipaje: cada sección es una tarjeta que se despliega (maqueta A). El navegador abre y cierra: anda sin señal */
+.secciones{display:grid;gap:10px}
+.seccion{background:var(--pass);border-radius:var(--r);box-shadow:var(--shadow);overflow:hidden}
+.seccion summary{min-height:54px;padding:6px 14px;color:var(--ink)}
+.seccion summary:focus-visible{outline:2px solid var(--ink);outline-offset:-2px;border-radius:var(--r)}
+.seccion summary .nombre{flex:1;min-width:0;font:600 18px/1.2 var(--font-body);overflow-wrap:anywhere}
+.seccion summary .lbl{white-space:nowrap}
+.seccion summary::before{order:1;width:9px;height:9px;margin:0 4px 0 2px;color:var(--ink2)} /* la flechita de siempre, a la derecha como en la maqueta */
+.seccion[open] summary{border-bottom:2px dashed var(--rule)}
+.seccion .valija-lista{background:none;box-shadow:none;border-radius:0}
+.seccion .vacia{padding:12px 14px 2px;font-size:15px}
+.valija .seccion .carga{margin:0;padding:8px 10px 10px;border-top:1px dashed var(--rule)}
+.valija .seccion .vacia + .carga{border-top:0}
+.acciones-seccion{display:flex;flex-wrap:wrap;align-items:center;gap:0 2px;padding:0 4px 6px}
+.acciones-seccion .linkbtn{text-align:left}
+/* una clase sola: así [data-sin-red] .solo-red le gana y sin señal no se ve */
+.renombrar{display:flex;flex-wrap:wrap;gap:8px;padding:4px 10px 10px}
+.renombrar input{flex:1 1 160px;min-width:0;height:46px;border:1.5px solid var(--rule);border-radius:var(--r);background:#fff;padding:0 12px;font-size:16px}
+.renombrar input:focus{outline:none;border-color:var(--ink);box-shadow:0 0 0 3px rgba(91,164,217,.4)}
+.valija .sumar{margin-top:14px}
+.valija .nuevo{margin-top:14px}
+.nuevo > .lbl{padding:0 4px}
+.nuevo-fila{display:flex;gap:8px}
+.nuevo-fila input{flex:1;min-width:0}
+.nuevo > .linkbtn{justify-self:start}
+.valija > .vacia{padding:0 4px}
