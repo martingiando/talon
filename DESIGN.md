@@ -402,7 +402,7 @@ Es una columna de grupos con rótulo de sección ("LO BÁSICO", "CUÁNDO", "PLAT
   - **Se paga en el alojamiento:** solo en un alojamiento. No pide fecha: vence el día del check-in, que se calcula al leer (si cambia el check-in, cambia el vencimiento). En Pagos y en la ficha se ve como "Se paga en el alojamiento, al llegar el sáb 4 de sep", entra en la tira a 30 días o menos y se marca o desmarca al editar el gasto ("Se paga en el alojamiento: vence el día de llegada").
 
   La reserva y su pago se guardan todo junto o nada. Una reserva que ya tiene gasto muestra el precio de solo lectura y "El monto vive en Pagos".
-- **Hoja de Reservá:** "Reservá" en una opción con precio y sin gasto (en Opciones sueltas, en la tabla de comparación y en la ficha) abre una hoja "Reservá {nombre}" con "Cuesta USD 920,23.", "Cómo se paga" y el botón sólido "Reservá". El foco arranca en el chip elegido. Sin precio, "Reservá" reserva con un toque. Sin JavaScript, el formulario de siempre reserva con "Lo pago yo" y sin fecha límite.
+- **Hoja de Ya la reservé:** "Ya la reservé" en una opción con precio y sin gasto (en Opciones sueltas, en la tabla de comparación y en la ficha) abre una hoja "Ya reservaste {nombre}" con "Cuesta USD 920,23.", "Cómo se paga" y el botón sólido "Ya la reservé". El foco arranca en el chip elegido. Sin precio, "Ya la reservé" la marca con un toque. Sin JavaScript, el formulario de siempre la marca reservada con "Lo pago yo" y sin fecha límite.
 
 ### Hoja (`dialog`)
 Es un `<dialog>` nativo abierto con `showModal()`. En celular sale desde abajo, ocupa todo el ancho (máximo 520px y 92vh) y tiene 14px de radio arriba. Desde 768px queda centrada con todas las esquinas redondeadas. Va sobre cartulina, con el título a 19/20px y una cruz de cerrar de 44px. Su cuerpo se monta al abrir, así que cada apertura arranca con estado nuevo. Abre el foco en el primer campo útil y, al cerrar, lo devuelve a quien la abrió. Al pie van Cancelar, "Eliminá …" si se está editando, y el botón sólido. La hoja de pago:
@@ -448,7 +448,7 @@ Es una cinta de tinta fija abajo (encima de las pestañas en celular, a 24px del
 Un aviso que aparece con el foco adentro no arranca su cuenta de 9s hasta que el foco sale.
 
 ### Tabla de comparación de opciones
-Es un solo pase con una tabla de ancho fijo (14px) y una columna por opción, separadas por filetes punteados. Cada atributo se nombra con un rótulo en una fila de ancho completo ("Precio total", "Auto", "Incluye", "Retiro", "Devolución"). La mejor de una fila se dice con palabras ("la más barata"). Al pie hay un botón de contorno "Reservá" por columna, con `aria-label` que nombra la opción, y una frase que avisa que las otras pasan a descartadas y que se puede volver atrás.
+Es un solo pase con una tabla de ancho fijo (14px) y una columna por opción, separadas por filetes punteados. Cada atributo se nombra con un rótulo en una fila de ancho completo ("Precio total", "Auto", "Incluye", "Retiro", "Devolución"). La mejor de una fila se dice con palabras ("la más barata"). Al pie hay un botón de contorno "Ya la reservé" por columna, con `aria-label` que nombra la opción ("Ya la reservé: Hostal en Sol"; en un celu angosto se parte en dos renglones), y una frase que avisa que las otras pasan a descartadas y que se puede volver atrás.
 
 ### Lo que hay que tener a mano
 Es lo que se muestra en la puerta (en Universal, el número de confirmación y el apellido se escriben en un tótem). Va en Hoy, debajo del primer ítem del día que sale de una reserva o está vinculado a una reservada, una sola vez por reserva y por día (el checkout y la devolución del auto no lo llevan: el código se muestra al llegar, no al irse), dentro del pase de ese ítem: lo separa una perforación horizontal de 2px en `rule`, con muescas de 16px del color del hall a los costados y sin agujeros. Adentro, alineado a la izquierda y con 10px entre cosas:
@@ -522,7 +522,7 @@ Con `prefers-reduced-motion: reduce`, los valores cambian de golpe, los agujeros
 ### Do:
 - **Do** poné moneda en todo monto ("USD 920,23", "ARS 450.000,00"), en formato es-AR con dos decimales y cifras tabulares.
 - **Do** mostrá un total por moneda. Si hay pesos y dólares, son dos totales.
-- **Do** escribí las acciones en voseo e imperativo: "Cargá un pago", "Agregá una reserva", "Reservá", "Anotá un gasto del día", "Abrí voucher.pdf", "Deshacer".
+- **Do** escribí las acciones en voseo e imperativo: "Cargá un pago", "Agregá una reserva", "Anotá un gasto del día", "Abrí voucher.pdf", "Deshacer".
 - **Do** hablale en singular a quien viaja solo: "Te falta pagar USD 920,23 de USD 920,23 cargados.", "Ya pagaste USD 300,00.". Con dos o más, "Les falta" y "Ya pagaron".
 - **Do** decí "este dispositivo" y no "este teléfono" para lo guardado sin conexión ("Guardado en este dispositivo: hoy a las 08:12"): también se usa en la compu.
 - **Do** decí "Eliminá" para quitar algo ("Eliminá el pago", "Eliminá el tramo 2", "Eliminalo"), y "Eliminá del viaje" para una persona ("¿Eliminamos a Chiara del viaje?").
@@ -547,6 +547,7 @@ Con `prefers-reduced-motion: reduce`, los valores cambian de golpe, los agujeros
 - **Don't** pongas un pase dentro de otro pase.
 - **Don't** supongas un vuelo: nada de códigos de aeropuerto ni de "embarque". El medio se nombra ("en avión", "Avión", "micro").
 - **Don't** bajes el cuerpo de 16px: 15px queda para datos secundarios y 13px solo para rótulos. Tampoco hagas objetos tocables de menos de 44px de alto.
+- **Don't** escribas como si Talón hiciera algo que no hace. Talón anota: no reserva, no paga ni cobra, no manda avisos y no importa nada solo. Por eso una reserva hecha afuera se marca con "Ya la reservé", nunca con "Reservá".
 
 ## Pendientes conocidos
 

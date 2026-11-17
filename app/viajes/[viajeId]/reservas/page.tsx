@@ -59,7 +59,7 @@ export default async function Reservas({ params }: { params: Promise<{ viajeId: 
               <div className="main">
                 <h3 className="title" id={id}><Link href={`${base}/${o[0].id}`}>{o[0].titulo}</Link></h3>
                 <span className="mute sm">{frase(o[0])}</span>
-                <BotonesEstado viajeId={viajeId} reservaId={o[0].id} botones={[{ estado: 'reservada', texto: 'Reservá', solido: true }]} cobro={cobro(o[0])} />
+                <BotonesEstado viajeId={viajeId} reservaId={o[0].id} botones={[{ estado: 'reservada', texto: 'Ya la reservé', solido: true }]} cobro={cobro(o[0])} />
                 <Link className="tap sm" href={nueva}>Agregá otra opción</Link>
               </div>
             </section>
@@ -82,10 +82,10 @@ export default async function Reservas({ params }: { params: Promise<{ viajeId: 
                 </tbody>
                 <tfoot><tr>{o.map((x) => (
                   <td key={x.id}><BotonesEstado viajeId={viajeId} reservaId={x.id}
-                    botones={[{ estado: 'reservada', texto: 'Reservá', label: `Reservá ${x.titulo}` }]} cobro={cobro(x)} /></td>
+                    botones={[{ estado: 'reservada', texto: 'Ya la reservé', label: `Ya la reservé: ${x.titulo}` }]} cobro={cobro(x)} /></td>
                 ))}</tr></tfoot>
               </table>
-              <p className="sm mute">Al reservar una, las otras pasan a descartadas. Podés volver atrás.</p>
+              <p className="sm mute">Cuando marcás una como reservada, las otras pasan a descartadas. Podés volver atrás.</p>
               <Link className="tap sm" href={nueva}>Agregá otra opción</Link>
             </div>
           </section>

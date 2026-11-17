@@ -11,7 +11,7 @@ type Props = {
   onCerrar: () => void; alAvisar: (texto: string) => void
 }
 
-/** "Reservá" una opción con precio: pregunta cómo se paga. Copia de HojaPago: el cuerpo se monta al abrir. */
+/** "Ya la reservé" en una opción con precio: pregunta cómo se paga. Copia de HojaPago: el cuerpo se monta al abrir. */
 export function HojaReservar({ abierta, ...p }: Props & { abierta: boolean }) {
   const dialogo = useRef<HTMLDialogElement>(null)
   useEffect(() => {
@@ -38,7 +38,7 @@ function Cuerpo({ viajeId, reservaId, titulo, monto, tipo, integrantes, hoy, onC
   return (
     <form className="panel" noValidate onSubmit={(ev) => { ev.preventDefault(); const f = new FormData(ev.currentTarget); startTransition(() => enviar(f)) }}>
       <div className="head">
-        <h2 className="title" id={`reservar-${reservaId}`}>Reservá {titulo}</h2>
+        <h2 className="title" id={`reservar-${reservaId}`}>Ya reservaste {titulo}</h2>
         <button type="button" className="x" aria-label="Cerrar" onClick={onCerrar}>
           <svg className="ico" viewBox="0 0 16 16" aria-hidden="true"><path d="M4 4l8 8M12 4l-8 8" /></svg>
         </button>
@@ -48,7 +48,7 @@ function Cuerpo({ viajeId, reservaId, titulo, monto, tipo, integrantes, hoy, onC
       {estado?.error && <p className="err" role="alert">{estado.error}</p>}
       <div className="foot">
         <button type="button" className="btn" onClick={onCerrar}>Cancelar</button>
-        <button type="submit" className="btn solid" disabled={pending}>Reservá</button>
+        <button type="submit" className="btn solid" disabled={pending}>Ya la reservé</button>
       </div>
     </form>
   )

@@ -115,8 +115,9 @@ test('comparar opciones, reservar una y volver atrás', async ({ page }) => {
   await page.goto(base)
   await expect(page.locator('.cmp thead th')).toHaveCount(3)
   await expect(page.locator('.cmp td', { hasText: 'la más barata' })).toContainText('USD 268,00')
-  await page.getByRole('button', { name: 'Reservá Agencia B' }).click()
-  await page.getByRole('dialog').getByRole('button', { name: 'Reservá', exact: true }).click() // con precio pregunta cómo se paga
+  await expect(page.getByText('Cuando marcás una como reservada, las otras pasan a descartadas.')).toBeVisible()
+  await page.getByRole('button', { name: 'Ya la reservé: Agencia B' }).click()
+  await page.getByRole('dialog').getByRole('button', { name: 'Ya la reservé', exact: true }).click() // con precio pregunta cómo se paga
 
   await expect(page.getByRole('heading', { name: 'Alquiler de auto', level: 2 })).toBeVisible()
   const pase = page.getByRole('article', { name: 'Agencia B' })
@@ -135,7 +136,7 @@ test('comparar opciones, reservar una y volver atrás', async ({ page }) => {
   await page.getByRole('button', { name: 'Volver a opción' }).first().click()
   await expect(page.getByRole('button', { name: 'Volver a opción' })).toHaveCount(1)
   await expect(page.locator('.cmp')).toHaveCount(0)
-  await expect(page.getByRole('button', { name: 'Reservá', exact: true })).toBeVisible()
+  await expect(page.getByRole('button', { name: 'Ya la reservé', exact: true })).toBeVisible()
 })
 
 test('en el celular el formulario no scrollea de costado y una reserva nueva arranca reservada', async ({ page }) => {
@@ -303,17 +304,17 @@ test('reservar una opción con precio pregunta cómo se paga', async ({ page }) 
     await expect(page.getByRole('heading', { name: nombre })).toBeVisible()
   }
   await page.goto(reservas)
-  await page.getByRole('region', { name: 'Excursión sin precio' }).getByRole('button', { name: 'Reservá' }).click()
+  await page.getByRole('region', { name: 'Excursión sin precio' }).getByRole('button', { name: 'Ya la reservé' }).click()
   await expect(page.getByRole('dialog')).toHaveCount(0)
   await expect(page.getByRole('article', { name: 'Excursión sin precio' })).toContainText('Todavía sin precio')
 
-  await page.getByRole('region', { name: 'Excursión con precio' }).getByRole('button', { name: 'Reservá' }).click()
-  const hoja = page.getByRole('dialog', { name: 'Reservá Excursión con precio' })
+  await page.getByRole('region', { name: 'Excursión con precio' }).getByRole('button', { name: 'Ya la reservé' }).click()
+  const hoja = page.getByRole('dialog', { name: 'Ya reservaste Excursión con precio' })
   await expect(hoja).toBeVisible()
   await expect(hoja.getByText('Cuesta USD 100,00.')).toBeVisible()
   await expect(hoja.getByLabel('Lo pago yo')).toBeFocused()
   await hoja.getByLabel('Ya está pago').check()
-  await hoja.getByRole('button', { name: 'Reservá', exact: true }).click()
+  await hoja.getByRole('button', { name: 'Ya la reservé', exact: true }).click()
   await expect(page.getByRole('dialog')).toHaveCount(0)
   await page.goto(pagos)
   await expect(page.getByRole('article', { name: 'Excursión con precio' })).toContainText('Pago completo')
@@ -362,7 +363,7 @@ test('una descartada no pregunta cómo se paga y una opción con gasto reserva s
   await page.getByRole('button', { name: 'Pasala a opción' }).click()
   await page.getByRole('dialog').getByRole('button', { name: 'Pasala a opción' }).click()
   await expect(page.locator('.tag')).toHaveText('Opción')
-  await page.getByRole('button', { name: 'Reservá', exact: true }).click()
+  await page.getByRole('button', { name: 'Ya la reservé', exact: true }).click()
   await expect(page.locator('.tag')).toHaveCount(0)
   await expect(page.getByRole('dialog')).toHaveCount(0)
 })

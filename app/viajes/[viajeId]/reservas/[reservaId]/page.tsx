@@ -180,7 +180,7 @@ export default async function Detalle({ params }: { params: Promise<{ viajeId: s
               ) : r.estado === 'reservada' ? (
                 <p className="mute">Sin costo cargado<span className="solo-red">{' · '}<Link className="tap" href={`/viajes/${viajeId}/pagos/gasto/nuevo?reserva=${r.id}`}>Agregá el costo</Link></span></p>
               ) : r.precio_cents != null && r.moneda ? (
-                <p>Cuesta <b>{formatMonto(r.precio_cents, r.moneda)}</b>.{r.estado === 'opcion' && <span className="mute"> Al reservarla, pasa a Pagos.</span>}</p>
+                <p>Cuesta <b>{formatMonto(r.precio_cents, r.moneda)}</b>.{r.estado === 'opcion' && <span className="mute"> Cuando la marques como reservada, pasa a Pagos.</span>}</p>
               ) : null}
             </div>
             {compra && <Talon variante="falta" saldo={compra} moneda={compra.moneda} gastoId={compra.id} />}
@@ -239,7 +239,7 @@ export default async function Detalle({ params }: { params: Promise<{ viajeId: s
                 <Confirmar clase="linkbtn" titulo="Pasala a opción" confirmar="Pasala a opción" texto={avisoOpcion} accion={pasarAOpcion.bind(null, viajeId, r.id)} />
               ) : (
                 <BotonesEstado viajeId={viajeId} reservaId={r.id} botones={r.estado === 'opcion'
-                  ? [{ estado: 'reservada', texto: 'Reservá' }, { estado: 'descartada', texto: 'Descartá' }]
+                  ? [{ estado: 'reservada', texto: 'Ya la reservé' }, { estado: 'descartada', texto: 'Descartá' }]
                   : [r.estado === 'reservada' ? { estado: 'opcion', texto: 'Pasala a opción', link: true } : { estado: 'opcion', texto: 'Volver a opción' }]}
                   cobro={r.estado === 'opcion' && !compra && r.precio_cents != null && r.moneda ? { tipo: r.tipo, integrantes: quienes, hoy: hoyISO(), titulo: r.titulo, monto: formatMonto(r.precio_cents, r.moneda) } : undefined} />
               )}

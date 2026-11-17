@@ -54,7 +54,7 @@ Dirección fijada en el brief (`docs/brief.md`, "Pantallas y dirección de dise�
 - Densidad: gastos e itinerario muestran mucha información sin parecer una planilla.
 - Evitar: gradientes violetas, cards dentro de cards, todo en Inter, íconos decorativos sin función.
 - Estados (opción / reservada / descartada, pagado / pendiente) legibles de un vistazo sin depender solo del color.
-- Idioma de la interfaz: español rioplatense con voseo ("Reservá esta", "Cargá un pago").
+- Idioma de la interfaz: español rioplatense con voseo ("Cargá un pago", "Ya la reservé"). Talón anota lo que se hizo afuera: ningún texto puede sugerir que reserva, paga o avisa por vos.
 
 - **Nombre: Talón.** Idea: el talón es lo que te queda del pasaje y lo que se perfora cuando pagás; une viajar y pagar, y sirve para avión, micro o tren.
 - **Logo:** pasaje con muescas laterales, perforado punteado y un talón con tres agujeros (dos perforados, uno sin perforar). Archivos: `brand/talon-mark.svg` (marca) y `brand/talon-icon.svg` (ícono de app). Wordmark en Barlow Condensed bold mayúsculas.

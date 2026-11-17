@@ -9,7 +9,7 @@ import { HojaReservar } from './HojaReservar'
 type Boton = { estado: EstadoReserva; texto: string; solido?: boolean; link?: boolean; label?: string } // link: una acción secundaria, como "Pasala a opción"
 type Cobro = { tipo: TipoReserva; integrantes: { id: string; nombre: string; soyYo: boolean }[]; hoy: string; titulo: string; monto: string }
 
-/** Con `cobro` (una opción con precio), "Reservá" abre la hoja de cómo se paga; sin JavaScript envía el form de siempre. */
+/** Con `cobro` (una opción con precio), "Ya la reservé" abre la hoja de cómo se paga; sin JavaScript envía el form de siempre. */
 export function BotonesEstado({ viajeId, reservaId, botones, cobro }: { viajeId: string; reservaId: string; botones: Boton[]; cobro?: Cobro }) {
   const [res, accion, pendiente] = useActionState(cambiarEstadoForm, null)
   const [hoja, setHoja] = useState(false)

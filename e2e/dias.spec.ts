@@ -600,7 +600,7 @@ test('una reserva que deja de estar reservada sigue en el select de su plan, y s
 
   await page.goto(reserva)
   await page.getByRole('button', { name: 'Pasala a opción' }).click()
-  await expect(page.getByRole('button', { name: 'Reservá' })).toBeVisible()
+  await expect(page.getByRole('button', { name: 'Ya la reservé' })).toBeVisible()
   await page.goto(`${viaje}/dias`)
 
   // otro plan no la ofrece: solo están las reservadas

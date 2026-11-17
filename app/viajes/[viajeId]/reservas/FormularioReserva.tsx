@@ -88,7 +88,7 @@ export function FormularioReserva({ accion, tipo, inicial, grupos, monedaViaje, 
           <div className="field">
             <Campo etiqueta="Grupo de opciones (opcional)" name="grupo" list="grupos" defaultValue={v('grupo')} error={e.grupo} />
             <datalist id="grupos">{grupos.map((g) => <option key={g} value={g} />)}</datalist>
-            <small className="mute">Las opciones del mismo grupo compiten entre sí: al reservar una, las otras se descartan.</small>
+            <small className="mute">Las opciones del mismo grupo compiten entre sí: cuando marques una como reservada, las otras pasan a descartadas.</small>
           </div>
         ))}
         <div className="fila3">

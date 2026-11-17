@@ -125,7 +125,7 @@ export async function cambiarEstado(
   return aviso ? { aviso } : null
 }
 
-/** "Reservá" una opción con precio: el cobro y el cambio de estado se guardan juntos. */
+/** "Ya la reservé" en una opción con precio: el cobro y el cambio de estado se guardan juntos. */
 export async function reservarConCobro(
   viajeId: string, reservaId: string, _prev: RespuestaEstado, form: FormData,
 ): Promise<RespuestaEstado> {
@@ -140,7 +140,7 @@ export async function reservarConCobro(
   // 23505: el mismo pago_id ya se guardó en un intento anterior
   if (error && error.code !== '23505') {
     console.error('reservarConCobro', error)
-    return { error: msgReservar(error, 'No pudimos reservar. Probá de nuevo.') }
+    return { error: msgReservar(error, 'No pudimos marcarla como reservada. Probá de nuevo.') }
   }
   revalidatePath(`/viajes/${viajeId}`, 'layout')
   return salen.aviso ? { aviso: salen.aviso } : null
