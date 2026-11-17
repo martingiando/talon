@@ -64,7 +64,11 @@ export function Visita() {
       run
       continuous
       scrollToFirstStep
-      steps={ronda.map((p) => ({ id: p.id, target: p.objetivo, title: p.titulo, content: p.texto, placement: 'auto' }))}
+      steps={ronda.map((p) => ({
+        id: p.id, target: p.objetivo, title: p.titulo, content: p.texto, placement: 'auto',
+        // la barra (con las pestañas) siempre está a la vista: Joyride igual scrollea a lo sticky y la página salta
+        skipScroll: !!document.querySelector(p.objetivo)?.closest('.bar'),
+      }))}
       locale={{ back: 'Atrás', close: 'Cerrar', last: 'Listo', next: 'Siguiente', skip: 'Saltar' }}
       tooltipComponent={Globo}
       options={{

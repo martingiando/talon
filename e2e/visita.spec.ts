@@ -14,10 +14,10 @@ test('la primera vez recorre los cinco pasos y después no vuelve a salir', asyn
   for (const [i, paso] of PASOS.entries()) {
     const g = page.getByRole('alertdialog', { name: paso.titulo })
     await expect(g).toBeVisible()
-    await expect(g).toBeInViewport()
+    await expect(g).toBeInViewport({ ratio: 1 })
     await expect(g).toContainText(`${i + 1} de 5`)
     await expect(g).toContainText(paso.texto)
-    await expect(page.locator(paso.objetivo)).toBeInViewport()
+    await expect(page.locator(paso.objetivo)).toBeInViewport({ ratio: 1 })
     if (i === 0) await expect(g.getByRole('button', { name: 'Atrás' })).toHaveCount(0)
     await g.getByRole('button', { name: i === PASOS.length - 1 ? 'Listo' : 'Siguiente' }).click()
   }
@@ -28,6 +28,24 @@ test('la primera vez recorre los cinco pasos y después no vuelve a salir', asyn
   await expect(page.getByRole('link', { name: 'Agregá una reserva' })).toBeVisible()
   await page.waitForTimeout(1500) // que no salga es esperar a que no salga
   await expect(globo(page)).toHaveCount(0)
+})
+
+test('los pasos de la barra no mueven la página', async ({ page }) => {
+  await entrar(page, mailNuevo())
+  await nuevoViaje(page)
+  await page.setViewportSize({ width: 1280, height: 400 }) // así "Agregá una reserva" queda abajo y el paso 1 tiene que bajar
+  await fijarVistos(page, null)
+  await page.reload()
+  await expect(page.getByRole('alertdialog', { name: 'Empezá por acá' })).toBeVisible()
+  await page.waitForTimeout(500) // que termine el scroll del paso 1
+  const abajo = await page.evaluate(() => scrollY)
+  expect(abajo).toBeGreaterThan(0)
+  for (const titulo of ['Días', 'Reservas', 'Pagos', 'Tu equipaje']) {
+    await page.getByRole('alertdialog').getByRole('button', { name: /Siguiente|Listo/ }).click()
+    await expect(page.getByRole('alertdialog', { name: titulo })).toBeVisible()
+    await page.waitForTimeout(500)
+    expect(await page.evaluate(() => scrollY)).toBe(abajo)
+  }
 })
 
 test('Saltar y Escape la cierran y la marcan como vista', async ({ page }) => {

@@ -52,12 +52,20 @@ test('en la hoja del plan, una hora a medio escribir se manda vacía', async ({ 
 test('la visita en el celular: el globo y lo que señala entran en la pantalla', async ({ page }) => {
   await entrar(page, mailNuevo())
   await nuevoViaje(page)
+  await page.setViewportSize({ width: 390, height: 500 }) // "Agregá una reserva" queda abajo: el paso 1 tiene que bajar
   await fijarVistos(page, null)
   await page.reload()
   for (const [i, paso] of PASOS.entries()) {
     const g = page.getByRole('alertdialog', { name: paso.titulo })
-    await expect(g).toBeInViewport()
-    await expect(page.locator(paso.objetivo)).toBeInViewport()
+    const objetivo = page.locator(paso.objetivo)
+    await expect(g).toBeInViewport({ ratio: 1 })
+    await expect(objetivo).toBeInViewport({ ratio: 1 })
+    if (paso.id === 'reserva') {
+      // la barra es sticky: toBeInViewport no ve lo que tapa, así que se compara dónde termina la barra
+      await page.waitForTimeout(500)
+      const barra = (await page.locator('.bar').boundingBox())!
+      expect((await objetivo.boundingBox())!.y).toBeGreaterThanOrEqual(barra.y + barra.height)
+    }
     await g.getByRole('button', { name: i === PASOS.length - 1 ? 'Listo' : 'Siguiente' }).click()
   }
   await expect(page.getByRole('alertdialog')).toHaveCount(0)
