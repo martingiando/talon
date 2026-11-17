@@ -30,6 +30,18 @@ function Pestanas({ viaje, hoy: servidor }: { viaje: Viaje; hoy?: string }) {
   )
 }
 
+/** La valija es de cada uno, no del viaje compartido: va arriba y no en las pestañas. Sin señal se lee, así que no es solo-red. */
+function IconoValija({ viajeId }: { viajeId: string }) {
+  const href = `/viajes/${viajeId}/valija`
+  return (
+    <Link className="ajustes" href={href} aria-label="Tu valija" title="Tu valija" aria-current={usePathname() === href ? 'page' : undefined}>
+      <svg className="ico" viewBox="0 0 24 24" aria-hidden="true">
+        <path d="m3 7 2 2 4-4" /><path d="m3 17 2 2 4-4" /><path d="M13 6h8" /><path d="M13 12h8" /><path d="M13 18h8" />
+      </svg>
+    </Link>
+  )
+}
+
 export function Barra({ viaje, hoy }: { viaje?: Viaje; hoy?: string }) {
   return (
     <header className="bar">
@@ -41,6 +53,7 @@ export function Barra({ viaje, hoy }: { viaje?: Viaje; hoy?: string }) {
       {viaje ? (
         <>
           <span className="trip">{viaje.nombre}</span>
+          <IconoValija viajeId={viaje.id} />
           <Link className="ajustes solo-red" href={`/viajes/${viaje.id}/editar`} aria-label="Ajustes del viaje" title="Ajustes del viaje">
             <svg className="ico" viewBox="0 0 24 24" aria-hidden="true">
               <path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z" />

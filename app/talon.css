@@ -47,6 +47,7 @@ legend{padding:0}
 .trip{font:700 22px/1.1 var(--font-cond);flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .ajustes{display:grid;place-items:center;width:44px;height:44px;color:var(--ink2)}
 .ajustes:hover{color:var(--ink)}
+.ajustes[aria-current]{color:var(--ink)}
 .ajustes .ico{width:22px;height:22px;stroke-width:2}
 @media (min-width:768px){.ajustes .ico{width:20px;height:20px}}
 .wrap{max-width:1180px;margin:0 auto;padding:0 12px}
@@ -666,3 +667,22 @@ section + .invitacion{margin-top:28px} /* con dos o más, el pase va debajo de "
   .viajan li:has(> details) > .quien{padding-right:13.75em} /* lo que mide "Cambiá tu nombre en este viaje", y 16px */
   .mi-nombre form{padding:16px 0 0}
 }
+
+/* Valija: lo que hay que llevar, como un Bloc de Notas. La caja tilda, el texto se corrige ahí mismo */
+.valija{max-width:640px}
+.valija > .mute{padding:0 4px 12px}
+.valija-lista{background:var(--pass);border-radius:var(--r);box-shadow:var(--shadow);list-style:none;margin:0;padding:0}
+.cosa{display:flex;align-items:flex-start;gap:2px;padding:2px 2px 2px 4px;border-top:1px dashed var(--rule)}
+.cosa:first-child{border-top:0}
+.cosa .caja{display:grid;place-items:center;width:44px;height:44px;flex:none;cursor:pointer}
+.cosa .caja input{width:22px;height:22px;margin:0;accent-color:var(--ink);cursor:inherit}
+.cosa .txt{flex:1;min-width:0;min-height:44px;border:0;border-radius:4px;background:none;padding:12px 6px;font:400 16px/20px var(--font-body);color:var(--ink);resize:none;overflow:hidden;field-sizing:content}
+.cosa .txt:focus{outline:none;box-shadow:0 0 0 2px var(--band)}
+.cosa .txt:disabled{color:inherit;opacity:1}
+.cosa.hecha .txt{text-decoration:line-through;text-decoration-thickness:1.5px;color:var(--ink2)}
+.cosa .borrar{display:grid;place-items:center;width:44px;height:44px;flex:none;border:0;background:none;color:var(--ink2);cursor:pointer}
+.cosa .borrar:hover{color:var(--ink)}
+.cosa .borrar .ico{width:18px;height:18px}
+.valija .vacia{padding:4px 4px 0;color:var(--ink2);max-width:46ch}
+.valija .err{margin-top:12px}
+.valija .carga{margin-top:12px}

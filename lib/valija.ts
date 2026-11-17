@@ -1,6 +1,6 @@
 // Lo usan la pantalla y las acciones: el mismo límite que pide la base (1 a 80, sin espacios a los costados).
 export function limpiarTexto(s: unknown): string | null {
-  const t = typeof s === 'string' ? s.trim() : ''
+  const t = typeof s === 'string' ? s.replace(/\s+/g, ' ').trim() : ''
   return t.length >= 1 && t.length <= 80 ? t : null
 }
 

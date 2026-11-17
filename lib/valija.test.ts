@@ -8,6 +8,7 @@ describe('valija', () => {
     expect(limpiarTexto('   ')).toBeNull()
     expect(limpiarTexto('x'.repeat(81))).toBeNull()
     expect(limpiarTexto(3)).toBeNull()
+    expect(limpiarTexto('Cargador\n de la  cámara')).toBe('Cargador de la cámara') // lo pegado de varias líneas queda en una
   })
 
   it('dice cuánto falta', () => {
