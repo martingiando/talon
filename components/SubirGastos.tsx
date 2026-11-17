@@ -4,7 +4,6 @@ import { usePathname, useRouter } from 'next/navigation'
 import { useEffect, useState } from 'react'
 import { EVENTO_COLA, leerPendientes, subirPendientes } from '@/lib/colaGastos'
 import type { Pendiente } from '@/lib/gastosViaje'
-import { guardarViaje } from '@/components/Guardado'
 import { refrescarSinPisar } from '@/components/SinRed'
 
 /** Los gastos anotados en el teléfono de este viaje y usuario. null mientras lee. */
@@ -31,10 +30,8 @@ export function SubirGastos(): null {
         const { crearClienteNavegador } = await import('@/lib/supabase/client')
         const { data } = await crearClienteNavegador().auth.getSession()
         if (!data.session) return
-        if (await subirPendientes(data.session.user.id)) {
-          refrescarSinPisar(router) // mientras espera, la fila ya se ve subida por su subidoEn
-          void guardarViaje() // que la copia de Hoy ya traiga el gasto
-        }
+        // mientras espera, la fila ya se ve subida por su subidoEn (también en la copia de Hoy, hasta la próxima)
+        if (await subirPendientes(data.session.user.id)) refrescarSinPisar(router)
       } catch {}
     }
     const alVolver = () => { if (document.visibilityState === 'visible') void correr() }
