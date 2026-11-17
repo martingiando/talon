@@ -13,6 +13,7 @@ export function Salir() {
   const ocupado = useRef(false)
   const [usuario, setUsuario] = useState('')
   const [n, setN] = useState(0)
+  const [buscando, setBuscando] = useState(false)
 
   const salir = async (borrar?: string) => {
     if (borrar) await borrarPendientesDe(borrar)
@@ -31,6 +32,7 @@ export function Salir() {
           e.preventDefault()
           if (ocupado.current) return
           ocupado.current = true
+          setBuscando(true)
           let uid = ''
           let pendientes = 0
           try {
@@ -38,7 +40,7 @@ export function Salir() {
             const { data } = await crearClienteNavegador().auth.getSession()
             uid = data.session?.user.id ?? ''
             if (uid) {
-              await subirPendientes(uid).catch(() => false) // si falla, igual se cuentan los que quedan
+              await Promise.race([subirPendientes(uid).catch(() => false), new Promise((ok) => setTimeout(ok, 5000, false))]) // con mala señal no espera más de 5 s; si falla, igual se cuentan los que quedan
               pendientes = (await leerPendientes()).filter((p) => p.usuarioId === uid && p.subidoEn === null).length
             }
           } catch {}
@@ -46,10 +48,11 @@ export function Salir() {
           setUsuario(uid)
           setN(pendientes)
           ocupado.current = false
+          setBuscando(false)
           dialogo.current?.showModal()
         }}
       >
-        <button ref={boton} className="linkbtn">Salí de tu cuenta</button>
+        <button ref={boton} className="linkbtn" aria-busy={buscando}>Salí de tu cuenta</button>
       </form>
       <dialog ref={dialogo} className="sheet" aria-labelledby={id} onClose={() => boton.current?.focus()}>
         <div style={{ display: 'grid', gap: 16 }}>
