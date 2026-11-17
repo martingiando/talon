@@ -278,7 +278,7 @@ test('un gasto con foto va a Gastos de hoy con el ícono, y al eliminarlo el foc
   await expect(page.getByRole('button', { name: 'Anotá un gasto' })).toBeFocused()
 })
 
-test('la valija se lee sin conexión, al día, y no se puede cambiar', async ({ page, context }) => {
+test('el equipaje se lee sin conexión, al día, se abre y no se puede cambiar', async ({ page, context }) => {
   const v = await viajeConRiu(page)
   const valija = `${v.viaje}/valija`
   await page.goto(valija)
@@ -287,7 +287,9 @@ test('la valija se lee sin conexión, al día, y no se puede cambiar', async ({ 
   await page.evaluate(() => navigator.serviceWorker.ready)
   if (!(await page.evaluate(() => !!navigator.serviceWorker.controller))) await page.reload()
 
-  const campo = page.getByRole('textbox', { name: 'Agregá algo para llevar' })
+  const abrirValija = () => page.locator('details.seccion summary').filter({ has: page.getByText('Valija', { exact: true }) }).click()
+  await abrirValija()
+  const campo = page.getByRole('textbox', { name: 'Agregá algo para llevar en Valija' })
   await campo.fill('Lentes')
   await campo.press('Enter')
   await campo.fill('Pasaporte')
@@ -302,13 +304,17 @@ test('la valija se lee sin conexión, al día, y no se puede cambiar', async ({ 
 
   await context.setOffline(true)
   await page.goto(`${v.viaje}/hoy`)
-  await page.getByRole('link', { name: 'Tu valija' }).click()
+  await page.getByRole('link', { name: 'Tu equipaje' }).click()
   await expect(page).toHaveURL(valija)
   await expect(page.getByText('Sin conexión.')).toBeVisible()
+  // las secciones se abren sin señal: lo cerrado ya estaba en la copia
+  await abrirValija()
   await expect(page.getByRole('checkbox', { name: 'Lentes' })).toBeChecked()
   await expect(page.getByRole('checkbox', { name: 'Lentes' })).toBeDisabled()
   await expect(page.getByRole('checkbox', { name: 'Pasaporte' })).not.toBeChecked()
   await expect(page.getByRole('textbox', { name: 'Texto de Pasaporte' })).toBeDisabled()
-  await expect(page.getByRole('textbox', { name: 'Agregá algo para llevar' })).toBeHidden()
+  await expect(page.getByRole('textbox', { name: 'Agregá algo para llevar en Valija' })).toBeHidden()
   await expect(page.getByRole('button', { name: /^Borrar / })).toHaveCount(0)
+  await expect(page.getByRole('button', { name: 'Sumar equipaje' })).toHaveCount(0)
+  await expect(page.getByRole('button', { name: 'Cambiar el nombre de Valija' })).toHaveCount(0)
 })
