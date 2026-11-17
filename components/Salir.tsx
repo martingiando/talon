@@ -1,7 +1,7 @@
 'use client'
 
 import { useId, useRef, useState } from 'react'
-import { borrarPendientesDe, leerPendientes, subirPendientes } from '@/lib/colaGastos'
+import { borrarPendientesDe, conCandado, leerPendientes, subirPendientes } from '@/lib/colaGastos'
 import { borrarGuardado } from './Guardado'
 
 /** "Salí de tu cuenta": antes de cerrar la sesión sube lo pendiente, avisa si queda algo y borra lo guardado en el teléfono. */
@@ -40,7 +40,9 @@ export function Salir() {
             const { data } = await crearClienteNavegador().auth.getSession()
             uid = data.session?.user.id ?? ''
             if (uid) {
-              await Promise.race([subirPendientes(uid).catch(() => false), new Promise((ok) => setTimeout(ok, 5000, false))]) // con mala señal no espera más de 5 s; si falla, igual se cuentan los que quedan
+              // primero espera la vuelta que ya esté en marcha (subirPendientes no espera: la saltea); con mala señal no espera más de 5 s; si falla, igual se cuentan los que quedan
+              const subir = async () => { await conCandado(async () => {}); return subirPendientes(uid) }
+              await Promise.race([subir().catch(() => false), new Promise((ok) => setTimeout(ok, 5000, false))])
               pendientes = (await leerPendientes()).filter((p) => p.usuarioId === uid && p.subidoEn === null).length
             }
           } catch {}
