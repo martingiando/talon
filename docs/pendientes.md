@@ -179,6 +179,13 @@ Tests:
 
 - Si el reloj del celu está más de 30 s adelantado respecto del server, la primera página de cada carga cuenta como copia guardada (`esCopia`, margen de 30 s): dice "Sin conexión." aunque haya señal y la edición queda oculta hasta que se toca una pestaña. Es poco probable con la hora automática. Salidas: un margen mayor, o medir el desfase del reloj con el header `Date` de los pedidos de guardado.
 
+## Gastos del día con o sin señal (2026-11-16)
+
+- Cambio de cuenta en el mismo teléfono: si entra otra cuenta sin "Salí de tu cuenta" y queda sin señal antes de que pasen 10 minutos desde la copia anterior, Hoy abre la copia de la cuenta anterior y los gastos nuevos se anotan con su `usuarioId`. Arreglo: que `Guardado` no frene el guardado cuando el usuario de la sesión no es `reg.usuarioId`.
+- Un error de subida sin clasificar (`motivoDe` da null) da `reintentar` y frena el resto de la cola detrás de él. Por ejemplo, un Blob que iOS ya no puede volver a leer.
+- `restaurarGastoViaje` no valida el prefijo de la ruta de la foto como `editarGastoViaje`. El CHECK de la base la mantiene dentro del viaje.
+- Si el día pasa de `viaje.fin` con la hoja abierta en Hoy, la hoja se desmonta con lo escrito.
+
 ## Después del deploy (https://talon-sigma.vercel.app)
 
 La config de Auth de la nube está en `[remotes.produccion]` de `supabase/config.toml` y se sube con `supabase config push`. El SMTP de Gmail vive en el panel.

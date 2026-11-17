@@ -108,6 +108,7 @@ Las maquetas están en el tablero "Talón: opciones de pantallas", fila "Hoy: ga
 
 Al tocar "Anotá el gasto" o "Anotá y seguí":
 1. Se valida en el teléfono con `leerGastoViaje`, que pasa a exigir la categoría ("Elegí una categoría."). Los errores van en su campo y la hoja queda abierta.
+   - **Al construirlo cambió:** el error va en el recuadro `.err` de la hoja (el primero que haya), como en el resto de la app, y no en su campo.
 2. Si hay foto, se achica con la misma función que la portada: hasta 1600 px de ancho, JPEG al 82%. Hoy es privada de `components/SubirArchivo.tsx`; se mueve a un lugar compartido.
 3. Se guarda en IndexedDB una entrada con el usuario, el viaje, la fila ya validada (con su `id`, que ya se genera en el teléfono), la foto (Blob) y su `fotoId`.
 4. Aparece en la lista como pendiente y se intenta subir.
@@ -149,6 +150,8 @@ Ver el tablero "La hoja, igual en las tres". Los campos van en este orden:
 La foto va al final y no arriba: primero se completa lo obligatorio **(decisión mía, cambia lo que se habló antes)**.
 - **Sin foto:** el botón de contorno "Sumá la foto del ticket". Es un `input type=file` con `accept="image/*"` y sin `capture`, para que el iPhone ofrezca la cámara o la fototeca **(decisión mía)**.
 - **Con foto:** la miniatura, "Se sube junto con el gasto." y los enlaces "Cambiala" y "Sacala".
+
+**Al construirlo cambió:** los errores de la hoja no van debajo de su campo: el primero va en el recuadro `.err`, arriba del pie, como en el resto de la app.
 
 **El pie, al anotar:**
 - En el celular va en dos renglones: arriba "Cancelar" y "Anotá y seguí", abajo el sólido "Anotá el gasto" a todo el ancho. Desde 768px van en una fila.
