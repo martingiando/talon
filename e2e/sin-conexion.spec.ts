@@ -260,7 +260,7 @@ test('con señal floja, lo que se sube después de Anotá y seguí no cierra la 
   await expect(hoja.getByLabel('Qué fue')).toHaveValue('The Cheesecake Factory')
 })
 
-test('al eliminar el gasto que abrió la hoja, el foco vuelve a Anotá un gasto', async ({ page }) => {
+test('un gasto con foto va a Gastos de hoy con el ícono, y al eliminarlo el foco vuelve a Anotá un gasto', async ({ page }) => {
   const v = await viajeConRiu(page)
   await page.goto(`${v.viaje}/hoy`)
   await page.getByRole('button', { name: 'Anotá un gasto' }).click()
@@ -268,7 +268,10 @@ test('al eliminar el gasto que abrió la hoja, el foco vuelve a Anotá un gasto'
   await hoja.getByLabel('Qué fue').fill('Top Golf')
   await hoja.getByLabel('Monto').fill('120')
   await hoja.getByRole('radio', { name: 'Salidas' }).check()
+  await hoja.getByLabel('Sumá la foto del ticket').setInputFiles('e2e/fixtures/portada.png')
   await hoja.getByRole('button', { name: 'Anotá el gasto' }).click()
+  const subido = page.getByRole('region', { name: 'Gastos de hoy' }).locator('li:not(.prog)', { hasText: 'Top Golf' })
+  await expect(subido.getByRole('img', { name: 'con foto del ticket' })).toBeVisible()
   await page.getByRole('button', { name: /Top Golf/ }).click()
   await hoja.getByRole('button', { name: 'Eliminá el gasto' }).click()
   await expect(page.getByRole('button', { name: /Top Golf/ })).toHaveCount(0)

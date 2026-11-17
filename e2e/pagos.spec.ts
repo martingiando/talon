@@ -1,5 +1,5 @@
 import { expect, test, type Page } from '@playwright/test'
-import { borrarAnio, entrar, mailNuevo, nuevoViaje, objetosEnStorage, ponerFecha } from './ayudantes'
+import { borrarAnio, codigoDelMail, entrar, mailNuevo, nuevoViaje, objetosEnStorage, ponerFecha } from './ayudantes'
 
 test('compras, totales y costo agregado a una reserva', async ({ page }) => {
   await entrar(page, mailNuevo())
@@ -360,10 +360,24 @@ test('anotar, editar y borrar un gasto del viaje', async ({ page }) => {
   await expect(falta).toContainText('USD 3.200,00')
 })
 
-test('la categoría es obligatoria, la foto del ticket y Anotá y seguí', async ({ page }) => {
+test('la categoría es obligatoria, la foto del ticket y Anotá y seguí', async ({ page, browser }) => {
   await entrar(page, mailNuevo())
   const viaje = await nuevoViaje(page)
   const viajeId = viaje.match(/[0-9a-f-]{36}/)![0]
+  // Chiara se suma con la invitación: así se ve que Anotá y seguí no vuelve a Vos
+  await page.goto(`${viaje}/integrantes`)
+  const invitacion = new URL(`http://${await page.getByLabel('Link de invitación').inputValue()}`).pathname // se ve sin http://
+  const ctx = await browser.newContext({ baseURL: 'http://localhost:3000' })
+  const otra = await ctx.newPage()
+  await otra.goto(invitacion)
+  const email = mailNuevo()
+  await otra.getByLabel('Tu mail').fill(email)
+  await otra.getByRole('button', { name: 'Mandame el código' }).click()
+  await otra.getByLabel('El código que te llega').fill(await codigoDelMail(email))
+  await otra.getByLabel('Tu nombre').fill('Chiara')
+  await otra.getByRole('button', { name: 'Seguí' }).click()
+  await expect(otra).toHaveURL(new RegExp(`/viajes/${viajeId}$`))
+  await ctx.close()
   await page.goto(`${viaje}/pagos`)
   const hoja = page.getByRole('dialog')
   await page.getByRole('button', { name: 'Anotá un gasto del día' }).click()
@@ -376,11 +390,13 @@ test('la categoría es obligatoria, la foto del ticket y Anotá y seguí', async
   await hoja.getByRole('radio', { name: 'Salidas' }).check()
   await hoja.getByLabel('Sumá la foto del ticket').setInputFiles('e2e/fixtures/portada.png')
   await expect(hoja.getByText('Se sube junto con el gasto.')).toBeVisible()
+  await hoja.getByRole('radio', { name: 'Chiara' }).check()
   await hoja.getByRole('button', { name: 'Anotá y seguí' }).click()
   await expect(hoja.getByRole('status')).toHaveText('Anotado: Top Golf, USD 120,00.')
   await expect(hoja.getByLabel('Qué fue')).toHaveValue('')
   await expect(hoja.getByLabel('Qué fue')).toBeFocused()
   await expect(hoja.getByRole('group', { name: 'Día' })).toContainText(/11.*09.*2027/)
+  await expect(hoja.getByRole('radio', { name: 'Chiara' })).toBeChecked()
 
   await hoja.getByLabel('Qué fue').fill('The Cheesecake Factory')
   await hoja.getByLabel('Monto').fill('90')
