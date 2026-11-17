@@ -43,6 +43,32 @@ isOneToOne: false
       referencedColumns: ["id","viaje_id"]
     }
                   ]
+                },"equipaje": {
+                  Row: {
+                    "creado_en": string,"id": string,"integrante_id": string,"nombre": string,"viaje_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "creado_en"?: string,"id"?: string,"integrante_id": string,"nombre": string,"viaje_id": string
+                  }
+                  Update: {
+                    "creado_en"?: string,"id"?: string,"integrante_id"?: string,"nombre"?: string,"viaje_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "equipaje_integrante_id_viaje_id_fkey"
+      columns: ["integrante_id","viaje_id"]
+isOneToOne: false
+      referencedRelation: "integrantes"
+      referencedColumns: ["id","viaje_id"]
+    },{
+      foreignKeyName: "equipaje_viaje_id_fkey"
+      columns: ["viaje_id"]
+isOneToOne: false
+      referencedRelation: "viajes"
+      referencedColumns: ["id"]
+    }
+                  ]
                 },"gastos": {
                   Row: {
                     "categoria": Database["public"]['Enums']["categoria_gasto"],"concepto": string,"creado_en": string,"en_alojamiento": boolean,"fecha_limite": string | null,"id": string,"moneda": string,"reserva_id": string | null,"total_cents": number | null,"viaje_id": string
@@ -221,14 +247,14 @@ isOneToOne: false
                   ]
                 },"valija": {
                   Row: {
-                    "creado_en": string,"hecho": boolean,"id": string,"integrante_id": string,"texto": string,"viaje_id": string
+                    "creado_en": string,"hecho": boolean,"id": string,"integrante_id": string,"seccion_id": string,"texto": string,"viaje_id": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "creado_en"?: string,"hecho"?: boolean,"id"?: string,"integrante_id": string,"texto": string,"viaje_id": string
+                    "creado_en"?: string,"hecho"?: boolean,"id"?: string,"integrante_id": string,"seccion_id": string,"texto": string,"viaje_id": string
                   }
                   Update: {
-                    "creado_en"?: string,"hecho"?: boolean,"id"?: string,"integrante_id"?: string,"texto"?: string,"viaje_id"?: string
+                    "creado_en"?: string,"hecho"?: boolean,"id"?: string,"integrante_id"?: string,"seccion_id"?: string,"texto"?: string,"viaje_id"?: string
                   }
                   Relationships: [
                     {
@@ -237,6 +263,12 @@ isOneToOne: false
 isOneToOne: false
       referencedRelation: "integrantes"
       referencedColumns: ["id","viaje_id"]
+    },{
+      foreignKeyName: "valija_seccion_id_integrante_id_viaje_id_fkey"
+      columns: ["seccion_id","integrante_id","viaje_id"]
+isOneToOne: false
+      referencedRelation: "equipaje"
+      referencedColumns: ["id","integrante_id","viaje_id"]
     },{
       foreignKeyName: "valija_viaje_id_fkey"
       columns: ["viaje_id"]
