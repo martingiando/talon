@@ -21,7 +21,7 @@ export function urlsAGuardar(
   if (!viajeId) return ['/']
   const guardadas = reservas.filter((r) => r.estado === 'reservada').map((r) => r.id)
   return [
-    '/', `/viajes/${viajeId}/hoy`, `/viajes/${viajeId}/dias`,
+    '/', `/viajes/${viajeId}/hoy`, `/viajes/${viajeId}/dias`, `/viajes/${viajeId}/valija`,
     ...guardadas.map((r) => `/viajes/${viajeId}/reservas/${r}`),
     ...adjuntos.filter((a) => guardadas.includes(a.reserva_id)).flatMap((a) => [paginaAdjunto(viajeId, a.id), archivoDe(viajeId, a.id)]),
   ]

@@ -10,7 +10,7 @@ describe('sin conexión', () => {
   })
   it('arma las urls', () => {
     expect(urlsAGuardar('v', [{ id: 'r1', estado: 'reservada' }, { id: 'r2', estado: 'opcion' }], [{ id: 'a1', reserva_id: 'r1' }, { id: 'a2', reserva_id: 'r2' }]))
-      .toEqual(['/', '/viajes/v/hoy', '/viajes/v/dias', '/viajes/v/reservas/r1', '/viajes/v/adjuntos/a1', '/viajes/v/adjuntos/a1/archivo'])
+      .toEqual(['/', '/viajes/v/hoy', '/viajes/v/dias', '/viajes/v/valija', '/viajes/v/reservas/r1', '/viajes/v/adjuntos/a1', '/viajes/v/adjuntos/a1/archivo'])
     expect(urlsAGuardar(null, [], [])).toEqual(['/'])
   })
   it('dice cuándo se guardó', () => {
