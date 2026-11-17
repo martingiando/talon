@@ -102,14 +102,19 @@ export function resultadoAGuardar(subida: Pendiente, guardada: Pendiente | undef
   return r.tipo === 'subido' ? { ...guardada, foto: null, subidoEn: Date.now() } : { ...guardada, error: r.motivo }
 }
 
+/** Lo que le toca subir a la cuenta abierta, del más viejo al más nuevo: sin lo de otras cuentas, lo ya subido, lo rechazado ni lo ya intentado. */
+export function aSubir(ps: Pendiente[], usuarioId: string, intentados = new Set<string>()): Pendiente[] {
+  return ps.filter((p) => p.usuarioId === usuarioId && p.subidoEn === null && p.error === null && !intentados.has(p.id))
+    .sort((a, b) => a.creadoEn - b.creadoEn)
+}
+
 async function vuelta(usuarioId: string): Promise<boolean> {
   const api = await apiReal()
   const intentados = new Set<string>()
   let subio = false
   // se vuelve a leer la cola hasta que no aparezca nada nuevo: lo anotado durante la vuelta no se pierde
   for (;;) {
-    const nuevos = (await leerPendientes()).filter((p) => p.usuarioId === usuarioId && p.subidoEn === null && p.error === null && !intentados.has(p.id))
-      .sort((a, b) => a.creadoEn - b.creadoEn)
+    const nuevos = aSubir(await leerPendientes(), usuarioId, intentados)
     if (!nuevos.length) break
     for (const p of nuevos) {
       intentados.add(p.id)

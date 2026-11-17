@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { conTope, limpiarSubidos, motivoDe, resultadoAGuardar, subirUno, type ApiSubida } from '@/lib/colaGastos'
+import { aSubir, conTope, limpiarSubidos, motivoDe, resultadoAGuardar, subirUno, type ApiSubida } from '@/lib/colaGastos'
 import type { Pendiente } from '@/lib/gastosViaje'
 
 const foto = new Blob(['x'], { type: 'image/jpeg' })
@@ -82,6 +82,18 @@ describe('motivoDe', () => {
     expect(motivoDe({ statusCode: '413', message: '' })).toBe('La foto es muy pesada.')
     expect(motivoDe({ code: 'PGRST301', message: '' })).toBeNull()
     expect(motivoDe({ message: 'Failed to fetch' })).toBeNull()
+  })
+})
+
+describe('aSubir', () => {
+  it('solo sube lo de la cuenta abierta que espera, del más viejo al más nuevo', () => {
+    const ps = [
+      pend({ id: 'nuevo', creadoEn: 3 }), pend({ id: 'viejo', creadoEn: 2 }),
+      pend({ id: 'otra', usuarioId: 'otra' }), pend({ id: 'subido', subidoEn: 5 }), pend({ id: 'rechazado', error: 'X' }), pend({ id: 'intentado' }),
+    ]
+    expect(aSubir(ps, 'u', new Set(['intentado'])).map((p) => p.id)).toEqual(['viejo', 'nuevo'])
+    expect(aSubir(ps, 'u').map((p) => p.id)).toEqual(['intentado', 'viejo', 'nuevo'])
+    expect(aSubir(ps, 'otra').map((p) => p.id)).toEqual(['otra'])
   })
 })
 
