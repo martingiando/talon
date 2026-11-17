@@ -12,6 +12,23 @@ const suscribir = (cambio: () => void) => {
 }
 const nada = () => () => {}
 
+let refrescoEnEspera = false
+/** router.refresh() sin cerrar una hoja abierta: con señal floja el pedido RSC falla a los 4 s (app/sw.ts) y Next recarga la página
+ *  entera, con lo escrito. Si hay un <dialog> abierto, el refresh espera a que se cierre el último. */
+export function refrescarSinPisar(router: { refresh(): void }): void {
+  if (!document.querySelector('dialog[open]')) return router.refresh()
+  if (refrescoEnEspera) return
+  refrescoEnEspera = true
+  const alCerrar = () => {
+    if (document.querySelector('dialog[open]')) return
+    document.removeEventListener('close', alCerrar, true)
+    refrescoEnEspera = false
+    router.refresh()
+  }
+  // close no burbujea: se escucha en la captura
+  document.addEventListener('close', alCerrar, true)
+}
+
 /** Si el navegador tiene red. En el servidor y al hidratar, true. */
 export function useEnLinea(): boolean {
   return useSyncExternalStore(suscribir, () => navigator.onLine, () => true)
@@ -31,8 +48,8 @@ export function AvisoSinRed({ armadoEn, final = 'Para cargar o cambiar algo, nec
   useEffect(() => {
     if (!esCopia(armadoEn, performance.timeOrigin)) return
     // una copia no se vuelve fresca sola: al volver la red se piden los datos (con su armadoEn nuevo deja de ser copia).
-    // Solo con el evento, nunca al montar: con señal débil daría vueltas. En una copia no se edita, así que no se pierde nada
-    const alVolver = () => router.refresh()
+    // Solo con el evento, nunca al montar: con señal débil daría vueltas. En la copia de Hoy se anotan gastos: con la hoja abierta, espera
+    const alVolver = () => refrescarSinPisar(router)
     window.addEventListener('online', alVolver)
     return () => window.removeEventListener('online', alVolver)
   }, [armadoEn, router])

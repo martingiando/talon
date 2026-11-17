@@ -239,6 +239,27 @@ test('anotar sin conexión: Gastos de hoy, Por subir y se sube al volver', async
   await expect(hoja.getByRole('group', { name: 'Día' })).toContainText(/14.*09.*2027/)
 })
 
+test('con señal floja, lo que se sube después de Anotá y seguí no cierra la hoja', async ({ page, context }) => {
+  const v = await viajeConRiu(page)
+  await page.goto(`${v.viaje}/hoy`)
+  await page.evaluate(() => navigator.serviceWorker.ready)
+  if (!(await page.evaluate(() => !!navigator.serviceWorker.controller))) await page.reload()
+  // los pedidos RSC nunca contestan: el service worker los corta a los 4 s y un refresh terminaría en una recarga entera
+  await context.route('**/*', (r) => (r.request().headers()['rsc'] === '1' ? undefined : r.continue()))
+  await page.getByRole('button', { name: 'Anotá un gasto' }).click()
+  const hoja = page.getByRole('dialog')
+  await hoja.getByLabel('Qué fue').fill('Top Golf')
+  await hoja.getByLabel('Monto').fill('120')
+  await hoja.getByRole('radio', { name: 'Salidas' }).check()
+  const subida = page.waitForResponse((r) => r.url().includes('/rest/v1/gastos_viaje') && r.request().method() === 'POST')
+  await hoja.getByRole('button', { name: 'Anotá y seguí' }).click()
+  expect((await subida).ok()).toBe(true)
+  await hoja.getByLabel('Qué fue').fill('The Cheesecake Factory')
+  await expect(page.locator('.hoy-gastos li:not(.prog)', { hasText: 'Top Golf' })).toHaveCount(1) // ya se ve subido
+  await page.waitForTimeout(6000) // más que el tope del service worker
+  await expect(hoja.getByLabel('Qué fue')).toHaveValue('The Cheesecake Factory')
+})
+
 test('al eliminar el gasto que abrió la hoja, el foco vuelve a Anotá un gasto', async ({ page }) => {
   const v = await viajeConRiu(page)
   await page.goto(`${v.viaje}/hoy`)
