@@ -189,6 +189,16 @@ Tests:
 - Con señal lenta pero andando, una foto de 300 a 500 KB puede pasar los 20 s de `conTope`: queda "Se sube cuando haya señal" hasta la próxima vuelta, donde el 409 cuenta como subida. Si molesta, darle más tiempo a la subida de la foto que al resto.
 - `docs/red-local.md` no avisa que con señal floja la página todavía puede recargarse después de cerrar la hoja (lo escrito no se pierde).
 
+## Valija (2026-11-17)
+
+- Mirar en el iPhone, sin señal, que el texto de los renglones no se vea gris (iOS puede ignorar `color` en un textarea `disabled`). Si se ve gris: `-webkit-text-fill-color:currentColor` en `.cosa .txt:disabled`, o `readOnly` en vez de `disabled`. Mirar también que lo largo baje de renglón y que el teclado no tape el campo para agregar.
+- Si fallan dos agregados seguidos, el primero vuelve al campo y el segundo se pierde (se ve el error). Es lo que dice el plan.
+- Un editar que falla pisa lo que se esté volviendo a escribir en ese renglón. Arreglo: `setBorrador((b) => b ?? t)`.
+- `borrarGuardado` espera al guardado en marcha pero no a `refrescarCopia`. Hoy es seguro porque la caché borrada ya no se puede alcanzar; `await Promise.all([enMarcha, alDia])` lo deja sin depender de eso.
+- Falta en el pgTAP el caso del organizador que intenta cambiar o borrar lo de otro (las políticas son iguales para todos).
+- La página trae `select('*')` y usa solo `id, texto, hecho`.
+- Cada cambio baja una vez la página para la copia sin señal. Si molesta, juntar varios.
+
 ## Después del deploy (https://talon-sigma.vercel.app)
 
 La config de Auth de la nube está en `[remotes.produccion]` de `supabase/config.toml` y se sube con `supabase config push`. El SMTP de Gmail vive en el panel.
