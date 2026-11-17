@@ -23,6 +23,8 @@ type Cambio =
 type Resultado = { ok: true } | { ok: false; error: string }
 /** Corre la acción con su cambio a la vista; si falla, el cambio se deshace solo y `siFalla` recupera lo escrito. */
 type Hacer = (c: Cambio, accion: () => Promise<Resultado>, siFalla?: () => void) => void
+/** El aviso de error y la sección donde pasó: ahí se muestra, al lado del campo, y no abajo de todo. */
+type Aviso = { texto: string; donde?: string }
 
 const GUARDAR = 'No pudimos guardar. Probá de nuevo.'
 
@@ -40,7 +42,7 @@ function aplicar(e: Estado, c: Cambio): Estado {
 
 /** Lo que va a tener el foco cuando se borre esta sección: la que sigue o, si no hay, "Sumar equipaje". */
 const queSigue = (d: Element | null) =>
-  d?.nextElementSibling?.querySelector<HTMLElement>('summary') ?? d?.closest('.valija')?.querySelector<HTMLElement>('.sumar')
+  d?.nextElementSibling?.querySelector<HTMLElement>('summary') ?? d?.closest('.valija')?.querySelector<HTMLElement>('.sumar, .nuevo input')
 
 /** Un renglón, como en el Bloc de Notas: la caja tilda y el texto se corrige ahí mismo. */
 function Renglon({ viajeId, cosa, sinRed, hacer }: { viajeId: string; cosa: Cosa; sinRed: boolean; hacer: Hacer }) {
@@ -81,9 +83,10 @@ function Renglon({ viajeId, cosa, sinRed, hacer }: { viajeId: string; cosa: Cosa
 }
 
 /** Una sección que se despliega. Abrir y cerrar lo maneja el navegador: anda sin red y no se pierde al volver a pintar. */
-function Bulto({ viajeId, yo, seccion, cosas, sinRed, hacer, recien }: {
-  viajeId: string; yo: string; seccion: Seccion; cosas: Cosa[]; sinRed: boolean; hacer: Hacer; recien: boolean
+function Bulto({ viajeId, yo, seccion, cosas, sinRed, hacerEn, recien, error }: {
+  viajeId: string; yo: string; seccion: Seccion; cosas: Cosa[]; sinRed: boolean; hacerEn: (donde: string) => Hacer; recien: boolean; error: string
 }) {
+  const hacer = hacerEn(seccion.id)
   const ref = useRef<HTMLDetailsElement>(null)
   const [texto, setTexto] = useState('')
   // null: no la están renombrando
@@ -103,10 +106,15 @@ function Bulto({ viajeId, yo, seccion, cosas, sinRed, hacer, recien }: {
     // después de que se cierre la hoja de Confirmar, que devuelve el foco al botón que ya no está
     setTimeout(() => sigue?.focus(), 0)
   }
+  // al cerrar el campo del nombre, el foco vuelve al botón que lo abrió (después de que React lo pinte)
+  const cerrarNombre = () => {
+    setNombre(null)
+    setTimeout(() => ref.current?.querySelector<HTMLElement>('.acciones-seccion button')?.focus(), 0)
+  }
   const renombrar = () => {
     if (nombre === null) return
     const n = limpiarNombre(nombre)
-    setNombre(null)
+    cerrarNombre()
     if (!n || n === seccion.nombre) return
     hacer({ tipo: 'renombrar', id: seccion.id, nombre: n }, () => renombrarSeccion(viajeId, seccion.id, n), () => setNombre(n))
   }
@@ -122,6 +130,7 @@ function Bulto({ viajeId, yo, seccion, cosas, sinRed, hacer, recien }: {
           {cosas.map((c) => <Renglon key={c.id} viajeId={viajeId} cosa={c} sinRed={sinRed} hacer={hacer} />)}
         </ul>
       ) : <p className="vacia">Anotá lo que va acá y tildalo cuando lo guardes.</p>}
+      {error && <p className="err" role="alert">{error}</p>}
       {/* un form: Enter (y el "Ir" del teclado del celu) lo manda; el campo no se desmonta y sigue con el foco */}
       <form className="field carga solo-red" onSubmit={(e) => {
         e.preventDefault()
@@ -149,9 +158,9 @@ function Bulto({ viajeId, yo, seccion, cosas, sinRed, hacer, recien }: {
       ) : (
         <form className="renombrar solo-red" onSubmit={(e) => { e.preventDefault(); renombrar() }}>
           <input aria-label={`Nombre de ${seccion.nombre}`} autoComplete="off" maxLength={40} autoFocus
-            value={nombre} onChange={(e) => setNombre(e.target.value)} onKeyDown={(e) => { if (e.key === 'Escape') setNombre(null) }} />
+            value={nombre} onChange={(e) => setNombre(e.target.value)} onKeyDown={(e) => { if (e.key === 'Escape') cerrarNombre() }} />
           <button className="btn solid">Guardar</button>
-          <button type="button" className="btn" onClick={() => setNombre(null)}>Cancelar</button>
+          <button type="button" className="btn" onClick={cerrarNombre}>Cancelar</button>
         </form>
       )}
     </details>
@@ -163,22 +172,29 @@ export function Valija({ viajeId, yo, secciones, items, armadoEn }: {
 }) {
   const base = useMemo<Estado>(() => ({ secciones, cosas: items }), [secciones, items])
   const [estado, cambiar] = useOptimistic<Estado, Cambio>(base, aplicar)
-  const [error, setError] = useState('')
+  const [aviso, setAviso] = useState<Aviso | null>(null)
   // null: el campo para sumar equipaje está cerrado
   const [nuevo, setNuevo] = useState<string | null>(null)
   const [recien, setRecien] = useState<string | null>(null)
+  const sumarRef = useRef<HTMLButtonElement>(null)
   const sinRed = useSinRed(armadoEn)
   const idNuevo = useId()
   const cuenta = cuantoFalta(estado.cosas)
 
-  const hacer: Hacer = (c, accion, siFalla) => {
-    setError('')
+  const hacerEn = (donde?: string): Hacer => (c, accion, siFalla) => {
+    setAviso(null)
     startTransition(async () => {
       cambiar(c)
       const r = await accion().catch((): Resultado => ({ ok: false, error: GUARDAR })) // sin red, la acción rechaza
-      if (!r.ok) { setError(r.error); siFalla?.() }
+      if (!r.ok) { setAviso({ texto: r.error, donde }); siFalla?.() }
       else void refrescarCopia(`/viajes/${viajeId}/valija`)
     })
+  }
+  const hacer = hacerEn()
+  // al cerrar el campo de sumar, el foco vuelve al botón
+  const cerrarNuevo = () => {
+    setNuevo(null)
+    setTimeout(() => sumarRef.current?.focus(), 0)
   }
 
   return (
@@ -189,13 +205,14 @@ export function Valija({ viajeId, yo, secciones, items, armadoEn }: {
         <div className="secciones">
           {estado.secciones.map((s) => (
             <Bulto key={s.id} viajeId={viajeId} yo={yo} seccion={s} cosas={estado.cosas.filter((c) => c.seccion_id === s.id)}
-              sinRed={sinRed} hacer={hacer} recien={s.id === recien} />
+              sinRed={sinRed} hacerEn={hacerEn} recien={s.id === recien} error={aviso?.donde === s.id ? aviso.texto : ''} />
           ))}
         </div>
       ) : <p className="vacia">Sumá un equipaje para empezar a anotar.</p>}
-      {error && <p className="err" role="alert">{error}</p>}
+      {/* si la sección ya no está (se borró desde otro teléfono), el aviso va acá */}
+      {aviso && !estado.secciones.some((s) => s.id === aviso.donde) && <p className="err" role="alert">{aviso.texto}</p>}
       {nuevo === null ? (
-        <button type="button" className="btn wide sumar solo-red" onClick={() => setNuevo('')}>
+        <button ref={sumarRef} type="button" className="btn wide sumar solo-red" onClick={() => setNuevo('')}>
           <svg className="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14" /></svg>Sumar equipaje
         </button>
       ) : (
@@ -211,10 +228,10 @@ export function Valija({ viajeId, yo, secciones, items, armadoEn }: {
           <label htmlFor={idNuevo} className="lbl">Nombre del equipaje</label>
           <div className="nuevo-fila">
             <input id={idNuevo} autoComplete="off" maxLength={40} placeholder="Por ejemplo, Valija 2" autoFocus
-              value={nuevo} onChange={(e) => setNuevo(e.target.value)} onKeyDown={(e) => { if (e.key === 'Escape') setNuevo(null) }} />
+              value={nuevo} onChange={(e) => setNuevo(e.target.value)} onKeyDown={(e) => { if (e.key === 'Escape') cerrarNuevo() }} />
             <button className="btn solid">Sumar</button>
           </div>
-          <button type="button" className="linkbtn" onClick={() => setNuevo(null)}>Cancelar</button>
+          <button type="button" className="linkbtn" onClick={cerrarNuevo}>Cancelar</button>
         </form>
       )}
     </div>

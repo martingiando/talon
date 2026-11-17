@@ -701,6 +701,7 @@ section + .invitacion{margin-top:28px} /* con dos o más, el pase va debajo de "
 .seccion .vacia{padding:12px 14px 2px;font-size:15px}
 .valija .seccion .carga{margin:0;padding:8px 10px 10px;border-top:1px dashed var(--rule)}
 .valija .seccion .vacia + .carga{border-top:0}
+.valija .seccion .err{margin:8px 10px 0}
 .acciones-seccion{display:flex;flex-wrap:wrap;align-items:center;gap:0 2px;padding:0 4px 6px}
 .acciones-seccion .linkbtn{text-align:left}
 /* una clase sola: así [data-sin-red] .solo-red le gana y sin señal no se ve */

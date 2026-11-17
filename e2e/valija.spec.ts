@@ -109,7 +109,16 @@ test('sumar, renombrar y borrar equipaje', async ({ page }) => {
   await page.goto(`${viaje}/valija`)
   const hasta = contarAcciones(page)
 
-  await page.getByRole('button', { name: 'Sumar equipaje' }).click()
+  // cancelar no pierde el foco: vuelve al botón
+  const sumar = page.getByRole('button', { name: 'Sumar equipaje' })
+  await sumar.click()
+  await page.getByRole('textbox', { name: 'Nombre del equipaje' }).press('Escape')
+  await expect(sumar).toBeFocused()
+  await sumar.click()
+  await page.getByRole('button', { name: 'Cancelar' }).click()
+  await expect(sumar).toBeFocused()
+
+  await sumar.click()
   const nombre = page.getByRole('textbox', { name: 'Nombre del equipaje' })
   await nombre.fill('Bolso de ski')
   await nombre.press('Enter')
@@ -134,6 +143,8 @@ test('sumar, renombrar y borrar equipaje', async ({ page }) => {
   await hasta(3)
   const snow = seccion(page, 'Bolso de snowboard')
   await expect(snow).toHaveCount(1)
+  // el foco vuelve al botón que abrió el campo
+  await expect(snow.getByRole('button', { name: 'Cambiar el nombre de Bolso de snowboard' })).toBeFocused()
   await page.reload()
   await expect(snow).toHaveCount(1)
   // un nombre vacío no se guarda
@@ -142,7 +153,11 @@ test('sumar, renombrar y borrar equipaje', async ({ page }) => {
   await page.getByRole('textbox', { name: 'Nombre de Bolso de snowboard' }).fill('')
   await snow.getByRole('button', { name: 'Guardar' }).click()
   await expect(snow.locator('summary')).toBeVisible()
-  await expect(snow.getByRole('button', { name: 'Cambiar el nombre de Bolso de snowboard' })).toBeVisible()
+  await expect(snow.getByRole('button', { name: 'Cambiar el nombre de Bolso de snowboard' })).toBeFocused()
+  // Cancelar, también
+  await snow.getByRole('button', { name: 'Cambiar el nombre de Bolso de snowboard' }).click()
+  await snow.getByRole('button', { name: 'Cancelar' }).click()
+  await expect(snow.getByRole('button', { name: 'Cambiar el nombre de Bolso de snowboard' })).toBeFocused()
 
   // vacía: se borra sin preguntar, y el foco pasa a la que sigue
   await abrir(page, 'Carry on')
@@ -173,7 +188,8 @@ test('si falla, lo escrito vuelve al campo', async ({ page }) => {
   const campo = page.getByRole('textbox', { name: 'Agregá algo para llevar en Valija' })
   await campo.fill('Protector solar')
   await campo.press('Enter')
-  await expect(page.getByText('No pudimos guardar. Probá de nuevo.')).toBeVisible()
+  // el aviso va en la sección, al lado del campo: abajo de todo, con el teclado arriba, no se ve
+  await expect(seccion(page, 'Valija').getByText('No pudimos guardar. Probá de nuevo.')).toBeVisible()
   await expect(campo).toHaveValue('Protector solar')
   await expect(page.getByRole('checkbox')).toHaveCount(0)
 
