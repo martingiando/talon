@@ -32,7 +32,7 @@ export async function borrarPendientesDe(usuarioId: string): Promise<void> {
 type Fila = Pendiente['fila'] & { viaje_id: string }
 export type ApiSubida = {
   subirFoto(ruta: string, foto: Blob): Promise<{ error: { statusCode?: string; message: string } | null }>
-  insertar(fila: Fila): Promise<{ error: { code?: string; message: string } | null }>
+  insertar(fila: Fila & { creado_en: string }): Promise<{ error: { code?: string; message: string } | null }>
   actualizar(fila: Fila): Promise<{ error: { code?: string; message: string } | null }>
 }
 type ErrorSubida = { code?: string; statusCode?: string; message: string }
@@ -57,7 +57,8 @@ export async function subirUno(p: Pendiente, api: ApiSubida): Promise<Resultado>
     if (error && error.statusCode !== '409' && !/already exists/i.test(error.message)) return falla(error)
   }
   const fila = { ...p.fila, viaje_id: p.viajeId }
-  let { error } = await api.insertar(fila)
+  // la hora en que se anotó y no la de subida: lo anotado a la mañana sin señal no pasa al final de su día
+  let { error } = await api.insertar({ ...fila, creado_en: new Date(p.creadoEn).toISOString() })
   if (error?.code === '23505') ({ error } = await api.actualizar(fila))
   return error ? falla(error) : { tipo: 'subido' }
 }

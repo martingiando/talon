@@ -15,8 +15,8 @@ const falsa = (vueltas: Resp[] = [{}]) => {
   const r = () => vueltas[Math.min(n, vueltas.length - 1)]
   const api: ApiSubida = {
     subirFoto: async (ruta, f) => { llamadas.push(`foto:${ruta}:${f === foto}`); return { error: r().foto ?? null } },
-    insertar: async (f) => { llamadas.push(`insertar:${f.viaje_id}`); const e = r().insertar ?? null; n++; return { error: e } },
-    actualizar: async (f) => { llamadas.push(`actualizar:${f.viaje_id}:${f.id}`); return { error: null } },
+    insertar: async (f) => { llamadas.push(`insertar:${f.viaje_id}:${f.creado_en}`); const e = r().insertar ?? null; n++; return { error: e } },
+    actualizar: async (f) => { llamadas.push(`actualizar:${f.viaje_id}:${f.id}:${'creado_en' in f}`); return { error: null } },
   }
   return { api, llamadas }
 }
@@ -25,17 +25,17 @@ describe('subirUno', () => {
   it('sube la foto y después inserta', async () => {
     const { api, llamadas } = falsa()
     expect(await subirUno(pend(), api)).toEqual({ tipo: 'subido' })
-    expect(llamadas).toEqual(['foto:v/gastos/g1/f.jpg:true', 'insertar:v'])
+    expect(llamadas).toEqual(['foto:v/gastos/g1/f.jpg:true', 'insertar:v:1970-01-01T00:00:00.001Z'])
   })
   it('foto que ya existe (409) sigue con insertar', async () => {
     const { api, llamadas } = falsa([{ foto: { statusCode: '409', message: 'The resource already exists' } }])
     expect(await subirUno(pend(), api)).toEqual({ tipo: 'subido' })
-    expect(llamadas[1]).toBe('insertar:v')
+    expect(llamadas[1]).toBe('insertar:v:1970-01-01T00:00:00.001Z')
   })
   it('23505 en insertar actualiza con la misma fila', async () => {
     const { api, llamadas } = falsa([{ insertar: { code: '23505', message: 'dup' } }])
     expect(await subirUno(pend(), api)).toEqual({ tipo: 'subido' })
-    expect(llamadas).toEqual(['foto:v/gastos/g1/f.jpg:true', 'insertar:v', 'actualizar:v:g1'])
+    expect(llamadas).toEqual(['foto:v/gastos/g1/f.jpg:true', 'insertar:v:1970-01-01T00:00:00.001Z', 'actualizar:v:g1:false'])
   })
   it('dos veces seguidas da subido las dos', async () => {
     const { api } = falsa([{}, { foto: { statusCode: '409', message: 'x' }, insertar: { code: '23505', message: 'dup' } }])
