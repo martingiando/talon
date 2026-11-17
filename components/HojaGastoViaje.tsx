@@ -49,6 +49,7 @@ function Cuerpo({ gasto, pendiente, usuarioId, integrantes, moneda: monedaViaje,
   const formulario = useRef<HTMLFormElement>(null)
   const campoConcepto = useRef<HTMLInputElement>(null)
   const ocupado = useRef(false)
+  const SIN_SENAL = 'Necesitás conexión para cambiar este gasto. Probá de nuevo cuando haya señal.'
   const [id, setId] = useState(() => o?.id ?? nuevoId())
   const hoy = hoyDispositivo()
   const [concepto, setConcepto] = useState(o?.concepto ?? '')
@@ -89,6 +90,7 @@ function Cuerpo({ gasto, pendiente, usuarioId, integrantes, moneda: monedaViaje,
     if (!r.ok) { setError(Object.values(r.errores)[0]); return }
     ocupado.current = true
     setGuardando(true)
+    let alServidor = false
     try {
       let foto: Blob | null = null
       if (nueva) {
@@ -113,13 +115,14 @@ function Cuerpo({ gasto, pendiente, usuarioId, integrantes, moneda: monedaViaje,
         alAvisar(`Gasto anotado: ${texto}.${navigator.onLine ? '' : ' Se sube cuando haya señal.'}`, deshacerAnotado(id))
         return
       }
-      const fallo = await conCandado(async () => {
+      const { fallo, servidor } = await conCandado(async () => {
         const actual = (await leerPendientes()).find((p) => p.id === id)
         if (actual && actual.subidoEn === null) {
           const ticket_ruta = foto ? rutaTicket(viajeId, id, nuevoId()) : quitada ? null : actual.fila.ticket_ruta
           await guardarPendiente({ ...actual, fila: { ...r.fila, ticket_ruta }, foto: foto ?? (quitada ? null : actual.foto), error: null })
-          return ''
+          return { fallo: '', servidor: false }
         }
+        alServidor = true
         // ya está en la base (o se subió mientras tanto): se edita allá
         const envio = new FormData()
         for (const [k, v] of f.entries()) if (typeof v === 'string') envio.set(k, v)
@@ -127,18 +130,20 @@ function Cuerpo({ gasto, pendiente, usuarioId, integrantes, moneda: monedaViaje,
           const ruta = rutaTicket(viajeId, id, nuevoId())
           const { crearClienteNavegador } = await import('@/lib/supabase/client')
           const { error: e } = await crearClienteNavegador().storage.from('adjuntos').upload(ruta, foto, { contentType: foto.type })
-          if (e) return 'No pudimos subir la foto. Probá de nuevo.'
+          if (e) return { fallo: 'No pudimos subir la foto. Probá de nuevo.', servidor: true }
           envio.set('ticket_ruta', ruta)
         } else if (quitada) envio.set('ticket_ruta', '')
         const res = await editarGastoViaje(viajeId, id, null, envio)
-        if (!res?.ok) return res?.error ?? 'No pudimos guardar los cambios. Probá de nuevo.'
+        if (!res?.ok) return { fallo: res?.error ?? 'No pudimos guardar los cambios. Probá de nuevo.', servidor: true }
         if (actual) await quitarPendiente(id)
-        return ''
+        return { fallo: '', servidor: true }
       })
       if (fallo) { setError(fallo); return }
-      router.refresh()
+      if (servidor) router.refresh() // lo de la cola llega solo por EVENTO_COLA; sin señal, refresh recarga la página
       onCerrar()
       alAvisar(`Gasto editado: ${texto}.`)
+    } catch {
+      setError(alServidor ? SIN_SENAL : 'No pudimos guardar el gasto en el teléfono. Probá de nuevo.')
     } finally {
       ocupado.current = false
       setGuardando(false)
@@ -147,48 +152,57 @@ function Cuerpo({ gasto, pendiente, usuarioId, integrantes, moneda: monedaViaje,
 
   /** Deshacer de "Gasto anotado": si ya se subió, se borra de la base; si no, se saca de la cola. */
   const deshacerAnotado = (gastoId: string) => async () => {
-    const fallo = await conCandado(async () => {
-      const actual = (await leerPendientes()).find((p) => p.id === gastoId)
-      if (actual && actual.subidoEn === null) { await quitarPendiente(gastoId); return '' }
-      const b = await borrarGastoViaje(viajeId, gastoId)
-      if (actual) await quitarPendiente(gastoId)
-      return b.ok ? '' : b.error
-    })
-    router.refresh()
-    if (fallo) alAvisar(fallo)
+    try {
+      const { fallo, servidor } = await conCandado(async () => {
+        const actual = (await leerPendientes()).find((p) => p.id === gastoId)
+        if (actual && actual.subidoEn === null) { await quitarPendiente(gastoId); return { fallo: '', servidor: false } }
+        const b = await borrarGastoViaje(viajeId, gastoId)
+        if (actual) await quitarPendiente(gastoId)
+        return { fallo: b.ok ? '' : b.error, servidor: true }
+      })
+      if (servidor) router.refresh()
+      if (fallo) alAvisar(fallo)
+    } catch { alAvisar(SIN_SENAL) }
   }
 
   async function borrar() {
     if (!editando) return
     ocupado.current = true
     setGuardando(true)
-    const res = await conCandado(async () => {
-      const actual = (await leerPendientes()).find((p) => p.id === id)
-      if (actual && actual.subidoEn === null) {
-        await quitarPendiente(id)
-        return {
-          ok: true as const, texto: `${actual.fila.concepto}, ${formatMonto(actual.fila.monto_cents, actual.fila.moneda)}`,
-          restaurar: async () => { await guardarPendiente(actual); return '' },
+    try {
+      const res = await conCandado(async () => {
+        const actual = (await leerPendientes()).find((p) => p.id === id)
+        if (actual && actual.subidoEn === null) {
+          await quitarPendiente(id)
+          return {
+            ok: true as const, servidor: false, texto: `${actual.fila.concepto}, ${formatMonto(actual.fila.monto_cents, actual.fila.moneda)}`,
+            restaurar: async () => { await guardarPendiente(actual); return '' },
+          }
         }
-      }
-      const b = await borrarGastoViaje(viajeId, id)
-      if (!b.ok) return b
-      if (actual) await quitarPendiente(id)
-      return {
-        ok: true as const, texto: `${b.gasto.concepto}, ${formatMonto(b.gasto.monto_cents, b.gasto.moneda)}`,
-        restaurar: async () => { const x = await restaurarGastoViaje(viajeId, b.gasto); return x.ok ? '' : x.error },
-      }
-    })
-    ocupado.current = false
-    setGuardando(false)
-    if (!res.ok) { setError(res.error); return }
-    router.refresh()
-    onCerrar()
-    alAvisar(`Gasto eliminado: ${res.texto}.`, async () => {
-      const fallo = await conCandado(res.restaurar)
-      router.refresh()
-      if (fallo) alAvisar(fallo)
-    })
+        const b = await borrarGastoViaje(viajeId, id)
+        if (!b.ok) return b
+        if (actual) await quitarPendiente(id)
+        return {
+          ok: true as const, servidor: true, texto: `${b.gasto.concepto}, ${formatMonto(b.gasto.monto_cents, b.gasto.moneda)}`,
+          restaurar: async () => { const x = await restaurarGastoViaje(viajeId, b.gasto); return x.ok ? '' : x.error },
+        }
+      })
+      if (!res.ok) { setError(res.error); return }
+      if (res.servidor) router.refresh()
+      onCerrar()
+      alAvisar(`Gasto eliminado: ${res.texto}.`, async () => {
+        try {
+          const fallo = await conCandado(res.restaurar)
+          if (res.servidor) router.refresh()
+          if (fallo) alAvisar(fallo)
+        } catch { alAvisar(SIN_SENAL) }
+      })
+    } catch {
+      setError(SIN_SENAL)
+    } finally {
+      ocupado.current = false
+      setGuardando(false)
+    }
   }
 
   const raro = esDudoso(monto) ? `¿Quisiste decir ${monto.trim().replace(',', '.')}? Acá la coma separa los centavos.` : ''

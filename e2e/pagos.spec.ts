@@ -400,6 +400,17 @@ test('la categoría es obligatoria, la foto del ticket y Anotá y seguí', async
   await expect(golf.getByRole('img', { name: 'con foto del ticket' })).toHaveCount(0)
   await expect.poll(() => objetosEnStorage(viajeId + '/')).toBe(0)
 
+  // sin señal, editar un gasto ya subido avisa y deja la hoja usable
+  await golf.click()
+  await page.context().setOffline(true)
+  await hoja.getByLabel('Monto').fill('130')
+  await hoja.getByRole('button', { name: 'Guardá los cambios' }).click()
+  await expect(hoja.getByRole('alert')).toContainText('Necesitás conexión')
+  await expect(hoja.getByRole('button', { name: 'Guardá los cambios' })).toBeEnabled()
+  await expect(hoja.getByRole('button', { name: 'Eliminá el gasto' })).toBeEnabled()
+  await page.context().setOffline(false)
+  await hoja.getByRole('button', { name: 'Cancelar' }).click()
+
   await page.getByRole('button', { name: 'Anotá un gasto del día' }).click()
   await hoja.getByLabel('Qué fue').fill('Uber')
   await hoja.getByLabel('Monto').fill('15')
