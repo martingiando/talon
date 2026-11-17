@@ -80,3 +80,17 @@ Hoy solo muestra algo durante un viaje, y el real empieza en septiembre de 2027.
 7. Poné el modo avión y dejá el Wi-Fi apagado: iOS lo vuelve a prender si alguna vez se lo prendió en modo avión, y con Wi-Fi la prueba no sería sin conexión.
 8. Cerrá la app del todo (deslizala para arriba en el selector de apps) y abrila desde el ícono, para probar la pantalla de inicio guardada. Revisá Hoy, Días, un detalle y el PDF. El PDF es el de Vuelos: sin conexión se llega por **Días**, el día 1, tocando el vuelo y después el archivo adjunto. La pestaña Reservas no se guarda a propósito y muestra "Esto necesita conexión". Revisá que la app abra a pantalla completa desde el ícono, sin la barra de Safari, y que el PDF se vea entero: si solo se ve la primera página, avisá (es el `shortcut:` de la Task 4).
 9. Al terminar: `node scripts/prueba-hoy.mjs borrar`. Solo borra "Prueba Hoy", nunca el viaje real.
+
+## Probar los gastos del día sin señal en el iPhone
+
+Usa el mismo viaje y el mismo armado que la prueba de arriba: Caddy y el server arriba, el certificado instalado, "Prueba Hoy" creado con `node scripts/prueba-hoy.mjs crear` (así hoy cae dentro de las fechas), la app agregada a la pantalla de inicio y la sesión abierta con el código que se lee en Mailpit. Chiara también tiene que haber entrado una vez a la app.
+
+1. Abrí "Prueba Hoy" con señal y esperá el pie "Guardado en este teléfono".
+2. Poné el modo avión y dejá el Wi-Fi apagado, como arriba.
+3. En Hoy, tocá **Anotá un gasto**. Poné un monto y una descripción, tocá **Sumá la foto del ticket** y sacala con la cámara. Guardalo: tiene que aparecer en la lista **Por subir**, con la leyenda "Se sube cuando haya señal".
+4. Anotá otro gasto, pero cambiando el día al de ayer. Tiene que quedar también en **Por subir**.
+5. Cerrá la app del todo (deslizala para arriba en el selector de apps).
+6. Sacá el modo avión, prendé el Wi-Fi y abrí la app desde el ícono. Los dos gastos tienen que salir de **Por subir** y sumarse a los del día. Si anotaste uno de hoy, cuenta en "Hoy gastaron"; el de ayer queda en el día de ayer.
+7. Abrí el gasto con la foto: el ticket se tiene que ver en la hoja.
+8. En el iPhone de Chiara, abrí "Prueba Hoy" y revisá que se vean los dos gastos, con la foto del primero.
+9. Al terminar: `node scripts/prueba-hoy.mjs borrar`, como arriba.
