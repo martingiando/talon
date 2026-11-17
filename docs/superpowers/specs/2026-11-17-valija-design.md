@@ -40,15 +40,15 @@ Hoy, para no olvidarse de nada, la organizadora arma un Bloc de Notas con lo que
 **La pantalla** (`/viajes/<id>/valija`):
 - Título "Valija" y la línea "Solo la ves vos.".
 - Un campo "Agregá algo para llevar". Enter agrega y deja el campo listo para el siguiente, como la carga rápida de planes en Días. **(decisión mía)** Texto de 1 a 80 caracteres, como el concepto de los gastos.
-- Los renglones van en el orden en que se cargaron. Tocar el renglón lo tilda o destilda. Lo tildado queda en su lugar, tachado.
+- Los renglones van en el orden en que se cargaron. Lo tildado queda en su lugar, tachado.
+- **Como en el Bloc de Notas:** tocar la caja tilda o destilda; tocar el texto lo edita en el lugar. La Product Owner lo pidió: si para corregir un error de tipeo hay que borrar y volver a cargar, prefiere dejarlo mal escrito. **(decisión mía)** Enter o salir del campo guarda, Escape vuelve al texto anterior, y un texto vacío no se guarda (vuelve al anterior), porque para borrar está el botón.
 - Cada renglón se puede borrar.
 - **(decisión mía)** Arriba, "Te faltan 3 de 6", o "Está todo" cuando no falta nada. Si la lista está vacía, solo se ve el campo con una línea que explica para qué es.
 
-**Sin señal.** La página entra en `urlsAGuardar` y se lee con lo tildado a la vista. **(decisión mía)** Sin señal no se puede tildar, agregar ni borrar: lo que edita va con `solo-red`, como en el resto de la app, porque la valija se arma en casa.
+**Sin señal.** La página entra en `urlsAGuardar` y se lee con lo tildado a la vista. **(decisión mía)** Sin señal no se puede tildar, agregar, editar ni borrar: lo que edita va con `solo-red`, como en el resto de la app, porque la valija se arma en casa.
 
 ## Lo que queda afuera (se puede sumar si hace falta)
 
-- Editar el texto de un renglón: por ahora se borra y se carga de nuevo.
 - Reordenar los renglones.
 - Copiar la lista de otro viaje.
 - Tildar sin señal.
@@ -56,5 +56,5 @@ Hoy, para no olvidarse de nada, la organizadora arma un Bloc de Notas con lo que
 ## Para el plan
 
 - Migración nueva y regenerar `lib/supabase/tipos.ts`, sin `db reset`.
-- Tests: la privacidad en la base (otro integrante, también el organizador, no lee ni cambia nada), la lógica de la pantalla y un e2e que agrega, tilda y borra.
+- Tests: la privacidad en la base (otro integrante, también el organizador, no lee ni cambia nada), la lógica de la pantalla y un e2e que agrega, tilda, edita y borra.
 - Dónde va el ícono en la barra de escritorio, y que no rompa la barra en un celular chico.
