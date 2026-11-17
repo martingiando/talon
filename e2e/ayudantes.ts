@@ -1,7 +1,23 @@
 import { execFileSync } from 'node:child_process'
 import type { Locator, Page } from '@playwright/test'
+import { CLAVE_VISITA, PASOS } from '../lib/visita'
 
 const MAILPIT = 'http://127.0.0.1:55324'
+
+/** Cada contexto arranca con la visita guiada vista: si no, su velo taparía la pantalla en todos los tests.
+ *  Va en la config y en cada browser.newContext. Los tests de la visita la vacían con fijarVistos. */
+export const SIN_VISITA = {
+  cookies: [],
+  origins: ['http://localhost:3000', 'http://localhost:3100'].map((origin) => ({
+    origin,
+    localStorage: [{ name: CLAVE_VISITA, value: JSON.stringify(PASOS.map((p) => p.id)) }],
+  })),
+}
+
+/** Lo que el dispositivo ya vio de la visita; null es nada. Hay que recargar o navegar para que cuente. */
+export function fijarVistos(page: Page, ids: string[] | null): Promise<void> {
+  return page.evaluate(([k, v]) => (v === null ? localStorage.removeItem(k) : localStorage.setItem(k, v)), [CLAVE_VISITA, ids && JSON.stringify(ids)] as const)
+}
 
 export function mailNuevo(): string {
   return `p${Date.now()}${Math.random().toString(36).slice(2, 8)}@talon.test`

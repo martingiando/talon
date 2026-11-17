@@ -24,7 +24,7 @@ function Pestanas({ viaje, hoy: servidor }: { viaje: Viaje; hoy?: string }) {
         const href = `/viajes/${viaje.id}${ruta}`
         // Resumen solo en /viajes/<id> exacto: sus hijos (editar, integrantes) no son el Resumen
         const activa = pathname === href || (!!ruta && pathname.startsWith(`${href}/`))
-        return <Link key={texto} href={href} aria-current={activa ? 'page' : undefined}>{texto}</Link>
+        return <Link key={texto} href={href} data-visita={ruta.slice(1) || undefined} aria-current={activa ? 'page' : undefined}>{texto}</Link>
       })}
     </nav>
   )
@@ -34,7 +34,7 @@ function Pestanas({ viaje, hoy: servidor }: { viaje: Viaje; hoy?: string }) {
 function IconoValija({ viajeId }: { viajeId: string }) {
   const href = `/viajes/${viajeId}/valija`
   return (
-    <Link className="ajustes" href={href} aria-label="Tu equipaje" title="Tu equipaje" aria-current={usePathname() === href ? 'page' : undefined}>
+    <Link className="ajustes" href={href} data-visita="equipaje" aria-label="Tu equipaje" title="Tu equipaje" aria-current={usePathname() === href ? 'page' : undefined}>
       <svg className="ico" viewBox="0 0 24 24" aria-hidden="true">
         <path d="m3 7 2 2 4-4" /><path d="m3 17 2 2 4-4" /><path d="M13 6h8" /><path d="M13 12h8" /><path d="M13 18h8" />
       </svg>

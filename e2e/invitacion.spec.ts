@@ -1,5 +1,5 @@
 import { expect, test, type Locator } from '@playwright/test'
-import { entrar, fila, mailNuevo, nuevoViaje, ponerFecha } from './ayudantes'
+import { entrar, fila, mailNuevo, nuevoViaje, ponerFecha, SIN_VISITA } from './ayudantes'
 
 /** Si `a` viene antes que `b` en el DOM. */
 async function antes(a: Locator, b: Locator): Promise<boolean> {
@@ -47,7 +47,7 @@ test('invitar, unirse, regenerar el link y sacar a alguien', async ({ page, brow
   await expect(page.getByLabel('Tu nombre en este viaje')).toBeHidden() // guardó y se plegó
   await expect(fila(page, 'Chiari')).toContainText('vos · organiza')
 
-  const ctxB = await browser.newContext()
+  const ctxB = await browser.newContext({ storageState: SIN_VISITA })
   const b = await ctxB.newPage()
   await b.goto(link)
   await expect(b).toHaveURL(/\/login\?next=/)
@@ -76,7 +76,7 @@ test('invitar, unirse, regenerar el link y sacar a alguien', async ({ page, brow
   await page.getByRole('dialog').getByRole('button', { name: 'Generá un link nuevo' }).click()
   await expect(campo).not.toHaveValue(link.replace(/^https?:\/\//, ''))
 
-  const ctxB2 = await browser.newContext()
+  const ctxB2 = await browser.newContext({ storageState: SIN_VISITA })
   const b2 = await ctxB2.newPage()
   await entrar(b2, mailNuevo(), new URL(link).pathname)
   await expect(b2).toHaveURL(/\/\?invitacion=invalida$/)
@@ -92,7 +92,7 @@ test.describe('sin JavaScript', () => {
   test.use({ javaScriptEnabled: false })
 
   test('el nombre en este viaje se guarda y queda en la fila', async ({ page, browser }) => {
-    const conJs = await browser.newContext({ javaScriptEnabled: true }) // el login y el alta del viaje van con JavaScript
+    const conJs = await browser.newContext({ storageState: SIN_VISITA, javaScriptEnabled: true }) // el login y el alta del viaje van con JavaScript
     const p = await conJs.newPage()
     await entrar(p, mailNuevo())
     const viaje = await nuevoViaje(p)

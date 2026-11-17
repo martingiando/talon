@@ -1,5 +1,6 @@
 import { expect, test, type Page } from '@playwright/test'
-import { entrar, mailNuevo, nuevoViaje } from './ayudantes'
+import { PASOS } from '../lib/visita'
+import { entrar, fijarVistos, mailNuevo, nuevoViaje } from './ayudantes'
 
 // Sin esto React Aria no entra en su camino de iOS (segmentos con role textbox y sin aria-valuenow).
 // Se activa después de preparar el viaje: los ayudantes escriben fechas con segmentos spinbutton.
@@ -46,4 +47,18 @@ test('en la hoja del plan, una hora a medio escribir se manda vacía', async ({ 
   await page.keyboard.press('Tab')
   await page.keyboard.press('Tab')
   await expect(hoja.locator('[name=hora]')).toHaveValue('')
+})
+
+test('la visita en el celular: el globo y lo que señala entran en la pantalla', async ({ page }) => {
+  await entrar(page, mailNuevo())
+  await nuevoViaje(page)
+  await fijarVistos(page, null)
+  await page.reload()
+  for (const [i, paso] of PASOS.entries()) {
+    const g = page.getByRole('alertdialog', { name: paso.titulo })
+    await expect(g).toBeInViewport()
+    await expect(page.locator(paso.objetivo)).toBeInViewport()
+    await g.getByRole('button', { name: i === PASOS.length - 1 ? 'Listo' : 'Siguiente' }).click()
+  }
+  await expect(page.getByRole('alertdialog')).toHaveCount(0)
 })

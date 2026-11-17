@@ -2,6 +2,7 @@ import type { CSSProperties } from 'react'
 import { notFound } from 'next/navigation'
 import Link from 'next/link'
 import { Talon } from '@/components/Talon'
+import { Visita } from '@/components/Visita'
 import { TiraVence } from '@/components/TiraVence'
 import { coloresDeCiudad } from '@/lib/ciudades'
 import { ahoraLocal, diaCorto, diaORango, diasEntre, fechaNatural, hoyISO, juntas, rango } from '@/lib/fechas'
@@ -168,11 +169,12 @@ export default async function Resumen({ params }: { params: Promise<{ viajeId: s
           <div className="side">
             {!reservas?.length && <p className="mute vacio">Todavía no cargaron reservas. Agregá la primera.</p>}
             <div className="actions">
-              <Link className={reservas?.length ? 'btn' : 'btn solid'} href={`${base}/reservas/nueva`}>Agregá una reserva</Link>
+              <Link className={reservas?.length ? 'btn' : 'btn solid'} href={`${base}/reservas/nueva`} data-visita="reserva">Agregá una reserva</Link>
             </div>
           </div>
         </div>
       </div>
+      <Visita />
     </div>
   )
 }

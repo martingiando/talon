@@ -1,5 +1,5 @@
 import { expect, test, type Page } from '@playwright/test'
-import { borrarAnio, codigoDelMail, entrar, mailNuevo, nuevoViaje, objetosEnStorage, ponerFecha } from './ayudantes'
+import { borrarAnio, codigoDelMail, entrar, mailNuevo, nuevoViaje, objetosEnStorage, ponerFecha, SIN_VISITA } from './ayudantes'
 
 test('compras, totales y costo agregado a una reserva', async ({ page }) => {
   await entrar(page, mailNuevo())
@@ -367,7 +367,7 @@ test('la categoría es obligatoria, la foto del ticket y Anotá y seguí', async
   // Chiara se suma con la invitación: así se ve que Anotá y seguí no vuelve a Vos
   await page.goto(`${viaje}/integrantes`)
   const invitacion = new URL(`http://${await page.getByLabel('Link de invitación').inputValue()}`).pathname // se ve sin http://
-  const ctx = await browser.newContext({ baseURL: 'http://localhost:3000' })
+  const ctx = await browser.newContext({ storageState: SIN_VISITA, baseURL: 'http://localhost:3000' })
   const otra = await ctx.newPage()
   await otra.goto(invitacion)
   const email = mailNuevo()

@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test'
-import { codigoDelMail, entrar, linkDelMail, mailNuevo } from './ayudantes'
+import { codigoDelMail, entrar, linkDelMail, mailNuevo, SIN_VISITA } from './ayudantes'
 
 test('un mail nuevo entra y termina en /', async ({ page }) => {
   await page.goto('/login')
@@ -18,7 +18,7 @@ test('el link abierto en otro contexto deja la sesión ahí', async ({ page, bro
   await page.getByText('Te mandamos un código a').waitFor()
   const link = await linkDelMail(email)
 
-  const otro = await browser.newContext({ baseURL: 'http://localhost:3000' })
+  const otro = await browser.newContext({ storageState: SIN_VISITA, baseURL: 'http://localhost:3000' })
   const pagina = await otro.newPage()
   await pagina.goto(link)
   await expect(pagina).toHaveURL(/\/nombre\?next=%2F$/) // /nombre pide sesión: llegar ahí ya prueba que quedó

@@ -1,0 +1,81 @@
+import { expect, test, type Page } from '@playwright/test'
+import { CLAVE_VISITA, PASOS } from '../lib/visita'
+import { entrar, fijarVistos, mailNuevo, nuevoViaje } from './ayudantes'
+
+const globo = (page: Page) => page.getByRole('alertdialog')
+const guardado = (page: Page) => page.evaluate((k) => localStorage.getItem(k), CLAVE_VISITA)
+const TODOS = JSON.stringify(PASOS.map((p) => p.id))
+
+test('la primera vez recorre los cinco pasos y después no vuelve a salir', async ({ page }) => {
+  await entrar(page, mailNuevo())
+  await nuevoViaje(page)
+  await fijarVistos(page, null)
+  await page.reload()
+  for (const [i, paso] of PASOS.entries()) {
+    const g = page.getByRole('alertdialog', { name: paso.titulo })
+    await expect(g).toBeVisible()
+    await expect(g).toBeInViewport()
+    await expect(g).toContainText(`${i + 1} de 5`)
+    await expect(g).toContainText(paso.texto)
+    await expect(page.locator(paso.objetivo)).toBeInViewport()
+    if (i === 0) await expect(g.getByRole('button', { name: 'Atrás' })).toHaveCount(0)
+    await g.getByRole('button', { name: i === PASOS.length - 1 ? 'Listo' : 'Siguiente' }).click()
+  }
+  await expect(globo(page)).toHaveCount(0)
+  expect(await guardado(page)).toBe('["reserva","dias","reservas","pagos","equipaje"]')
+
+  await page.reload()
+  await expect(page.getByRole('link', { name: 'Agregá una reserva' })).toBeVisible()
+  await page.waitForTimeout(1500) // que no salga es esperar a que no salga
+  await expect(globo(page)).toHaveCount(0)
+})
+
+test('Saltar y Escape la cierran y la marcan como vista', async ({ page }) => {
+  await entrar(page, mailNuevo())
+  await nuevoViaje(page)
+  await fijarVistos(page, null)
+  await page.reload()
+  await globo(page).getByRole('button', { name: 'Saltar' }).click()
+  await expect(globo(page)).toHaveCount(0)
+  expect(await guardado(page)).toBe(TODOS)
+
+  await fijarVistos(page, null)
+  await page.reload()
+  await globo(page).getByRole('button', { name: 'Siguiente' }).click()
+  await expect(page.getByRole('alertdialog', { name: 'Días' })).toBeVisible()
+  await page.keyboard.press('Escape')
+  await expect(globo(page)).toHaveCount(0)
+  expect(await guardado(page)).toBe(TODOS)
+})
+
+test('quien ya vio cuatro pasos ve solo el que falta', async ({ page }) => {
+  await entrar(page, mailNuevo())
+  await nuevoViaje(page)
+  await fijarVistos(page, ['reserva', 'dias', 'reservas', 'pagos'])
+  await page.reload()
+  const g = page.getByRole('alertdialog', { name: 'Tu equipaje' })
+  await expect(g).toContainText('1 de 1')
+  await expect(g.getByRole('button', { name: 'Listo' })).toBeVisible()
+  await expect(g.getByRole('button', { name: 'Atrás' })).toHaveCount(0)
+})
+
+test('si se va a mitad de camino, sigue donde quedó', async ({ page }) => {
+  await entrar(page, mailNuevo())
+  const url = await nuevoViaje(page)
+  await fijarVistos(page, null)
+  await page.reload()
+  await expect(page.getByRole('alertdialog', { name: 'Empezá por acá' })).toBeVisible()
+  await page.goto(`${url}/dias`)
+  await page.goto(url)
+  await expect(page.getByRole('alertdialog', { name: 'Días' })).toContainText('1 de 4')
+})
+
+test('durante el viaje sale en Hoy, sin el paso de la reserva', async ({ page }) => {
+  const hoy = new Date()
+  const enTres = new Date(hoy.getFullYear(), hoy.getMonth(), hoy.getDate() + 3)
+  await entrar(page, mailNuevo())
+  const url = await nuevoViaje(page, { desde: hoy.toLocaleDateString('sv-SE'), hasta: enTres.toLocaleDateString('sv-SE') })
+  await fijarVistos(page, null)
+  await page.goto(`${url}/hoy`)
+  await expect(page.getByRole('alertdialog', { name: 'Días' })).toContainText('1 de 4')
+})

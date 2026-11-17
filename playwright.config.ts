@@ -1,8 +1,9 @@
 import { defineConfig, devices } from '@playwright/test'
+import { SIN_VISITA } from './e2e/ayudantes'
 
 export default defineConfig({
   testDir: './e2e',
-  use: { baseURL: 'http://localhost:3000' },
+  use: { baseURL: 'http://localhost:3000', storageState: SIN_VISITA },
   projects: [
     { name: 'chromium', use: { ...devices['Desktop Chrome'] }, testIgnore: [/iphone\.spec\.ts/, /sin-conexion\.spec\.ts/] },
     { name: 'iphone', use: { ...devices['iPhone 13'] }, testMatch: /iphone\.spec\.ts/ },

@@ -4,6 +4,7 @@ import { coloresDeCiudad, nochesDelViaje } from '@/lib/ciudades'
 import { armarHoy } from '@/lib/hoy'
 import { crearClienteServidor, usuarioActual, viajeDe } from '@/lib/supabase/server'
 import { tituloViaje } from '@/lib/titulo'
+import { Visita } from '@/components/Visita'
 import { Hoy } from './Hoy'
 
 export async function generateMetadata({ params }: { params: Promise<{ viajeId: string }> }) {
@@ -41,6 +42,7 @@ export default async function PaginaHoy({ params }: { params: Promise<{ viajeId:
       <AvisoSinRed armadoEn={armadoEn} final="Los gastos que anotes se suben cuando abras Talón con señal." />
       <Hoy viajeId={viajeId} viaje={{ inicio: viaje.inicio, fin: viaje.fin }} dias={dias} colores={colores} armadoEn={armadoEn}
         gastos={gastosViaje ?? []} quienes={quienes} moneda={viaje.moneda} usuarioId={user?.id ?? ''} />
+      <Visita />
     </>
   )
 }

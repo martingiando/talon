@@ -1,6 +1,6 @@
 import { execFileSync } from 'node:child_process'
 import { expect, test } from '@playwright/test'
-import { codigoDelMail, entrar, fila, mailNuevo, nuevoViaje } from './ayudantes'
+import { codigoDelMail, entrar, fila, mailNuevo, nuevoViaje, SIN_VISITA } from './ayudantes'
 
 test('un mail nuevo pone su nombre una vez y sigue a donde iba', async ({ page }) => {
   const email = mailNuevo()
@@ -28,7 +28,7 @@ test('quien ya estaba adentro con el pedazo del mail lo cambia en sus viajes al 
   const sql = (q: string) => execFileSync('docker', ['exec', 'supabase_db_TravelApp', 'psql', '-U', 'postgres', '-d', 'postgres', '-Atc', q])
   sql(`update auth.users set raw_user_meta_data = raw_user_meta_data - 'full_name' where email = '${email}'`)
   sql(`update public.integrantes set nombre = split_part('${email}', '@', 1) where usuario_id = (select id from auth.users where email = '${email}')`)
-  const ctx = await browser.newContext({ baseURL: 'http://localhost:3000' }) // sesión nueva: el JWT sale sin nombre
+  const ctx = await browser.newContext({ storageState: SIN_VISITA, baseURL: 'http://localhost:3000' }) // sesión nueva: el JWT sale sin nombre
   const otra = await ctx.newPage()
   await otra.goto('/login')
   await otra.getByLabel('Tu mail').fill(email)
@@ -49,7 +49,7 @@ test('con una invitación y el código, pone el nombre y queda en el viaje', asy
   const viajeId = new URL(await nuevoViaje(page)).pathname.split('/')[2]
   await page.goto(`/viajes/${viajeId}/integrantes`)
   const link = new URL(`http://${await page.getByLabel('Link de invitación').inputValue()}`).pathname // se ve sin http://
-  const ctx = await browser.newContext({ baseURL: 'http://localhost:3000' })
+  const ctx = await browser.newContext({ storageState: SIN_VISITA, baseURL: 'http://localhost:3000' })
   const b = await ctx.newPage()
   await b.goto(link)
   const email = mailNuevo()
@@ -110,7 +110,7 @@ test('si otra sesión ya puso el nombre, el que se escribe acá igual llega a lo
   const viejo = await codigoDelMail(email)
   await page.getByLabel('El código que te llega').fill(viejo)
   await expect(page).toHaveURL(/\/nombre/) // esta sesión queda con un JWT sin nombre
-  const ctx = await browser.newContext({ baseURL: 'http://localhost:3000' })
+  const ctx = await browser.newContext({ storageState: SIN_VISITA, baseURL: 'http://localhost:3000' })
   const otra = await ctx.newPage()
   await entrarDeNuevo(otra, email, viejo)
   await otra.getByLabel('Tu nombre').fill('Chiara')
