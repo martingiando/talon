@@ -185,6 +185,9 @@ Tests:
 - Un error de subida sin clasificar (`motivoDe` da null) da `reintentar` y frena el resto de la cola detrás de él. Por ejemplo, un Blob que iOS ya no puede volver a leer.
 - `restaurarGastoViaje` no valida el prefijo de la ruta de la foto como `editarGastoViaje`. El CHECK de la base la mantiene dentro del viaje.
 - Si el día pasa de `viaje.fin` con la hoja abierta en Hoy, la hoja se desmonta con lo escrito.
+- Un gasto en cola que se elimina mientras su insert está en vuelo (cortado a los 20 s por `conTope`, pero que igual llega a la base) vuelve a aparecer. Se elimina de nuevo. Arreglo: guardar el id de lo eliminado y borrarlo de la base al subir.
+- Con señal lenta pero andando, una foto de 300 a 500 KB puede pasar los 20 s de `conTope`: queda "Se sube cuando haya señal" hasta la próxima vuelta, donde el 409 cuenta como subida. Si molesta, darle más tiempo a la subida de la foto que al resto.
+- `docs/red-local.md` no avisa que con señal floja la página todavía puede recargarse después de cerrar la hoja (lo escrito no se pierde).
 
 ## Después del deploy (https://talon-sigma.vercel.app)
 
