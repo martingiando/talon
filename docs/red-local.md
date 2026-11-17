@@ -87,10 +87,11 @@ Usa el mismo viaje y el mismo armado que la prueba de arriba: Caddy y el server 
 
 1. Abrí "Prueba Hoy" con señal y esperá el pie "Guardado en este teléfono".
 2. Poné el modo avión y dejá el Wi-Fi apagado, como arriba.
-3. En Hoy, tocá **Anotá un gasto**. Poné un monto y una descripción, tocá **Sumá la foto del ticket** y sacala con la cámara. Guardalo: tiene que aparecer en la lista **Por subir**, con la leyenda "Se sube cuando haya señal".
-4. Anotá otro gasto, pero cambiando el día al de ayer. Tiene que quedar también en **Por subir**.
+3. En Hoy, tocá **Anotá un gasto**. En la hoja "Anotá un gasto del día" poné un monto y una descripción, tocá **Sumá la foto del ticket** y sacala con la cámara. Guardalo: como es de hoy, aparece en **Gastos de hoy**, con el ícono del ticket y la leyenda "Se sube cuando haya señal", y ya suma en "Hoy gastaron".
+4. Anotá otro gasto, y en la hoja tocá **Día** y elegí en el calendario la fecha de ayer (el calendario abre en el mes en que empieza el viaje). Como no es de hoy, no aparece en Gastos de hoy: tiene que quedar en **Por subir**, con la leyenda "Se sube cuando haya señal".
 5. Cerrá la app del todo (deslizala para arriba en el selector de apps).
-6. Sacá el modo avión, prendé el Wi-Fi y abrí la app desde el ícono. Los dos gastos tienen que salir de **Por subir** y sumarse a los del día. Si anotaste uno de hoy, cuenta en "Hoy gastaron"; el de ayer queda en el día de ayer.
-7. Abrí el gasto con la foto: el ticket se tiene que ver en la hoja.
-8. En el iPhone de Chiara, abrí "Prueba Hoy" y revisá que se vean los dos gastos, con la foto del primero.
-9. Al terminar: `node scripts/prueba-hoy.mjs borrar`, como arriba.
+6. Sacá el modo avión, prendé el Wi-Fi y abrí la app desde el ícono. El de hoy pierde la leyenda y sigue en **Gastos de hoy**. El de ayer sale de **Por subir** y ya no está en Hoy: se ve en **Pagos**, en **Gastos del viaje**.
+7. Abrí el gasto con la foto desde **Gastos de hoy** (la fila con el ícono del ticket). En la hoja, la foto es una miniatura: tocala para agrandarla ("Agrandar la foto") y tiene que decir "Ya está subida." La miniatura de un gasto ya subido se baja de la base, así que necesita señal.
+8. En el iPhone de Chiara, abrí "Prueba Hoy" con señal. En Hoy tiene que ver el gasto de hoy con su foto, y el de ayer en **Pagos**, en **Gastos del viaje**. Si no aparecen, cerrá la app y abrila de nuevo para que se refresque.
+9. Si algo sigue diciendo "Se sube cuando haya señal" con señal, esperá un momento y volvé a abrir la app. Si una fila dice "No se pudo subir: …", es un error de la subida: anotá el motivo que muestra y avisá.
+10. Al terminar: `node scripts/prueba-hoy.mjs borrar`, como arriba.
