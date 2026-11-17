@@ -63,6 +63,22 @@ export function guardarViaje(): Promise<void> {
   return enMarcha
 }
 
+let alDia: Promise<void> = Promise.resolve()
+/** Vuelve a bajar la copia de una página que ya está guardada, para que sin señal se vea el último cambio y no el del
+ *  último guardado del viaje (hasta 10 minutos antes). En fila: una copia vieja no pisa a una nueva. */
+export function refrescarCopia(url: string): Promise<void> {
+  alDia = alDia.then(async () => {
+    try {
+      if (typeof caches === 'undefined') return
+      const cache = await caches.open(CACHE_VIAJE)
+      if (!(await cache.match(url, { ignoreVary: true }))) return // solo lo que ya se guardó
+      const r = await fetch(url)
+      if (guardable(r)) await cache.put(url, r)
+    } catch {} // sin red queda la que había
+  })
+  return alDia
+}
+
 /** Borra la caché talon-viaje y el registro, y avisa con EVENTO_GUARDADO. */
 export async function borrarGuardado(): Promise<void> {
   await enMarcha // que un guardado a medias no vuelva a llenar la caché después de borrarla

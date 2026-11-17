@@ -277,3 +277,38 @@ test('un gasto con foto va a Gastos de hoy con el ícono, y al eliminarlo el foc
   await expect(page.getByRole('button', { name: /Top Golf/ })).toHaveCount(0)
   await expect(page.getByRole('button', { name: 'Anotá un gasto' })).toBeFocused()
 })
+
+test('la valija se lee sin conexión, al día, y no se puede cambiar', async ({ page, context }) => {
+  const v = await viajeConRiu(page)
+  const valija = `${v.viaje}/valija`
+  await page.goto(valija)
+  // el viaje ya guardado y el service worker atendiendo: desde acá no corre otro guardado del viaje (menos de 10 minutos)
+  await expect.poll(() => page.evaluate((k) => localStorage.getItem(k), 'talon-guardado'), { timeout: 30_000 }).not.toBeNull()
+  await page.evaluate(() => navigator.serviceWorker.ready)
+  if (!(await page.evaluate(() => !!navigator.serviceWorker.controller))) await page.reload()
+
+  const campo = page.getByRole('textbox', { name: 'Agregá algo para llevar' })
+  await campo.fill('Lentes')
+  await campo.press('Enter')
+  await campo.fill('Pasaporte')
+  await campo.press('Enter')
+  await page.getByRole('checkbox', { name: 'Lentes' }).check()
+  // la copia para usar sin señal se pone al día con cada cambio, sin esperar el próximo guardado del viaje
+  const tildadosEnLaCopia = () => page.evaluate(async (u) => {
+    const r = await (await caches.open('talon-viaje')).match(u, { ignoreVary: true })
+    return r ? ((await r.text()).match(/checked=""/g) ?? []).length : -1
+  }, valija)
+  await expect.poll(tildadosEnLaCopia, { timeout: 10_000 }).toBe(1)
+
+  await context.setOffline(true)
+  await page.goto(`${v.viaje}/hoy`)
+  await page.getByRole('link', { name: 'Tu valija' }).click()
+  await expect(page).toHaveURL(valija)
+  await expect(page.getByText('Sin conexión.')).toBeVisible()
+  await expect(page.getByRole('checkbox', { name: 'Lentes' })).toBeChecked()
+  await expect(page.getByRole('checkbox', { name: 'Lentes' })).toBeDisabled()
+  await expect(page.getByRole('checkbox', { name: 'Pasaporte' })).not.toBeChecked()
+  await expect(page.getByRole('textbox', { name: 'Texto de Pasaporte' })).toBeDisabled()
+  await expect(page.getByRole('textbox', { name: 'Agregá algo para llevar' })).toBeHidden()
+  await expect(page.getByRole('button', { name: /^Borrar / })).toHaveCount(0)
+})

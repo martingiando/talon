@@ -1,6 +1,7 @@
 'use client'
 
 import { startTransition, useOptimistic, useState } from 'react'
+import { refrescarCopia } from '@/components/Guardado'
 import { useSinRed } from '@/components/SinRed'
 import { nuevoId } from '@/lib/id'
 import type { ValijaRow } from '@/lib/supabase/filas'
@@ -67,6 +68,7 @@ export function Valija({ viajeId, yo, items, armadoEn }: { viajeId: string; yo: 
       cambiar(c)
       const r = await accion().catch((): Resultado => ({ ok: false, error: GUARDAR })) // sin red, la acción rechaza
       if (!r.ok) { setError(r.error); siFalla?.() }
+      else void refrescarCopia(`/viajes/${viajeId}/valija`)
     })
   }
 
