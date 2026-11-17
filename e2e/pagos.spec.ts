@@ -265,12 +265,12 @@ test('un cobro programado no cuenta hasta su fecha', async ({ page }) => {
   await hoja.getByRole('button', { name: 'Cargá el pago' }).click()
   await expect(compra.getByText('Se cobra solo el dom 22 de ago: USD 594,75')).toBeVisible()
   await expect(compra.locator('.stub')).toContainText('USD 594,75') // sigue faltando
-  await expect(page.getByText('Próximo cobro automático: Sunny Isles Beach, USD 594,75 el dom 22 de ago.')).toBeVisible()
+  await expect(page.getByText('Sunny Isles Beach cobra solo USD 594,75 el dom 22 de ago.')).toBeVisible()
   // el servidor decide qué es "hoy": para que llegue su fecha se la adelanta al pasado
   await compra.locator('li.prog button.pay').click()
   await ponerFecha(page, 'Fecha', '2026-11-01', { exact: true })
   await hoja.getByRole('button', { name: 'Guardá los cambios' }).click()
-  await expect(compra.getByText('Se cobró solo el 1 de nov')).toBeVisible()
+  await expect(compra.getByText('Cobro programado: cuenta como pagado desde el 1 de nov')).toBeVisible()
   await expect(compra.getByText(/Se cobra solo el/)).toHaveCount(0)
   await expect(compra.locator('.stub')).not.toContainText('Falta')
 })

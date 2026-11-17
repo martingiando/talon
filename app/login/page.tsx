@@ -24,7 +24,7 @@ export default async function Login({ searchParams }: Props) {
         {esInvitacion(next)
           ? <CabezaPase titulo="Te invitaron a un viaje" bajada={INVITADO} />
           : <CabezaPase titulo={<><span>Tus viajes,</span> <span>con lo que falta pagar</span> <span>y lo que toca hoy</span></>}
-            bajada="Reservas, pagos y el día a día, en un lugar. También sin conexión." />}
+            bajada="Reservas, pagos y el día a día, en un lugar. Lo de hoy y los vouchers, también sin conexión." />}
       </FormularioLogin>
     </main>
   )

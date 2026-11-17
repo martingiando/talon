@@ -220,7 +220,7 @@ export function PagosCompra({ compra, integrantes, abrir: abrirAlLlegar = false 
         </b>
         {futuro && p.concepto && <span className="mute">{p.concepto}{p.extra && ' (extra)'}</span>}
         {pie && <span className="mute">{pie}</span>}
-        {p.programado && !futuro && <span className="mute">Se cobró solo el {diaCorto(p.fecha).replace(/^\S+ /, '')}</span>}
+        {p.programado && !futuro && <span className="mute">Cobro programado: cuenta como pagado desde el {diaCorto(p.fecha).replace(/^\S+ /, '')}</span>}
         {p.moneda !== compra.moneda && (
           <span className="mute">{p.equivalenteCents === null ? 'sin equivalencia: no resta todavía' : `= ${formatMonto(p.equivalenteCents, compra.moneda)}`}</span>
         )}

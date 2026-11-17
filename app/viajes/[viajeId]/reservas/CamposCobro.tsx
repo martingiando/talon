@@ -17,7 +17,7 @@ export function CamposCobro({ tipo, integrantes, hoy, valores, errores }: {
   const [pago, setPago] = useState(valores.cobro === 'pagado' ? valores.cobro_fecha ?? hoy : hoy)
   const [cobro, setCobro] = useState(valores.cobro === 'programado' ? valores.cobro_fecha ?? '' : '')
   const [quien, setQuien] = useState(valores.cobro_pagado_por ?? integrantes.find((i) => i.soyYo)?.id ?? '')
-  const formas = [['yo', 'Lo pago yo'], ['pagado', 'Ya está pago'], ['programado', 'Se cobra solo'], ...(tipo === 'alojamiento' ? [['alojamiento', 'Se paga en el alojamiento']] : [])]
+  const formas = [['yo', 'Falta pagarlo'], ['pagado', 'Ya está pago'], ['programado', 'Se cobra solo'], ...(tipo === 'alojamiento' ? [['alojamiento', 'Se paga en el alojamiento']] : [])]
   return (
     <div className="cobro">
       <input type="hidden" name="cobro_pago_id" value={pagoId} />

@@ -9,7 +9,7 @@ const body = Barlow({ subsets: ['latin'], weight: ['400', '500', '600', '700'], 
 const cond = Barlow_Condensed({ subsets: ['latin'], weight: ['600', '700'], variable: '--font-cond' })
 const mono = Red_Hat_Mono({ subsets: ['latin'], weight: ['500'], variable: '--font-mono' })
 
-const DESCRIPCION = 'Reservas, pagos y el día a día, en un lugar. También sin conexión.'
+const DESCRIPCION = 'Reservas, pagos y el día a día, en un lugar. Lo de hoy y los vouchers, también sin conexión.'
 
 export const metadata: Metadata = {
   title: { template: '%s · Talón', default: 'Talón' },

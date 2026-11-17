@@ -49,7 +49,7 @@ export default async function Pagos({ params, searchParams }: {
       <div className="sec"><h2>Total cargado</h2></div>
       <div className="top2">
         <div className="side">
-          {!totales.length && <p className="mute">Todavía no hay gastos. Cuando reserven algo con precio, aparece acá.</p>}
+          {!totales.length && <p className="mute">Todavía no hay gastos. Cuando carguen una reserva con precio, aparece acá.</p>}
           {totales.map((t, i) => (
             <section key={t.moneda} className="pass owed" aria-label={`Total en ${t.moneda}`}>
               <div className="main">
@@ -61,7 +61,7 @@ export default async function Pagos({ params, searchParams }: {
                   {i === 0 && sinPrecio.length > 0 && ` ${notaSinPrecio(sinPrecio)}`}
                 </p>
                 {/* como en el Resumen: la frase va con el total, no suelta arriba de la página */}
-                {i === 0 && cobros[0] && <p className="next-due mute">Próximo cobro automático: {cobros[0].concepto}, {montoJunto(cobros[0].montoCents, cobros[0].moneda)} el {diaCorto(cobros[0].fecha)}.</p>}
+                {i === 0 && cobros[0] && <p className="next-due mute">{cobros[0].concepto} cobra solo {montoJunto(cobros[0].montoCents, cobros[0].moneda)} el {diaCorto(cobros[0].fecha)}.</p>}
               </div>
               <Talon variante="pagado" saldo={t} moneda={t.moneda} />
             </section>

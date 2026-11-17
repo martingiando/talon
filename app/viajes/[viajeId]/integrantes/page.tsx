@@ -39,7 +39,7 @@ export default async function Integrantes({ params }: { params: Promise<{ viajeI
           <span className="pase-clase">Pase de invitación</span>
         </div>
         <h2 id="invita"><span>Sumá a quien</span> <span>viaja con vos</span></h2>
-        <p>Le mandás este link: entra con su mail y queda en el viaje.</p>
+        <p>Le mandás este link: quien lo abra entra con su mail y queda en el viaje.</p>
       </header>
       <div className="pasos">
         <div className="copia">

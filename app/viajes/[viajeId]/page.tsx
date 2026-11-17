@@ -96,7 +96,7 @@ export default async function Resumen({ params }: { params: Promise<{ viajeId: s
             {r.vencen.map((c) => (
               <TiraVence key={c.id} href={`${base}/pagos#${c.id}`} plazo={c.plazo} concepto={c.concepto} faltaCents={c.faltaCents} moneda={c.moneda} />
             ))}
-            {!r.totales.length && <p className="mute vacio">Todavía no cargaron gastos. Cuando reserven algo con precio, aparece acá.</p>}
+            {!r.totales.length && <p className="mute vacio">Todavía no cargaron gastos. Cuando carguen una reserva con precio, aparece acá.</p>}
             {r.totales.map((t, i) => (
               <section key={t.moneda} className="pass owed" aria-label={`Lo que falta pagar en ${t.moneda}`}>
                 <div className="main">
@@ -111,7 +111,7 @@ export default async function Resumen({ params }: { params: Promise<{ viajeId: s
                     </p>
                   )}
                   {i === 0 && r.cobros[0] && (
-                    <p className="next-due mute">Próximo cobro automático: {r.cobros[0].concepto}, {montoJunto(r.cobros[0].montoCents, r.cobros[0].moneda)} el {diaCorto(r.cobros[0].fecha)}.</p>
+                    <p className="next-due mute">{r.cobros[0].concepto} cobra solo {montoJunto(r.cobros[0].montoCents, r.cobros[0].moneda)} el {diaCorto(r.cobros[0].fecha)}.</p>
                   )}
                   {i === 0 && r.notaSinPrecio && <p className="next-due mute">{r.notaSinPrecio}</p>}
                   {i === 0 && porPagar && <Link className="btn solid wide" href={`${base}/pagos${r.pagar ? `?pagar=${r.pagar}` : ''}`}>Cargá un pago</Link>}

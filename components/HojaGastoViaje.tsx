@@ -112,7 +112,7 @@ function Cuerpo({ gasto, pendiente, usuarioId, integrantes, moneda: monedaViaje,
           return
         }
         onCerrar()
-        alAvisar(`Gasto anotado: ${texto}.${navigator.onLine ? '' : ' Se sube cuando haya señal.'}`, deshacerAnotado(id))
+        alAvisar(`Gasto anotado: ${texto}.${navigator.onLine ? '' : ' Se sube cuando abras Talón con señal.'}`, deshacerAnotado(id))
         return
       }
       const { fallo, servidor } = await conCandado(async () => {

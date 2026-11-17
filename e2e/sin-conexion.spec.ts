@@ -195,7 +195,7 @@ test('anotar sin conexión: Gastos de hoy, Por subir y se sube al volver', async
 
   await context.setOffline(true)
   await page.reload()
-  await expect(page.getByText('Los gastos que anotes se suben cuando vuelva la señal.')).toBeVisible()
+  await expect(page.getByText('Los gastos que anotes se suben cuando abras Talón con señal.')).toBeVisible()
   await expect(page.getByText('Todavía no anotaron gastos hoy.')).toBeVisible()
   await page.getByRole('button', { name: 'Anotá un gasto' }).click()
   const hoja = page.getByRole('dialog')
@@ -209,11 +209,11 @@ test('anotar sin conexión: Gastos de hoy, Por subir y se sube al volver', async
   await hoja.getByLabel('Monto').fill('90')
   await hoja.getByRole('radio', { name: 'Comida' }).check()
   await hoja.getByRole('button', { name: 'Anotá el gasto' }).click()
-  await expect(page.getByText('Se sube cuando haya señal.')).toBeVisible() // la cinta
+  await expect(page.getByText('Se sube cuando abras Talón con señal.')).toBeVisible() // la cinta
 
   const verTodo = async () => {
     await expect(page.locator('.dia-gasto')).toContainText('USD 120,00')
-    await expect(page.getByRole('button', { name: /Top Golf/ })).toContainText('Se sube cuando haya señal')
+    await expect(page.getByRole('button', { name: /Top Golf/ })).toContainText('Se sube cuando abras Talón con señal')
     await expect(page.getByRole('region', { name: 'Por subir' })).toContainText('lun 13 de sep · The Cheesecake Factory')
   }
   await verTodo()
@@ -226,7 +226,7 @@ test('anotar sin conexión: Gastos de hoy, Por subir y se sube al volver', async
   await expect(hoja).toBeHidden()
 
   await context.setOffline(false)
-  await expect(page.getByText('Se sube cuando haya señal')).toHaveCount(0, { timeout: 30_000 })
+  await expect(page.getByText('Se sube cuando abras Talón con señal')).toHaveCount(0, { timeout: 30_000 })
   await expect(page.getByRole('region', { name: 'Por subir' })).toHaveCount(0)
   await page.goto(`${v.viaje}/pagos`)
   await expect(page.getByRole('button', { name: /Top Golf/ })).toBeVisible()

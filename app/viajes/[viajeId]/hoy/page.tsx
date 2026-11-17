@@ -38,7 +38,7 @@ export default async function PaginaHoy({ params }: { params: Promise<{ viajeId:
   return (
     <>
       <h1 className="vh">Hoy</h1>
-      <AvisoSinRed armadoEn={armadoEn} final="Los gastos que anotes se suben cuando vuelva la señal." />
+      <AvisoSinRed armadoEn={armadoEn} final="Los gastos que anotes se suben cuando abras Talón con señal." />
       <Hoy viajeId={viajeId} viaje={{ inicio: viaje.inicio, fin: viaje.fin }} dias={dias} colores={colores} armadoEn={armadoEn}
         gastos={gastosViaje ?? []} quienes={quienes} moneda={viaje.moneda} usuarioId={user?.id ?? ''} />
     </>
