@@ -48,7 +48,12 @@ function Renglon({ viajeId, cosa, sinRed, hacer }: { viajeId: string; cosa: Cosa
           if (e.key === 'Escape') setBorrador(null)
         }} />
       <button type="button" className="borrar solo-red" aria-label={`Borrar ${cosa.texto}`}
-        onClick={() => hacer({ tipo: 'borrar', id: cosa.id }, () => borrarCosa(viajeId, cosa.id))}>
+        onClick={(e) => {
+          // el botón desaparece con el renglón: el foco pasa al que sigue o, si no hay, al campo para agregar
+          const li = e.currentTarget.closest('li')
+          ;(li?.nextElementSibling?.querySelector('input') ?? li?.closest('.valija')?.querySelector<HTMLElement>('.carga input'))?.focus()
+          hacer({ tipo: 'borrar', id: cosa.id }, () => borrarCosa(viajeId, cosa.id))
+        }}>
         <svg className="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12" /></svg>
       </button>
     </li>

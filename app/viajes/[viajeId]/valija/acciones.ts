@@ -31,7 +31,10 @@ async function cambiar(viajeId: string, id: string, cambio: { hecho: boolean } |
   const supabase = await crearClienteServidor()
   const { error, count } = await supabase.from('valija').update(cambio, { count: 'exact' }).eq('id', id).eq('viaje_id', viajeId)
   if (error) return mal(GUARDAR)
-  if (!count) return mal(NO_ESTA)
+  if (!count) {
+    revalidatePath(`/viajes/${viajeId}/valija`) // para que el renglón que ya no está se vaya de la pantalla
+    return mal(NO_ESTA)
+  }
   return listo(viajeId)
 }
 

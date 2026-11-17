@@ -69,6 +69,7 @@ let alDia: Promise<void> = Promise.resolve()
 export function refrescarCopia(url: string): Promise<void> {
   alDia = alDia.then(async () => {
     try {
+      await enMarcha // si el guardado del viaje ya pidió esta página, su copia es anterior al cambio: que termine primero
       if (typeof caches === 'undefined') return
       const cache = await caches.open(CACHE_VIAJE)
       if (!(await cache.match(url, { ignoreVary: true }))) return // solo lo que ya se guardó

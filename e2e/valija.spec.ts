@@ -60,11 +60,17 @@ test('la valija: agregar, tildar, editar y borrar', async ({ page }) => {
   await expect(page.getByText('Está todo')).toBeVisible()
 
   await page.getByRole('button', { name: 'Borrar Lentes' }).click()
+  // el foco no se pierde: pasa al renglón que sigue
+  await expect(page.getByRole('checkbox', { name: 'Cámara y cargador' })).toBeFocused()
   await hasta(6)
   await expect(page.getByRole('checkbox', { name: 'Lentes' })).toHaveCount(0)
   await page.reload()
   await expect(page.getByRole('checkbox', { name: 'Lentes' })).toHaveCount(0)
   await expect(page.getByRole('checkbox')).toHaveCount(1)
+  // sin renglón que siga, al campo para agregar
+  await page.getByRole('button', { name: 'Borrar Cámara y cargador' }).click()
+  await expect(campo).toBeFocused()
+  await hasta(7)
 })
 
 test('si falla al agregar, lo escrito vuelve al campo', async ({ page }) => {
@@ -79,4 +85,25 @@ test('si falla al agregar, lo escrito vuelve al campo', async ({ page }) => {
   await expect(page.getByText('No pudimos guardar. Probá de nuevo.')).toBeVisible()
   await expect(campo).toHaveValue('Protector solar')
   await expect(page.getByRole('checkbox')).toHaveCount(0)
+})
+
+test('lo que se borró desde otro teléfono se va de la pantalla al tocarlo', async ({ page, context }) => {
+  await entrar(page, mailNuevo())
+  const viaje = await nuevoViaje(page)
+  await page.goto(`${viaje}/valija`)
+  const hasta = contarAcciones(page)
+  const campo = page.getByRole('textbox', { name: 'Agregá algo para llevar' })
+  await campo.fill('Lentes')
+  await campo.press('Enter')
+  await hasta(1)
+  // el otro teléfono de la misma persona: misma sesión
+  const otro = await context.newPage()
+  const hastaOtro = contarAcciones(otro)
+  await otro.goto(`${viaje}/valija`)
+  await otro.getByRole('button', { name: 'Borrar Lentes' }).click()
+  await hastaOtro(1)
+
+  await page.getByRole('checkbox', { name: 'Lentes' }).check()
+  await expect(page.getByText('Eso ya no está en tu valija.')).toBeVisible()
+  await expect(page.getByRole('checkbox', { name: 'Lentes' })).toHaveCount(0)
 })
