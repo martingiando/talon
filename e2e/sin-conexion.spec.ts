@@ -238,3 +238,18 @@ test('anotar sin conexión: Gastos de hoy, Por subir y se sube al volver', async
   await page.getByRole('button', { name: 'Anotá un gasto' }).click()
   await expect(hoja.getByRole('group', { name: 'Día' })).toContainText(/14.*09.*2027/)
 })
+
+test('al eliminar el gasto que abrió la hoja, el foco vuelve a Anotá un gasto', async ({ page }) => {
+  const v = await viajeConRiu(page)
+  await page.goto(`${v.viaje}/hoy`)
+  await page.getByRole('button', { name: 'Anotá un gasto' }).click()
+  const hoja = page.getByRole('dialog')
+  await hoja.getByLabel('Qué fue').fill('Top Golf')
+  await hoja.getByLabel('Monto').fill('120')
+  await hoja.getByRole('radio', { name: 'Salidas' }).check()
+  await hoja.getByRole('button', { name: 'Anotá el gasto' }).click()
+  await page.getByRole('button', { name: /Top Golf/ }).click()
+  await hoja.getByRole('button', { name: 'Eliminá el gasto' }).click()
+  await expect(page.getByRole('button', { name: /Top Golf/ })).toHaveCount(0)
+  await expect(page.getByRole('button', { name: 'Anotá un gasto' })).toBeFocused()
+})

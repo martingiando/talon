@@ -1,7 +1,7 @@
 'use client'
 
 import Link from 'next/link'
-import { useMemo, useRef, useState, type CSSProperties } from 'react'
+import { useEffect, useMemo, useRef, useState, type CSSProperties } from 'react'
 import { Aviso } from '@/components/Aviso'
 import { FilaGasto } from '@/components/FilaGasto'
 import { HojaGastoViaje } from '@/components/HojaGastoViaje'
@@ -113,8 +113,8 @@ function GastosDelDia({ vista, sinRed, abrir }: { vista: VistaGastos; sinRed: bo
   )
 }
 
-function DiaDeHoy({ dia, total, color, base, viajeId, sinRed, vista, abrir }: {
-  dia: DiaHoy; total: number; color: string | undefined; base: string; viajeId: string; sinRed: boolean; vista: VistaGastos; abrir: Abrir
+function DiaDeHoy({ dia, total, color, base, viajeId, sinRed, vista, abrir, anotarBoton }: {
+  dia: DiaHoy; total: number; color: string | undefined; base: string; viajeId: string; sinRed: boolean; vista: VistaGastos; abrir: Abrir; anotarBoton: React.RefObject<HTMLButtonElement | null>
 }) {
   const { noche } = dia
   const gastos = <GastosDelDia vista={vista} sinRed={sinRed} abrir={abrir} />
@@ -132,7 +132,7 @@ function DiaDeHoy({ dia, total, color, base, viajeId, sinRed, vista, abrir }: {
               ? <><span className="lbl">Hoy gastaron</span>{vista.dia.totales.map((t) => <b key={t.moneda}>{formatMonto(t.cents, t.moneda)}</b>)}</>
               : <span className="mute">Todavía no anotaron gastos hoy.</span>}
           </span>
-          <button type="button" className="btn solid" onClick={(ev) => abrir(ev)}>Anotá un gasto</button>
+          <button type="button" className="btn solid" ref={anotarBoton} onClick={(ev) => abrir(ev)}>Anotá un gasto</button>
         </div>
       </section>
       <div className="cols">
@@ -190,13 +190,20 @@ export function Hoy({ viajeId, viaje, dias, colores, armadoEn, gastos, quienes, 
   const [hoja, setHoja] = useState<{ id?: string } | null>(null)
   const [aviso, setAviso] = useState<{ texto: string; deshacer?: () => Promise<void> } | null>(null)
   const abridor = useRef<HTMLElement | null>(null)
+  const anotarBoton = useRef<HTMLButtonElement>(null)
+  // al borrar (o si la fila pasa a otra lista), quien abrió la hoja se desmonta: el foco va a "Anotá un gasto" y no al cuerpo
+  useEffect(() => {
+    if (hoja || !abridor.current || abridor.current.isConnected || document.activeElement !== document.body) return
+    abridor.current = anotarBoton.current
+    abridor.current?.focus()
+  }, [hoja, vista])
   const abrir: Abrir = (ev, id) => { abridor.current = ev.currentTarget; setHoja({ id }) }
   const gasto = hoja?.id ? gastos.find((f) => f.id === hoja.id) : undefined
 
   return (
     <div className="hoy">
       {!hoy ? <div className="hoy-espera" /> : dia ? (
-        <DiaDeHoy dia={dia} total={dias.length} color={dia.ciudad ? colores[dia.ciudad] : undefined} base={base} viajeId={viajeId} sinRed={sinRed} vista={vista} abrir={abrir} />
+        <DiaDeHoy dia={dia} total={dias.length} color={dia.ciudad ? colores[dia.ciudad] : undefined} base={base} viajeId={viajeId} sinRed={sinRed} vista={vista} abrir={abrir} anotarBoton={anotarBoton} />
       ) : (
         <section className="pass banded">
           <div className="main">
