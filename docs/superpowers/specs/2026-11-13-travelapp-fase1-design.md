@@ -189,10 +189,10 @@ La fecha límite de cancelación se guarda en la Fase 1; la alerta es de la Fase
 - División de gastos: casilla "dividir gasto"; partes iguales entre quienes participan, con la posibilidad de sacar a alguien (excursión a la que no va); lo que se debe se calcula sobre lo pagado, no sobre el total; transferencias entre integrantes sin confirmación; el balance cierra con cada viaje; deudas simplificadas.
 - División por porcentaje o por monto fijo.
 - Integrantes sin cuenta, con una forma de llevarlos a crear cuenta sin ser molesto (definir qué ven y qué pueden hacer).
-- Gastos del día (comidas, nafta) con foto del ticket.
+- ~~Gastos del día (comidas, nafta) con foto del ticket.~~ Se trajo al MVP el 2026-11-16 (ver `2026-11-16-gastos-del-dia-sin-conexion-design.md`).
 - Rol Lector.
 - Reenviar el mail de confirmación a una dirección de la app.
-- Editar sin conexión.
+- Editar sin conexión. Anotar gastos del día sin conexión se trajo al MVP el 2026-11-16 (mismo spec); lo demás sigue para la Fase 2.
 - Convertir todos los totales a una moneda (cotizaciones).
 - Reintegros por cancelación.
 - Plan de cuotas futuras por gasto (montos y fechas previstos que se convierten en pagos).

@@ -153,7 +153,7 @@ Datos y validación:
 - `totalDe` (`lib/plata.ts`) suma los extras sin mirar la moneda. Lo frena el trigger de la base, y la hoja ya no ofrece un extra en otra moneda.
 - `FormularioReserva`: al marcar y desmarcar "Todavía no tiene precio", el campo vuelve con su valor inicial, pero "Cómo se paga" se decide con el último precio tecleado.
 - `CamposCobro`: `nuevoId()` en `useState` corre también en el servidor, así que el id del HTML no es el del cliente (posible aviso de hidratación). Se manda el del HTML, que no cambia entre reintentos.
-- La categoría de un gasto del viaje se valida con `in` (`lib/gastosViaje.ts:33`): `'toString'` pasa y lo frena la base. Usar `Object.hasOwn`.
+- `shortcut:` cuando queda un archivo de foto de ticket en Storage sin gasto que lo use: al eliminar un gasto con foto (el archivo queda para que Deshacer lo recupere), al deshacer "Gasto anotado" cuando ya se había subido, al "Cambiala" si falla la actualización que sigue, y cuando una foto en cola ya subió y la base rechaza la fila para siempre. Limpiarlo si molesta.
 - `restaurarGastoViaje` no conserva `creado_en`: al deshacer un borrado, el gasto puede cambiar de lugar en su día.
 - Editar un gasto del viaje que la otra persona ya borró dice "No pudimos guardar los cambios. Probá de nuevo." en vez de "No encontramos el gasto.".
 
