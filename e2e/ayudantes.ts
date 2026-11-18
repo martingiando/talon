@@ -1,11 +1,11 @@
 import { execFileSync } from 'node:child_process'
 import type { Locator, Page } from '@playwright/test'
-import { CLAVE_VISITA, PASOS } from '../lib/visita'
+import { CAMPO_VISITA, CLAVE_VISITA, PASOS } from '../lib/visita'
 
 const MAILPIT = 'http://127.0.0.1:55324'
 
 /** Cada contexto arranca con la visita guiada vista: si no, su velo taparía la pantalla en todos los tests.
- *  Va en la config y en cada browser.newContext. Los tests de la visita la vacían con fijarVistos. */
+ *  Va en la config, y browser.newContext la hereda. Los tests de la visita la vacían con fijarVistos. */
 export const SIN_VISITA = {
   cookies: [],
   origins: ['http://localhost:3000', 'http://localhost:3100'].map((origin) => ({
@@ -14,9 +14,20 @@ export const SIN_VISITA = {
   })),
 }
 
-/** Lo que el dispositivo ya vio de la visita; null es nada. Hay que recargar o navegar para que cuente. */
-export function fijarVistos(page: Page, ids: string[] | null): Promise<void> {
-  return page.evaluate(([k, v]) => (v === null ? localStorage.removeItem(k) : localStorage.setItem(k, v)), [CLAVE_VISITA, ids && JSON.stringify(ids)] as const)
+/** Lo que ya vio de la visita, en este dispositivo y en la cuenta; null es nada. Hay que recargar o navegar para que cuente. */
+export async function fijarVistos(page: Page, email: string, ids: string[] | null): Promise<void> {
+  const v = ids && JSON.stringify(ids)
+  psql(`update auth.users set raw_user_meta_data = raw_user_meta_data ${v ? `|| jsonb_build_object('${CAMPO_VISITA}', '${v}'::jsonb)` : `- '${CAMPO_VISITA}'`} where email = '${email}'`)
+  await page.evaluate(([k, v]) => (v === null ? localStorage.removeItem(k) : localStorage.setItem(k, v)), [CLAVE_VISITA, v] as const)
+}
+
+/** Lo que la cuenta guarda: lo visto de la visita y el nombre general. */
+export function enLaCuenta(email: string): { visita?: string[]; full_name?: string } {
+  return JSON.parse(psql(`select raw_user_meta_data from auth.users where email = '${email}'`))
+}
+
+function psql(sql: string): string {
+  return execFileSync('docker', ['exec', 'supabase_db_TravelApp', 'psql', '-U', 'postgres', '-d', 'postgres', '-Atc', sql]).toString().trim()
 }
 
 export function mailNuevo(): string {
@@ -100,7 +111,7 @@ export async function nuevoViaje(page: Page, o: { nombre?: string; desde?: strin
 export function objetosEnStorage(prefijo: string): number {
   if (!/^[0-9a-f-]+\/$/.test(prefijo)) throw new Error(`Prefijo inválido: ${prefijo}`)
   const sql = `select count(*) from storage.objects where bucket_id='adjuntos' and name like '${prefijo}%'`
-  return Number(execFileSync('docker', ['exec', 'supabase_db_TravelApp', 'psql', '-U', 'postgres', '-d', 'postgres', '-Atc', sql]).toString().trim())
+  return Number(psql(sql))
 }
 
 /** La fila de alguien en "Viajan" (Integrantes): su nombre y, en tinta suave, "vos", "organiza" o "vos · organiza". */

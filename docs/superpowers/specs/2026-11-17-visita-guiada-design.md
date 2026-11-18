@@ -43,12 +43,12 @@ Los pasos 3 y 4 cambian un poco respecto de la maqueta ("no decidieron" pasó a 
 
 ### Qué se guarda
 
-- En el **dispositivo** (`localStorage`, clave `talon-visita`): la lista de ids vistos, como JSON. No hay cambios en la base.
+- En la **cuenta** (`user_metadata`, clave `visita`): la lista de ids vistos. El dispositivo guarda una copia (`localStorage`, clave `talon-visita`) y solo le pregunta a la cuenta cuando la copia dice que falta algo. No hay cambios en la base.
 - Un paso cuenta como visto **en cuanto aparece su globo**. Si alguien se va a la mitad, ve el resto la próxima vez que abra el Resumen o Hoy.
 - **Saltar** (o Escape) marca como vistos todos los pasos de esa vuelta.
 - Un valor roto o ajeno en esa clave cuenta como "nada visto". Si el dispositivo no deja leer el almacenamiento, la visita no sale, porque no habría cómo recordarla **(decisión mía)**.
 - **Regla para el futuro:** un id no cambia nunca después de publicado. Corregir el texto de un paso no lo vuelve a mostrar. Para que todos lo vuelvan a ver, se le da un id nuevo. Una función nueva suma su paso a la lista con un id nuevo: quien ya vio los anteriores ve solo ese, y quien llega por primera vez ve todos.
-- Si la misma persona entra desde otro dispositivo, ve la visita una vez más ahí. El usuario lo leyó en la propuesta y lo aceptó.
+- Si la misma persona entra desde otro dispositivo, ve solo lo que no vio en ninguno. Al principio era por dispositivo; el 2026-11-17 el usuario pidió pasarlo a la cuenta.
 
 ### Cómo se ve
 
@@ -67,12 +67,11 @@ Es el globo de la maqueta aprobada:
 
 ### Tests existentes
 
-Todos los e2e crean usuarios nuevos, así que la visita les taparía la pantalla. Por defecto cada contexto de Playwright arranca con todos los pasos marcados como vistos, en los puertos 3000 y 3100. Los contextos creados a mano (`browser.newContext`) también lo reciben. Solo los tests de la visita vacían esa clave.
+Todos los e2e crean usuarios nuevos, así que la visita les taparía la pantalla. Por defecto cada contexto de Playwright arranca con todos los pasos marcados como vistos, en los puertos 3000 y 3100. Los contextos creados a mano (`browser.newContext`) lo heredan de la config. Los tests de la visita vacían la copia y la cuenta con `fijarVistos`; para simular otro dispositivo, el contexto arranca con `storageState` vacío.
 
 ## Fuera de alcance
 
 - Volver a ver la visita. La propuesta era "No, por ahora": si alguien la pide, se suma "Ver la visita guiada" en Ajustes del viaje.
-- Recordar lo visto en la cuenta en lugar del dispositivo.
 - Un rótulo "Nuevo" en los pasos que vea alguien que ya usaba Talón. Se decide cuando exista el primer paso nuevo.
 - Pasos en Mis viajes, Ajustes o Integrantes, animaciones y videos.
 

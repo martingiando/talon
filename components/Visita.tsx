@@ -1,12 +1,13 @@
 'use client'
 
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { EVENTS, Joyride, STATUS, type EventData, type TooltipRenderProps } from 'react-joyride'
-import { CLAVE_VISITA, PASOS, leerVistos, pendientes, sumarVistos, type PasoVisita } from '@/lib/visita'
+import { crearClienteNavegador } from '@/lib/supabase/client'
+import { CAMPO_VISITA, CLAVE_VISITA, PASOS, leerVistos, pendientes, unir, vistosDe, type PasoVisita } from '@/lib/visita'
 
-function marcar(ids: string[]) {
+function guardarCopia(vistos: string[]) {
   try {
-    localStorage.setItem(CLAVE_VISITA, sumarVistos(leerVistos(localStorage.getItem(CLAVE_VISITA)), ids))
+    localStorage.setItem(CLAVE_VISITA, JSON.stringify(vistos))
   } catch {}
 }
 
@@ -34,21 +35,38 @@ function Globo({ index, size, step, isLastStep, backProps, primaryProps, skipPro
   )
 }
 
-/** La visita guiada: los pasos que este dispositivo todavía no vio y que están en esta pantalla. */
+/** La visita guiada: los pasos que esta cuenta todavía no vio y que están en esta pantalla. */
 export function Visita() {
   const [ronda, setRonda] = useState<PasoVisita[]>([])
+  const vistos = useRef<string[]>([]) // lo de la copia y lo de la cuenta, juntos
 
   useEffect(() => {
-    let guardado: string | null
+    let copia: string[]
     try {
-      guardado = localStorage.getItem(CLAVE_VISITA)
+      copia = leerVistos(localStorage.getItem(CLAVE_VISITA))
     } catch {
       return // sin almacenamiento no habría cómo recordarla: saldría cada vez
     }
-    setRonda(pendientes(PASOS, leerVistos(guardado)).filter((p) => document.querySelector(p.objetivo)))
+    if (!pendientes(PASOS, copia).length) return // la copia ya tiene todo: no hace falta preguntarle a la cuenta
+    let vigente = true
+    void crearClienteNavegador().auth.getUser().then(({ data }) => {
+      if (!vigente || !data.user) return
+      vistos.current = unir(copia, vistosDe(data.user.user_metadata[CAMPO_VISITA]))
+      guardarCopia(vistos.current)
+      setRonda(pendientes(PASOS, vistos.current).filter((p) => document.querySelector(p.objetivo)))
+    })
+    return () => {
+      vigente = false
+    }
   }, [])
 
   if (!ronda.length) return null
+
+  function marcar(ids: string[]) {
+    vistos.current = unir(vistos.current, ids)
+    guardarCopia(vistos.current)
+    void crearClienteNavegador().auth.updateUser({ data: { [CAMPO_VISITA]: vistos.current } }) // suma la clave: el nombre queda
+  }
 
   function alEvento(data: EventData) {
     // un paso cuenta como visto en cuanto aparece: si se va a la mitad, no se repite

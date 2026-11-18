@@ -50,10 +50,11 @@ test('en la hoja del plan, una hora a medio escribir se manda vacía', async ({ 
 })
 
 test('la visita en el celular: el globo y lo que señala entran en la pantalla', async ({ page }) => {
-  await entrar(page, mailNuevo())
+  const email = mailNuevo()
+  await entrar(page, email)
   await nuevoViaje(page)
   await page.setViewportSize({ width: 390, height: 500 }) // "Agregá una reserva" queda abajo: el paso 1 tiene que bajar
-  await fijarVistos(page, null)
+  await fijarVistos(page, email, null)
   await page.reload()
   for (const [i, paso] of PASOS.entries()) {
     const g = page.getByRole('alertdialog', { name: paso.titulo })

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { PASOS, leerVistos, pendientes, sumarVistos } from './visita'
+import { PASOS, leerVistos, pendientes, unir, vistosDe } from './visita'
 
 describe('visita guiada', () => {
   it('los pasos van en orden, con id fijo y su objetivo', () => {
@@ -25,8 +25,15 @@ describe('visita guiada', () => {
     expect(ids(PASOS.map((p) => p.id))).toEqual([])
   })
 
-  it('sumarVistos: sin repetidos y en orden de llegada', () => {
-    expect(sumarVistos(['dias'], ['dias', 'pagos'])).toBe('["dias","pagos"]')
-    expect(sumarVistos([], [])).toBe('[]')
+  it('unir: sin repetidos y en orden de llegada', () => {
+    expect(unir(['dias'], ['dias', 'pagos'])).toEqual(['dias', 'pagos'])
+    expect(unir([], [])).toEqual([])
+  })
+
+  it('vistosDe: lo que guarda la cuenta, si no es una lista de strings, es nada', () => {
+    expect(vistosDe(undefined)).toEqual([])
+    expect(vistosDe('dias')).toEqual([])
+    expect(vistosDe({ dias: true })).toEqual([])
+    expect(vistosDe(['dias', 3, null, 'pagos'])).toEqual(['dias', 'pagos'])
   })
 })

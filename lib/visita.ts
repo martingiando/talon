@@ -1,8 +1,9 @@
 /** La visita guiada: los pasos, en orden, y qué le falta ver a cada uno.
  *  Un id no cambia nunca después de publicado: corregir el texto no lo vuelve a mostrar, un id nuevo sí. */
 
-// shortcut: lo visto vive en el dispositivo; si molesta verla de nuevo en otro, pasarlo a la cuenta
+/** Lo visto vive en la cuenta (user_metadata). El dispositivo guarda una copia para no preguntarle a la red en cada visita. */
 export const CLAVE_VISITA = 'talon-visita' // localStorage
+export const CAMPO_VISITA = 'visita' // user_metadata
 
 export type PasoVisita = { id: string; objetivo: string; titulo: string; texto: string }
 
@@ -16,11 +17,15 @@ export const PASOS: readonly PasoVisita[] = [
   paso('equipaje', 'Tu equipaje', 'Anotá qué va en cada valija y tildalo cuando lo guardes. Solo lo ves vos.'),
 ]
 
+/** Lo que guarda la cuenta. Lo que no es una lista de strings cuenta como nada visto. */
+export function vistosDe(v: unknown): string[] {
+  return Array.isArray(v) ? v.filter((x): x is string => typeof x === 'string') : []
+}
+
 /** Lo guardado en el dispositivo. Un valor roto o ajeno cuenta como nada visto. */
 export function leerVistos(guardado: string | null): string[] {
   try {
-    const v: unknown = JSON.parse(guardado ?? '[]')
-    return Array.isArray(v) ? v.filter((x): x is string => typeof x === 'string') : []
+    return vistosDe(JSON.parse(guardado ?? '[]'))
   } catch {
     return []
   }
@@ -30,6 +35,6 @@ export function pendientes(pasos: readonly PasoVisita[], vistos: readonly string
   return pasos.filter((p) => !vistos.includes(p.id))
 }
 
-export function sumarVistos(vistos: readonly string[], ids: readonly string[]): string {
-  return JSON.stringify([...new Set([...vistos, ...ids])])
+export function unir(vistos: readonly string[], ids: readonly string[]): string[] {
+  return [...new Set([...vistos, ...ids])]
 }
