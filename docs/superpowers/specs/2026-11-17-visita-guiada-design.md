@@ -45,7 +45,7 @@ Los pasos 3 y 4 cambian un poco respecto de la maqueta ("no decidieron" pasó a 
 
 - En la **cuenta** (`user_metadata`, clave `visita`): la lista de ids vistos. El dispositivo guarda una copia (`localStorage`, clave `talon-visita`) y solo le pregunta a la cuenta cuando la copia dice que falta algo. No hay cambios en la base.
 - Un paso cuenta como visto **en cuanto aparece su globo**. Si alguien se va a la mitad, ve el resto la próxima vez que abra el Resumen o Hoy.
-- **Saltar** (o Escape) marca como vistos todos los pasos de esa vuelta.
+- **Saltar** (o Escape) marca como vistos todos los pasos, también los de pantallas que no llegó a ver. Lo decidió el usuario el 2026-11-17: quien salta en Hoy no ve después "Empezá por acá" suelto en el Resumen.
 - Un valor roto o ajeno en esa clave cuenta como "nada visto". Si el dispositivo no deja leer el almacenamiento, la visita no sale, porque no habría cómo recordarla **(decisión mía)**.
 - **Regla para el futuro:** un id no cambia nunca después de publicado. Corregir el texto de un paso no lo vuelve a mostrar. Para que todos lo vuelvan a ver, se le da un id nuevo. Una función nueva suma su paso a la lista con un id nuevo: quien ya vio los anteriores ve solo ese, y quien llega por primera vez ve todos.
 - Si la misma persona entra desde otro dispositivo, ve solo lo que no vio en ninguno. Al principio era por dispositivo; el 2026-11-17 el usuario pidió pasarlo a la cuenta.

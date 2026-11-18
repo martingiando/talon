@@ -130,3 +130,20 @@ test('lo visto queda en la cuenta: en otro dispositivo sale solo lo que falta', 
   await expect(p.getByRole('alertdialog', { name: 'Tu equipaje' })).toContainText('1 de 1')
   await otro.close()
 })
+
+test('Saltar en Hoy apaga también el paso del Resumen', async ({ page }) => {
+  const hoy = new Date()
+  const enTres = new Date(hoy.getFullYear(), hoy.getMonth(), hoy.getDate() + 3)
+  const email = mailNuevo()
+  await entrar(page, email)
+  const url = await nuevoViaje(page, { desde: hoy.toLocaleDateString('sv-SE'), hasta: enTres.toLocaleDateString('sv-SE') })
+  await fijarVistos(page, email, null)
+  await page.goto(`${url}/hoy`)
+  await globo(page).getByRole('button', { name: 'Saltar' }).click()
+  await expect(globo(page)).toHaveCount(0)
+  await expect.poll(() => enLaCuenta(email).visita?.toSorted()).toEqual(PASOS.map((p) => p.id).toSorted()) // el orden no importa
+  await page.goto(url)
+  await expect(page.getByRole('link', { name: 'Agregá una reserva' })).toBeVisible()
+  await page.waitForTimeout(1500) // que no salga es esperar a que no salga
+  await expect(globo(page)).toHaveCount(0)
+})

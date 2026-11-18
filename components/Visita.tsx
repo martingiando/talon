@@ -72,7 +72,7 @@ export function Visita() {
     // un paso cuenta como visto en cuanto aparece: si se va a la mitad, no se repite
     if (data.type === EVENTS.TOOLTIP && data.step.id) marcar([data.step.id])
     if (data.type === EVENTS.TOUR_END) {
-      if (data.status === STATUS.SKIPPED) marcar(ronda.map((p) => p.id))
+      if (data.status === STATUS.SKIPPED) marcar(PASOS.map((p) => p.id)) // Saltar apaga toda la visita, también lo de otras pantallas
       setRonda([])
     }
   }
