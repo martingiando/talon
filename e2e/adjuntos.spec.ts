@@ -1,3 +1,4 @@
+import { readFileSync } from 'node:fs'
 import { expect, test, type Page } from '@playwright/test'
 import { adjuntoSinArchivo, entrar, mailNuevo, objetosEnStorage, ponerFecha } from './ayudantes'
 
@@ -112,4 +113,10 @@ test('adjuntos, portada y borrados limpian Storage', async ({ page, request }) =
   await expect(page).toHaveURL('/')
   expect(objetosEnStorage(`${idViaje}/`)).toBe(0)
   expect((await request.get(portada)).status()).not.toBe(200)
+})
+
+test('un voucher con un nombre de archivo larguísimo se guarda igual', async ({ page }) => {
+  await viajeConReserva(page)
+  await page.getByLabel('Subí un voucher o QR').setInputFiles({ name: 'a'.repeat(210) + '.pdf', mimeType: 'application/pdf', buffer: readFileSync(PDF) })
+  await expect(page.getByRole('link', { name: /^a{100,}/ })).toBeVisible()
 })

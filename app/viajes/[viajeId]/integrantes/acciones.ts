@@ -1,6 +1,7 @@
 'use server'
 
 import { revalidatePath } from 'next/cache'
+import { leerNombre } from '@/lib/nombre'
 import { crearClienteServidor, usuarioActual } from '@/lib/supabase/server'
 
 export type Estado = { ok: false; errores: Record<string, string> } | null
@@ -23,8 +24,9 @@ export async function sacarIntegrante(viajeId: string, integranteId: string): Pr
 }
 
 export async function cambiarMiNombre(viajeId: string, _prev: Estado, form: FormData): Promise<Estado> {
-  const nombre = String(form.get('nombre') ?? '').trim()
-  if (!nombre) return { ok: false, errores: { nombre: 'Poné tu nombre.' } }
+  const r = leerNombre(form) // vacío o de más de 60 (el tope de la base)
+  if ('error' in r) return { ok: false, errores: { nombre: r.error } }
+  const { nombre } = r
   const supabase = await crearClienteServidor()
   const usuario = await usuarioActual()
   const { error, count } = await supabase

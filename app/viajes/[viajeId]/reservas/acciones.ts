@@ -181,7 +181,8 @@ export async function registrarAdjunto(
 ): Promise<{ error?: string }> {
   const supabase = await crearClienteServidor()
   const { error } = a.ruta.startsWith(`${viajeId}/${reservaId}/`)
-    ? await supabase.from('adjuntos').insert({ viaje_id: viajeId, reserva_id: reservaId, ruta: a.ruta, nombre: a.nombre, tipo_mime: a.tipo_mime })
+    // el nombre del archivo lo elige el teléfono: se recorta al tope de la base en vez de rechazar la subida
+    ? await supabase.from('adjuntos').insert({ viaje_id: viajeId, reserva_id: reservaId, ruta: a.ruta, nombre: a.nombre.slice(0, 200), tipo_mime: a.tipo_mime })
     : { error: true }
   if (error) return { error: 'No pudimos guardar el archivo. Probá de nuevo.' }
   revalidatePath(`/viajes/${viajeId}/reservas/${reservaId}`)

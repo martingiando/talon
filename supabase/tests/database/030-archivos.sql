@@ -1,5 +1,5 @@
 begin;
-select plan(14);
+select plan(17);
 
 select tests.crear_usuario('a@x.com', 'Ana') as a \gset
 select tests.crear_usuario('b@x.com', 'Beto') as b \gset
@@ -63,6 +63,17 @@ select is((select count(*) from public.archivos_de_viaje(:'v3')), 0::bigint, 'un
 delete from public.viajes where id = :'v3';
 reset role;
 select is((select count(*) from public.viajes where id = :'v3'), 0::bigint, 'el viaje con una fila sin archivo se borra');
+
+-- #9: hasta 100 MB subidos por cuenta (cuenta lo ya subido: el último archivo puede pasarse hasta 10 MB)
+select tests.como(:'a');
+select lives_ok(format($q$insert into storage.objects (bucket_id, name, owner_id, metadata) values ('adjuntos', '%s/%s/grande.pdf', '%s', '{"size": 104857600}')$q$, :'v', :'r', :'a'),
+  'A sube hasta llegar a 100 MB');
+select throws_ok(format($q$insert into storage.objects (bucket_id, name, owner_id, metadata) values ('adjuntos', '%s/%s/otro.pdf', '%s', '{"size": 1}')$q$, :'v', :'r', :'a'), '42501');
+reset role;
+select tests.como(:'b');
+select lives_ok(format($q$insert into storage.objects (bucket_id, name, owner_id, metadata) values ('adjuntos', '%s/%s/b.pdf', '%s', '{"size": 1}')$q$, :'v', :'r', :'b'),
+  'el tope de A no frena a B');
+reset role;
 
 select * from finish();
 rollback;

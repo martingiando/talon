@@ -71,6 +71,10 @@ export function leerReserva(
 
   const { link, error } = leerLink(t('link'))
   if (error) errores.link = error
+  // los topes de la base: pegar un mail entero en las notas es lo más probable
+  const largo = 'Es muy largo: hasta 2000 caracteres.'
+  if (t('notas').length > 2000) errores.notas = largo
+  if ((link ?? '').length > 2000) errores.link = largo
 
   let precio_cents: number | null = null
   let moneda: string | null = null

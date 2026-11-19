@@ -30,7 +30,7 @@ export function FormularioNombre({ accion, nombre }: { accion: (prev: Estado, fo
       <summary className="linkbtn">Cambiá tu nombre en este viaje</summary>
       <form action={enviar}>
         {error?.errores.general && <p className="err" role="alert">{error.errores.general}</p>}
-        <Campo etiqueta="Tu nombre en este viaje" name="nombre" defaultValue={nombre} error={error?.errores.nombre} aria-describedby="solo-este-viaje" />
+        <Campo etiqueta="Tu nombre en este viaje" name="nombre" maxLength={60} defaultValue={nombre} error={error?.errores.nombre} aria-describedby="solo-este-viaje" />
         <p id="solo-este-viaje" className="mute sm">Solo cambia en este viaje.</p>
         <div className="actions">
           <button className="btn solid" disabled={pendiente}>Guardá</button>

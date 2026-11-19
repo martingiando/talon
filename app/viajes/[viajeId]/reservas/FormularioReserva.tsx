@@ -172,7 +172,8 @@ export function FormularioReserva({ accion, tipo, inicial, grupos, monedaViaje, 
             {c('link', 'Link')}
             <label className="field">
               <span>Notas</span>
-              <textarea name="notas" rows={3} defaultValue={v('notas')} />
+              <textarea name="notas" rows={3} defaultValue={v('notas')} aria-invalid={e.notas ? true : undefined} />
+              {e.notas && <small role="alert">{e.notas}</small>}
             </label>
           </div>
         </details>

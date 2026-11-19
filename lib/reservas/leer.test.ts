@@ -33,6 +33,12 @@ describe('leerReserva', () => {
     expect(errs('excursion', fd({ titulo: 'X', inicio: '2027-09-10', inicio_hora: '10:00', fin: '2027-09-09', fin_hora: '10:00' }), base).fin).toBe('Termina antes de empezar. Revisá las fechas.')
     expect(errs('excursion', fd({ titulo: '' }), base).titulo).toBe('Poné un nombre.')
   })
+  it('notas y link de más de 2000 caracteres: error en el campo, no el genérico de la base', () => {
+    const largo = 'Es muy largo: hasta 2000 caracteres.'
+    expect(errs('excursion', fd({ titulo: 'X', notas: 'a'.repeat(2001) }), base).notas).toBe(largo)
+    expect(errs('excursion', fd({ titulo: 'X', link: 'https://x.com/' + 'a'.repeat(2000) }), base).link).toBe(largo)
+    expect(errs('excursion', fd({ titulo: 'X', notas: 'a'.repeat(2000) }), base).notas).toBeUndefined()
+  })
   it('juntar y separar', () => {
     expect(juntar('2027-09-04', '15:00')).toBe('2027-09-04T15:00')
     expect(juntar('2027-09-04', '')).toBe('2027-09-04T00:00')
