@@ -1,5 +1,5 @@
 begin;
-select plan(21);
+select plan(24);
 
 select tests.crear_usuario('a@x.com', 'Ana') as a \gset
 select tests.crear_usuario('b@x.com', 'Beto') as b \gset
@@ -36,6 +36,18 @@ reset role;
 select tests.como(:'b');
 select lives_ok(format($q$insert into public.valija (viaje_id, integrante_id, seccion_id, texto) values ('%s', '%s', '%s', 'Pasaporte')$q$, :'v', :'ib', :'sb'),
   'la valija llena de A no frena la de B');
+reset role;
+
+-- mover filas de otro viaje propio tampoco pasa el tope
+select id as vx from public.viajes where creado_por = :'a' and nombre = 'Viaje 1' \gset
+select id as iax from public.integrantes where viaje_id = :'vx' and usuario_id = :'a' \gset
+select id as sax from public.equipaje where integrante_id = :'iax' limit 1 \gset
+select tests.como(:'a');
+insert into public.reservas (viaje_id, tipo, titulo) values (:'vx', 'parque', 'Para mover');
+insert into public.valija (viaje_id, integrante_id, seccion_id, texto) values (:'vx', :'iax', :'sax', 'Para mover');
+select throws_ok(format($q$update public.reservas set viaje_id = '%s' where viaje_id = '%s'$q$, :'v', :'vx'), '54000');
+select throws_ok(format($q$update public.valija set viaje_id = '%s', integrante_id = '%s', seccion_id = '%s' where integrante_id = '%s'$q$, :'v', :'ia', :'sa', :'iax'), '54000');
+select lives_ok(format($q$update public.reservas set titulo = 'Movida no' where viaje_id = '%s'$q$, :'vx'), 'cambiar otra columna no cuenta como alta');
 reset role;
 
 -- largos

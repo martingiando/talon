@@ -1,5 +1,5 @@
 begin;
-select plan(17);
+select plan(19);
 
 select tests.crear_usuario('a@x.com', 'Ana') as a \gset
 select tests.crear_usuario('b@x.com', 'Beto') as b \gset
@@ -73,6 +73,10 @@ reset role;
 select tests.como(:'b');
 select lives_ok(format($q$insert into storage.objects (bucket_id, name, owner_id, metadata) values ('adjuntos', '%s/%s/b.pdf', '%s', '{"size": 1}')$q$, :'v', :'r', :'b'),
   'el tope de A no frena a B');
+-- y hasta 2000 archivos por cuenta: miles de archivos vacíos también llenan la base
+select lives_ok(format($q$insert into storage.objects (bucket_id, name, owner_id, metadata)
+  select 'adjuntos', '%s/%s/b' || n || '.pdf', '%s', '{"size": 1}' from generate_series(1, 1999) n$q$, :'v', :'r', :'b'), 'B llega a 2000 archivos');
+select throws_ok(format($q$insert into storage.objects (bucket_id, name, owner_id, metadata) values ('adjuntos', '%s/%s/b-2001.pdf', '%s', '{"size": 1}')$q$, :'v', :'r', :'b'), '42501');
 reset role;
 
 select * from finish();
