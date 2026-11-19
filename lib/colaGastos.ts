@@ -156,3 +156,11 @@ export async function subirPendientes(usuarioId: string): Promise<boolean> {
   if (ocupado) return false
   return conCandado(() => vuelta(usuarioId))
 }
+
+/** Antes de salir o borrar: espera la vuelta en marcha, sube lo pendiente (tope de 5 s) y devuelve lo que sigue sin subir de esa cuenta. */
+export async function subirAntesDeSalir(usuarioId: string): Promise<Pendiente[]> {
+  // primero espera la vuelta que ya esté en marcha (subirPendientes no espera: la saltea); si falla, igual se cuentan los que quedan
+  const subir = async () => { await conCandado(async () => {}); return subirPendientes(usuarioId) }
+  await Promise.race([subir().catch(() => false), new Promise((ok) => setTimeout(ok, 5000, false))])
+  return (await leerPendientes()).filter((p) => p.usuarioId === usuarioId && p.subidoEn === null)
+}

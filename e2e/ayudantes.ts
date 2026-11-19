@@ -27,7 +27,7 @@ export function enLaCuenta(email: string): { visita?: string[]; full_name?: stri
   return JSON.parse(psql(`select raw_user_meta_data from auth.users where email = '${email}'`))
 }
 
-function psql(sql: string): string {
+export function psql(sql: string): string {
   return execFileSync('docker', ['exec', 'supabase_db_TravelApp', 'psql', '-U', 'postgres', '-d', 'postgres', '-Atc', sql]).toString().trim()
 }
 
@@ -137,4 +137,10 @@ export function adjuntoSinArchivo(viajeId: string, reservaId: string): void {
 /** La fila de alguien en "Viajan" (Integrantes): su nombre y, en tinta suave, "vos", "organiza" o "vos · organiza". */
 export function fila(page: Page, nombre: string): Locator {
   return page.getByRole('region', { name: 'Viajan', exact: true }).getByRole('listitem').filter({ has: page.getByText(nombre, { exact: true }) })
+}
+
+/** Si la cuenta con ese mail sigue en auth.users. */
+export function cuentaExiste(email: string): boolean {
+  if (!/^p\d+[0-9a-z]+@talon\.test$/.test(email)) throw new Error(`Mail inválido: ${email}`)
+  return Number(psql(`select count(*) from auth.users where email = '${email}'`)) > 0
 }

@@ -19,7 +19,12 @@ export default async function Nombre({ searchParams }: { searchParams: Promise<{
         </div>
       </div>
       {/* sin nombre no hay salida: es obligatorio */}
-      {usuario?.nombre && <p className="pie-pase"><Link className="linkbtn" href={next}>Dejalo como está</Link></p>}
+      {usuario?.nombre && (
+        <p className="pie-pase">
+          <Link className="linkbtn" href={next}>Dejalo como está</Link>
+          <Link className="linkbtn solo-red" href="/nombre/borrar">Borrar mi cuenta</Link>
+        </p>
+      )}
     </main>
   )
 }
