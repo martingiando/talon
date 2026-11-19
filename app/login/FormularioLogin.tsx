@@ -5,10 +5,6 @@ import { borrarGuardado } from '@/components/Guardado'
 import { Turnstile, type TurnstileInstance } from '@marsidev/react-turnstile'
 import { entrarConCodigo, pedirCodigo, type EstadoPedido } from './entrar'
 
-const ERRORES: Record<string, string> = {
-  link: 'Ese link ya se usó o venció. Pedí un código nuevo.',
-}
-
 const datos = (campos: Record<string, string>) => {
   const f = new FormData()
   for (const [k, v] of Object.entries(campos)) f.set(k, v)
@@ -16,7 +12,7 @@ const datos = (campos: Record<string, string>) => {
 }
 
 /** El pase de entrada: arriba qué es Talón (children), pasando la perforación el mail y el código. */
-export function FormularioLogin({ next, error, children }: { next: string; error?: string; children: ReactNode }) {
+export function FormularioLogin({ next, children }: { next: string; children: ReactNode }) {
   const captcha = useRef<TurnstileInstance>(null)
   const [envio, pedir, pidiendo] = useActionState(async (prev: EstadoPedido, form: FormData) => {
     // si Cloudflare no carga (bloqueador, señal floja), a los 15 s avisa en vez de quedar en "Mandando…"
@@ -30,7 +26,6 @@ export function FormularioLogin({ next, error, children }: { next: string; error
   const cambiando = cambiandoDe === envio
   const campoMail = useRef<HTMLInputElement>(null)
   const activo = envio.enviado && !cambiando
-  const aviso = error ? ERRORES[error] : undefined
   // a /login solo se llega sin sesión: lo guardado en el teléfono ya no es de nadie
   useEffect(() => { void borrarGuardado() }, [])
   useEffect(() => { if (cambiando) campoMail.current?.focus() }, [cambiando])
@@ -39,7 +34,6 @@ export function FormularioLogin({ next, error, children }: { next: string; error
     <div className="pase-entrada">
       {children}
       <div className="pasos">
-        {aviso && <p className="err" role="alert">{aviso}</p>}
         {activo ? (
           <div className="paso plegado">
             <p id="enviado-a" role="status">

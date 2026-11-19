@@ -42,7 +42,7 @@ describe('debePedirNombre', () => {
     expect(debePedirNombre({ ...base, metodo: 'POST' })).toBe(false)
     expect(debePedirNombre({ ...base, nombre: 'Caro' })).toBe(false)
     expect(debePedirNombre({ ...base, conSesion: false })).toBe(false)
-    for (const ruta of ['/nombre', '/login', '/salir', '/api/guardar', '/auth/confirm', '/sin-conexion', '/manifest.webmanifest', '/serwist/sw.js'])
+    for (const ruta of ['/nombre', '/login', '/salir', '/api/guardar', '/sin-conexion', '/manifest.webmanifest', '/serwist/sw.js'])
       expect(debePedirNombre({ ...base, ruta })).toBe(false)
   })
 })

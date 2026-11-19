@@ -244,7 +244,7 @@ max_frequency = "1s"
 # Number of characters used in the email OTP.
 otp_length = 6
 # Number of seconds before the email OTP expires (defaults to 1 hour).
-otp_expiry = 3600
+otp_expiry = 900
 
 # Use a production-ready SMTP server
 # [auth.email.smtp]
@@ -432,7 +432,7 @@ enabled = true
 # and column/key alignment. Set to "null" to emit raw, unformatted SQL.
 # format_options = "{\"keywordCase\":\"upper\",\"indent\":2,\"maxWidth\":180,\"commaStyle\":\"trailing\"}"
 
-# Link magico con token_hash (sirve abierto desde otro navegador)
+# El mail trae solo el código (sin link: no hay login por URL)
 [auth.email.template.magic_link]
 subject = "Tu código para entrar a Talón"
 content_path = "./supabase/plantillas/link-magico.html"

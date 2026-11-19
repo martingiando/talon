@@ -3,7 +3,7 @@ import { CabezaPase } from '@/components/CabezaPase'
 import { destinoSeguro } from '@/lib/destino'
 import { FormularioLogin } from './FormularioLogin'
 
-type Props = { searchParams: Promise<{ next?: string; error?: string }> }
+type Props = { searchParams: Promise<{ next?: string }> }
 
 const INVITADO = 'Entrá con tu mail y te sumás: las reservas, los pagos y el día a día, en un lugar.'
 const esInvitacion = (next?: string) => destinoSeguro(next).startsWith('/invitacion/')
@@ -16,11 +16,11 @@ export async function generateMetadata({ searchParams }: Props, parent: Resolvin
 }
 
 export default async function Login({ searchParams }: Props) {
-  const { next, error } = await searchParams
+  const { next } = await searchParams
   const destino = destinoSeguro(next)
   return (
     <main className="entrada">
-      <FormularioLogin next={destino} error={error}>
+      <FormularioLogin next={destino}>
         {esInvitacion(next)
           ? <CabezaPase titulo="Te invitaron a un viaje" bajada={INVITADO} />
           : <CabezaPase titulo={<><span>Tus viajes,</span> <span>con lo que falta pagar</span> <span>y lo que toca hoy</span></>}

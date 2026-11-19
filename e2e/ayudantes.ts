@@ -1,4 +1,5 @@
 import { execFileSync } from 'node:child_process'
+import { readFileSync } from 'node:fs'
 import type { Locator, Page } from '@playwright/test'
 import { CAMPO_VISITA, CLAVE_VISITA, PASOS } from '../lib/visita'
 
@@ -34,19 +35,32 @@ export function mailNuevo(): string {
   return `p${Date.now()}${Math.random().toString(36).slice(2, 8)}@talon.test`
 }
 
-/** Espera el mail en Mailpit y devuelve el link con token_hash. */
-export async function linkDelMail(email: string): Promise<string> {
+/** Espera el mail en Mailpit y devuelve el HTML del último. */
+export async function htmlDelMail(email: string): Promise<string> {
   for (let i = 0; i < 40; i++) {
     const busqueda = await fetch(`${MAILPIT}/api/v1/search?query=${encodeURIComponent(`to:"${email}"`)}`)
     const { messages } = (await busqueda.json()) as { messages: { ID: string }[] }
-    if (messages?.length) {
-      const msg = (await (await fetch(`${MAILPIT}/api/v1/message/${messages[0].ID}`)).json()) as { HTML: string; Text: string }
-      const link = /http\S+token_hash=\S+?(?=["\s)])/.exec(msg.HTML || msg.Text)?.[0]
-      if (link) return link.replaceAll('&amp;', '&')
-    }
+    if (messages?.length) return ((await (await fetch(`${MAILPIT}/api/v1/message/${messages[0].ID}`)).json()) as { HTML: string }).HTML
     await new Promise((r) => setTimeout(r, 250))
   }
   throw new Error(`No llegó el mail a ${email}`)
+}
+
+/** El token falso que acepta la clave secreta de prueba de Cloudflare (la del config.toml local). */
+export const TOKEN_PRUEBA = 'XXXX.DUMMY.TOKEN.XXXX'
+
+/** La URL y la clave pública del Supabase local, de .env.local (nunca se imprimen). */
+function supabaseLocal(): { url: string; clave: string } {
+  const env = Object.fromEntries(readFileSync('.env.local', 'utf8').split(/\r?\n/).filter((l) => l.includes('='))
+    .map((l) => [l.slice(0, l.indexOf('=')), l.slice(l.indexOf('=') + 1).trim()]))
+  return { url: env.NEXT_PUBLIC_SUPABASE_URL, clave: env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY }
+}
+export const urlSupabase = (): string => supabaseLocal().url
+
+/** POST directo a Supabase Auth, sin pasar por la app: como lo haría alguien de afuera. */
+export function gotrue(ruta: string, cuerpo: unknown): Promise<Response> {
+  const { url, clave } = supabaseLocal()
+  return fetch(`${url}/auth/v1${ruta}`, { method: 'POST', headers: { apikey: clave, 'content-type': 'application/json' }, body: JSON.stringify(cuerpo) })
 }
 
 /** Espera el mail en Mailpit y devuelve el código de 6 dígitos, el que va en negrita.

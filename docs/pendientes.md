@@ -10,7 +10,7 @@ Lo que las revisiones encontraron y se dejó para después en el Plan 1 (base, r
 - Cambiar el tipo de un paquete deja incluidas colgando de algo que ya no es paquete.
 - Faltan índices en las FK: `reservas.viaje_id`, `reservas.incluida_en`, `pagos.gasto_id` y `pagos.viaje_id`.
 - La FK de pagos a gastos es NO ACTION en vez de RESTRICT. Se comporta igual.
-- `/auth/confirm` castea `type` sin lista permitida (`app/auth/confirm/route.ts:9`). Fijarlo a `'email'`.
+- El cupo de mails de login es de 30 por hora para todo el proyecto, por una cuenta de Gmail. Con el captcha, vaciarlo cuesta resolver 30 captchas por hora, pero se puede. El arreglo de fondo es un dominio propio y un proveedor de mails transaccional (revisión de seguridad 2026-11-19, #1).
 - El nombre de respaldo de un usuario nuevo puede quedar null con un proveedor sin email ni metadata. Hoy no pasa, porque solo se entra con mail.
 - `coalesce(exists(...), false)` es redundante.
 - La protección de moneda de un gasto con pagos vive en la app, no en la base, y el chequeo no es atómico con el update. Si el select falla, falla cerrado con un mensaje genérico.

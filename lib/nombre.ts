@@ -1,7 +1,7 @@
 import { destinoSeguro } from '@/lib/destino'
 
 /** Rutas que se ven sin sesión. */
-export const PUBLICAS = ['/login', '/auth/', '/api/ping', '/manifest.webmanifest', '/serwist/', '/sin-conexion']
+export const PUBLICAS = ['/login', '/api/ping', '/manifest.webmanifest', '/serwist/', '/sin-conexion']
 
 const enLista = (ruta: string, lista: string[]) =>
   lista.some((p) => (p.endsWith('/') ? ruta.startsWith(p) : ruta === p || ruta.startsWith(`${p}/`)))

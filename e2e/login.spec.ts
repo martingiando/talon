@@ -1,5 +1,6 @@
 import { expect, test } from '@playwright/test'
-import { codigoDelMail, entrar, linkDelMail, mailNuevo, SIN_VISITA } from './ayudantes'
+import { createHash } from 'node:crypto'
+import { codigoDelMail, entrar, gotrue, htmlDelMail, mailNuevo, SIN_VISITA, TOKEN_PRUEBA, urlSupabase } from './ayudantes'
 
 test('un mail nuevo entra y termina en /', async ({ page }) => {
   await page.goto('/login')
@@ -10,23 +11,33 @@ test('un mail nuevo entra y termina en /', async ({ page }) => {
   await expect(page.getByRole('button', { name: 'Salí' })).toBeVisible()
 })
 
-test('el link abierto en otro contexto deja la sesión ahí', async ({ page, browser }) => {
+test('el mail trae el código y ningún link', async ({ page }) => {
   const email = mailNuevo()
   await page.goto('/login')
   await page.getByLabel('Tu mail').fill(email)
   await page.getByRole('button', { name: 'Mandame el código' }).click()
-  await page.getByText('Te mandamos un código a').waitFor()
-  const link = await linkDelMail(email)
+  const html = await htmlDelMail(email)
+  expect(html).not.toContain('href')
+  expect(html).toContain('Vale 15 minutos.')
+})
 
+test('un link a /auth/v1/verify con otra cuenta no cambia la sesión abierta', async ({ page, browser }) => {
+  const mailA = mailNuevo()
+  await entrar(page, mailNuevo(), undefined, 'Beto')
   const otro = await browser.newContext({ storageState: SIN_VISITA, baseURL: 'http://localhost:3000' })
-  const pagina = await otro.newPage()
-  await pagina.goto(link)
-  await expect(pagina).toHaveURL(/\/nombre\?next=%2F$/) // /nombre pide sesión: llegar ahí ya prueba que quedó
-  await pagina.getByLabel('Tu nombre').fill('Caro')
-  await pagina.getByRole('button', { name: 'Seguí' }).click()
-  await expect(pagina).toHaveURL(/\/$/)
-  await expect(pagina.getByRole('button', { name: 'Salí' })).toBeVisible()
+  await entrar(await otro.newPage(), mailA, undefined, 'Ana')
   await otro.close()
+  const anterior = await codigoDelMail(mailA)
+
+  // alguien de afuera pide un código para su cuenta (A) y arma el link a mano: GoTrue guarda sha224(mail + código)
+  expect((await gotrue('/otp', { email: mailA, gotrue_meta_security: { captcha_token: TOKEN_PRUEBA } })).ok).toBe(true)
+  const codigo = await codigoDelMail(mailA, anterior)
+  const hash = createHash('sha224').update(mailA + codigo).digest('hex')
+  await page.goto(`${urlSupabase()}/auth/v1/verify?token=${hash}&type=magiclink&redirect_to=${encodeURIComponent('http://localhost:3000/')}`)
+  expect(page.url()).toContain('access_token=') // el link era válido: si no, el test no prueba nada
+
+  await page.goto('/nombre')
+  await expect(page.getByLabel('Tu nombre')).toHaveValue('Beto')
 })
 
 test('sin sesión va a /viajes/nuevo, pasa por /login y vuelve', async ({ page }) => {
