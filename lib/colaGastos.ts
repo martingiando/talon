@@ -157,6 +157,9 @@ export async function subirPendientes(usuarioId: string): Promise<boolean> {
   return conCandado(() => vuelta(usuarioId))
 }
 
+export const avisoSinSubir = (n: number) =>
+  `${n === 1 ? 'Tenés 1 gasto que todavía no se subió' : `Tenés ${n} gastos que todavía no se subieron`}. Esperá a tener buena señal y probá de nuevo.`
+
 /** Antes de salir o borrar: espera la vuelta en marcha, sube lo pendiente (tope de 5 s) y devuelve lo que sigue sin subir de esa cuenta. */
 export async function subirAntesDeSalir(usuarioId: string): Promise<Pendiente[]> {
   // primero espera la vuelta que ya esté en marcha (subirPendientes no espera: la saltea); si falla, igual se cuentan los que quedan

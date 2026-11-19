@@ -1,4 +1,5 @@
 import { nochesDelViaje } from '@/lib/ciudades'
+import { activo } from '@/lib/integrantes'
 import { cuentaRegresiva } from '@/lib/fechas'
 import { armarPagos, cubierta, notaSinPrecio } from '@/lib/pagos/armar'
 import { agruparReservas } from '@/lib/reservas/agrupar'
@@ -24,7 +25,7 @@ export function armarResumen({ viaje, reservas, gastos, integrantes, yo, hoy }: 
 
   const { totales, compras, vencen, cobros, sinPrecio } = armarPagos({ gastos, reservas, integrantes, yo, hoy, monedaViaje: viaje.moneda })
   const { porDecidir } = agruparReservas(reservas, gastos)
-  const otros = integrantes.filter((i) => i.id !== yo).map((i) => i.nombre).sort((a, b) => a.localeCompare(b, 'es'))
+  const otros = integrantes.filter((i) => i.id !== yo && activo(i)).map((i) => i.nombre).sort((a, b) => a.localeCompare(b, 'es'))
   const quienes = [...(integrantes.some((i) => i.id === yo) ? ['vos'] : []), ...otros]
   // lo que ya está cubierto por cobros programados no vence: no hay nada que hacer
   const proximoVence = compras.find((c) => c.fechaLimite && !c.completo && !cubierta(c)) ?? null // compras ya viene por fecha límite

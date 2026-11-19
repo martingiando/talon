@@ -1,6 +1,7 @@
 import Link from 'next/link'
 import { notFound } from 'next/navigation'
 import { Volver } from '@/components/Volver'
+import { activo } from '@/lib/integrantes'
 import { tituloViaje } from '@/lib/titulo'
 import { Confirmar } from '@/components/Confirmar'
 import { crearClienteServidor, usuarioActual, viajeDe } from '@/lib/supabase/server'
@@ -17,7 +18,7 @@ export default async function EditarViaje({ params }: { params: Promise<{ viajeI
   const [usuario, { data: viaje, error: e1 }, { data: gente, error: e2 }] = await Promise.all([
     usuarioActual(),
     viajeDe(viajeId),
-    supabase.from('integrantes').select('nombre, rol, usuario_id').eq('viaje_id', viajeId).order('nombre'),
+    supabase.from('integrantes').select('nombre, rol, usuario_id, se_fue_en').eq('viaje_id', viajeId).order('nombre'),
   ])
   if (e1 ?? e2) throw e1 ?? e2
   if (!viaje) notFound()
@@ -26,7 +27,7 @@ export default async function EditarViaje({ params }: { params: Promise<{ viajeI
   const { portada_ruta, nombre, destino, inicio, fin, moneda } = viaje
   const inicial = { nombre, destino, inicio, fin, moneda }
   const url = portada_ruta ? (await supabase.storage.from('portadas').createSignedUrl(portada_ruta, 3600)).data?.signedUrl ?? null : null
-  const nombres = (gente ?? []).map((i) => i.nombre)
+  const nombres = (gente ?? []).filter(activo).map((i) => i.nombre)
   const quienes = nombres.length > 1 ? `${nombres.slice(0, -1).join(', ')} y ${nombres.at(-1)}` : nombres[0]
   return (
     <div className="angosto">

@@ -30,6 +30,7 @@ test('borrar la cuenta pasa el viaje compartido y borra el viaje solo', async ({
 
   await b.goto(`${orlando}/integrantes`)
   await expect(fila(b, 'Dani')).toContainText('vos · organiza')
+  await expect(b.getByText('Caro', { exact: true })).toHaveCount(0)
   expect(psql(`select count(*) from viajes where id = '${saltaId}'`)).toBe('0')
   await ctxB.close()
 })
@@ -54,4 +55,41 @@ test('con un gasto sin subir no deja borrar', async ({ page, context }) => {
   await expect(page.locator('main').getByRole('alert')).toHaveText('Tenés 1 gasto que todavía no se subió. Esperá a tener buena señal y probá de nuevo.')
   await expect(page).toHaveURL('/nombre/borrar')
   expect(cuentaExiste(a)).toBe(true)
+})
+
+test('salir de un viaje que organiza otro', async ({ page, browser }) => {
+  await entrar(page, mailNuevo(), undefined, 'Chiara')
+  const viaje = await nuevoViaje(page, { nombre: 'Bariloche', desde: '2027-07-10', hasta: '2027-07-17' })
+  const viajeId = /viajes\/([0-9a-f-]{36})/.exec(viaje)![1]
+  await page.goto(`${viaje}/integrantes`)
+  const link = await page.getByLabel('Link de invitación').inputValue()
+
+  const ctxB = await browser.newContext({ storageState: SIN_VISITA })
+  const b = await ctxB.newPage()
+  await entrar(b, mailNuevo(), /\/invitacion\/[0-9a-f-]{36}/.exec(link)![0], 'Dani')
+  await b.getByRole('button', { name: 'Unirme al viaje' }).click()
+  await expect(b).toHaveURL(viaje)
+
+  await page.reload()
+  await page.getByRole('button', { name: 'Salí del viaje' }).click()
+  const hojaC = page.getByRole('dialog')
+  await expect(hojaC.getByRole('radio', { name: 'Dani' })).toBeChecked()
+  await hojaC.getByRole('button', { name: 'Cancelar' }).click()
+  await expect(hojaC).toBeHidden()
+
+  await b.goto(`${viaje}/integrantes`)
+  await b.getByRole('button', { name: 'Salí del viaje' }).click()
+  const hoja = b.getByRole('dialog')
+  await expect(hoja).toContainText('Lo que cargaste y pagaste queda en el viaje, con tu nombre.')
+  await hoja.getByRole('button', { name: 'Salí del viaje' }).click()
+  await expect(b).toHaveURL('/')
+  await expect(b.getByText('Bariloche')).toHaveCount(0)
+  expect((await b.goto(`/viajes/${viajeId}`))?.status()).toBe(404)
+
+  await page.reload()
+  await expect(page.getByRole('region', { name: 'Viajan', exact: true }).getByRole('listitem')).toHaveCount(1)
+  await expect(page.getByRole('button', { name: 'Salí del viaje' })).toHaveCount(0)
+  await page.goto(viaje)
+  await expect(page.getByText('Dani')).toHaveCount(0)
+  await ctxB.close()
 })

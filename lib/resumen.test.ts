@@ -36,7 +36,7 @@ const gastos = [
   gasto('g-r', 'Hotel RIU Plaza Miami Beach', 92023, { reserva_id: 'riu', fecha_limite: '2027-09-08' }),
   gasto('g-s', 'Seguro de viaje', 18500000, { moneda: 'ARS' }, [9250000]),
 ]
-const integrantes = [{ id: 'caro', nombre: 'Caro' }, { id: 'dani', nombre: 'Dani' }] as IntegranteRow[]
+const integrantes = [{ id: 'caro', nombre: 'Caro', usuario_id: 'u1', se_fue_en: null }, { id: 'dani', nombre: 'Dani', usuario_id: 'u2', se_fue_en: null }] as IntegranteRow[]
 const muestra = { viaje, reservas, gastos, integrantes, yo: 'caro', hoy: '2026-11-13' }
 
 describe('armarResumen', () => {
@@ -86,8 +86,10 @@ describe('armarResumen', () => {
   })
   it('quiénes viajan: vos primero', () => {
     expect(armarResumen(muestra).viajan).toBe('Viajan vos y Dani')
-    expect(armarResumen({ ...muestra, integrantes: [...integrantes, { id: 'beto', nombre: 'Beto' } as IntegranteRow] }).viajan).toBe('Viajan vos, Beto y Dani')
+    expect(armarResumen({ ...muestra, integrantes: [...integrantes, { id: 'beto', nombre: 'Beto', usuario_id: 'u3', se_fue_en: null } as IntegranteRow] }).viajan).toBe('Viajan vos, Beto y Dani')
     expect(armarResumen({ ...muestra, integrantes: integrantes.slice(0, 1) }).viajan).toBe('Viajás vos')
+    const seFue = { ...integrantes[1], se_fue_en: '2026-11-19T00:00:00Z' }
+    expect(armarResumen({ ...muestra, integrantes: [integrantes[0], seFue] }).viajan).toBe('Viajás vos')
   })
   it('un viaje vacío no tiene totales, ni nada por decidir, ni recorrido', () => {
     const r = armarResumen({ ...muestra, reservas: [], gastos: [] })

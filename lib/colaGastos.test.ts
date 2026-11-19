@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { aSubir, conTope, limpiarSubidos, motivoDe, resultadoAGuardar, subirUno, type ApiSubida } from '@/lib/colaGastos'
+import { aSubir, avisoSinSubir, conTope, limpiarSubidos, motivoDe, resultadoAGuardar, subirUno, type ApiSubida } from '@/lib/colaGastos'
 import type { Pendiente } from '@/lib/gastosViaje'
 
 const foto = new Blob(['x'], { type: 'image/jpeg' })
@@ -118,5 +118,12 @@ describe('resultadoAGuardar', () => {
   })
   it('sin cambios y rechazada, guarda el error', () => {
     expect(resultadoAGuardar(pend(), pend(), { tipo: 'rechazado', motivo: 'X' })).toMatchObject({ error: 'X', subidoEn: null })
+  })
+})
+
+describe('avisoSinSubir', () => {
+  it('singular y plural', () => {
+    expect(avisoSinSubir(1)).toBe('Tenés 1 gasto que todavía no se subió. Esperá a tener buena señal y probá de nuevo.')
+    expect(avisoSinSubir(3)).toBe('Tenés 3 gastos que todavía no se subieron. Esperá a tener buena señal y probá de nuevo.')
   })
 })

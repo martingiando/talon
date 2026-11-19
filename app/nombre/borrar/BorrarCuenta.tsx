@@ -4,7 +4,7 @@ import Link from 'next/link'
 import { useRef, useState } from 'react'
 import { borrarGuardado } from '@/components/Guardado'
 import { ElegirSucesor } from '@/components/ElegirSucesor'
-import { borrarPendientesDe, subirAntesDeSalir } from '@/lib/colaGastos'
+import { avisoSinSubir, borrarPendientesDe, subirAntesDeSalir } from '@/lib/colaGastos'
 import { armarSucesores, type AlIrme } from '@/lib/integrantes'
 import { borrarMiCuenta } from './acciones'
 
@@ -33,9 +33,7 @@ export function BorrarCuenta({ viajes, usuarioId }: { viajes: Viaje[]; usuarioId
     try {
       const quedan = (await subirAntesDeSalir(usuarioId)).filter((p) => p.error === null).length
       if (quedan) {
-        return setError(quedan === 1
-          ? 'Tenés 1 gasto que todavía no se subió. Esperá a tener buena señal y probá de nuevo.'
-          : `Tenés ${quedan} gastos que todavía no se subieron. Esperá a tener buena señal y probá de nuevo.`)
+        return setError(avisoSinSubir(quedan))
       }
       const r = await borrarMiCuenta(elegidos)
       if (r) return setError(r.error)

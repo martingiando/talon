@@ -6,6 +6,7 @@ import { Visita } from '@/components/Visita'
 import { TiraVence } from '@/components/TiraVence'
 import { coloresDeCiudad } from '@/lib/ciudades'
 import { ahoraLocal, diaCorto, diaORango, diasEntre, fechaNatural, hoyISO, juntas, rango } from '@/lib/fechas'
+import { activo } from '@/lib/integrantes'
 import { armarDias } from '@/lib/dias/armar'
 import { diasLibres, diasSueltos, proximo } from '@/lib/dias/resumen'
 import { formatMonto, montoJunto } from '@/lib/plata'
@@ -45,7 +46,7 @@ export default async function Resumen({ params }: { params: Promise<{ viajeId: s
     `${t.noches}${k === 0 ? (t.noches === 1 ? ' noche' : ' noches') : ''} ${t.ciudad ? `en ${t.ciudad}` : 'sin alojamiento'}`
 
   const porPagar = r.totales.some((t) => !t.completo)
-  const solo = integrantes?.length === 1
+  const solo = (integrantes ?? []).filter(activo).length === 1
   const proxVence = r.proximoVence
   const enTira = proxVence && r.vencen.some((c) => c.id === proxVence.id)
   // noches seguidas van juntas: "15 al 17 de sep"
