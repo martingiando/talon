@@ -2,6 +2,7 @@ import { createServerClient } from '@supabase/ssr'
 import type { SupabaseClient } from '@supabase/supabase-js'
 import { cookies } from 'next/headers'
 import { cache } from 'react'
+import type { FilaIntegrante } from '@/lib/integrantes'
 import { nombreDeCuenta } from '@/lib/nombre'
 import type { Database } from './tipos'
 
@@ -37,4 +38,20 @@ export const usuarioActual = cache(async (): Promise<{ id: string; email: string
   const claims = data?.claims
   if (!claims?.sub) return null
   return { id: claims.sub, email: typeof claims.email === 'string' ? claims.email : null, nombre: nombreDeCuenta(claims.user_metadata) }
+})
+
+// Todos mis viajes (RLS ya deja afuera los que dejé) con su gente, en una sola consulta. yo = id de mi fila.
+export const misViajesConIntegrantes = cache(async (): Promise<
+  { yo: string; viaje: { id: string; nombre: string; inicio: string; fin: string }; integrantes: FilaIntegrante[] }[]
+> => {
+  const uid = (await usuarioActual())?.id
+  if (!uid) return []
+  const { data } = await (await crearClienteServidor())
+    .from('integrantes')
+    .select('id, viajes(id, nombre, inicio, fin, integrantes(id, nombre, rol, creado_en, usuario_id, se_fue_en))')
+    .eq('usuario_id', uid)
+  return (data ?? []).flatMap((f) => {
+    const { integrantes, ...viaje } = f.viajes ?? {}
+    return f.viajes ? [{ yo: f.id, viaje: viaje as { id: string; nombre: string; inicio: string; fin: string }, integrantes: integrantes ?? [] }] : []
+  })
 })

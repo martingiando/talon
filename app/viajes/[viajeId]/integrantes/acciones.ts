@@ -17,9 +17,22 @@ export async function regenerarLink(viajeId: string): Promise<Estado> {
 
 export async function sacarIntegrante(viajeId: string, integranteId: string): Promise<Estado> {
   const supabase = await crearClienteServidor()
-  const { error, count } = await supabase.from('integrantes').delete({ count: 'exact' }).eq('id', integranteId).eq('viaje_id', viajeId)
-  if (error || !count) return { ok: false, errores: { general: 'No pudimos eliminar a esta persona del viaje.' } }
+  const { error } = await supabase.rpc('sacar_integrante', { p_viaje: viajeId, p_integrante: integranteId })
+  if (error) return { ok: false, errores: { general: 'No pudimos eliminar a esta persona del viaje.' } }
   revalidatePath(`/viajes/${viajeId}/integrantes`)
+  return null
+}
+
+export async function salirDelViaje(viajeId: string, sucesor: string | null): Promise<Estado> {
+  const supabase = await crearClienteServidor()
+  const { error } = await supabase.rpc('salir_del_viaje', { p_viaje: viajeId, ...(sucesor ? { p_sucesor: sucesor } : {}) })
+  if (error) {
+    const general = error.message === 'solo_en_viaje'
+      ? 'Ya no queda nadie más en el viaje. Si querés, eliminalo desde Ajustes.'
+      : 'No pudimos sacarte del viaje. Probá de nuevo.'
+    return { ok: false, errores: { general } }
+  }
+  revalidatePath('/', 'layout')
   return null
 }
 
