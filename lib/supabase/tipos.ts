@@ -123,14 +123,14 @@ isOneToOne: false
                   ]
                 },"integrantes": {
                   Row: {
-                    "creado_en": string,"id": string,"nombre": string,"rol": Database["public"]['Enums']["rol_integrante"],"usuario_id": string,"viaje_id": string
+                    "creado_en": string,"id": string,"nombre": string,"rol": Database["public"]['Enums']["rol_integrante"],"se_fue_en": string | null,"usuario_id": string | null,"viaje_id": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "creado_en"?: string,"id"?: string,"nombre": string,"rol"?: Database["public"]['Enums']["rol_integrante"],"usuario_id": string,"viaje_id": string
+                    "creado_en"?: string,"id"?: string,"nombre": string,"rol"?: Database["public"]['Enums']["rol_integrante"],"se_fue_en"?: string | null,"usuario_id"?: string | null,"viaje_id": string
                   }
                   Update: {
-                    "creado_en"?: string,"id"?: string,"nombre"?: string,"rol"?: Database["public"]['Enums']["rol_integrante"],"usuario_id"?: string,"viaje_id"?: string
+                    "creado_en"?: string,"id"?: string,"nombre"?: string,"rol"?: Database["public"]['Enums']["rol_integrante"],"se_fue_en"?: string | null,"usuario_id"?: string | null,"viaje_id"?: string
                   }
                   Relationships: [
                     {
@@ -279,14 +279,14 @@ isOneToOne: false
                   ]
                 },"viajes": {
                   Row: {
-                    "creado_en": string,"creado_por": string,"destino": string,"fin": string,"id": string,"inicio": string,"moneda": string,"nombre": string,"portada_ruta": string | null
+                    "creado_en": string,"creado_por": string | null,"destino": string,"fin": string,"id": string,"inicio": string,"moneda": string,"nombre": string,"portada_ruta": string | null
                   }
                   ComputedFields: never
                   Insert: {
-                    "creado_en"?: string,"creado_por"?: string,"destino": string,"fin": string,"id"?: string,"inicio": string,"moneda"?: string,"nombre": string,"portada_ruta"?: string | null
+                    "creado_en"?: string,"creado_por"?: string | null,"destino": string,"fin": string,"id"?: string,"inicio": string,"moneda"?: string,"nombre": string,"portada_ruta"?: string | null
                   }
                   Update: {
-                    "creado_en"?: string,"creado_por"?: string,"destino"?: string,"fin"?: string,"id"?: string,"inicio"?: string,"moneda"?: string,"nombre"?: string,"portada_ruta"?: string | null
+                    "creado_en"?: string,"creado_por"?: string | null,"destino"?: string,"fin"?: string,"id"?: string,"inicio"?: string,"moneda"?: string,"nombre"?: string,"portada_ruta"?: string | null
                   }
                   Relationships: [
                     
@@ -302,6 +302,9 @@ isOneToOne: false
               "bucket": string,"nombre": string
             }[]
                            },
+"borrar_mi_cuenta":
+{ Args: { "p_sucesores"?: Json }; Returns: undefined
+                           },
 "ping":
 { Args: Record<PropertyKey, never>; Returns: number
                            },
@@ -310,6 +313,12 @@ isOneToOne: false
                            },
 "reservar":
 { Args: { "p_cobro": Json,"p_moneda"?: string,"p_precio_cents"?: number,"p_reserva": string }; Returns: undefined
+                           },
+"sacar_integrante":
+{ Args: { "p_integrante": string,"p_viaje": string }; Returns: undefined
+                           },
+"salir_del_viaje":
+{ Args: { "p_sucesor"?: string,"p_viaje": string }; Returns: undefined
                            },
 "unirse_a_viaje":
 { Args: { "p_token": string }; Returns: string

@@ -45,7 +45,7 @@ select tests.como_anonimo();
 select throws_ok($q$select * from public.valija$q$, '42501', null, 'Anónimo no tiene acceso');
 reset role;
 
-delete from public.integrantes where id = :'ib';
+select privado.irse(:'ib', null);
 select is((select count(*) from public.valija where id = :'k2'), 0::bigint, 'Si sacan a B del viaje, su valija se borra');
 
 select * from finish();

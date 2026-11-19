@@ -69,15 +69,16 @@ select is((select ya_integrante from public.ver_invitacion(:'tok2')), true, 'B y
 reset role;
 
 select tests.como(:'a');
-delete from public.integrantes where usuario_id = :'b' and viaje_id = :'v';
-select is((select count(*) from public.integrantes where usuario_id = :'b'), 0::bigint, 'A saca a B');
+select id as ia from public.integrantes where viaje_id = :'v' and usuario_id = :'a' \gset
+select id as ib from public.integrantes where viaje_id = :'v' and usuario_id = :'b' \gset
+select public.sacar_integrante(:'v', :'ib');
+select is((select se_fue_en is not null from public.integrantes where id = :'ib'), true, 'A saca a B');
 reset role;
 select isnt((select token from public.invitaciones where viaje_id = :'v'), :'tok2'::uuid, 'sacar a B cambia el link');
 select tests.como(:'b');
 select throws_ok(format($q$select public.unirse_a_viaje('%s')$q$, :'tok2'), 'P0001', 'invitacion_invalida');
 select tests.como(:'a');
-delete from public.integrantes where usuario_id = :'a' and viaje_id = :'v';
-select is((select count(*) from public.integrantes where usuario_id = :'a'), 1::bigint, 'A no se saca a sí mismo');
+select throws_ok(format($q$select public.sacar_integrante('%s', '%s')$q$, :'v', :'ia'), 'P0001', 'no_a_vos_mismo', 'A no se saca a sí mismo');
 delete from public.viajes where id = :'v';
 select is((select count(*) from public.viajes where id = :'v'), 0::bigint, 'A borra el viaje');
 reset role;
