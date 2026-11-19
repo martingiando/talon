@@ -300,11 +300,19 @@ isOneToOne: false
             "ping":
 { Args: Record<PropertyKey, never>; Returns: number
                            },
+"regenerar_link":
+{ Args: { "p_viaje": string }; Returns: undefined
+                           },
 "reservar":
 { Args: { "p_cobro": Json,"p_moneda"?: string,"p_precio_cents"?: number,"p_reserva": string }; Returns: undefined
                            },
 "unirse_a_viaje":
 { Args: { "p_token": string }; Returns: string
+                           },
+"ver_invitacion":
+{ Args: { "p_token": string }; Returns: {
+              "nombre": string,"viaje_id": string,"ya_integrante": boolean
+            }[]
                            }
           }
           Enums: {
