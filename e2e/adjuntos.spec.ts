@@ -1,5 +1,5 @@
 import { expect, test, type Page } from '@playwright/test'
-import { entrar, mailNuevo, objetosEnStorage, ponerFecha } from './ayudantes'
+import { adjuntoSinArchivo, entrar, mailNuevo, objetosEnStorage, ponerFecha } from './ayudantes'
 
 const PDF = 'e2e/fixtures/voucher.pdf'
 
@@ -105,6 +105,7 @@ test('adjuntos, portada y borrados limpian Storage', async ({ page, request }) =
   await expect(page.getByRole('heading', { name: 'Otro' })).toBeVisible()
   await subir(page)
   expect(objetosEnStorage(`${idViaje}/`)).toBe(1)
+  adjuntoSinArchivo(idViaje, page.url().split('/').pop()!) // #10: una fila sin su archivo no traba el borrado
   await page.goto(`${viaje}/editar`)
   await page.getByRole('button', { name: 'Eliminá el viaje', exact: true }).click()
   await page.getByRole('button', { name: 'Eliminá el viaje', exact: true }).last().click()

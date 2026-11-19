@@ -297,7 +297,12 @@ isOneToOne: false
             [_ in never]: never
           }
           Functions: {
-            "ping":
+            "archivos_de_viaje":
+{ Args: { "p_viaje": string }; Returns: {
+              "bucket": string,"nombre": string
+            }[]
+                           },
+"ping":
 { Args: Record<PropertyKey, never>; Returns: number
                            },
 "regenerar_link":

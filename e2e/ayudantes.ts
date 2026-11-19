@@ -128,6 +128,12 @@ export function objetosEnStorage(prefijo: string): number {
   return Number(psql(sql))
 }
 
+/** Una fila en adjuntos cuyo archivo no está en Storage (#10): antes trababa el borrado del viaje. */
+export function adjuntoSinArchivo(viajeId: string, reservaId: string): void {
+  if (![viajeId, reservaId].every((x) => /^[0-9a-f-]{36}$/.test(x))) throw new Error('Id inválido')
+  psql(`insert into public.adjuntos (viaje_id, reserva_id, ruta, nombre, tipo_mime) values ('${viajeId}', '${reservaId}', '${viajeId}/${reservaId}/fantasma.pdf', 'fantasma.pdf', 'application/pdf')`)
+}
+
 /** La fila de alguien en "Viajan" (Integrantes): su nombre y, en tinta suave, "vos", "organiza" o "vos · organiza". */
 export function fila(page: Page, nombre: string): Locator {
   return page.getByRole('region', { name: 'Viajan', exact: true }).getByRole('listitem').filter({ has: page.getByText(nombre, { exact: true }) })
