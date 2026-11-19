@@ -7,9 +7,9 @@ export type Estado = { ok: false; errores: Record<string, string> } | null
 
 export async function regenerarLink(viajeId: string): Promise<Estado> {
   const supabase = await crearClienteServidor()
-  const { error, count } = await supabase
-    .from('invitaciones').update({ token: crypto.randomUUID() }, { count: 'exact' }).eq('viaje_id', viajeId)
-  if (error || !count) return { ok: false, errores: { general: 'Solo quien organiza el viaje puede cambiar el link.' } }
+  // el token nuevo lo genera la base: nadie puede elegir uno a mano
+  const { error } = await supabase.rpc('regenerar_link', { p_viaje: viajeId })
+  if (error) return { ok: false, errores: { general: 'Solo quien organiza el viaje puede cambiar el link.' } }
   revalidatePath(`/viajes/${viajeId}/integrantes`)
   return null
 }

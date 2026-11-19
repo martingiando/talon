@@ -59,6 +59,7 @@ test('con una invitación y el código, pone el nombre y queda en el viaje', asy
   await expect(b).toHaveURL(/\/nombre\?next=%2Finvitacion%2F/)
   await b.getByLabel('Tu nombre').fill('Dani')
   await b.getByRole('button', { name: 'Seguí' }).click()
+  await b.getByRole('button', { name: 'Unirme al viaje' }).click()
   await expect(b).toHaveURL(new RegExp(`/viajes/${viajeId}$`))
   await b.goto(`/viajes/${viajeId}/integrantes`)
   await expect(fila(b, 'Dani')).toContainText('vos')

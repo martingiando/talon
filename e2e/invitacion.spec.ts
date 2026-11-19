@@ -52,8 +52,15 @@ test('invitar, unirse, regenerar el link y sacar a alguien', async ({ page, brow
   await b.goto(link)
   await expect(b).toHaveURL(/\/login\?next=/)
   await entrar(b, mailNuevo(), new URL(link).pathname, 'Dani')
+  await expect(b.getByRole('heading', { name: 'Te invitaron a un viaje' })).toBeVisible()
+  await expect(b.getByText('Bariloche', { exact: true })).toBeVisible()
+  // abrir el link no te suma: hace falta tocar el botón
+  expect((await b.goto(`/viajes/${viajeId}`))?.status()).toBe(404)
+  await b.goto(link)
+  await b.getByRole('button', { name: 'Unirme al viaje' }).click()
   await expect(b).toHaveURL(new RegExp(`/viajes/${viajeId}$`))
-  await b.goto(link) // unirse dos veces no duplica
+  await b.goto(link) // ya integrante: va directo al viaje
+  await expect(b).toHaveURL(new RegExp(`/viajes/${viajeId}$`))
   await b.goto(`/viajes/${viajeId}/integrantes`)
   await expect(b.getByRole('region', { name: 'Viajan', exact: true }).getByRole('listitem')).toHaveCount(2)
   await expect(fila(b, 'Dani')).toContainText('vos') // se sumó con su nombre general
@@ -75,6 +82,7 @@ test('invitar, unirse, regenerar el link y sacar a alguien', async ({ page, brow
   await page.getByRole('button', { name: 'Generá un link nuevo' }).click()
   await page.getByRole('dialog').getByRole('button', { name: 'Generá un link nuevo' }).click()
   await expect(campo).not.toHaveValue(link.replace(/^https?:\/\//, ''))
+  const link2 = await campo.inputValue()
 
   const ctxB2 = await browser.newContext({ storageState: SIN_VISITA })
   const b2 = await ctxB2.newPage()
@@ -82,10 +90,14 @@ test('invitar, unirse, regenerar el link y sacar a alguien', async ({ page, brow
   await expect(b2).toHaveURL(/\/\?invitacion=invalida$/)
 
   await fila(page, 'Beto').getByRole('button', { name: 'Eliminá del viaje' }).click()
-  await expect(page.getByRole('dialog', { name: /¿Eliminamos a Beto del viaje\?/ })).toBeVisible()
+  await expect(page.getByRole('dialog', { name: /¿Eliminamos a Beto del viaje\?/ })).toContainText('El link para invitar va a cambiar.')
   await page.getByRole('dialog').getByRole('button', { name: 'Eliminá del viaje' }).click()
   await expect(page.getByText('Beto', { exact: true })).toHaveCount(0)
   expect((await b.goto(`/viajes/${viajeId}/pagos`))?.status()).toBe(404)
+  // a quien sacaron no le sirve el link que tenía
+  await expect(campo).not.toHaveValue(link2)
+  await b.goto(new URL(`http://${link2}`).pathname)
+  await expect(b).toHaveURL(/\/\?invitacion=invalida$/)
 })
 
 test.describe('sin JavaScript', () => {

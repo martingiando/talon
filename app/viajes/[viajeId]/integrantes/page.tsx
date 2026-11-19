@@ -78,7 +78,7 @@ export default async function Integrantes({ params }: { params: Promise<{ viajeI
                 <Confirmar
                   clase="linkbtn"
                   titulo="Eliminá del viaje"
-                  texto={`¿Eliminamos a ${i.nombre} del viaje?`}
+                  texto={`¿Eliminamos a ${i.nombre} del viaje? El link para invitar va a cambiar.`}
                   confirmar="Eliminá del viaje"
                   accion={sacarIntegrante.bind(null, viajeId, i.id)}
                 />
