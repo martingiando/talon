@@ -158,11 +158,8 @@ max_indexes = 5
 enabled = true
 # The base URL of your website. Used as an allow-list for redirects and for constructing URLs used
 # in emails.
-# shortcut: IP de la compu en el Wi-Fi, para probar desde el celular. Va la dirección por la que se entra
-# al server de la red local: http://192.168.0.57:3000 mientras va por HTTP, https://192.168.0.57:3443 cuando
-# va con Caddy (docs/red-local.md). GoTrue no acepta IPs en additional_redirect_urls y compara esquema y
-# puerto con site_url. Cambiala si cambia la IP.
-site_url = "https://192.168.0.57:3443"
+# la app local de los e2e (la red local se dio de baja el 2026-11-19: se prueba en la app publicada)
+site_url = "http://127.0.0.1:3000"
 # The public URL that Auth serves on. Defaults to the API external URL with `/auth/v1` appended.
 # external_url = ""
 # A list of *exact* URLs that auth providers are permitted to redirect to post authentication.
@@ -442,7 +439,7 @@ subject = "Tu código para entrar a Talón"
 content_path = "./supabase/plantillas/link-magico.html"
 
 # El proyecto en la nube (Talón, en São Paulo). `supabase config push` aplica esto encima de lo de arriba,
-# que es de esta compu (la red local, un mail por segundo para los e2e). El SMTP de Gmail se carga en el panel.
+# que es de esta compu (un mail por segundo para los e2e). El SMTP de Gmail se carga en el panel.
 [remotes.produccion]
 project_id = "ieiuzyeeoxczfecekemj"
 

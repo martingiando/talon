@@ -187,7 +187,6 @@ Tests:
 - Si el día pasa de `viaje.fin` con la hoja abierta en Hoy, la hoja se desmonta con lo escrito.
 - Un gasto en cola que se elimina mientras su insert está en vuelo (cortado a los 20 s por `conTope`, pero que igual llega a la base) vuelve a aparecer. Se elimina de nuevo. Arreglo: guardar el id de lo eliminado y borrarlo de la base al subir.
 - Con señal lenta pero andando, una foto de 300 a 500 KB puede pasar los 20 s de `conTope`: queda "Se sube cuando haya señal" hasta la próxima vuelta, donde el 409 cuenta como subida. Si molesta, darle más tiempo a la subida de la foto que al resto.
-- `docs/red-local.md` no avisa que con señal floja la página todavía puede recargarse después de cerrar la hoja (lo escrito no se pierde).
 
 ## Valija (2026-11-17)
 
@@ -206,4 +205,4 @@ La config de Auth de la nube está en `[remotes.produccion]` de `supabase/config
 - Correr el e2e contra `build` + `start`, no contra `dev`.
 - Nunca correr `supabase test db` contra el proyecto en la nube.
 - Mis viajes guardado antes del viaje lleva la tarjeta al Resumen, que no se guarda: el "En curso" sale de `hoyISO()` del servidor. Idea: elegir el href en el cliente con `useHoy`, como `Barra`.
-- El service worker no tiene e2e en WebKit (Playwright no lo intercepta): la cobertura de iOS es la prueba manual en el iPhone (`docs/red-local.md`).
+- El service worker no tiene e2e en WebKit (Playwright no lo intercepta): la cobertura de iOS es la prueba manual en el iPhone, en la app publicada.

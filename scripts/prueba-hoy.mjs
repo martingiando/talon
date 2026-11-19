@@ -6,7 +6,7 @@ import { createClient } from '@supabase/supabase-js'
 
 const REAL = '0a4bcd7e-6f0f-4a05-a567-55fe1ddcdc83'
 const NOMBRE = 'Prueba Hoy'
-const URL_APP = 'https://192.168.0.57:3443'
+const URL_APP = 'http://127.0.0.1:3000' // la red local se dio de baja: se abre en la compu
 
 // Las claves se leen en memoria y nunca se imprimen.
 const env = Object.fromEntries(
