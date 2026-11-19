@@ -218,10 +218,11 @@ token_verifications = 30
 web3 = 30
 
 # Configure one of the supported captcha providers: `hcaptcha`, `turnstile`.
-# [auth.captcha]
-# enabled = true
-# provider = "hcaptcha"
-# secret = ""
+[auth.captcha]
+enabled = true
+provider = "turnstile"
+# clave de prueba pública de Cloudflare: siempre pasa. La real se pega en el panel de la nube.
+secret = "1x0000000000000000000000000000000AA"
 
 [auth.email]
 # Allow/disallow the email provider. When false, users can't sign up or sign in with email.
@@ -454,3 +455,11 @@ max_frequency = "1m0s"
 
 [remotes.produccion.storage.vector]
 enabled = false
+
+[remotes.produccion.auth.captcha]
+enabled = true
+provider = "turnstile"
+secret = "" # vacío: config push no toca la Secret real del panel
+
+[remotes.produccion.auth.rate_limit]
+email_sent = 30

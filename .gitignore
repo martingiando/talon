@@ -6,6 +6,9 @@ node_modules/
 
 # Secretos y config local
 .env*.local
+.env
+.env.production
+supabase/.env
 .claude/settings.local.json
 .impeccable/config.local.json
 

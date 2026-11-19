@@ -81,13 +81,13 @@ export async function borrarAnio(campo: Locator): Promise<void> {
   while (await campo.evaluate((c) => c.contains(document.activeElement))) await campo.page().keyboard.press('Tab')
 }
 
-/** Pide el link desde /login, lo abre en la misma página y pone el nombre general (un mail nuevo no lo tiene). */
+/** Pide el código desde /login, lo escribe y pone el nombre general (un mail nuevo no lo tiene). */
 export async function entrar(page: Page, email: string, next?: string, nombre = 'Caro'): Promise<void> {
   await page.goto(next ? `/login?next=${encodeURIComponent(next)}` : '/login')
   await page.getByLabel('Tu mail').fill(email)
   await page.getByRole('button', { name: 'Mandame el código' }).click()
   await page.getByText('Te mandamos un código a').waitFor()
-  await page.goto(await linkDelMail(email))
+  await page.getByLabel('El código que te llega').fill(await codigoDelMail(email)) // con 6 números entra solo
   await page.waitForURL(/\/nombre\?/)
   await page.getByLabel('Tu nombre').fill(nombre)
   await page.getByRole('button', { name: 'Seguí' }).click()

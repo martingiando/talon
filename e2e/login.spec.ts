@@ -90,3 +90,28 @@ test('con una invitación, el pase lo dice', async ({ page }) => {
   await page.goto('/login?next=%2Finvitacion%2F00000000-0000-0000-0000-000000000000')
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('Te invitaron a un viaje')
 })
+
+test('reenviar dos veces seguidas manda códigos nuevos y el último entra', async ({ page }) => {
+  const email = mailNuevo()
+  await page.goto('/login')
+  await page.getByLabel('Tu mail').fill(email)
+  await page.getByRole('button', { name: 'Mandame el código' }).click()
+  const c1 = await codigoDelMail(email)
+  // cada token de Cloudflare sirve una vez: si el widget no se reinicia, el segundo reenvío falla
+  await page.getByRole('button', { name: 'mandalo de nuevo' }).click()
+  const c2 = await codigoDelMail(email, c1)
+  await page.getByRole('button', { name: 'mandalo de nuevo' }).click()
+  const c3 = await codigoDelMail(email, c2)
+  await expect(page.getByRole('main').getByRole('alert')).toHaveCount(0)
+  await page.getByLabel('El código que te llega').fill(c3)
+  await expect(page).toHaveURL(/\/nombre\?/)
+})
+
+test('si Cloudflare no carga, avisa y deja reintentar', async ({ page }) => {
+  await page.route('https://challenges.cloudflare.com/**', (r) => r.abort())
+  await page.goto('/login')
+  await page.getByLabel('Tu mail').fill(mailNuevo())
+  await page.getByRole('button', { name: 'Mandame el código' }).click()
+  await expect(page.getByRole('main').getByRole('alert')).toHaveText('No pudimos comprobar que no seas un robot. Probá de nuevo.', { timeout: 25_000 })
+  await expect(page.getByRole('button', { name: 'Mandame el código' })).toBeEnabled()
+})

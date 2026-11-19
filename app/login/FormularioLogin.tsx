@@ -2,7 +2,8 @@
 
 import { startTransition, useActionState, useEffect, useRef, useState, type ReactNode } from 'react'
 import { borrarGuardado } from '@/components/Guardado'
-import { entrarConCodigo, pedirLink } from './acciones'
+import { Turnstile, type TurnstileInstance } from '@marsidev/react-turnstile'
+import { entrarConCodigo, pedirCodigo, type EstadoPedido } from './entrar'
 
 const ERRORES: Record<string, string> = {
   link: 'Ese link ya se usó o venció. Pedí un código nuevo.',
@@ -16,7 +17,14 @@ const datos = (campos: Record<string, string>) => {
 
 /** El pase de entrada: arriba qué es Talón (children), pasando la perforación el mail y el código. */
 export function FormularioLogin({ next, error, children }: { next: string; error?: string; children: ReactNode }) {
-  const [envio, pedir, pidiendo] = useActionState(pedirLink, { enviado: false })
+  const captcha = useRef<TurnstileInstance>(null)
+  const [envio, pedir, pidiendo] = useActionState(async (prev: EstadoPedido, form: FormData) => {
+    // si Cloudflare no carga (bloqueador, señal floja), a los 15 s avisa en vez de quedar en "Mandando…"
+    const token = await captcha.current?.getResponsePromise(15_000).catch(() => null) ?? null
+    const r = await pedirCodigo(prev, form, token)
+    captcha.current?.reset() // cada token sirve una vez: el reenvío necesita otro
+    return r
+  }, { enviado: false })
   // "Cambiá el mail" vale para el envío que se ve: cuando llega otro, el paso 1 se vuelve a plegar solo
   const [cambiandoDe, setCambiandoDe] = useState<typeof envio>()
   const cambiando = cambiandoDe === envio
@@ -40,10 +48,9 @@ export function FormularioLogin({ next, error, children }: { next: string; error
             <button type="button" className="linkbtn" onClick={() => setCambiandoDe(envio)}>Cambiá el mail</button>
           </div>
         ) : (
-          // un <form action> no controlado: anda aunque el JS todavía no haya cargado, y si falla, React lo
-          // resetea al defaultValue, que es el mail que volvió con el error
+          // un <form action> no controlado: si falla, React lo resetea al defaultValue, que es el mail que volvió
+          // con el error. Necesita JS: el captcha corre en el navegador
           <form className="paso" action={pedir}>
-            <input type="hidden" name="next" value={next} />
             <label className="field">
               <span><span aria-hidden="true">1. </span>Tu mail</span>
               <input ref={campoMail} type="email" name="email" autoComplete="email" autoCapitalize="none" spellCheck={false} required
@@ -59,12 +66,14 @@ export function FormularioLogin({ next, error, children }: { next: string; error
           {activo && (
             <p className="mute sm">
               ¿No te llegó? Fijate en spam o{' '}
-              <button type="button" className="linkbtn enlinea" disabled={pidiendo} onClick={() => startTransition(() => pedir(datos({ email: envio.email!, next })))}>
+              <button type="button" className="linkbtn enlinea" disabled={pidiendo} onClick={() => startTransition(() => pedir(datos({ email: envio.email! })))}>
                 {pidiendo ? 'mandando…' : 'mandalo de nuevo'}
               </button>
             </p>
           )}
         </PasoCodigo>
+        {/* montado siempre, fuera del paso 1: el reenvío del paso 2 también necesita un token. Solo se ve si pide algo */}
+        <Turnstile ref={captcha} siteKey={process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY ?? ''} options={{ appearance: 'interaction-only', language: 'es' }} />
       </div>
     </div>
   )
