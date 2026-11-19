@@ -1,5 +1,6 @@
 /**
  * La portada ocupa 120 px de alto y se baja en cada visita: se sube con 1600 px de ancho como mucho, en JPEG al 82%.
+ * Los vouchers con foto también: con 1600 px un QR o un texto se siguen leyendo, y el plan gratuito tiene 1 GB.
  * Si el navegador no la puede leer, o queda más pesada (un PNG chico), sube la original.
  */
 export async function achicar(file: File): Promise<File> {

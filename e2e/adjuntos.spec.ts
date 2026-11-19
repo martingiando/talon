@@ -88,6 +88,9 @@ test('adjuntos, portada y borrados limpian Storage', async ({ page, request }) =
   await page.goto(reserva)
   await subir(page)
   expect(objetosEnStorage(`${idViaje}/`)).toBe(1) // la portada vive en otro bucket
+  // un voucher con foto también se achica
+  await page.getByLabel('Subí un voucher o QR').setInputFiles({ name: 'grande.png', mimeType: 'image/png', buffer: Buffer.from(grande, 'base64') })
+  await expect(page.getByRole('link', { name: 'grande.jpg' })).toBeVisible()
   await page.getByRole('button', { name: 'Eliminá la reserva', exact: true }).click()
   await page.getByRole('button', { name: 'Eliminá', exact: true }).last().click()
   await expect(page).toHaveURL(/\/reservas$/)

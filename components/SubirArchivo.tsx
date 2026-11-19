@@ -24,7 +24,7 @@ export function SubirArchivo({ tipo, viajeId, reservaId, etiqueta, accept, alSub
     setError(null)
     empezar(async () => {
       // antes de revisar el peso: una foto de 8 MB achicada entra
-      const file = tipo === 'portada' ? await achicar(elegido) : elegido
+      const file = elegido.type.startsWith('image/') ? await achicar(elegido) : elegido
       const malo = revisarArchivo(file, tipo)
       if (malo) { setError(malo); return }
       const id = nuevoId()
