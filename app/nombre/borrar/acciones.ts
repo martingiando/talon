@@ -8,7 +8,13 @@ import { crearClienteServidor, misViajesConIntegrantes, usuarioActual } from '@/
 export async function borrarMiCuenta(elegidos: Record<string, string>): Promise<{ error: string } | null> {
   if (!(await usuarioActual())) return { error: 'Tenés que iniciar sesión.' }
   const supabase = await crearClienteServidor()
-  const viajes = (await misViajesConIntegrantes()).map((v) => ({
+  let mios
+  try {
+    mios = await misViajesConIntegrantes()
+  } catch {
+    return { error: 'No pudimos leer tus viajes. Probá de nuevo.' }
+  }
+  const viajes = mios.map((v) => ({
     id: v.viaje.id,
     nombre: v.viaje.nombre,
     al: alIrme(v.viaje, v.integrantes, v.yo, hoyISO()),
@@ -25,6 +31,7 @@ export async function borrarMiCuenta(elegidos: Record<string, string>): Promise<
       ? 'Algo cambió en tus viajes. Volvé a abrir esta pantalla.'
       : 'No pudimos borrar tu cuenta. Probá de nuevo.' }
   }
+  // auth-js 2.119 saca la sesión local antes de llamar al servidor: anda aunque la cuenta ya no exista
   await supabase.auth.signOut({ scope: 'local' })
   return null
 }

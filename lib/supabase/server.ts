@@ -46,10 +46,11 @@ export const misViajesConIntegrantes = cache(async (): Promise<
 > => {
   const uid = (await usuarioActual())?.id
   if (!uid) return []
-  const { data } = await (await crearClienteServidor())
+  const { data, error } = await (await crearClienteServidor())
     .from('integrantes')
     .select('id, viajes(id, nombre, inicio, fin, integrantes(id, nombre, rol, creado_en, usuario_id, se_fue_en))')
     .eq('usuario_id', uid)
+  if (error) throw error
   return (data ?? []).flatMap((f) => {
     const { integrantes, ...viaje } = f.viajes ?? {}
     return f.viajes ? [{ yo: f.id, viaje: viaje as { id: string; nombre: string; inicio: string; fin: string }, integrantes: integrantes ?? [] }] : []
