@@ -118,11 +118,32 @@ test('reenviar dos veces seguidas manda códigos nuevos y el último entra', asy
   await expect(page).toHaveURL(/\/nombre\?/)
 })
 
+test('si el token de Cloudflare ya no está (venció y se renueva solo), el reenvío espera uno nuevo', async ({ page }) => {
+  const email = mailNuevo()
+  await page.goto('/login')
+  await page.getByLabel('Tu mail').fill(email)
+  await page.getByRole('button', { name: 'Mandame el código' }).click()
+  const c1 = await codigoDelMail(email)
+  await expect(page.getByRole('button', { name: 'mandalo de nuevo' })).toBeEnabled()
+  type Cf = { turnstile: { getResponse(): string | undefined; reset(): void } }
+  await page.waitForFunction(() => !!(window as unknown as Cf).turnstile.getResponse()) // ya tiene el token para el reenvío
+  // como cuando el token vence a los 5 minutos: Cloudflare lo borra y pide otro, sin pasar por la librería.
+  // Con señal floja eso tarda: Cloudflare demora 3 s, así el toque cae seguro en el hueco sin token
+  await page.route('https://challenges.cloudflare.com/**', async (r) => { await new Promise((ok) => setTimeout(ok, 3000)); await r.continue() })
+  await page.evaluate(() => (window as unknown as Cf).turnstile.reset())
+  await page.getByRole('button', { name: 'mandalo de nuevo' }).click()
+  await codigoDelMail(email, c1)
+  await expect(page.getByRole('main').getByRole('alert')).toHaveCount(0)
+})
+
 test('si Cloudflare no carga, avisa y deja reintentar', async ({ page }) => {
   await page.route('https://challenges.cloudflare.com/**', (r) => r.abort())
   await page.goto('/login')
   await page.getByLabel('Tu mail').fill(mailNuevo())
+  // igual le pregunta a Supabase: así apagar el captcha en el panel devuelve el login aunque Cloudflare no ande
+  const pedido = page.waitForRequest((r) => r.url().includes('/auth/v1/otp'), { timeout: 25_000 })
   await page.getByRole('button', { name: 'Mandame el código' }).click()
+  await pedido
   await expect(page.getByRole('main').getByRole('alert')).toHaveText('No pudimos comprobar que no seas un robot. Probá de nuevo.', { timeout: 25_000 })
   await expect(page.getByRole('button', { name: 'Mandame el código' })).toBeEnabled()
 })

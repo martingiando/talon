@@ -12,9 +12,9 @@ export async function pedirCodigo(prev: EstadoPedido, form: FormData, captchaTok
   const email = String(form.get('email') ?? '').trim()
   if (!email) return { enviado: false, error: 'Escribí tu mail.' }
   const mismo = prev.enviado && prev.email === email
-  const { error } = captchaToken
-    ? await crearClienteNavegador().auth.signInWithOtp({ email, options: { captchaToken } })
-    : { error: { code: 'captcha_failed' } }
+  // sin token igual se pregunta: con el captcha prendido Supabase contesta captcha_failed, y si se apaga en el
+  // panel el login vuelve a andar aunque Cloudflare no cargue
+  const { error } = await crearClienteNavegador().auth.signInWithOtp({ email, options: { captchaToken: captchaToken ?? undefined } })
   if (!error) return { enviado: true, email, veces: mismo ? (prev.veces ?? 1) + 1 : 1 }
   const mensaje = mensajeAuth(error, 'pedir')
   // si falla un reenvío, el código anterior sigue valiendo: el paso 2 queda abierto

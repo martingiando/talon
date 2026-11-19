@@ -15,8 +15,12 @@ const datos = (campos: Record<string, string>) => {
 export function FormularioLogin({ next, children }: { next: string; children: ReactNode }) {
   const captcha = useRef<TurnstileInstance>(null)
   const [envio, pedir, pidiendo] = useActionState(async (prev: EstadoPedido, form: FormData) => {
+    // el token vence a los 5 minutos y Cloudflare lo renueva solo, pero la librería sigue creyendo que lo tiene:
+    // sin token a mano se pide otro, si no getResponsePromise falla al instante
+    const c = captcha.current
+    if (c && (!c.getResponse() || c.isExpired())) c.reset()
     // si Cloudflare no carga (bloqueador, señal floja), a los 15 s avisa en vez de quedar en "Mandando…"
-    const token = await captcha.current?.getResponsePromise(15_000).catch(() => null) ?? null
+    const token = await c?.getResponsePromise(15_000).catch(() => null) ?? null
     const r = await pedirCodigo(prev, form, token)
     captcha.current?.reset() // cada token sirve una vez: el reenvío necesita otro
     return r
