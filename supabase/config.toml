@@ -456,7 +456,13 @@ enabled = false
 [remotes.produccion.auth.captcha]
 enabled = true
 provider = "turnstile"
-secret = "" # vacío: config push no toca la Secret real del panel
+# env() de una variable que no existe: la CLI lo carga como desconocido y config push no lo manda (no definirla nunca)
+secret = "env(TALON_NO_DEFINIR_CAPTCHA_SECRET)" # la Secret real vive solo en el panel
 
 [remotes.produccion.auth.rate_limit]
 email_sent = 30
+
+# los de la nube: los de arriba son del pooler local, y config push los subiría
+[remotes.produccion.db.pooler]
+default_pool_size = 15
+max_client_conn = 600
