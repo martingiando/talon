@@ -1,5 +1,5 @@
 begin;
-select plan(48);
+select plan(49);
 
 select tests.crear_usuario('a@x.com', 'Caro') as a \gset
 select tests.crear_usuario('b@x.com', 'Dani') as b \gset
@@ -100,6 +100,7 @@ select throws_ok(format($q$select public.sacar_integrante('%s', '%s')$q$, :'v', 
 select tests.como(:'c');
 select throws_ok(format($q$select public.sacar_integrante('%s', '%s')$q$, :'v', :'ic'), 'P0001', 'no_a_vos_mismo');
 select throws_ok(format($q$select public.sacar_integrante('%s', '%s')$q$, :'v', :'ib1'), 'P0001', 'no_es_integrante');
+select throws_ok(format($q$delete from public.integrantes where id = '%s'$q$, :'ib'), '42501', null, 'el organizador ya no borra filas directo');
 select public.sacar_integrante(:'v', :'ib');
 reset role;
 select isnt((select se_fue_en from public.integrantes where id = :'ib'), null, 'C saca a B: queda ya no está');
