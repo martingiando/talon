@@ -104,7 +104,7 @@ export async function entrar(page: Page, email: string, next?: string, nombre = 
   await page.getByLabel('El código que te llega').fill(await codigoDelMail(email)) // con 6 números entra solo
   await page.waitForURL(/\/nombre\?/)
   await page.getByLabel('Tu nombre').fill(nombre)
-  await page.getByRole('button', { name: 'Seguí' }).click()
+  await page.getByRole('button', { name: 'Guardar' }).click()
   await page.waitForURL((u) => u.pathname !== '/nombre')
 }
 

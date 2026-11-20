@@ -375,7 +375,7 @@ test('la categoría es obligatoria, la foto del ticket y Anotá y seguí', async
   await otra.getByRole('button', { name: 'Mandame el código' }).click()
   await otra.getByLabel('El código que te llega').fill(await codigoDelMail(email))
   await otra.getByLabel('Tu nombre').fill('Chiara')
-  await otra.getByRole('button', { name: 'Seguí' }).click()
+  await otra.getByRole('button', { name: 'Guardar' }).click()
   await otra.getByRole('button', { name: 'Unirme al viaje' }).click()
   await expect(otra).toHaveURL(new RegExp(`/viajes/${viajeId}$`))
   await ctx.close()

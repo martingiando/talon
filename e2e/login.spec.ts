@@ -64,7 +64,7 @@ test('con el código del mail entra y va al next', async ({ page }) => {
   await page.getByLabel('El código que te llega').fill(await codigoDelMail(email)) // con 6 números entra solo
   await expect(page).toHaveURL(/\/nombre\?next=%2Fviajes%2Fnuevo$/) // un mail nuevo no tiene nombre
   await page.getByLabel('Tu nombre').fill('Caro')
-  await page.getByRole('button', { name: 'Seguí' }).click()
+  await page.getByRole('button', { name: 'Guardar' }).click()
   await expect(page).toHaveURL(/\/viajes\/nuevo$/)
 })
 

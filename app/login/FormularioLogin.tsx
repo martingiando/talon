@@ -19,7 +19,7 @@ export function FormularioLogin({ next, children }: { next: string; children: Re
     // sin token a mano se pide otro, si no getResponsePromise falla al instante
     const c = captcha.current
     if (c && (!c.getResponse() || c.isExpired())) c.reset()
-    // si Cloudflare no carga (bloqueador, señal floja), a los 15 s avisa en vez de quedar en "Mandando…"
+    // si Cloudflare no carga (bloqueador, señal floja), a los 15 s avisa en vez de quedar en "Enviando…"
     const token = await c?.getResponsePromise(15_000).catch(() => null) ?? null
     const r = await pedirCodigo(prev, form, token)
     captcha.current?.reset() // cada token sirve una vez: el reenvío necesita otro
@@ -55,7 +55,7 @@ export function FormularioLogin({ next, children }: { next: string; children: Re
                 defaultValue={envio.email} aria-invalid={envio.error ? true : undefined} />
             </label>
             {envio.error && <p className="err" role="alert">{envio.error}</p>}
-            <button className="btn solid wide alto" disabled={pidiendo}>{pidiendo ? 'Mandando…' : 'Mandame el código'}</button>
+            <button className="btn solid wide alto" disabled={pidiendo}>{pidiendo ? 'Enviando…' : 'Mandame el código'}</button>
           </form>
         )}
         {/* un envío nuevo (otro mail u otro código) arranca el paso 2 de cero */}

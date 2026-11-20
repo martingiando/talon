@@ -15,7 +15,7 @@ test('una contraseña puesta antes de que el dueño del mail entre no sirve desp
   await page.getByLabel('El código que te llega').fill(await codigoDelMail(email, delAtacante))
   await page.waitForURL(/\/nombre\?/)
   await page.getByLabel('Tu nombre').fill('Caro')
-  await page.getByRole('button', { name: 'Seguí' }).click()
+  await page.getByRole('button', { name: 'Guardar' }).click()
   await page.waitForURL((u) => u.pathname !== '/nombre')
 
   // con el captcha: si no, el 400 sería por el captcha y no por la contraseña

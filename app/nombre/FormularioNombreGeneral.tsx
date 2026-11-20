@@ -18,7 +18,7 @@ export function FormularioNombreGeneral({ next, nombre }: { next: string; nombre
           defaultValue={estado.nombre ?? nombre} aria-invalid={estado.error ? true : undefined} />
       </label>
       {estado.error && <p className="err" role="alert">{estado.error}</p>}
-      <button className="btn solid wide alto" disabled={yendo}>{yendo ? 'Guardando…' : 'Seguí'}</button>
+      <button className="btn solid wide alto" disabled={yendo}>{yendo ? 'Guardando…' : 'Guardar'}</button>
     </form>
   )
 }
