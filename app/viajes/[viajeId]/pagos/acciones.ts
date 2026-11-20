@@ -2,7 +2,7 @@
 
 import { revalidatePath } from 'next/cache'
 import { redirect } from 'next/navigation'
-import { activo } from '@/lib/integrantes'
+import { puedePagar } from '@/lib/integrantes'
 import { leerGastoViaje } from '@/lib/gastosViaje'
 import { leerPago } from '@/lib/pagos/hoja'
 import { errorMoneda, leerGasto, puedeTenerGasto } from '@/lib/pagos/leer'
@@ -80,7 +80,7 @@ const primero = (errores: Record<string, string>) => Object.values(errores)[0]
 async function quienValido(supabase: Awaited<ReturnType<typeof crearClienteServidor>>, viajeId: string, quien: string | null, actual?: string | null) {
   if (!quien) return true
   const { data } = await supabase.from('integrantes').select('id, usuario_id, se_fue_en').eq('id', quien).eq('viaje_id', viajeId).maybeSingle()
-  return !!data && (activo(data) || quien === actual)
+  return puedePagar(data, quien, actual)
 }
 
 export async function cargarPago(viajeId: string, gastoId: string, _prev: EstadoPago, form: FormData): Promise<EstadoPago> {

@@ -1,5 +1,5 @@
 begin;
-select plan(43);
+select plan(48);
 
 select tests.crear_usuario('a@x.com', 'Caro') as a \gset
 select tests.crear_usuario('b@x.com', 'Dani') as b \gset
@@ -146,16 +146,23 @@ select tests.como(:'b');
 select public.borrar_mi_cuenta(jsonb_build_object(:'y', :'icy'));
 reset role;
 select is((select count(*) from auth.users where id = :'b'), 0::bigint, 'la cuenta se borra');
-select is((select count(*) from public.integrantes where id in (:'ib', :'ibw', :'iby') and se_fue_en is not null and usuario_id is null),
-  3::bigint, 'todas sus filas quedan como ya no está, también la de V donde ya no estaba');
-select is((select count(*) from public.integrantes where viaje_id in (:'w', :'y') and rol = 'organizador' and se_fue_en is null and usuario_id is not null),
-  2::bigint, 'cada viaje compartido sigue con un organizador activo');
+select is((select count(*) from public.integrantes where id in (:'ib', :'ibw', :'iby', :'ib1', :'ib2') and se_fue_en is not null and usuario_id is null),
+  5::bigint, 'todas sus filas quedan como ya no está, también la de V donde ya no estaba');
+select is((select count(*) from public.integrantes where viaje_id = :'t1' and rol = 'organizador' and se_fue_en is null and usuario_id is not null), 1::bigint, 'T1 sigue con un organizador activo');
+select is((select count(*) from public.integrantes where viaje_id = :'t2' and rol = 'organizador' and se_fue_en is null and usuario_id is not null), 1::bigint, 'T2 sigue con un organizador activo');
+select is((select count(*) from public.integrantes where viaje_id = :'w' and rol = 'organizador' and se_fue_en is null and usuario_id is not null), 1::bigint, 'W sigue con un organizador activo');
+select is((select count(*) from public.integrantes where viaje_id = :'y' and rol = 'organizador' and se_fue_en is null and usuario_id is not null), 1::bigint, 'Y sigue con un organizador activo');
 select is((select rol::text from public.integrantes where id = :'icy'), 'organizador', 'Y lo organiza el sucesor elegido');
 
 -- permisos
 select is(has_function_privilege('anon', 'public.sacar_integrante(uuid, uuid)', 'execute'), false, 'anon no saca gente');
 select is(has_function_privilege('anon', 'public.salir_del_viaje(uuid, uuid)', 'execute'), false, 'anon no sale de viajes');
 select is(has_function_privilege('anon', 'public.borrar_mi_cuenta(jsonb)', 'execute'), false, 'anon no borra cuentas');
+
+select is(has_function_privilege('authenticated', 'privado.irse(uuid, uuid)', 'execute'), false, 'authenticated no llama a irse');
+select is(has_function_privilege('authenticated', 'privado.sacar_integrante(uuid, uuid)', 'execute')
+  and has_function_privilege('authenticated', 'privado.salir_del_viaje(uuid, uuid)', 'execute')
+  and has_function_privilege('authenticated', 'privado.borrar_mi_cuenta(jsonb)', 'execute'), true, 'authenticated sigue llamando a las tres de privado');
 
 select * from finish();
 rollback;

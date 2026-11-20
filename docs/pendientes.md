@@ -16,6 +16,8 @@ Lo que las revisiones encontraron y se dejó para después en el Plan 1 (base, r
 - La protección de moneda de un gasto con pagos vive en la app, no en la base, y el chequeo no es atómico con el update. Si el select falla, falla cerrado con un mensaje genérico.
 - `borrarViaje` borra de Storage solo los archivos que tienen fila. Lo que quedó suelto bajo `V/` se pierde: habría que listar el prefijo.
 - `ponerPortada` revisa solo `r.error` al borrar la portada vieja, no `data.length`.
+- Una cuenta borrada desde el panel de Supabase queda como "ya no está", pero sin traspaso: si organizaba, el viaje queda sin organizador. Y quien queda solo en ese viaje no puede borrar su cuenta, porque `archivos_de_viaje` exige un organizador y la acción responde "No pudimos borrar X".
+- En otros celulares, la sesión de una cuenta borrada sigue andando hasta que venza el token (hasta una hora) y no ve ningún viaje.
 - `/api/ping` usa `crearClienteServidor` (con cookies) cuando alcanzaría un cliente sin estado.
 
 ## Validación y errores
@@ -161,7 +163,6 @@ Código para limpiar:
 
 - `reservas/acciones.ts` (`crearReserva`): el manejo de errores tiene un flujo enredado.
 - `BotonesEstado` tiene dos canales de aviso: el `role=status` del form y la cinta.
-- El armado de integrantes (`{ id, nombre, soyYo }`) está copiado en Pagos, Reservas y la ficha.
 - `avisoDudoso`, el chequeo del UUID y la validación del monto están copiados entre los gastos y los gastos del viaje.
 - `HojaPago`: "Se cobró solo el …" le saca el día de la semana a `diaCorto` con una regex.
 - `armarGastosViaje`: el total por moneda usa `sumar(…).get('')`, difícil de leer.

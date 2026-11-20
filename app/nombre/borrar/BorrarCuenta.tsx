@@ -35,10 +35,10 @@ export function BorrarCuenta({ viajes, usuarioId }: { viajes: Viaje[]; usuarioId
       if (quedan) {
         return setError(avisoSinSubir(quedan))
       }
-      const r = await borrarMiCuenta(elegidos)
+      const r = await borrarMiCuenta(elegidos, viajes.map((v) => ({ id: v.id, tipo: v.al.tipo })))
       if (r) return setError(r.error)
-      await borrarPendientesDe(usuarioId)
-      await borrarGuardado()
+      // la cuenta ya no existe: si la limpieza local falla, igual se sale
+      try { await borrarPendientesDe(usuarioId); await borrarGuardado() } catch {}
       location.assign('/login')
       return // sigue ocupado hasta que cargue /login
     } catch {
@@ -70,7 +70,7 @@ export function BorrarCuenta({ viajes, usuarioId }: { viajes: Viaje[]; usuarioId
         <section className="paso"><h2><b>Te vas</b></h2>
           <ul>{teVas.map((v) => <li key={v.id}>{v.al.organiza ? `${v.nombre}, que organiza ${v.al.organiza}` : v.nombre}</li>)}</ul></section>
       )}
-      <p className="mute">Lo que pagaste queda en cada viaje, con tu nombre.</p>
+      {elegir.length + pasan.length + teVas.length > 0 && <p className="mute">Lo que pagaste queda en cada viaje, con tu nombre.</p>}
       {error && <p className="err" role="alert">{error}</p>}
       <div className="actions">
         <button type="button" className="btn solid solo-red" aria-busy={ocupado} onClick={() => void borrar()}>Borrar mi cuenta</button>

@@ -1,6 +1,6 @@
 'use client'
 
-import { useId, useRef, useState } from 'react'
+import { useEffect, useId, useRef, useState } from 'react'
 import { borrarGuardado } from '@/components/Guardado'
 import { ElegirSucesor } from '@/components/ElegirSucesor'
 import { avisoSinSubir, subirAntesDeSalir } from '@/lib/colaGastos'
@@ -16,6 +16,11 @@ export function SalirDelViaje({ viajeId, usuarioId, al }: { viajeId: string; usu
   const [abierto, setAbierto] = useState(false) // cerrada, la hoja no suma los nombres a la página
   const [ocupado, setOcupado] = useState(false)
   const enCurso = useRef(false)
+
+  useEffect(() => {
+    const d = dialogo.current
+    if (abierto && d && !d.open) d.showModal()
+  }, [abierto])
 
   const salir = async () => {
     if (enCurso.current) return
@@ -41,7 +46,7 @@ export function SalirDelViaje({ viajeId, usuarioId, al }: { viajeId: string; usu
 
   return (
     <>
-      <button type="button" className="linkbtn solo-red" onClick={() => { setAbierto(true); dialogo.current?.showModal() }}>Salí del viaje</button>
+      <button type="button" className="linkbtn solo-red" onClick={() => setAbierto(true)}>Salí del viaje</button>
       <dialog ref={dialogo} className="sheet" aria-labelledby={id} onClose={() => setAbierto(false)}>
         {abierto && <div style={{ display: 'grid', gap: 16 }}>
           <p id={id}>Salí del viaje</p>

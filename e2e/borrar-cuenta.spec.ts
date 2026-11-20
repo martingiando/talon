@@ -164,3 +164,32 @@ test('quien se fue sigue en lo que pagó y al volver lo recupera', async ({ page
   await expect(b.locator('details.seccion summary .nombre')).toHaveText(['Documentación', 'Bolso de mano', 'Carry on', 'Valija'])
   await ctxB.close()
 })
+
+test('si el viaje cambia mientras mirás la pantalla, no borra nada', async ({ page, browser }) => {
+  const a = mailNuevo()
+  await entrar(page, a)
+  const viaje = await nuevoViaje(page)
+  const viajeId = /viajes\/([0-9a-f-]{36})/.exec(viaje)![1]
+  await page.goto(`${viaje}/integrantes`)
+  const link = await page.getByLabel('Link de invitación').inputValue()
+
+  const ctxB = await browser.newContext({ storageState: SIN_VISITA })
+  const b = await ctxB.newPage()
+  await entrar(b, mailNuevo(), /\/invitacion\/[0-9a-f-]{36}/.exec(link)![0], 'Dani')
+  await b.getByRole('button', { name: 'Unirme al viaje' }).click()
+  await expect(b).toHaveURL(viaje)
+
+  await page.goto('/nombre/borrar')
+  await expect(page.getByRole('heading', { name: 'Elegí quién sigue organizando' })).toBeVisible()
+
+  await b.goto(`${viaje}/integrantes`)
+  await b.getByRole('button', { name: 'Salí del viaje' }).click()
+  await b.getByRole('dialog').getByRole('button', { name: 'Salí del viaje' }).click()
+  await expect(b).toHaveURL('/')
+
+  await page.getByRole('button', { name: 'Borrar mi cuenta' }).click()
+  await expect(page.locator('main').getByRole('alert')).toHaveText('Algo cambió en tus viajes. Volvé a abrir esta pantalla.')
+  expect(cuentaExiste(a)).toBe(true)
+  expect(psql(`select count(*) from viajes where id = '${viajeId}'`)).toBe('1')
+  await ctxB.close()
+})

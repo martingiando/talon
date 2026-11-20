@@ -5,6 +5,12 @@ type Estado = { usuario_id: string | null; se_fue_en: string | null }
 // activo = tiene cuenta y no se fue del viaje
 export const activo = (i: Estado) => i.se_fue_en === null && i.usuario_id !== null
 
+/** Quien paga tiene que estar en el viaje y activo, salvo que ya fuera quien figuraba. */
+export function puedePagar(fila: Estado | null, quien: string | null, actual?: string | null): boolean {
+  if (!quien) return true
+  return !!fila && (activo(fila) || quien === actual)
+}
+
 export const nombreVisible = (i: Estado & { nombre: string }) => (activo(i) ? i.nombre : `${i.nombre} (ya no está)`)
 
 export type Quien = { id: string; nombre: string; soyYo: boolean; activo: boolean }

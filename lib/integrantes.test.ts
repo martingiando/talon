@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import type { IntegranteRow } from '@/lib/supabase/filas'
-import { activo, alIrme, armarSucesores, nombreVisible, quienesDe, type AlIrme, type FilaIntegrante } from './integrantes'
+import { activo, alIrme, armarSucesores, nombreVisible, puedePagar, quienesDe, type AlIrme, type FilaIntegrante } from './integrantes'
 
 const FUE = '2026-11-19T00:00:00Z'
 const fila = (id: string, nombre: string, o: Partial<FilaIntegrante> = {}): FilaIntegrante => ({
@@ -82,4 +82,17 @@ describe('armarSucesores', () => {
     ]
     expect(armarSucesores(vs, {})).toEqual({ ok: true, sucesores: {} })
   })
+})
+
+describe('puedePagar', () => {
+  const activa = { usuario_id: 'u', se_fue_en: null }
+  const fue = { usuario_id: 'u', se_fue_en: FUE }
+  it('quien está activo puede', () => expect(puedePagar(activa, 'i1')).toBe(true))
+  it('quien se fue, solo si ya figuraba', () => {
+    expect(puedePagar(fue, 'i1', 'i1')).toBe(true)
+    expect(puedePagar(fue, 'i1', 'i2')).toBe(false)
+    expect(puedePagar(fue, 'i1')).toBe(false)
+  })
+  it('alguien que no es del viaje no puede', () => expect(puedePagar(null, 'i1', 'i1')).toBe(false))
+  it('sin quién, vale', () => expect(puedePagar(null, null)).toBe(true))
 })
