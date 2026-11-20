@@ -8,6 +8,7 @@ import { agruparReservas, filasComparacion, type ReservaLista } from '@/lib/rese
 import { nombreCorto, TIPOS } from '@/lib/reservas/tipos'
 import { crearClienteServidor, usuarioActual } from '@/lib/supabase/server'
 import { BotonesEstado } from './BotonesEstado'
+import { quienesDe } from '@/lib/integrantes'
 
 export async function generateMetadata({ params }: { params: Promise<{ viajeId: string }> }) {
   return tituloViaje((await params).viajeId, 'Reservas')
@@ -26,7 +27,7 @@ export default async function Reservas({ params }: { params: Promise<{ viajeId: 
   const { porDecidir, secciones } = agruparReservas(reservas ?? [], gastos ?? [])
   const base = `/viajes/${viajeId}/reservas`
   const hoy = hoyISO()
-  const quienes = (ints ?? []).map((i) => ({ id: i.id, nombre: i.nombre, soyYo: i.usuario_id === user?.id })).sort((a, b) => Number(b.soyYo) - Number(a.soyYo))
+  const quienes = quienesDe(ints ?? [], user?.id)
   // una opción con precio pregunta cómo se paga al reservarla; sin precio reserva de una
   const cobro = (r: ReservaLista) => (r.precio_cents != null && r.moneda && !r.incluida_en && !r.gasto ? { tipo: r.tipo, integrantes: quienes, hoy, titulo: r.titulo, monto: formatMonto(r.precio_cents, r.moneda) } : undefined)
   const frase = (r: ReservaLista) => juntas([

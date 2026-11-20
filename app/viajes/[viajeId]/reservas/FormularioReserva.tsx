@@ -14,6 +14,7 @@ import { PartesPaquete } from './PartesPaquete'
 import { CAMPOS_TIPO, ETIQUETAS_FECHAS, HORAS, MEDIOS } from '@/lib/reservas/tipos'
 import type { TipoReserva } from '@/lib/supabase/filas'
 import type { EstadoReservaForm } from './acciones'
+import type { Quien } from '@/lib/integrantes'
 
 const filasDe = (v: Record<string, string>, prefijo: string) => {
   const f = new FormData()
@@ -35,7 +36,7 @@ export function FormularioReserva({ accion, tipo, inicial, grupos, monedaViaje, 
   cancelar: string
   editando?: boolean
   gastoId?: string
-  integrantes: { id: string; nombre: string; soyYo: boolean }[]
+  integrantes: Quien[]
   hoy: string
 }) {
   const [version, setVersion] = useState(0)

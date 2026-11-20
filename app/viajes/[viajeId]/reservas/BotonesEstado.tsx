@@ -5,9 +5,10 @@ import { Aviso } from '@/components/Aviso'
 import type { EstadoReserva, TipoReserva } from '@/lib/supabase/filas'
 import { cambiarEstadoForm } from './acciones'
 import { HojaReservar } from './HojaReservar'
+import type { Quien } from '@/lib/integrantes'
 
 type Boton = { estado: EstadoReserva; texto: string; solido?: boolean; link?: boolean; label?: string } // link: una acción secundaria, como "Pasala a opción"
-type Cobro = { tipo: TipoReserva; integrantes: { id: string; nombre: string; soyYo: boolean }[]; hoy: string; titulo: string; monto: string }
+type Cobro = { tipo: TipoReserva; integrantes: Quien[]; hoy: string; titulo: string; monto: string }
 
 /** Con `cobro` (una opción con precio), "Ya la reservé" abre la hoja de cómo se paga; sin JavaScript envía el form de siempre. */
 export function BotonesEstado({ viajeId, reservaId, botones, cobro }: { viajeId: string; reservaId: string; botones: Boton[]; cobro?: Cobro }) {

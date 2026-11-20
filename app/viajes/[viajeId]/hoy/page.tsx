@@ -6,6 +6,7 @@ import { crearClienteServidor, usuarioActual, viajeDe } from '@/lib/supabase/ser
 import { tituloViaje } from '@/lib/titulo'
 import { Visita } from '@/components/Visita'
 import { Hoy } from './Hoy'
+import { quienesDe } from '@/lib/integrantes'
 
 export async function generateMetadata({ params }: { params: Promise<{ viajeId: string }> }) {
   return tituloViaje((await params).viajeId, 'Hoy')
@@ -32,8 +33,7 @@ export default async function PaginaHoy({ params }: { params: Promise<{ viajeId:
   // el mismo orden que Días y el Resumen, así cada ciudad tiene el mismo color en todas las pantallas
   const colores = Object.fromEntries(coloresDeCiudad(nochesDelViaje(viaje, reservas ?? []).map((n) => n.ciudad)))
   // como en Pagos: quién es "Vos", y "Vos" primero entre los chips
-  const yo = (integrantes ?? []).find((i) => i.usuario_id === user?.id)?.id ?? ''
-  const quienes = (integrantes ?? []).map((i) => ({ id: i.id, nombre: i.nombre, soyYo: i.id === yo })).sort((a, b) => Number(b.soyYo) - Number(a.soyYo))
+  const quienes = quienesDe(integrantes ?? [], user?.id)
   const armadoEn = Date.now()
 
   return (

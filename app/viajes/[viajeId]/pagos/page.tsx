@@ -8,6 +8,7 @@ import { diaCorto, hoyISO, rangoCorto } from '@/lib/fechas'
 import { armarPagos, CATEGORIAS, cubierta, notaSinPrecio, textoVence } from '@/lib/pagos/armar'
 import { formatMonto, montoJunto } from '@/lib/plata'
 import { crearClienteServidor, usuarioActual, viajeDe } from '@/lib/supabase/server'
+import { quienesDe } from '@/lib/integrantes'
 
 const ROTULO: Record<string, string> = { USD: 'En dólares', ARS: 'En pesos', EUR: 'En euros' }
 
@@ -38,7 +39,7 @@ export default async function Pagos({ params, searchParams }: {
     yo, hoy: hoyISO(), monedaViaje: viaje?.moneda ?? 'USD',
   })
   const nuevo = `/viajes/${viajeId}/pagos/gasto/nuevo`
-  const quienes = (integrantes ?? []).map((i) => ({ id: i.id, nombre: i.nombre, soyYo: i.id === yo })).sort((a, b) => Number(b.soyYo) - Number(a.soyYo))
+  const quienes = quienesDe(integrantes ?? [], user?.id)
 
   return (
     <div style={{ paddingTop: 16 }}>
@@ -56,7 +57,7 @@ export default async function Pagos({ params, searchParams }: {
                 <span className="lbl">{ROTULO[t.moneda] ?? t.moneda}</span>
                 <p className="say">Falta pagar <span className="hero">{formatMonto(t.faltaCents, t.moneda)}</span> de {formatMonto(t.totalCents, t.moneda)}.</p>
                 <p className="mute sm">
-                  {integrantes?.length === 1 ? 'Ya pagaste' : 'Ya pagaron'} {formatMonto(t.pagadoCents, t.moneda)}.
+                  {quienes.filter((i) => i.activo).length === 1 ? 'Ya pagaste' : 'Ya pagaron'} {formatMonto(t.pagadoCents, t.moneda)}.
                   {i === 0 && sinCosto.length > 0 && ` No incluye ${sinCosto.length === 1 ? 'la reserva que todavía no tiene' : `las ${sinCosto.length} reservas que todavía no tienen`} costo cargado.`}
                   {i === 0 && sinPrecio.length > 0 && ` ${notaSinPrecio(sinPrecio)}`}
                 </p>

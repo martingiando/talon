@@ -12,15 +12,15 @@ import { nuevoId } from '@/lib/id'
 import { achicar } from '@/lib/imagen'
 import { esDudoso, formatMonto, formatNumero, MONEDAS, parseMonto } from '@/lib/plata'
 import type { CategoriaGastoViaje, GastoViajeRow } from '@/lib/supabase/filas'
+import type { Quien } from '@/lib/integrantes'
 
-type Integrante = { id: string; nombre: string; soyYo: boolean }
 type Avisar = (texto: string, deshacer?: () => Promise<void>) => void
 
 /** Al salir del campo, el monto se reescribe como se va a guardar. */
 const reescribir = (texto: string) => { const n = parseMonto(texto); return n && !esDudoso(texto) ? formatNumero(n) : texto }
 
 export function HojaGastoViaje({ gasto, pendiente, usuarioId, integrantes, moneda, viaje, abierta, onCerrar, alAvisar }: {
-  gasto?: GastoViajeRow; pendiente?: Pendiente; usuarioId: string; integrantes: Integrante[]; moneda: string; viaje: { inicio: string; fin: string }
+  gasto?: GastoViajeRow; pendiente?: Pendiente; usuarioId: string; integrantes: Quien[]; moneda: string; viaje: { inicio: string; fin: string }
   abierta: boolean; onCerrar: () => void; alAvisar: Avisar
 }) {
   const dialogo = useRef<HTMLDialogElement>(null)
@@ -39,7 +39,7 @@ export function HojaGastoViaje({ gasto, pendiente, usuarioId, integrantes, moned
 }
 
 function Cuerpo({ gasto, pendiente, usuarioId, integrantes, moneda: monedaViaje, viaje, onCerrar, alAvisar }: {
-  gasto?: GastoViajeRow; pendiente?: Pendiente; usuarioId: string; integrantes: Integrante[]; moneda: string
+  gasto?: GastoViajeRow; pendiente?: Pendiente; usuarioId: string; integrantes: Quien[]; moneda: string
   viaje: { inicio: string; fin: string }; onCerrar: () => void; alAvisar: Avisar
 }) {
   const { viajeId } = useParams<{ viajeId: string }>()
@@ -233,7 +233,7 @@ function Cuerpo({ gasto, pendiente, usuarioId, integrantes, moneda: monedaViaje,
       <CampoFecha etiqueta="Día" name="dia" value={dia} onChange={setDia} mesInicial={viaje.inicio} />
       <fieldset className="field"><legend>Pagó</legend>
         <div className="chips">
-          {integrantes.map((i) => (
+          {integrantes.filter((i) => i.activo || i.id === o?.pagado_por).map((i) => (
             <label key={i.id} className="chip">
               <input type="radio" name="pagado_por" value={i.id} checked={quien === i.id} onChange={() => setQuien(i.id)} />
               <span>{i.soyYo ? 'Vos' : i.nombre}</span>

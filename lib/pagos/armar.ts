@@ -1,4 +1,5 @@
 import { diaCorto, diasEntre, fechaNatural, plazo } from '@/lib/fechas'
+import { nombreVisible } from '@/lib/integrantes'
 import { saldoDeGasto, totalesPorMoneda, type Saldo, type TotalMoneda } from '@/lib/plata'
 import type { CategoriaGasto, EstadoReserva, GastoRow, IntegranteRow, PagoRow, ReservaRow } from '@/lib/supabase/filas'
 
@@ -45,7 +46,7 @@ export function armarPagos({ gastos, reservas, integrantes, yo, hoy, monedaViaje
   yo: string; hoy: string; monedaViaje: string
 }): { totales: TotalMoneda[]; compras: Compra[]; vencen: (Compra & { plazo: string })[]; sinCosto: ReservaRow[]; sinPrecio: SinPrecio[]
   cobros: { compraId: string; concepto: string; fecha: string; montoCents: number; moneda: string }[] } {
-  const nombres = new Map(integrantes.map((i) => [i.id, i.nombre]))
+  const nombres = new Map(integrantes.map((i) => [i.id, nombreVisible(i)]))
   const porId = new Map(reservas.map((r) => [r.id, r]))
   const quien = (id: string | null) => (id === yo ? 'Vos' : (id && nombres.get(id)) || SIN_PERSONA)
 

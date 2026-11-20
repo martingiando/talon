@@ -11,8 +11,8 @@ import { nuevoId } from '@/lib/id'
 import type { Compra, PagoVista } from '@/lib/pagos/armar'
 import { avisoDudoso, cubre, fraseDespues } from '@/lib/pagos/hoja'
 import { esDudoso, formatMonto, formatNumero, MONEDAS, montoJunto, parseMonto } from '@/lib/plata'
+import type { Quien } from '@/lib/integrantes'
 
-type Integrante = { id: string; nombre: string; soyYo: boolean }
 type Avisar = (texto: string, deshacer?: () => Promise<void>) => void
 
 const PALABRA: Record<string, string> = { USD: 'dólares', ARS: 'pesos', EUR: 'euros', BRL: 'reales', UYU: 'pesos uruguayos', CLP: 'pesos chilenos' }
@@ -21,7 +21,7 @@ const PALABRA: Record<string, string> = { USD: 'dólares', ARS: 'pesos', EUR: 'e
 const reescribir = (texto: string) => { const n = parseMonto(texto); return n && !esDudoso(texto) ? formatNumero(n) : texto }
 
 export function HojaPago({ compra, integrantes, pago, abierta, onCerrar, alAvisar }: {
-  compra: Compra; integrantes: Integrante[]; pago?: PagoVista; abierta: boolean; onCerrar: () => void; alAvisar: Avisar
+  compra: Compra; integrantes: Quien[]; pago?: PagoVista; abierta: boolean; onCerrar: () => void; alAvisar: Avisar
 }) {
   const dialogo = useRef<HTMLDialogElement>(null)
   useEffect(() => {
@@ -39,7 +39,7 @@ export function HojaPago({ compra, integrantes, pago, abierta, onCerrar, alAvisa
 }
 
 function Cuerpo({ compra, integrantes, pago, onCerrar, alAvisar }: {
-  compra: Compra; integrantes: Integrante[]; pago?: PagoVista; onCerrar: () => void; alAvisar: Avisar
+  compra: Compra; integrantes: Quien[]; pago?: PagoVista; onCerrar: () => void; alAvisar: Avisar
 }) {
   const { viajeId } = useParams<{ viajeId: string }>()
   const router = useRouter()
@@ -143,7 +143,7 @@ function Cuerpo({ compra, integrantes, pago, onCerrar, alAvisar }: {
         <CampoFecha etiqueta="Fecha" name="fecha" value={fecha} onChange={setFecha} />
         <fieldset className="field"><legend>Pagó</legend>
           <div className="chips">
-            {integrantes.map((i) => (
+            {integrantes.filter((i) => i.activo || i.id === pago?.pagadoPor).map((i) => (
               <label key={i.id} className="chip">
                 <input type="radio" name="pagado_por" value={i.id} checked={quien === i.id} onChange={() => setQuien(i.id)} />
                 <span>{i.soyYo ? 'Vos' : i.nombre}</span>
@@ -171,7 +171,7 @@ function Cuerpo({ compra, integrantes, pago, onCerrar, alAvisar }: {
 
 /** El historial de una compra, su botón "Cargá un pago", la hoja y el aviso. */
 export function PagosCompra({ compra, integrantes, abrir: abrirAlLlegar = false }: {
-  compra: Compra; integrantes: Integrante[]
+  compra: Compra; integrantes: Quien[]
   abrir?: boolean // llega con ?pagar=<esta compra>: la hoja se abre sola, como si hubieran tocado "Cargá un pago"
 }) {
   const { recien } = useRecien()

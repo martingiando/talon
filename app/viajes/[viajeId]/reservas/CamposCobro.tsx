@@ -4,12 +4,12 @@ import { useState } from 'react'
 import { CampoFecha } from '@/components/CamposDiferidos'
 import { nuevoId } from '@/lib/id'
 import type { TipoReserva } from '@/lib/supabase/filas'
+import type { Quien } from '@/lib/integrantes'
 
-type Integrante = { id: string; nombre: string; soyYo: boolean }
 
 /** "Cómo se paga": los campos que lee `leerCobro`. El id del pago sale del cliente para que reintentar no lo duplique. */
 export function CamposCobro({ tipo, integrantes, hoy, valores, errores }: {
-  tipo: TipoReserva; integrantes: Integrante[]; hoy: string; valores: Record<string, string>; errores: Record<string, string>
+  tipo: TipoReserva; integrantes: Quien[]; hoy: string; valores: Record<string, string>; errores: Record<string, string>
 }) {
   const [pagoId] = useState(() => valores.cobro_pago_id ?? nuevoId()) // el form lo remonta tras cada envío: reintentar sigue con el mismo id
   const [forma, setForma] = useState(valores.cobro || 'yo')
@@ -35,7 +35,7 @@ export function CamposCobro({ tipo, integrantes, hoy, valores, errores }: {
           <CampoFecha etiqueta="Fecha del pago" name="cobro_fecha" value={pago} onChange={setPago} error={errores.cobro_fecha} />
           <fieldset className="field"><legend>Pagó</legend>
             <div className="chips">
-              {integrantes.map((i) => (
+              {integrantes.filter((i) => i.activo).map((i) => (
                 <label key={i.id} className="chip">
                   <input type="radio" name="cobro_pagado_por" value={i.id} checked={quien === i.id} onChange={() => setQuien(i.id)} />
                   <span>{i.soyYo ? 'Vos' : i.nombre}</span>

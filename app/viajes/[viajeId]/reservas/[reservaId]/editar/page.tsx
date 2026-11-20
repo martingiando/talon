@@ -7,6 +7,7 @@ import { aValores } from '@/lib/reservas/tipos'
 import { crearClienteServidor, usuarioActual, viajeDe } from '@/lib/supabase/server'
 import { editarReserva } from '../../acciones'
 import { FormularioReserva } from '../../FormularioReserva'
+import { quienesDe } from '@/lib/integrantes'
 
 export async function generateMetadata({ params }: { params: Promise<{ viajeId: string }> }) {
   return tituloViaje((await params).viajeId, 'Editá la reserva')
@@ -28,7 +29,7 @@ export default async function Editar({ params }: { params: Promise<{ viajeId: st
   const incluidas = r.tipo === 'paquete'
     ? ((await supabase.from('reservas').select('id, titulo, tipo, inicio').eq('incluida_en', r.id)).data ?? []).sort(porDiaYTipo)
     : undefined
-  const integrantes = (ints ?? []).map((i) => ({ id: i.id, nombre: i.nombre, soyYo: i.usuario_id === user?.id })).sort((a, b) => Number(b.soyYo) - Number(a.soyYo))
+  const integrantes = quienesDe(ints ?? [], user?.id)
   return (
     <div className="angosto" style={{ display: 'grid', gap: 16, paddingTop: 16 }}>
       <Volver href={`/viajes/${viajeId}/reservas/${reservaId}`} texto={r.titulo} />

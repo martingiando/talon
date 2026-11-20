@@ -16,7 +16,7 @@ const reserva = (id: string, titulo: string, extra: Partial<ReservaRow> = {}): R
   precio_cents: null, proveedor: null, sin_precio: false, creado_en: '2026-01-01', ...extra,
 })
 const integrantes = [
-  { id: 'yo', nombre: 'Martín' }, { id: 'ana', nombre: 'Ana' },
+  { id: 'yo', nombre: 'Martín', usuario_id: 'u1', se_fue_en: null }, { id: 'ana', nombre: 'Ana', usuario_id: 'u2', se_fue_en: null },
 ] as IntegranteRow[]
 
 const base = {
@@ -61,6 +61,14 @@ describe('armarPagos', () => {
     expect(armarPagos({ ...base, gastos: [g] }).compras[0].pagos.map((p) => p.quien)).toEqual(['Ana', 'Alguien que ya no está en el viaje'])
     const solo = { ...gasto('g', 'X', 1000), pagos: [pago('c', 'g', 1, '2026-01-03', { pagado_por: null, programado: true })] }
     expect(armarPagos({ ...base, gastos: [solo] }).compras[0].pagos[0].quien).toBe('') // un cobro automático sin quién
+  })
+  it('quien se fue sigue figurando en lo que pagó, y los totales no cambian', () => {
+    const sofi = { id: 'sofi', nombre: 'Sofi', usuario_id: 'u3', se_fue_en: null } as IntegranteRow
+    const g = { ...gasto('g', 'X', 1000), pagos: [pago('a', 'g', 400, '2026-01-01', { pagado_por: 'sofi' })] }
+    const con = armarPagos({ ...base, gastos: [g], integrantes: [...integrantes, sofi] })
+    const fuera = armarPagos({ ...base, gastos: [g], integrantes: [...integrantes, { ...sofi, usuario_id: null, se_fue_en: '2026-02-01' }] })
+    expect(fuera.compras[0].pagos[0].quien).toBe('Sofi (ya no está)')
+    expect(fuera.totales).toEqual(con.totales)
   })
   it('sinCosto: solo reservadas sin gasto, no incluidas', () => {
     const { sinCosto } = armarPagos({ ...base, reservas: [

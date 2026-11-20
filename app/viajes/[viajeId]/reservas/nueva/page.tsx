@@ -8,6 +8,7 @@ import { crearClienteServidor, usuarioActual, viajeDe } from '@/lib/supabase/ser
 import type { TipoReserva } from '@/lib/supabase/filas'
 import { crearReserva } from '../acciones'
 import { FormularioReserva } from '../FormularioReserva'
+import { quienesDe } from '@/lib/integrantes'
 
 const PASOS: { titulo: string; tipos: TipoReserva[] }[] = [
   { titulo: 'Viajar y dormir', tipos: ['transporte', 'alojamiento', 'alquiler_auto'] },
@@ -77,7 +78,7 @@ export default async function Nueva({ params, searchParams }: {
   if (e1 ?? e2 ?? e3) throw e1 ?? e2 ?? e3
   if (!viaje) notFound()
   const grupos = [...new Set((gs ?? []).map((g) => g.grupo as string))]
-  const integrantes = (ints ?? []).map((i) => ({ id: i.id, nombre: i.nombre, soyYo: i.usuario_id === user?.id })).sort((a, b) => Number(b.soyYo) - Number(a.soyYo))
+  const integrantes = quienesDe(ints ?? [], user?.id)
   return (
     <div className="angosto" style={{ display: 'grid', gap: 16, paddingTop: 16 }}>
       <Volver href={`/viajes/${viajeId}/reservas`} texto="Reservas" />

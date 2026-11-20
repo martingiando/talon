@@ -11,11 +11,12 @@ import { diaCorto } from '@/lib/fechas'
 import { armarGastosViaje, juntarGastos } from '@/lib/gastosViaje'
 import { formatMonto } from '@/lib/plata'
 import type { GastoViajeRow } from '@/lib/supabase/filas'
+import type { Quien } from '@/lib/integrantes'
 
 /** Los gastos de todos los días: no suman a lo que falta pagar, así que no llevan talón. */
 export function GastosViaje({ filas, usuarioId, integrantes, moneda, viaje, antes }: {
   filas: GastoViajeRow[]; usuarioId: string
-  integrantes: { id: string; nombre: string; soyYo: boolean }[]; moneda: string; viaje: { inicio: string; fin: string }
+  integrantes: Quien[]; moneda: string; viaje: { inicio: string; fin: string }
   antes: boolean // todavía no empezó el viaje: anotar un gasto del día no es lo principal de la página
 }) {
   const { viajeId } = useParams<{ viajeId: string }>()

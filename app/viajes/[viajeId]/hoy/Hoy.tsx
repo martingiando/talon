@@ -17,6 +17,7 @@ import { linkMaps, type AMano, type DiaHoy, type ItemHoy } from '@/lib/hoy'
 import { formatMonto } from '@/lib/plata'
 import type { GastoViajeRow } from '@/lib/supabase/filas'
 import { cuandoSeGuardo } from '@/lib/sinConexion'
+import type { Quien } from '@/lib/integrantes'
 
 /** Un lugar con su link a Google Maps, que se abre aparte. Sin red, avisa que el mapa no va a cargar. */
 function Mapa({ donde, sinRed }: { donde: string; sinRed: boolean }) {
@@ -172,7 +173,7 @@ export function Hoy({ viajeId, viaje, dias, colores, armadoEn, gastos, quienes, 
   colores: Record<string, string>
   armadoEn: number
   gastos: GastoViajeRow[]
-  quienes: { id: string; nombre: string; soyYo: boolean }[]
+  quienes: Quien[]
   moneda: string
   usuarioId: string
 }) {

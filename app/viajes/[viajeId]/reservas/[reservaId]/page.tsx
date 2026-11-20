@@ -19,6 +19,7 @@ import { crearClienteServidor, reservaDe, usuarioActual, viajeDe } from '@/lib/s
 import { tituloViaje } from '@/lib/titulo'
 import { borrarAdjunto, borrarReserva, pasarAOpcion, registrarAdjunto } from '../acciones'
 import { BotonesEstado } from '../BotonesEstado'
+import { quienesDe } from '@/lib/integrantes'
 
 export async function generateMetadata({ params }: { params: Promise<{ viajeId: string; reservaId: string }> }) {
   const { viajeId, reservaId } = await params
@@ -96,7 +97,7 @@ export default async function Detalle({ params }: { params: Promise<{ viajeId: s
   // la compra se arma igual que en Pagos (monedaViaje solo ordena totales, que acá no se usan)
   const yo = (integrantes ?? []).find((i) => i.usuario_id === user?.id)?.id ?? ''
   const [compra] = armarPagos({ gastos: gastos ?? [], reservas: [r], integrantes: integrantes ?? [], yo, hoy: hoyISO(), monedaViaje: '' }).compras
-  const quienes = (integrantes ?? []).map((i) => ({ id: i.id, nombre: i.nombre, soyYo: i.id === yo })).sort((a, b) => Number(b.soyYo) - Number(a.soyYo))
+  const quienes = quienesDe(integrantes ?? [], user?.id)
 
   const base = `/viajes/${viajeId}/reservas`
   const d = r.detalles as Record<string, unknown>

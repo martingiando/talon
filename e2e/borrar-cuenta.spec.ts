@@ -1,5 +1,17 @@
-import { expect, test } from '@playwright/test'
+import { expect, test, type Page } from '@playwright/test'
 import { cuentaExiste, entrar, fila, mailNuevo, nuevoViaje, ponerFecha, psql, SIN_VISITA } from './ayudantes'
+
+/** Anota un gasto del día desde /pagos, pagado por Vos (lo que viene marcado). */
+async function anotarGasto(page: Page, que: string, monto: string) {
+  const hoja = page.getByRole('dialog')
+  await page.getByRole('button', { name: 'Anotá un gasto del día' }).click()
+  await hoja.getByLabel('Qué fue').fill(que)
+  await hoja.getByLabel('Monto').fill(monto)
+  await ponerFecha(page, 'Día', '2027-09-11')
+  await hoja.getByRole('radio', { name: 'Salidas' }).check()
+  await hoja.getByRole('button', { name: 'Anotá el gasto' }).click()
+  await expect(page.getByText(`Gasto anotado: ${que}, USD ${monto},00.`)).toBeVisible()
+}
 
 test('borrar la cuenta pasa el viaje compartido y borra el viaje solo', async ({ page, browser }) => {
   const a = mailNuevo()
@@ -17,6 +29,10 @@ test('borrar la cuenta pasa el viaje compartido y borra el viaje solo', async ({
   await b.getByRole('button', { name: 'Unirme al viaje' }).click()
   await expect(b).toHaveURL(orlando)
 
+  await page.goto(`${orlando}/pagos`)
+  await anotarGasto(page, 'Top Golf', '120')
+  await expect(page.getByText('Gastaron USD 120,00 en el viaje')).toBeVisible()
+
   await page.goto('/nombre')
   await page.getByRole('link', { name: 'Borrar mi cuenta' }).click()
   await expect(page).toHaveURL('/nombre/borrar')
@@ -32,6 +48,9 @@ test('borrar la cuenta pasa el viaje compartido y borra el viaje solo', async ({
   await expect(fila(b, 'Dani')).toContainText('vos · organiza')
   await expect(b.getByText('Caro', { exact: true })).toHaveCount(0)
   expect(psql(`select count(*) from viajes where id = '${saltaId}'`)).toBe('0')
+  await b.goto(`${orlando}/pagos`)
+  await expect(b.getByRole('button', { name: /Top Golf · USD 120,00 · Caro \(ya no está\)/ })).toBeVisible()
+  await expect(b.getByText('Gastaron USD 120,00 en el viaje')).toBeVisible()
   await ctxB.close()
 })
 
@@ -91,5 +110,57 @@ test('salir de un viaje que organiza otro', async ({ page, browser }) => {
   await expect(page.getByRole('button', { name: 'Salí del viaje' })).toHaveCount(0)
   await page.goto(viaje)
   await expect(page.getByText('Dani')).toHaveCount(0)
+  await ctxB.close()
+})
+
+test('quien se fue sigue en lo que pagó y al volver lo recupera', async ({ page, browser }) => {
+  await entrar(page, mailNuevo())
+  const viaje = await nuevoViaje(page)
+  await page.goto(`${viaje}/integrantes`)
+  const campo = page.getByLabel('Link de invitación')
+  const link = await campo.inputValue()
+
+  const ctxB = await browser.newContext({ storageState: SIN_VISITA })
+  const b = await ctxB.newPage()
+  await entrar(b, mailNuevo(), /\/invitacion\/[0-9a-f-]{36}/.exec(link)![0], 'Dani')
+  await b.getByRole('button', { name: 'Unirme al viaje' }).click()
+  await expect(b).toHaveURL(viaje)
+  await b.goto(`${viaje}/pagos`)
+  await anotarGasto(b, 'Cena', '50')
+
+  await page.goto(`${viaje}/pagos`)
+  await expect(page.getByText('Gastaron USD 50,00 en el viaje')).toBeVisible()
+  await expect(page.getByRole('button', { name: /Cena · USD 50,00 · Dani$/ })).toBeVisible()
+  await page.goto(`${viaje}/integrantes`)
+  await fila(page, 'Dani').getByRole('button', { name: 'Eliminá del viaje' }).click()
+  await page.getByRole('dialog').getByRole('button', { name: 'Eliminá del viaje' }).click()
+  await expect(page.getByText('Dani', { exact: true })).toHaveCount(0)
+  const nuevo = await campo.inputValue()
+
+  await page.goto(`${viaje}/pagos`)
+  const cena = page.getByRole('button', { name: /Cena · USD 50,00 · Dani \(ya no está\)/ })
+  await expect(cena).toBeVisible()
+  await expect(page.getByText('Gastaron USD 50,00 en el viaje')).toBeVisible()
+  const hoja = page.getByRole('dialog')
+  await cena.click()
+  await expect(hoja.getByRole('radio', { name: 'Dani (ya no está)' })).toBeChecked()
+  await hoja.getByRole('button', { name: 'Guardá los cambios' }).click()
+  await expect(hoja).toBeHidden()
+  await expect(page.getByRole('button', { name: /Cena · USD 50,00 · Dani \(ya no está\)/ })).toBeVisible()
+
+  await page.getByRole('button', { name: 'Anotá un gasto del día' }).click()
+  await expect(hoja.getByRole('radio', { name: 'Vos' })).toBeVisible()
+  await expect(hoja.getByRole('radio', { name: /Dani/ })).toHaveCount(0)
+  await hoja.getByRole('button', { name: 'Cancelar' }).click()
+
+  await b.goto(new URL(`http://${nuevo}`).pathname)
+  await b.getByRole('button', { name: 'Unirme al viaje' }).click()
+  await expect(b).toHaveURL(viaje)
+  await b.goto(`${viaje}/pagos`)
+  await expect(b.getByRole('button', { name: /Cena · USD 50,00 · Vos/ })).toBeVisible()
+  await page.reload()
+  await expect(page.getByRole('button', { name: /Cena · USD 50,00 · Dani$/ })).toBeVisible()
+  await b.goto(`${viaje}/valija`)
+  await expect(b.locator('details.seccion summary .nombre')).toHaveText(['Documentación', 'Bolso de mano', 'Carry on', 'Valija'])
   await ctxB.close()
 })

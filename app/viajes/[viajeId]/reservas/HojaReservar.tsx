@@ -4,10 +4,10 @@ import { startTransition, useActionState, useEffect, useRef } from 'react'
 import type { TipoReserva } from '@/lib/supabase/filas'
 import { CamposCobro } from './CamposCobro'
 import { reservarConCobro, type RespuestaEstado } from './acciones'
+import type { Quien } from '@/lib/integrantes'
 
-type Integrante = { id: string; nombre: string; soyYo: boolean }
 type Props = {
-  viajeId: string; reservaId: string; titulo: string; monto: string; tipo: TipoReserva; integrantes: Integrante[]; hoy: string
+  viajeId: string; reservaId: string; titulo: string; monto: string; tipo: TipoReserva; integrantes: Quien[]; hoy: string
   onCerrar: () => void; alAvisar: (texto: string) => void
 }
 
