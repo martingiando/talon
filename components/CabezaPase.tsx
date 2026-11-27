@@ -1,7 +1,7 @@
 import type { ReactNode } from 'react'
 
-/** Arriba de la perforación del pase de entrada (/login y /nombre): marca, "Pase de entrada", titular y bajada. */
-export function CabezaPase({ titulo, bajada }: { titulo: ReactNode; bajada: string }) {
+/** Arriba de la perforación del pase de entrada (/login, /nombre y el cierre de la portada, que ya tiene su h1): marca, "Pase de entrada", titular y bajada. */
+export function CabezaPase({ titulo, bajada, como: H = 'h1' }: { titulo: ReactNode; bajada: string; como?: 'h1' | 'h2' }) {
   return (
     <header className="pase-cabeza">
       <div className="pase-marca">
@@ -12,7 +12,7 @@ export function CabezaPase({ titulo, bajada }: { titulo: ReactNode; bajada: stri
         </span>
         <span className="pase-clase">Pase de entrada</span>
       </div>
-      <h1>{titulo}</h1>
+      <H>{titulo}</H>
       <p>{bajada}</p>
     </header>
   )

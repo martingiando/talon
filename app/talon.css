@@ -576,8 +576,8 @@ body:has(.entrada){padding-bottom:0}
 .pase-marca{display:flex;align-items:center;justify-content:space-between;gap:12px}
 .marca{display:flex;align-items:center;gap:10px;font:700 22px/1 var(--font-cond);text-transform:uppercase;letter-spacing:.02em}
 .pase-clase{font:700 14px/1.1 var(--font-cond);text-transform:uppercase;letter-spacing:.08em;color:var(--ink2);text-align:right}
-.pase-cabeza h1{margin-top:26px;font:700 clamp(32px,10.2vw,40px)/1.02 var(--font-cond);letter-spacing:-.01em;text-wrap:balance}
-.pase-cabeza h1 span{display:block} /* tres renglones fijos: cada frase en el suyo */
+.pase-marca + :is(h1,h2){margin-top:26px;font:700 clamp(32px,10.2vw,40px)/1.02 var(--font-cond);letter-spacing:-.01em;text-wrap:balance}
+.pase-marca + :is(h1,h2) span{display:block} /* tres renglones fijos: cada frase en el suyo */
 .pase-cabeza p{margin-top:10px;max-width:34ch;color:var(--ink2);text-wrap:pretty}
 /* la perforación es la única línea que cruza el pase: muescas del color del hall, como .amano */
 .pasos{position:relative;display:grid;gap:22px;padding:22px 18px 24px;border-top:2px dashed var(--rule)}
@@ -721,3 +721,144 @@ section + .invitacion{margin-top:28px} /* con dos o más, el pase va debajo de "
 .nuevo-fila input{flex:1;min-width:0}
 .nuevo > .linkbtn{justify-self:start}
 .valija > .vacia{padding:0 4px}
+
+/* Portada (/ sin sesión, maqueta A del canvas): Talón contra la planilla. Pases, talones y tiras son los de la app */
+.portada .brand span{display:inline}
+.portada .bar .btn{margin-left:auto}
+.portada .wrap{padding-inline:16px}
+.portada h1,.p-txt h2{font:700 clamp(48px,7.5vw,96px)/.96 var(--font-cond);letter-spacing:-.012em;text-wrap:balance}
+.p-txt h2{font-size:clamp(38px,4.4vw,56px);line-height:1.02;letter-spacing:-.01em}
+.p-lead{margin-top:6px;font:500 19px/1.3 var(--font-body);text-wrap:balance}
+.p-hero{padding-top:0;padding-bottom:32px}
+
+/* el pase gigante con las dos preguntas: en el celu el talón va abajo, partido por una perforación horizontal */
+.gigante{position:relative;display:grid;margin-top:12px;background:linear-gradient(var(--band),var(--band)) top/100% 8px no-repeat var(--pass);border-radius:var(--r);box-shadow:var(--shadow)}
+.g-dia{padding:16px 18px 12px;display:grid;gap:4px;align-content:start;min-width:0}
+.g-dia .tag{justify-self:start}
+.g-q{font:700 36px/.96 var(--font-cond);letter-spacing:-.012em;text-wrap:balance}
+.g-cuando{display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px;color:var(--ink2)}
+.g-n,.g-noche{display:none}
+.g-r{font:600 28px/1.05 var(--font-body);letter-spacing:-.015em}
+.g-noche{margin-top:6px;padding-top:12px;border-top:1px dashed var(--rule);color:var(--ink2)}
+.g-talon{position:relative;border-top:3px dashed var(--rule);padding:12px 18px 10px;display:grid;gap:2px;align-content:start;justify-items:start}
+.g-talon::before,.g-talon::after{content:"";position:absolute;top:-13.5px;width:24px;height:24px;border-radius:50%;background:var(--ground)}
+.g-talon::before{left:-12px}.g-talon::after{right:-12px}
+.g-amt{margin-top:2px;font:700 44px/1 var(--font-cond);letter-spacing:-.01em;white-space:nowrap}
+.g-holes{display:flex;gap:5px;margin:8px 0 4px}
+.g-holes i{position:relative;width:22px;height:22px;border-radius:50%;border:2.5px dashed var(--dash);flex:none}
+.g-holes i.p{border:3px solid var(--ink)}
+.g-holes i.p::after{content:"";position:absolute;inset:0;border-radius:50%;background:var(--ground);box-shadow:inset 0 2px 4px rgba(22,22,22,.45)}
+/* el momento de la página: al llegar, los tres agujeros se perforan uno por uno */
+@media (prefers-reduced-motion:no-preference){ .g-holes i.p::after{animation:punch .5s var(--ease) var(--d) both} }
+
+/* el mail de arriba: los pasos del login sin el pase; el código aparece recién al mandarlo */
+.p-mail{margin-top:8px;display:grid;gap:10px;max-width:620px}
+.mail-suelto .pasos{gap:12px;padding:0;border:0}
+.mail-suelto .pasos::before,.mail-suelto .pasos::after{content:none}
+.mail-suelto .field > span:first-child > [aria-hidden]{display:none} /* el "1." del rótulo; las casillas del código también son aria-hidden */
+.mail-suelto .paso:has(input[name=codigo]:disabled){display:none}
+
+.p-sec{display:grid;gap:12px;padding-block:32px}
+.p-txt{display:grid;gap:12px;align-content:start}
+.p-txt p{max-width:52ch;color:var(--ink2)}
+.p-muestra{display:grid;gap:12px;align-content:start;margin-top:8px;min-width:0}
+.p-muestra .pass + .pass{margin-top:0}
+.p-muestra .btn{pointer-events:none} /* son muestras: no hacen nada */
+.p-muestra .due .lbl{white-space:nowrap}
+
+/* la planilla: en el celu, la de pagos cortada contra el borde */
+.p-hojas{display:grid;gap:18px;justify-items:start;align-content:start;margin:8px -16px 0 0;padding:2px 0 16px 2px;overflow:hidden;-webkit-mask-image:linear-gradient(90deg,#000 82%,transparent);mask-image:linear-gradient(90deg,#000 82%,transparent)}
+.p-hojas .xls + .xls{display:none}
+.xls{width:max-content;background:#fff;color:#000;font:400 11px/1.2 Arial,Helvetica,sans-serif;font-variant-numeric:normal;border:1px solid #b7b7b7;box-shadow:var(--shadow)}
+.xls-fx{display:flex;align-items:center;height:24px;border-bottom:1px solid #d0d0d0;white-space:nowrap}
+.xls-fx > *{display:flex;align-items:center;height:100%;padding:0 8px;border-right:1px solid #d0d0d0}
+.xls-fx > :first-child{width:56px}
+.xls-fx i{color:#666}
+.xls-fx > :last-child{border-right:0}
+.xls table{border-collapse:collapse;table-layout:fixed}
+.xls th{height:18px;background:#f0f0f0;color:#555;font-weight:400;border:1px solid #d0d0d0;text-align:center}
+.xls td{height:20px;padding:0 4px;border:1px solid #dadada;white-space:nowrap;overflow:hidden}
+.xls td.n{text-align:right}
+.xls td.b{font-weight:700}
+.xls td.sel{outline:2px solid #1e6e42;outline-offset:-2px}
+.xls td.hd{background:#fde9a9;font-weight:700}
+.xls td.rojo,.xls-celda.rojo{color:#c00000;font-weight:700}
+.xls td.rosa,.xls-celda.rosa{background:#f4cccc;font-weight:700}
+.xls td.lila{background:#d9d2e9;font-weight:700}
+.xls-hojas{display:flex;border-top:1px solid #d0d0d0;background:#f0f0f0}
+.xls-hojas span{padding:5px 14px;border-right:1px solid #d0d0d0;color:#555}
+.xls-hojas .on{background:#fff;color:#000;font-weight:700}
+/* cada celda, con lo que Talón dice en su lugar */
+.p-vs > li{display:grid;gap:8px;padding:14px 0;border-top:1px dashed var(--rule)}
+.p-vs > li:first-child{padding-top:0;border-top:0}
+.xls-celda{justify-self:start;max-width:100%;padding:4px 7px;border:1px solid #c8c8c8;background:#fff;color:#000;font:400 13px/1.3 Arial,Helvetica,sans-serif;overflow-wrap:anywhere}
+.p-frase{font:500 19px/1.3 var(--font-body)}
+.p-plan{display:flex;gap:8px;align-items:baseline;margin-top:6px;padding-top:8px;border-top:1px dashed var(--rule)}
+
+.p-incluye{grid-template-columns:minmax(0,1fr)}
+.p-incluye .main{padding-block:6px}
+.p-incluye li{display:grid;gap:1px;align-content:start;padding:10px 0;border-top:1px dashed var(--rule)}
+.p-incluye li:first-child{border-top:0}
+
+/* septiembre: un cuadrado por día con la banda de su ciudad; los días sin planes, punteados */
+.p-mes{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;max-width:520px}
+.p-mes .dow{padding:0 0 2px 6px;font:600 var(--t-s)/1 var(--font-cond);letter-spacing:.03em;color:var(--ink2)}
+.p-mes .mes{grid-column:span 5;align-self:end;padding:0 0 8px 2px;font:700 14px/1.1 var(--font-cond);text-transform:uppercase;letter-spacing:.08em}
+.p-mes .d{display:flex;align-items:flex-end;height:52px;padding:0 0 6px 7px;border-radius:4px;background:linear-gradient(var(--c),var(--c)) top/100% 5px no-repeat var(--pass);box-shadow:var(--shadow);font:700 22px/1 var(--font-cond)}
+.p-mes .d.libre{background:none;border:1.5px dashed var(--dash);box-shadow:none}
+.p-leyenda{display:flex;gap:16px}
+
+/* durante el viaje, en tinta */
+.p-ink{background:var(--ink);color:var(--pass)}
+.p-ink .p-txt p{color:var(--rule)}
+.p-ink .pass{color:var(--ink)}
+.p-ink .offline{margin-top:0}
+.p-ink .amano::before,.p-ink .amano::after{background:var(--ink)}
+.p-ink .p-sec{padding-block:56px}
+
+.p-cierre .pase-entrada{margin:8px auto 0}
+.p-pie{display:grid;gap:6px;justify-items:center;padding:36px 16px 40px;text-align:center}
+.p-pie b{font:700 18px/1.1 var(--font-cond);text-transform:uppercase;letter-spacing:.02em}
+
+@media (min-width:760px){
+  .gigante{grid-template-columns:minmax(0,1fr) clamp(340px,36vw,440px)}
+  .g-dia{padding:40px clamp(28px,3.6vw,48px) 34px;gap:14px}
+  .g-n{display:inline}
+  .g-noche{display:block}
+  .g-cuando,.g-noche{font-size:18px}
+  .g-q{font-size:clamp(48px,5vw,64px)}
+  .g-r{font-size:clamp(32px,3.4vw,44px)}
+  .g-talon{padding:40px clamp(24px,3vw,40px) 34px;border-top:0;border-left:3px dashed var(--rule)}
+  .g-talon::before,.g-talon::after{left:-17.5px;width:32px;height:32px}
+  .g-talon::before{top:-16px}.g-talon::after{top:auto;right:auto;bottom:-16px}
+  .g-amt{margin-top:14px;font-size:clamp(52px,6vw,76px)}
+  .g-holes{gap:6px;margin:14px 0 10px}
+  .g-holes i{width:clamp(22px,2.2vw,26px);height:clamp(22px,2.2vw,26px)}
+  .g-talon .lbl{font-size:15px}
+  .mail-suelto form.paso{grid-template-columns:minmax(0,1fr) auto;column-gap:10px;align-items:end}
+  .mail-suelto form.paso > .field{grid-area:1/1}
+  .mail-suelto form.paso > .btn{grid-area:1/2;width:auto}
+  .mail-suelto form.paso > .err{grid-area:2/1/3/3}
+}
+@media (max-width:767px){ .portada .bar{padding-block:calc(8px + env(safe-area-inset-top)) 8px} }
+@media (min-width:768px){ .portada .wrap{padding-inline:24px} .p-hojas{margin-right:0} }
+@media (min-width:1024px){
+  .p-titular{display:grid;grid-template-columns:minmax(0,1fr) 440px;column-gap:40px;align-items:end}
+  .p-lead{margin-top:0;padding-bottom:10px;font-size:21px}
+  .gigante{margin-top:22px}
+  .p-mail{margin-top:24px}
+  .p-sec{grid-template-columns:minmax(0,5fr) minmax(0,6fr);column-gap:64px;padding-block:56px}
+  .p-txt p{font-size:18px}
+  .p-muestra{margin-top:0}
+  .p-sec:not(.p-planilla,.p-cierre) > .p-txt{position:sticky;top:96px;align-self:start}
+  .p-planilla{grid-template-columns:minmax(0,1fr) 400px;column-gap:48px;row-gap:28px}
+  .p-planilla .p-txt{grid-column:1/-1}
+  .p-planilla .p-txt p{max-width:62ch}
+  .p-hojas{margin-top:0}
+  .p-hojas .xls + .xls{display:block;margin-left:60px}
+  .p-incluye ul{grid-template-columns:1fr 1fr;column-gap:32px}
+  .p-incluye li:nth-child(2){border-top:0}
+  .p-ink .p-sec{padding-block:80px}
+  .p-cierre{grid-template-columns:minmax(0,1fr) 440px;align-items:center}
+  .p-cierre .pase-entrada{margin:0}
+}

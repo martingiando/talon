@@ -47,12 +47,26 @@ test('sin sesión va a /viajes/nuevo, pasa por /login y vuelve', async ({ page }
   expect(new URL(page.url()).pathname).toBe('/viajes/nuevo')
 })
 
-test('Salí vuelve a /login y / ya no deja pasar', async ({ page }) => {
+test('Salí vuelve a /login y / ya no muestra los viajes: muestra la portada', async ({ page }) => {
   await entrar(page, mailNuevo())
   await page.getByRole('button', { name: 'Salí' }).click()
   await expect(page).toHaveURL(/\/login$/)
   await page.goto('/')
-  await expect(page).toHaveURL(/\/login/)
+  await expect(page).toHaveURL(/\/$/)
+  await expect(page.getByRole('heading', { level: 1, name: 'Chau, planilla.' })).toBeVisible()
+  await expect(page.getByRole('heading', { name: 'Mis viajes' })).toHaveCount(0)
+})
+
+test('desde el mail de arriba de la portada se entra sin pasar por /login', async ({ page }) => {
+  const email = mailNuevo()
+  await page.goto('/')
+  const arriba = page.locator('.mail-suelto')
+  await expect(arriba.getByLabel('El código que te llega')).toBeHidden() // el código aparece recién al mandar el mail
+  await arriba.getByLabel('Tu mail').fill(email)
+  await arriba.getByRole('button', { name: 'Mandame el código' }).click()
+  await expect(arriba.getByText('Te mandamos un código a')).toBeVisible()
+  await arriba.getByLabel('El código que te llega').fill(await codigoDelMail(email))
+  await expect(page).toHaveURL(/\/nombre\?next=%2F$/)
 })
 
 test('con el código del mail entra y va al next', async ({ page }) => {

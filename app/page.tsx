@@ -1,14 +1,15 @@
 import type { Metadata } from 'next'
 import Link from 'next/link'
-import { redirect } from 'next/navigation'
 import { Barra } from '@/components/Barra'
 import { Salir } from '@/components/Salir'
 import { AvisoSinRed } from '@/components/SinRed'
 import { cuentaRegresiva, hoyISO, rango } from '@/lib/fechas'
 import { crearClienteServidor, usuarioActual } from '@/lib/supabase/server'
 import { clasificarViajes } from '@/lib/viajes'
+import { Portada } from './Portada'
 
-export const metadata: Metadata = { title: 'Mis viajes · Talón' }
+// sin sesión es la portada: queda el título y la descripción del layout
+export const generateMetadata = async (): Promise<Metadata> => ((await usuarioActual()) ? { title: 'Mis viajes · Talón' } : {})
 
 type Viaje = { id: string; nombre: string; destino: string; inicio: string; fin: string; portada?: string }
 
@@ -40,9 +41,9 @@ function Seccion({ titulo, viajes, hoy, ruta = '' }: { titulo: string; viajes: V
 
 export default async function MisViajes({ searchParams }: { searchParams: Promise<{ invitacion?: string }> }) {
   const { invitacion } = await searchParams
-  const supabase = await crearClienteServidor()
   const usuario = await usuarioActual()
-  if (!usuario) redirect('/login')
+  if (!usuario) return <Portada />
+  const supabase = await crearClienteServidor()
   // Desde integrantes: pedir viajes sin filtro hace que la regla de seguridad revise cada viaje de la base.
   const { data: filas, error } = await supabase.from('integrantes').select('viajes(id, nombre, destino, inicio, fin, portada_ruta)').eq('usuario_id', usuario.id)
   if (error) throw error

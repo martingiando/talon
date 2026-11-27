@@ -1,6 +1,6 @@
 'use client'
 
-import { startTransition, useActionState, useEffect, useRef, useState, type ReactNode } from 'react'
+import { startTransition, useActionState, useEffect, useId, useRef, useState, type ReactNode } from 'react'
 import { borrarGuardado } from '@/components/Guardado'
 import { Turnstile, type TurnstileInstance } from '@marsidev/react-turnstile'
 import { entrarConCodigo, pedirCodigo, type EstadoPedido } from './entrar'
@@ -11,8 +11,8 @@ const datos = (campos: Record<string, string>) => {
   return f
 }
 
-/** El pase de entrada: arriba qué es Talón (children), pasando la perforación el mail y el código. */
-export function FormularioLogin({ next, children }: { next: string; children: ReactNode }) {
+/** El pase de entrada: arriba qué es Talón (children), pasando la perforación el mail y el código. Con otra `clase`, solo los pasos (la portada). */
+export function FormularioLogin({ next, clase = 'pase-entrada', children }: { next: string; clase?: string; children?: ReactNode }) {
   const captcha = useRef<TurnstileInstance>(null)
   const [envio, pedir, pidiendo] = useActionState(async (prev: EstadoPedido, form: FormData) => {
     // el token vence a los 5 minutos y Cloudflare lo renueva solo, pero la librería sigue creyendo que lo tiene:
@@ -30,17 +30,18 @@ export function FormularioLogin({ next, children }: { next: string; children: Re
   const cambiando = cambiandoDe === envio
   const campoMail = useRef<HTMLInputElement>(null)
   const activo = envio.enviado && !cambiando
+  const enviadoA = useId() // la portada tiene dos formularios
   // a /login solo se llega sin sesión: lo guardado en el teléfono ya no es de nadie
   useEffect(() => { void borrarGuardado() }, [])
   useEffect(() => { if (cambiando) campoMail.current?.focus() }, [cambiando])
 
   return (
-    <div className="pase-entrada">
+    <div className={clase}>
       {children}
       <div className="pasos">
         {activo ? (
           <div className="paso plegado">
-            <p id="enviado-a" role="status">
+            <p id={enviadoA} role="status">
               {(envio.veces ?? 1) > 1 ? 'Te mandamos otro código a' : 'Te mandamos un código a'} <b>{envio.email}</b>
             </p>
             <button type="button" className="linkbtn" onClick={() => setCambiandoDe(envio)}>Cambiá el mail</button>
@@ -59,7 +60,7 @@ export function FormularioLogin({ next, children }: { next: string; children: Re
           </form>
         )}
         {/* un envío nuevo (otro mail u otro código) arranca el paso 2 de cero */}
-        <PasoCodigo key={`${envio.email}·${envio.veces}`} email={envio.email ?? ''} next={next} activo={activo}>
+        <PasoCodigo key={`${envio.email}·${envio.veces}`} email={envio.email ?? ''} next={next} activo={activo} enviadoA={enviadoA}>
           {activo && envio.error && <p className="err" role="alert">{envio.error}</p>}
           {activo && (
             <p className="mute sm">
@@ -78,7 +79,7 @@ export function FormularioLogin({ next, children }: { next: string; children: Re
 }
 
 /** Seis casillas sobre un input real: así andan pegar, el autocompletado del código y el lector de pantalla. */
-function PasoCodigo({ email, next, activo, children }: { email: string; next: string; activo: boolean; children: ReactNode }) {
+function PasoCodigo({ email, next, activo, enviadoA, children }: { email: string; next: string; activo: boolean; enviadoA: string; children: ReactNode }) {
   const [entrada, entrar, entrando] = useActionState(entrarConCodigo, {})
   const [codigo, setCodigo] = useState('')
   const [foco, setFoco] = useState(false)
@@ -99,7 +100,7 @@ function PasoCodigo({ email, next, activo, children }: { email: string; next: st
               data-actual={activo && foco && i === Math.min(codigo.length, 5) ? '' : undefined}>{codigo[i]}</span>
           ))}
           <input ref={campo} name="codigo" inputMode="numeric" autoComplete="one-time-code" disabled={!activo} readOnly={yendo}
-            value={codigo} aria-describedby={activo ? 'enviado-a' : undefined} aria-invalid={entrada.error ? true : undefined}
+            value={codigo} aria-describedby={activo ? enviadoA : undefined} aria-invalid={entrada.error ? true : undefined}
             onFocus={() => setFoco(true)} onBlur={() => setFoco(false)}
             onChange={(e) => {
               // acepta "123 456" pegado: solo cuentan los números

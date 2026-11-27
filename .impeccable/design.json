@@ -1,55 +1,312 @@
 {
   "schemaVersion": 2,
-  "generatedAt": "2026-11-20T00:00:00Z",
+  "generatedAt": "2026-11-27T00:00:00Z",
   "title": "Design System: Talón",
   "extensions": {
     "colorMeta": {
-      "ink": { "role": "primary", "displayName": "Tinta térmica", "canonical": "oklch(20.0% 0 0)", "tonalRamp": ["#0B0B0B", "#242424", "#404040", "#5D5D5D", "#808080", "#A4A4A4", "#CACACA", "#EEEEEE"] },
-      "band": { "role": "secondary", "displayName": "Celeste de banda", "canonical": "oklch(69.3% 0.107 242)", "tonalRamp": ["#000C1B", "#05273D", "#194461", "#2E6388", "#4787B5", "#66ACE0", "#96D2FF", "#C1F6FF"] },
-      "due": { "role": "tertiary", "displayName": "Ámbar de vencimiento", "canonical": "oklch(76.3% 0.155 77)", "tonalRamp": ["#160700", "#361E00", "#593800", "#7F5400", "#AA7400", "#D7960F", "#FEBE52", "#FFE48C"] },
-      "city-orlando": { "role": "tertiary", "displayName": "Ciudad (ejemplo: Orlando)", "canonical": "oklch(57.3% 0.105 294)", "tonalRamp": ["#0D0520", "#271C42", "#433666", "#61528D", "#8474B7", "#A79AD7", "#CDC2F7", "#F0E7FF"] },
-      "city-miami": { "role": "tertiary", "displayName": "Ciudad (ejemplo: Miami)", "canonical": "oklch(65.8% 0.148 2)", "tonalRamp": ["#1F0009", "#420D21", "#69243B", "#923C58", "#C15879", "#EA7D9D", "#FFA9C4", "#FFD3E9"] },
-      "ink-soft": { "role": "neutral", "displayName": "Tinta suave", "canonical": "oklch(42.2% 0.008 160)", "tonalRamp": ["#090C0A", "#212523", "#3C413E", "#5A5F5C", "#7D817F", "#A2A6A3", "#C8CBC9", "#EDEFEE"] },
-      "hall": { "role": "neutral", "displayName": "Gris de hall", "canonical": "oklch(92.2% 0.004 157)", "tonalRamp": ["#0B0B0B", "#242424", "#3F403F", "#5D5E5D", "#7F817F", "#A3A5A4", "#C8CBC9", "#ECEFED"] },
-      "cartulina": { "role": "neutral", "displayName": "Cartulina", "canonical": "oklch(98.8% 0.003 106)", "tonalRamp": ["#0B0B0B", "#242424", "#40403F", "#5E5E5D", "#80807F", "#A5A5A3", "#CACAC9", "#EEEEED"] },
-      "field-white": { "role": "neutral", "displayName": "Blanco de campo", "canonical": "#FFFFFF", "tonalRamp": ["#0B0B0B", "#242424", "#404040", "#5D5D5D", "#808080", "#A4A4A4", "#CACACA", "#FFFFFF"] },
-      "rule": { "role": "neutral", "displayName": "Filete", "canonical": "oklch(84.4% 0.006 154)", "tonalRamp": ["#0B0B0B", "#232423", "#3F403F", "#5C5E5D", "#7E817F", "#A2A5A3", "#C8CCC9", "#ECEFED"] },
-      "dash": { "role": "neutral", "displayName": "Punteado", "canonical": "oklch(57.3% 0.009 157)", "tonalRamp": ["#090C0A", "#222523", "#3D413E", "#5A5F5C", "#7C827E", "#A1A6A3", "#C7CCC9", "#ECF0ED"] }
+      "ink": {
+        "role": "primary",
+        "displayName": "Tinta térmica",
+        "canonical": "oklch(20.0% 0 0)",
+        "tonalRamp": [
+          "#0B0B0B",
+          "#242424",
+          "#404040",
+          "#5D5D5D",
+          "#808080",
+          "#A4A4A4",
+          "#CACACA",
+          "#EEEEEE"
+        ]
+      },
+      "band": {
+        "role": "secondary",
+        "displayName": "Celeste de banda",
+        "canonical": "oklch(69.3% 0.107 242)",
+        "tonalRamp": [
+          "#000C1B",
+          "#05273D",
+          "#194461",
+          "#2E6388",
+          "#4787B5",
+          "#66ACE0",
+          "#96D2FF",
+          "#C1F6FF"
+        ]
+      },
+      "due": {
+        "role": "tertiary",
+        "displayName": "Ámbar de vencimiento",
+        "canonical": "oklch(76.3% 0.155 77)",
+        "tonalRamp": [
+          "#160700",
+          "#361E00",
+          "#593800",
+          "#7F5400",
+          "#AA7400",
+          "#D7960F",
+          "#FEBE52",
+          "#FFE48C"
+        ]
+      },
+      "city-orlando": {
+        "role": "tertiary",
+        "displayName": "Ciudad (ejemplo: Orlando)",
+        "canonical": "oklch(57.3% 0.105 294)",
+        "tonalRamp": [
+          "#0D0520",
+          "#271C42",
+          "#433666",
+          "#61528D",
+          "#8474B7",
+          "#A79AD7",
+          "#CDC2F7",
+          "#F0E7FF"
+        ]
+      },
+      "city-miami": {
+        "role": "tertiary",
+        "displayName": "Ciudad (ejemplo: Miami)",
+        "canonical": "oklch(65.8% 0.148 2)",
+        "tonalRamp": [
+          "#1F0009",
+          "#420D21",
+          "#69243B",
+          "#923C58",
+          "#C15879",
+          "#EA7D9D",
+          "#FFA9C4",
+          "#FFD3E9"
+        ]
+      },
+      "ink-soft": {
+        "role": "neutral",
+        "displayName": "Tinta suave",
+        "canonical": "oklch(42.2% 0.008 160)",
+        "tonalRamp": [
+          "#090C0A",
+          "#212523",
+          "#3C413E",
+          "#5A5F5C",
+          "#7D817F",
+          "#A2A6A3",
+          "#C8CBC9",
+          "#EDEFEE"
+        ]
+      },
+      "hall": {
+        "role": "neutral",
+        "displayName": "Gris de hall",
+        "canonical": "oklch(92.2% 0.004 157)",
+        "tonalRamp": [
+          "#0B0B0B",
+          "#242424",
+          "#3F403F",
+          "#5D5E5D",
+          "#7F817F",
+          "#A3A5A4",
+          "#C8CBC9",
+          "#ECEFED"
+        ]
+      },
+      "cartulina": {
+        "role": "neutral",
+        "displayName": "Cartulina",
+        "canonical": "oklch(98.8% 0.003 106)",
+        "tonalRamp": [
+          "#0B0B0B",
+          "#242424",
+          "#40403F",
+          "#5E5E5D",
+          "#80807F",
+          "#A5A5A3",
+          "#CACAC9",
+          "#EEEEED"
+        ]
+      },
+      "field-white": {
+        "role": "neutral",
+        "displayName": "Blanco de campo",
+        "canonical": "#FFFFFF",
+        "tonalRamp": [
+          "#0B0B0B",
+          "#242424",
+          "#404040",
+          "#5D5D5D",
+          "#808080",
+          "#A4A4A4",
+          "#CACACA",
+          "#FFFFFF"
+        ]
+      },
+      "rule": {
+        "role": "neutral",
+        "displayName": "Filete",
+        "canonical": "oklch(84.4% 0.006 154)",
+        "tonalRamp": [
+          "#0B0B0B",
+          "#232423",
+          "#3F403F",
+          "#5C5E5D",
+          "#7E817F",
+          "#A2A5A3",
+          "#C8CCC9",
+          "#ECEFED"
+        ]
+      },
+      "dash": {
+        "role": "neutral",
+        "displayName": "Punteado",
+        "canonical": "oklch(57.3% 0.009 157)",
+        "tonalRamp": [
+          "#090C0A",
+          "#222523",
+          "#3D413E",
+          "#5A5F5C",
+          "#7C827E",
+          "#A1A6A3",
+          "#C7CCC9",
+          "#ECF0ED"
+        ]
+      }
     },
     "typographyMeta": {
-      "display": { "displayName": "Monto", "purpose": "El monto principal de la pantalla; 30px en celular y tablet. También el número del día en Días (26px en la grilla semanal)." },
-      "display-wide": { "displayName": "Monto (compu)", "purpose": "El mismo monto desde 1024px." },
-      "wordmark": { "displayName": "Viaje y marca", "purpose": "Nombre del viaje en la barra y wordmark TALÓN." },
-      "title": { "displayName": "Título de ítem", "purpose": "Título de pase, día y hoja; 19px." },
-      "title-wide": { "displayName": "Título de ítem (compu)", "purpose": "El mismo título desde 1024px, y el título de una página de formulario." },
-      "body": { "displayName": "Cuerpo", "purpose": "Todo el texto corrido; piso de 16px en celular." },
-      "body-sm": { "displayName": "Cuerpo chico", "purpose": "Datos secundarios dentro de un pase, ayudas de los campos e historial de pagos." },
-      "tab": { "displayName": "Pestaña", "purpose": "Pestañas, en mayúsculas." },
-      "section": { "displayName": "Título de sección", "purpose": "Títulos de sección en mayúsculas y la palabra Vence de la tira." },
-      "label": { "displayName": "Rótulo", "purpose": "Rótulos del talón, ciudades, etiquetas de estado y fecha del día; sin mayúsculas sostenidas." },
-      "code": { "displayName": "Código", "purpose": "Solo códigos de reserva; a 30px (36px desde 1024px) en lo que hay que tener a mano." }
+      "display": {
+        "displayName": "Monto",
+        "purpose": "El monto principal de la pantalla; 30px en celular y tablet. También el número del día en Días (26px en la grilla semanal)."
+      },
+      "display-wide": {
+        "displayName": "Monto (compu)",
+        "purpose": "El mismo monto desde 1024px."
+      },
+      "wordmark": {
+        "displayName": "Viaje y marca",
+        "purpose": "Nombre del viaje en la barra y wordmark TALÓN."
+      },
+      "title": {
+        "displayName": "Título de ítem",
+        "purpose": "Título de pase, día y hoja; 19px."
+      },
+      "title-wide": {
+        "displayName": "Título de ítem (compu)",
+        "purpose": "El mismo título desde 1024px, y el título de una página de formulario."
+      },
+      "body": {
+        "displayName": "Cuerpo",
+        "purpose": "Todo el texto corrido; piso de 16px en celular."
+      },
+      "body-sm": {
+        "displayName": "Cuerpo chico",
+        "purpose": "Datos secundarios dentro de un pase, ayudas de los campos e historial de pagos."
+      },
+      "tab": {
+        "displayName": "Pestaña",
+        "purpose": "Pestañas, en mayúsculas."
+      },
+      "section": {
+        "displayName": "Título de sección",
+        "purpose": "Títulos de sección en mayúsculas y la palabra Vence de la tira."
+      },
+      "label": {
+        "displayName": "Rótulo",
+        "purpose": "Rótulos del talón, ciudades, etiquetas de estado y fecha del día; sin mayúsculas sostenidas."
+      },
+      "code": {
+        "displayName": "Código",
+        "purpose": "Solo códigos de reserva; a 30px (36px desde 1024px) en lo que hay que tener a mano."
+      }
     },
     "shadows": [
-      { "name": "cartulina", "value": "0 1px 2px rgba(22,22,22,.12), 0 6px 16px -10px rgba(22,22,22,.28)", "purpose": "Todo pase y todo día con contenido." },
-      { "name": "cartulina-levantada", "value": "0 2px 4px rgba(22,22,22,.14), 0 12px 22px -12px rgba(22,22,22,.32)", "purpose": "Hover de un pase que es enlace, con translateY(-1px)." },
-      { "name": "recien-cambiado", "value": "0 0 0 2px #5BA4D9, 0 1px 2px rgba(22,22,22,.12), 0 6px 16px -10px rgba(22,22,22,.28)", "purpose": "Pase que cambió por la última acción (.fresh)." },
-      { "name": "aviso", "value": "0 10px 30px -10px rgba(22,22,22,.5)", "purpose": "Solo el aviso con Deshacer." },
-      { "name": "agujero", "value": "inset 0 1px 2px rgba(22,22,22,.45)", "purpose": "Interior de un agujero perforado del talón." }
+      {
+        "name": "cartulina",
+        "value": "0 1px 2px rgba(22,22,22,.12), 0 6px 16px -10px rgba(22,22,22,.28)",
+        "purpose": "Todo pase y todo día con contenido."
+      },
+      {
+        "name": "cartulina-levantada",
+        "value": "0 2px 4px rgba(22,22,22,.14), 0 12px 22px -12px rgba(22,22,22,.32)",
+        "purpose": "Hover de un pase que es enlace, con translateY(-1px)."
+      },
+      {
+        "name": "recien-cambiado",
+        "value": "0 0 0 2px #5BA4D9, 0 1px 2px rgba(22,22,22,.12), 0 6px 16px -10px rgba(22,22,22,.28)",
+        "purpose": "Pase que cambió por la última acción (.fresh)."
+      },
+      {
+        "name": "aviso",
+        "value": "0 10px 30px -10px rgba(22,22,22,.5)",
+        "purpose": "Solo el aviso con Deshacer."
+      },
+      {
+        "name": "agujero",
+        "value": "inset 0 1px 2px rgba(22,22,22,.45)",
+        "purpose": "Interior de un agujero perforado del talón."
+      }
     ],
     "motion": [
-      { "name": "ease", "value": "cubic-bezier(.16,1,.3,1)", "purpose": "Curva única: perforación, entrada de hoja y aviso, levante del pase, chevron, popover del calendario." },
-      { "name": "conteo", "value": "700ms, 1 - 2^(-10t) (expo-out)", "purpose": "Montos y porcentaje que cuentan en su lugar al cargar un pago." },
-      { "name": "perforacion", "value": "450ms clip-path circle(0→50%), escalonado 90ms por agujero", "purpose": "Cada agujero nuevo del talón al cargar un pago." },
-      { "name": "entrada", "value": "~300ms, translateY(28px)→0", "purpose": "Hoja y aviso." },
-      { "name": "popover", "value": "200ms, opacity + translateY(4px)→0; dentro de una hoja, solo opacity", "purpose": "Calendario del campo de fecha." },
-      { "name": "levante", "value": "200ms", "purpose": "Hover de pase enlace y giro del chevron de desplegable." },
-      { "name": "color", "value": "150ms", "purpose": "Cambio de color de botones." },
-      { "name": "movimiento-reducido", "value": "prefers-reduced-motion: reduce → animation/transition none", "purpose": "Valores cambian de golpe; anillo, resaltado y aviso se mantienen." }
+      {
+        "name": "ease",
+        "value": "cubic-bezier(.16,1,.3,1)",
+        "purpose": "Curva única: perforación, entrada de hoja y aviso, levante del pase, chevron, popover del calendario."
+      },
+      {
+        "name": "conteo",
+        "value": "700ms, 1 - 2^(-10t) (expo-out)",
+        "purpose": "Montos y porcentaje que cuentan en su lugar al cargar un pago."
+      },
+      {
+        "name": "perforacion",
+        "value": "450ms clip-path circle(0→50%), escalonado 90ms por agujero",
+        "purpose": "Cada agujero nuevo del talón al cargar un pago."
+      },
+      {
+        "name": "entrada",
+        "value": "~300ms, translateY(28px)→0",
+        "purpose": "Hoja y aviso."
+      },
+      {
+        "name": "popover",
+        "value": "200ms, opacity + translateY(4px)→0; dentro de una hoja, solo opacity",
+        "purpose": "Calendario del campo de fecha."
+      },
+      {
+        "name": "levante",
+        "value": "200ms",
+        "purpose": "Hover de pase enlace y giro del chevron de desplegable."
+      },
+      {
+        "name": "color",
+        "value": "150ms",
+        "purpose": "Cambio de color de botones."
+      },
+      {
+        "name": "movimiento-reducido",
+        "value": "prefers-reduced-motion: reduce → animation/transition none",
+        "purpose": "Valores cambian de golpe; anillo, resaltado y aviso se mantienen."
+      },
+      {
+        "name": "portada-punch",
+        "value": "punch 500ms var(--ease), 350ms + 140ms por agujero",
+        "purpose": "Solo en la portada: al cargar, los tres agujeros del pase gigante se perforan uno por uno. Sin animación con movimiento reducido."
+      }
     ],
     "breakpoints": [
-      { "name": "dos-campos", "value": "480px" },
-      { "name": "tablet", "value": "768px" },
-      { "name": "compu", "value": "1024px" }
+      {
+        "name": "dos-campos",
+        "value": "480px"
+      },
+      {
+        "name": "tablet",
+        "value": "768px"
+      },
+      {
+        "name": "compu",
+        "value": "1024px"
+      },
+      {
+        "name": "portada-pase",
+        "value": "760px"
+      }
     ]
   },
   "components": [
@@ -146,44 +403,88 @@
       "Funciona igual en celular, tablet y compu. Las pestañas van abajo en celular y arriba desde 768px."
     ],
     "rules": [
-      { "name": "La regla del uso exclusivo", "body": "El ámbar dice \"vence pronto\" y nada más. El celeste dice \"este viaje\" o \"esto acaba de cambiar\" y nada más. Si un color nuevo no tiene un significado único, no entra.", "section": "colors" },
-      { "name": "La regla del punteado legible", "body": "Todo borde punteado que marca algo (un hueco, un agujero sin perforar, algo descartado) usa `dash`, que llega a 3:1 o más sobre el fondo. `rule` queda para los divisores que no comunican nada.", "section": "colors" },
-      { "name": "La regla de las cifras tabulares", "body": "Todo el cuerpo usa `font-variant-numeric: tabular-nums`, así los montos se alinean y los que cuentan en su lugar no saltan.", "section": "typography" },
-      { "name": "La regla de las mayúsculas", "body": "Solo van en MAYÚSCULAS los títulos de sección, las pestañas, el mes del calendario y el wordmark. Ningún dato, rótulo ni botón.", "section": "typography" },
-      { "name": "La regla del monto entero", "body": "En las listas y las frases de plata, la moneda y el número no se separan: \"USD 594,75\" lleva un espacio que no se corta (`montoJunto`, `lib/plata.ts`). El renglón se parte antes o después del monto, nunca en el medio.", "section": "typography" },
-      { "name": "La regla de la frase antes que la etiqueta", "body": "Un dato se dice en una frase (\"Desde Buenos Aires, en avión · viajan vos y Ana\") y no como una pila de rótulos con valor. El rótulo chico existe solo dentro del talón, en la grilla de comparación y en la fecha del día.", "section": "typography" },
-      { "name": "La regla del mismo producto en todas las pantallas", "body": "Ninguna tarea queda atada a un tamaño: lo que se hace en compu se puede hacer en celular. Cambia la disposición, no lo que se puede hacer.", "section": "layout" },
-      { "name": "La regla de la sombra única", "body": "Hay una sola sombra de reposo, y nunca va con sombras duras ni desplazadas.", "section": "elevation" }
+      {
+        "name": "La regla del uso exclusivo",
+        "body": "El ámbar dice \"vence pronto\" y nada más. El celeste dice \"este viaje\" o \"esto acaba de cambiar\" y nada más. Si un color nuevo no tiene un significado único, no entra.",
+        "section": "colors"
+      },
+      {
+        "name": "La regla del punteado legible",
+        "body": "Todo borde punteado que marca algo (un hueco, un agujero sin perforar, algo descartado) usa `dash`, que llega a 3:1 o más sobre el fondo. `rule` queda para los divisores que no comunican nada.",
+        "section": "colors"
+      },
+      {
+        "name": "La regla de la planilla ajena",
+        "body": "La planilla de la portada es el único material que no es Talón, y se dibuja como planilla: Arial 11 en negro sobre blanco, grilla gris (#d0d0d0 y #dadada), encabezados de fila y columna en gris claro (#f0f0f0), encabezado amarillo (#fde9a9), celdas rosa (#f4cccc) y lila (#d9d2e9), texto rojo (#c00000) y la celda elegida con borde verde (#1e6e42). Esos colores no son tokens: no salen de la planilla, y nada de Talón se viste de planilla. Siempre va al lado de lo que Talón dice en su lugar.",
+        "section": "colors"
+      },
+      {
+        "name": "La regla de las cifras tabulares",
+        "body": "Todo el cuerpo usa `font-variant-numeric: tabular-nums`, así los montos se alinean y los que cuentan en su lugar no saltan.",
+        "section": "typography"
+      },
+      {
+        "name": "La regla de las mayúsculas",
+        "body": "Solo van en MAYÚSCULAS los títulos de sección, las pestañas, el mes del calendario y el wordmark. Ningún dato, rótulo ni botón.",
+        "section": "typography"
+      },
+      {
+        "name": "La regla del monto entero",
+        "body": "En las listas y las frases de plata, la moneda y el número no se separan: \"USD 594,75\" lleva un espacio que no se corta (`montoJunto`, `lib/plata.ts`). El renglón se parte antes o después del monto, nunca en el medio.",
+        "section": "typography"
+      },
+      {
+        "name": "La regla de la frase antes que la etiqueta",
+        "body": "Un dato se dice en una frase (\"Desde Buenos Aires, en avión · viajan vos y Ana\") y no como una pila de rótulos con valor. El rótulo chico existe solo dentro del talón, en la grilla de comparación y en la fecha del día.",
+        "section": "typography"
+      },
+      {
+        "name": "La regla del titular solo",
+        "body": "Ningún titular lleva un rótulo chico encima. En la portada cada sección abre directo con su título grande; el nombre del documento (\"Pase de entrada\") va en la fila de la marca, no arriba del titular.",
+        "section": "typography"
+      },
+      {
+        "name": "La regla del mismo producto en todas las pantallas",
+        "body": "Ninguna tarea queda atada a un tamaño: lo que se hace en compu se puede hacer en celular. Cambia la disposición, no lo que se puede hacer.",
+        "section": "layout"
+      },
+      {
+        "name": "La regla de la sombra única",
+        "body": "Hay una sola sombra de reposo, y nunca va con sombras duras ni desplazadas.",
+        "section": "elevation"
+      }
     ],
     "dos": [
-      "Do poné moneda en todo monto (\"USD 920,23\", \"ARS 450.000,00\"), en formato es-AR con dos decimales y cifras tabulares.",
-      "Do mostrá un total por moneda. Si hay pesos y dólares, son dos totales.",
-      "Do escribí las acciones en voseo e imperativo: \"Cargá un pago\", \"Agregá una reserva\", \"Anotá un gasto del día\", \"Abrí voucher.pdf\", \"Deshacer\".",
-      "Do hablale en singular a quien viaja solo: \"Te falta pagar USD 920,23 de USD 920,23 cargados.\", \"Ya pagaste USD 300,00.\". Con dos o más, \"Les falta\" y \"Ya pagaron\".",
-      "Do decí \"este dispositivo\" y no \"este teléfono\" para lo guardado sin conexión (\"Guardado en este dispositivo: hoy a las 08:12\"): también se usa en la compu.",
-      "Do decí \"Eliminá\" para quitar algo (\"Eliminá el pago\", \"Eliminá el tramo 2\", \"Eliminalo\"), y \"Eliminá del viaje\" para una persona (\"¿Eliminamos a Chiara del viaje?\").",
-      "Do usá fechas naturales: \"sáb 4 de sep\", \"4 al 18 de septiembre de 2027\", \"el 7 de septiembre de 2027\". En el historial de pagos va la forma corta \"7 jul 2026\".",
-      "Do preguntá cuando un monto es ambiguo. \"450,000\" muestra \"¿Quisiste decir 450.000? Acá la coma separa los centavos.\" y no se guarda hasta corregirlo.",
-      "Do dejá marcado lo que cambió (anillo celeste, pago resaltado) y ofrecé \"Deshacer\" después de cada carga.",
-      "Do dale foco visible a todo lo interactivo: contorno de tinta de 2px con 2px de separación, y halo celeste en los campos.",
-      "Do dale a los estados una palabra o una forma: \"Descartada\" y el título tachado, agujero perforado o anillo punteado, borde punteado para un hueco.",
-      "Do usá texto oculto (`.vh`) donde la forma no se lee: \"(de una reserva)\", \"Nuevo:\", \"(se abre en Maps)\", y un `aria-label` en el recorrido y los botones repetidos.",
-      "Do decí la verdad sobre el total: \"Total cargado\", \"No incluye las 3 reservas que todavía no tienen costo cargado.\" y \"No incluye 2 reservas que todavía no tienen precio.\" (o \"2 compras\", si hay algo por pagar sin precio). Un cobro programado no es un pago hasta su fecha, y un extra suma al total."
+      "**Do** poné moneda en todo monto (\"USD 920,23\", \"ARS 450.000,00\"), en formato es-AR con dos decimales y cifras tabulares.",
+      "**Do** mostrá un total por moneda. Si hay pesos y dólares, son dos totales.",
+      "**Do** escribí las acciones en voseo e imperativo: \"Cargá un pago\", \"Agregá una reserva\", \"Anotá un gasto del día\", \"Abrí voucher.pdf\", \"Deshacer\".",
+      "**Do** hablale en singular a quien viaja solo: \"Te falta pagar USD 920,23 de USD 920,23 cargados.\", \"Ya pagaste USD 300,00.\". Con dos o más, \"Les falta\" y \"Ya pagaron\".",
+      "**Do** decí \"este dispositivo\" y no \"este teléfono\" para lo guardado sin conexión (\"Guardado en este dispositivo: hoy a las 08:12\"): también se usa en la compu.",
+      "**Do** decí \"Eliminá\" para quitar algo (\"Eliminá el pago\", \"Eliminá el tramo 2\", \"Eliminalo\"), y \"Eliminá del viaje\" para una persona (\"¿Eliminamos a Chiara del viaje?\").",
+      "**Do** usá fechas naturales: \"sáb 4 de sep\", \"4 al 18 de septiembre de 2027\", \"el 7 de septiembre de 2027\". En el historial de pagos va la forma corta \"7 jul 2026\".",
+      "**Do** preguntá cuando un monto es ambiguo. \"450,000\" muestra \"¿Quisiste decir 450.000? Acá la coma separa los centavos.\" y no se guarda hasta corregirlo.",
+      "**Do** dejá marcado lo que cambió (anillo celeste, pago resaltado) y ofrecé \"Deshacer\" después de cada carga.",
+      "**Do** dale foco visible a todo lo interactivo: contorno de tinta de 2px con 2px de separación, y halo celeste en los campos.",
+      "**Do** dale a los estados una palabra o una forma: \"Descartada\" y el título tachado, agujero perforado o anillo punteado, borde punteado para un hueco.",
+      "**Do** usá texto oculto (`.vh`) donde la forma no se lee: \"(de una reserva)\", \"Nuevo:\", \"(se abre en Maps)\", y un `aria-label` en el recorrido y los botones repetidos.",
+      "**Do** decí la verdad sobre el total: \"Total cargado\", \"No incluye las 3 reservas que todavía no tienen costo cargado.\" y \"No incluye 2 reservas que todavía no tienen precio.\" (o \"2 compras\", si hay algo por pagar sin precio). Un cobro programado no es un pago hasta su fecha, y un extra suma al total."
     ],
     "donts": [
-      "Don't le pongas talón a algo sin plata, ni le des al talón otro significado (cuenta regresiva, \"dormís en\", datos del viaje).",
-      "Don't uses círculos llenos o vacíos para estados de reserva ni para nada que no sea un décimo pagado.",
-      "Don't uses el ámbar fuera de la tira de vencimiento, ni la tira para vencimientos a más de 30 días o ya cubiertos por cobros programados.",
-      "Don't escribas \"Borrá\", \"Sacá\" ni \"Sacalo\".",
-      "Don't mezcles los gastos del viaje con lo que falta pagar de las compras.",
-      "Don't sumes ni conviertas monedas distintas, y no consultes cotizaciones.",
-      "Don't muestres 100% o el talón completo mientras falte un centavo.",
-      "Don't pongas mayúsculas sostenidas en datos, rótulos o botones. Quedan solo para títulos de sección, pestañas, el mes del calendario y wordmark.",
-      "Don't apiles rótulos sobre cada dato ni uses fechas de aerolínea (\"04 SEP 2027\").",
-      "Don't pongas un pase dentro de otro pase.",
-      "Don't supongas un vuelo: nada de códigos de aeropuerto ni de \"embarque\". El medio se nombra (\"en avión\", \"Avión\", \"micro\").",
-      "Don't bajes el cuerpo de 16px: 15px queda para datos secundarios y 13px solo para rótulos. Tampoco hagas objetos tocables de menos de 44px de alto.",
-      "Don't escribas como si Talón hiciera algo que no hace. Talón anota: no reserva, no paga ni cobra, no manda avisos y no importa nada solo. Por eso una reserva hecha afuera se marca con \"Ya la reservé\", nunca con \"Reservá\"."
+      "**Don't** le pongas talón a algo sin plata, ni le des al talón otro significado (cuenta regresiva, \"dormís en\", datos del viaje).",
+      "**Don't** uses círculos llenos o vacíos para estados de reserva ni para nada que no sea un décimo pagado.",
+      "**Don't** uses el ámbar fuera de la tira de vencimiento, ni la tira para vencimientos a más de 30 días o ya cubiertos por cobros programados.",
+      "**Don't** escribas \"Borrá\", \"Sacá\" ni \"Sacalo\".",
+      "**Don't** mezcles los gastos del viaje con lo que falta pagar de las compras.",
+      "**Don't** sumes ni conviertas monedas distintas, y no consultes cotizaciones.",
+      "**Don't** muestres 100% o el talón completo mientras falte un centavo.",
+      "**Don't** pongas mayúsculas sostenidas en datos, rótulos o botones. Quedan solo para títulos de sección, pestañas, el mes del calendario y wordmark.",
+      "**Don't** apiles rótulos sobre cada dato ni uses fechas de aerolínea (\"04 SEP 2027\").",
+      "**Don't** pongas un pase dentro de otro pase.",
+      "**Don't** supongas un vuelo: nada de códigos de aeropuerto ni de \"embarque\". El medio se nombra (\"en avión\", \"Avión\", \"micro\").",
+      "**Don't** bajes el cuerpo de 16px: 15px queda para datos secundarios y 13px solo para rótulos. Tampoco hagas objetos tocables de menos de 44px de alto.",
+      "**Don't** pongas un rótulo chico arriba de un titular.",
+      "**Don't** uses los colores de la planilla fuera de la planilla, ni la muestres sin lo que Talón dice en su lugar.",
+      "**Don't** escribas como si Talón hiciera algo que no hace. Talón anota: no reserva, no paga ni cobra, no manda avisos y no importa nada solo. Por eso una reserva hecha afuera se marca con \"Ya la reservé\", nunca con \"Reservá\"."
     ]
   }
 }

@@ -201,7 +201,7 @@ Hay un solo momento animado, la carga de un pago. Los montos cuentan hasta el va
 La paleta es casi monocroma (tinta, cartulina y gris de hall), con tres acentos de uso exclusivo y una paleta abierta de colores por ciudad.
 
 ### Primary
-- **Tinta térmica** (`ink`, #161616): todo el texto principal, el borde de los botones, los agujeros perforados, el foco visible y la superficie invertida (botón sólido, tira "Vence", aviso, error del formulario, chip elegido). La inversión jerarquiza más que el color.
+- **Tinta térmica** (`ink`, #161616): todo el texto principal, el borde de los botones, los agujeros perforados, el foco visible y la superficie invertida (botón sólido, tira "Vence", aviso, error del formulario, chip elegido). La inversión jerarquiza más que el color. En la portada, además, es el fondo a todo el ancho de la sección de durante el viaje: el título va en cartulina, el texto en `rule`, los pases siguen siendo cartulina y las muescas toman el color de la tinta, porque muerden lo que hay detrás.
 
 ### Secondary
 - **Celeste de banda** (`band`, #5BA4D9): tiene dos usos y ninguno más. (1) Identidad del viaje: la banda de 6px del pase del viaje, el subrayado de la pestaña activa, la barra del logo y `::selection`. (2) La marca de "recién cambiado": el anillo de 2px del pase que acaba de cambiar (`.fresh`), el fondo del pago nuevo en el historial (celeste al 18%), el halo del campo enfocado (celeste al 40%) y el texto "Deshacer" del aviso. Sobre cartulina no alcanza 3:1 (2,61:1), así que nunca es el único portador de un dato. Siempre va acompañado de texto, de un texto oculto o de otra forma.
@@ -225,6 +225,8 @@ La paleta es casi monocroma (tinta, cartulina y gris de hall), con tres acentos 
 
 **La regla del punteado legible.** Todo borde punteado que marca algo (un hueco, un agujero sin perforar, algo descartado) usa `dash`, que llega a 3:1 o más sobre el fondo. `rule` queda para los divisores que no comunican nada.
 
+**La regla de la planilla ajena.** La planilla de la portada es el único material que no es Talón, y se dibuja como planilla: Arial 11 en negro sobre blanco, grilla gris (#d0d0d0 y #dadada), encabezados de fila y columna en gris claro (#f0f0f0), encabezado amarillo (#fde9a9), celdas rosa (#f4cccc) y lila (#d9d2e9), texto rojo (#c00000) y la celda elegida con borde verde (#1e6e42). Esos colores no son tokens: no salen de la planilla, y nada de Talón se viste de planilla. Siempre va al lado de lo que Talón dice en su lugar.
+
 ## Typography
 
 **Display Font:** Barlow Condensed (con sans-serif)
@@ -243,6 +245,7 @@ La paleta es casi monocroma (tinta, cartulina y gris de hall), con tres acentos 
 - **Section** (700, 14px, tracking .08em, MAYÚSCULAS): títulos de sección ("PLATA", "POR DECIDIR") y el encabezado de Días. También es el tamaño de "Vence…" en la tira y de la tabla de comparación.
 - **Label** (600, 13px, tracking .03em, sin mayúsculas sostenidas): rótulos chicos ("Pagado", "Falta", "sáb", "Precio total"), nombres de ciudad, etiquetas de estado, el monto "de USD Y" dentro del talón y las notas.
 - **Code** (Red Hat Mono 500, 13px, tracking .04em): solo códigos de reserva (`4471023`, `KQ7M2P`).
+- **Escala de la portada** (solo en `/` sin sesión, que tiene que convencer): el titular "Chau, planilla." en Condensed 700 de 48 a 96px (`clamp(48px,7.5vw,96px)`, interlineado .96, tracking -.012em); los títulos de sección en Condensed 700 de 38 a 56px (`clamp(38px,4.4vw,56px)`, 1.02); la bajada en Barlow 500 a 19px (21px desde 1024px), y el texto de las secciones en tinta suave, 18px desde 1024px. En el pase gigante, las preguntas van en Condensed 700 a 36px (de 48 a 64px desde 760px) y el monto a 44px (de 52 a 76px). Fuera de la portada esta escala no se usa.
 
 ### Named Rules
 **La regla de las cifras tabulares.** Todo el cuerpo usa `font-variant-numeric: tabular-nums`, así los montos se alinean y los que cuentan en su lugar no saltan.
@@ -252,6 +255,8 @@ La paleta es casi monocroma (tinta, cartulina y gris de hall), con tres acentos 
 **La regla del monto entero.** En las listas y las frases de plata, la moneda y el número no se separan: "USD 594,75" lleva un espacio que no se corta (`montoJunto`, `lib/plata.ts`). El renglón se parte antes o después del monto, nunca en el medio.
 
 **La regla de la frase antes que la etiqueta.** Un dato se dice en una frase ("Desde Buenos Aires, en avión · viajan vos y Ana") y no como una pila de rótulos con valor. El rótulo chico existe solo dentro del talón, en la grilla de comparación y en la fecha del día.
+
+**La regla del titular solo.** Ningún titular lleva un rótulo chico encima. En la portada cada sección abre directo con su título grande; el nombre del documento ("Pase de entrada") va en la fila de la marca, no arriba del titular.
 
 ## Layout
 
@@ -277,6 +282,8 @@ La paleta es casi monocroma (tinta, cartulina y gris de hall), con tres acentos 
 
 Desde 768px, lo del día queda a la izquierda (1.2fr) y "Esta noche", "Gastos de hoy" y "Por subir" a la derecha (1fr), arrancando a la misma altura; el pase del día ocupa el ancho. Fuera del viaje, en lugar del día va un pase con la banda celeste del viaje que dice "El viaje empieza el sáb 4 de sep" o "El viaje terminó el sáb 18 de sep", con el mismo pie.
 
+**Portada:** el mismo contenedor de 1180px, con 16px de margen lateral en el celular (no 12) y 24px desde 768px. Cada sección deja 32px arriba y abajo, 56px desde 1024px; la sección en tinta, 56px y 80px. En el celular todo va en una columna. El pase gigante se acuesta desde 760px (cuerpo a la izquierda y talón de 340 a 440px a la derecha). Desde 1024px el titular y la bajada comparten fila (el titular a la izquierda, la bajada en 440px a la derecha, alineados abajo), y cada sección pasa a dos columnas, texto 5fr y muestra 6fr con 64px entre ellas; el texto queda pegado arriba (sticky, a 96px) mientras la muestra pasa. La sección de la planilla pone el texto a todo el ancho y debajo las hojas a la izquierda y la comparación en 400px a la derecha.
+
 ### Named Rules
 **La regla del mismo producto en todas las pantallas.** Ninguna tarea queda atada a un tamaño: lo que se hace en compu se puede hacer en celular. Cambia la disposición, no lo que se puede hacer.
 
@@ -299,6 +306,8 @@ Casi plano. La profundidad la da la cartulina apoyada sobre el hall, con una sol
 Las esquinas son apenas suaves, como de cartulina cortada (6px), en pases, botones, campos y tiras. La hoja de pago usa 14px (solo arriba en celular, todas las esquinas desde 768px). Los chips y el atajo "Todo lo que falta" son píldoras. Las etiquetas de estado usan 3px y las barras de ciudad 2px.
 
 La silueta propia es el **pasaje con talón**. El talón mide 140px y lo separa del cuerpo una perforación punteada de 2px en `rule`. Tiene dos muescas semicirculares de 16px arriba y abajo, pintadas del color del hall, que muerden el pase. En Hoy, la misma perforación va en horizontal, con muescas a los costados, para separar un ítem de lo que hay que tener a mano. Ahí no hay agujeros porque no hay plata.
+
+En la portada, el **pase gigante** es la misma silueta a otra escala: banda celeste de 8px (como fondo, para que la recorten las esquinas) y una perforación de 3px en `rule`. En el celular la perforación es horizontal, con muescas de 24px a los costados, y el talón va abajo; desde 760px es vertical, con muescas de 32px arriba y abajo, y el talón va a la derecha.
 
 ## Components
 
@@ -494,6 +503,17 @@ Cuando no hay viajes, Mis viajes es un pase de bienvenida: el mismo pase de la e
 - **Una invitación vencida:** el aviso "Ese link de invitación ya no sirve. Pedile uno nuevo a quien organiza el viaje." (tira punteada) va arriba del pase, a 16px de la barra; desde 768px, en la columna de 520px del pase, a 40px de la barra, y el pase a 16px debajo.
 - **Sin conexión:** se esconden "Creá un viaje", "Cambiá tu nombre" y "Salí de tu cuenta" (`.solo-red`); el pase queda.
 
+### Portada (`/` sin sesión)
+Es lo que ve quien no tiene sesión en `/`; con sesión, `/` sigue siendo Mis viajes. Cuenta Talón contra la planilla con las piezas de la app tal cual (pases, talones, tira "Vence", día con banda de ciudad, tira punteada, aviso sin conexión) y el viaje de ejemplo Orlando + Miami, sin nombres ni códigos. No tiene pestañas ni precio. Las muestras no hacen nada: sus botones no responden.
+- **Barra:** la marca con el wordmark "TALÓN" en todos los anchos y, a la derecha, "Entrá" (botón de contorno, a `/login`).
+- **Arriba:** el titular "Chau, planilla.", la bajada y el pase gigante con las dos preguntas. Del lado del cuerpo, "¿Qué toca hoy?" con la ciudad, la fecha (y "· día 9 de 15" desde 760px), lo del día en Barlow 600 de 28px (de 32 a 44px desde 760px) y, desde 760px, "Esta noche: …" bajo un filete punteado. Del lado del talón, "¿Qué falta pagar?", el monto y "de USD 5.168,19 cargados". Como todo talón, dice solo plata.
+- **Agujeros grandes:** los del pase gigante, 10 de 22px (de 22 a 26px desde 760px) con 5–6px de separación. Sin perforar, anillo punteado de 2,5px en `dash`; perforado, anillo de tinta de 3px con el hall adentro y la sombra interior más honda (`inset 0 2px 4px rgba(22,22,22,.45)`).
+- **El mail suelto:** debajo del pase gigante, los mismos pasos de la entrada sin el pase ni la perforación: "Tu mail" y "Mandame el código" (en fila desde 760px, el botón del ancho de su texto), y debajo, en tinta suave, "Entrás con tu mail y un código. Sin contraseña.". El paso del código no se ve hasta que sale el mail; ahí aparecen las seis casillas en el mismo lugar.
+- **Secciones,** cada una con su título grande sin rótulo encima y una muestra: "De fórmulas a frases." (la planilla de pagos y la del calendario y, al lado, cada celda con lo que Talón dice en su lugar: la celda arriba y el pase, la frase o el día debajo, separados por un filete punteado), "Todo el viaje, en un lugar." (un solo pase con las diez cosas, en dos columnas desde 1024px), "Cada compra, con su talón." (la tira "Vence" y tres pases con talón), "El viaje, día por día." (septiembre en cuadrados de 52px con la banda de 5px de su ciudad; los días sin planes, punteados en `dash`) y "Lo de hoy, a mano." en tinta.
+- **La planilla:** en el celular solo la de pagos, cortada contra el borde derecho y desvanecida; desde 1024px las dos, la del calendario corrida 60px. Es `aria-hidden`: lo que dice ya está en las frases de al lado.
+- **Cierre:** "Sumá a quien viaja con vos." y el pase de entrada entero, con el titular como `h2` ("Tu próximo viaje," / "sin planilla."). Desde 1024px, el texto a la izquierda y el pase de 440px a la derecha.
+- **Pie:** "TALÓN" en Condensed 700 de 18px y "Talón anota lo que hacés afuera: no reserva, no paga ni cobra." en tinta suave, centrados.
+
 ### Pase de invitación (Integrantes)
 Integrantes sigue siendo una columna `.angosto`, con "‹ Ajustes del viaje" y el título "Integrantes" (en Title en todos los anchos). Tiene dos piezas: el pase de invitación, que solo ve quien organiza, y "Viajan". Si estás solo en el viaje, primero va el pase y después "Viajan"; con dos o más, primero "Viajan" y, 28px debajo, el pase. Quien no organiza ve solo "Viajan".
 - **El pase:** el de la entrada, a todo el ancho de la columna. En la cabecera, a la izquierda el nombre del viaje en Condensed 700 (19px; 20px desde 1024px) y enfrente "Pase de invitación" en el estilo de "Pase de entrada". Debajo, a 22px, el titular "Sumá a quien viaja con vos" en Condensed 700 de 34px (en dos renglones fijos en el celular; 40px y en uno desde 768px) y la bajada "Le mandás este link: entra con su mail y queda en el viaje." en tinta suave.
@@ -509,11 +529,13 @@ Integrantes sigue siendo una columna `.angosto`, con "‹ Ajustes del viaje" y e
   - **En el celular** el enlace va debajo del nombre. **Desde 768px**, como en la maqueta de la compu, va a la derecha de su fila, a la altura del nombre, y el nombre deja ese lugar libre (si es largo, se parte antes); el campo se abre debajo del nombre, a todo el ancho.
 
 ### Movimiento: el único momento animado
-Al cargar un pago, y solo entonces:
+En la app, al cargar un pago y solo entonces:
 1. Los montos y el porcentaje cuentan en su lugar desde el valor anterior hasta el nuevo, en 700ms con curva expo-out.
 2. Cada agujero nuevo se perfora con un `clip-path` circular que crece en 450ms con `cubic-bezier(.16,1,.3,1)`. Van escalonados cada 90ms.
 3. El pase de la compra y el del total quedan con el anillo celeste, y el pago nuevo queda resaltado en celeste al 18% con el texto oculto "Nuevo:".
 4. Aparece el aviso con "Deshacer". Al deshacer, todo vuelve a su valor sin animar.
+
+La portada tiene su propio momento, que no está en la app: al cargar la página, los tres agujeros perforados del pase gigante se perforan uno por uno con la misma animación (`punch`, 500ms con `--ease`), a los 350ms y después cada 140ms. Con movimiento reducido no se anima: ya están perforados.
 
 Con `prefers-reduced-motion: reduce`, los valores cambian de golpe, los agujeros aparecen perforados, y el anillo, el resaltado y el aviso se mantienen. Las demás transiciones son funcionales y cortas: la hoja y el aviso entran subiendo 28px en ~300ms, el pase se levanta en 200ms, el chevron del desplegable gira y los botones cambian de color en 150ms. Con movimiento reducido se apagan todas.
 
@@ -547,10 +569,13 @@ Con `prefers-reduced-motion: reduce`, los valores cambian de golpe, los agujeros
 - **Don't** pongas un pase dentro de otro pase.
 - **Don't** supongas un vuelo: nada de códigos de aeropuerto ni de "embarque". El medio se nombra ("en avión", "Avión", "micro").
 - **Don't** bajes el cuerpo de 16px: 15px queda para datos secundarios y 13px solo para rótulos. Tampoco hagas objetos tocables de menos de 44px de alto.
+- **Don't** pongas un rótulo chico arriba de un titular.
+- **Don't** uses los colores de la planilla fuera de la planilla, ni la muestres sin lo que Talón dice en su lugar.
 - **Don't** escribas como si Talón hiciera algo que no hace. Talón anota: no reserva, no paga ni cobra, no manda avisos y no importa nada solo. Por eso una reserva hecha afuera se marca con "Ya la reservé", nunca con "Reservá".
 
 ## Pendientes conocidos
 
 - **Logo chico:** `brand/talon-mark.svg` se usa a 28px en la barra, y a ese tamaño los tres agujeros y las rayas se empastan. Falta una versión simplificada para 28–32px (y para el favicon).
 - **Cierre "talón completo":** cuando una compra queda paga, hoy solo cambia el texto a "Pago completo" y se ven los 10 agujeros. Falta el momento de cierre.
+- **Marca de ejemplo en la portada:** "Ejemplo: Orlando + Miami", en el pase gigante, usa hoy la forma de la etiqueta "Descartada" (punteada en `dash`), que en la app significa otra cosa. No es una regla: falta una forma propia o decirlo en la bajada.
 - **Columna angosta en celular:** el talón de 140px deja unos 210px para el cuerpo del pase a 390px, y las frases de plata se cortan en muchas líneas.

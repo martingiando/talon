@@ -37,7 +37,8 @@ export async function proxy(req: NextRequest) {
     return r
   }
 
-  if (!conSesion && !publica) {
+  // sin sesión, / es la portada (app/Portada.tsx); con sesión, Mis viajes
+  if (!conSesion && !publica && pathname !== '/') {
     const url = req.nextUrl.clone()
     url.pathname = '/login'
     url.search = `?next=${encodeURIComponent(pathname + search)}`
